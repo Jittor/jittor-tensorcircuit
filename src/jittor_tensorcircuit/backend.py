@@ -1,6 +1,7 @@
 """TensorCircuit backend implemented with Jittor tensors."""
 
 from functools import reduce
+import io
 from operator import mul
 from typing import Any, Callable, Optional, Sequence, Tuple, Union
 
@@ -11,6 +12,7 @@ from tensornetwork.backends.abstract_backend import AbstractBackend
 
 Tensor = Any
 ArgNums = Union[int, Sequence[int]]
+_LOGICAL_SHAPE_ATTRIBUTE = "_tensorcircuit_logical_shape"
 
 
 def _shape(shape: Union[int, Sequence[int]]) -> Tuple[int, ...]:
@@ -36,6 +38,38 @@ def _global_dtype(real: bool = False) -> str:
     return cons.rdtypestr if real else cons.dtypestr
 
 
+def _unit_phase(values: Tensor) -> Tensor:
+    """Return z / |z|, using one as the phase of an exact zero."""
+    magnitude = jt.abs(values)
+    nonzero = magnitude != 0
+    safe_magnitude = jt.where(nonzero, magnitude, jt.ones_like(magnitude))
+    phases = values / safe_magnitude
+    return jt.where(nonzero, phases, jt.ones_like(values))
+
+
+def _require_real(tensor: Tensor, operation: str) -> None:
+    """Fail clearly for operations absent from Jittor's complex unary kernel."""
+    if "complex" in str(tensor.dtype):
+        raise NotImplementedError(
+            f"JittorBackend `{operation}` currently supports real tensors only."
+        )
+
+
+def _division_output_dtype(x: Tensor, y: Tensor) -> str:
+    dtypes = (str(x.dtype), str(y.dtype))
+    widths = [int("".join(filter(str.isdigit, dtype))) for dtype in dtypes]
+    if any(dtype.startswith("float") for dtype in dtypes):
+        return f"float{max(widths)}"
+    prefix = "int" if any(dtype.startswith("int") for dtype in dtypes) else "uint"
+    return f"{prefix}{max(widths)}"
+
+
+def _set_logical_shape(tensor: Tensor, shape: Sequence[int]) -> Tensor:
+    """Record shape provenance where Jittor's physical `(1,)` is ambiguous."""
+    setattr(tensor, _LOGICAL_SHAPE_ATTRIBUTE, tuple(int(i) for i in shape))
+    return tensor
+
+
 class JittorBackend(AbstractBackend, ExtendedBackend):
     """Jittor implementation of the TensorNetwork and TensorCircuit backend APIs."""
 
@@ -54,12 +88,11 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
     def reshape(self, tensor: Tensor, shape: Sequence[Tensor]) -> Tensor:
         target = _shape(shape)
-        # Jittor represents mathematical scalars as one-element vectors.
-        return tensor.reshape(target or (1,))
+        # Jittor has no 0-D Var; an empty target remains physically `(1,)`.
+        result = tensor.reshape(target or (1,))
+        return _set_logical_shape(result, target)
 
-    def transpose(
-        self, tensor: Tensor, perm: Optional[Sequence[int]] = None
-    ) -> Tensor:
+    def transpose(self, tensor: Tensor, perm: Optional[Sequence[int]] = None) -> Tensor:
         if perm is None:
             perm = tuple(reversed(range(len(tensor.shape))))
         if not perm:
@@ -95,9 +128,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
         u, s, vh = jt.linalg.svd(matrix, full_matrices=False)
         keep = (
-            len(s)
-            if max_singular_values is None
-            else min(max_singular_values, len(s))
+            len(s) if max_singular_values is None else min(max_singular_values, len(s))
         )
         s_rest = s[keep:]
         u = u[:, :keep].reshape(left_dims + (keep,))
@@ -116,9 +147,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
         q, r = jt.linalg.qr(matrix)
         if non_negative_diagonal:
-            phases = jt.sign(jt.diagonal(r))
+            phases = _unit_phase(jt.diagonal(r))
             q = q * phases
-            r = phases.reshape((-1, 1)) * r
+            r = jt.conj(phases).reshape((-1, 1)) * r
         center = q.shape[1]
         return q.reshape(left_dims + (center,)), r.reshape((center,) + right_dims)
 
@@ -132,12 +163,12 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         right_dims = tuple(tensor.shape[pivot_axis:])
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
         qh, rh = jt.linalg.qr(jt.conj(matrix).transpose((1, 0)))
+        if non_negative_diagonal:
+            phases = _unit_phase(jt.diagonal(rh))
+            qh = qh * phases
+            rh = jt.conj(phases).reshape((-1, 1)) * rh
         r = jt.conj(rh).transpose((1, 0))
         q = jt.conj(qh).transpose((1, 0))
-        if non_negative_diagonal:
-            phases = jt.sign(jt.diagonal(r))
-            r = r * phases
-            q = jt.conj(phases).reshape((-1, 1)) * q
         center = r.shape[1]
         return r.reshape(left_dims + (center,)), q.reshape((center,) + right_dims)
 
@@ -146,13 +177,20 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.concat(tensors, dim=axis)
 
     def shape_tensor(self, tensor: Tensor) -> Tensor:
-        return jt.array(self.shape_tuple(tensor), dtype="int32")
+        shape = self.shape_tuple(tensor)
+        if not shape:
+            raise NotImplementedError(
+                "Jittor cannot represent the empty shape tensor of a 0-D value."
+            )
+        return jt.array(shape, dtype="int32")
 
     def shape_tuple(self, tensor: Tensor) -> Tuple[Optional[int], ...]:
+        logical_shape = getattr(tensor, _LOGICAL_SHAPE_ATTRIBUTE, None)
+        if logical_shape is not None:
+            return tuple(logical_shape)
         shape = tuple(int(i) for i in tensor.shape)
-        if shape == (1,):
-            return ()
-        return shape
+        # Unmarked scalar results produced inside Jittor still use `(1,)`.
+        return () if shape == (1,) else shape
 
     def sparse_shape(self, tensor: Tensor) -> Any:
         return self.shape_tensor(tensor)
@@ -165,12 +203,17 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def sqrt(self, tensor: Tensor) -> Tensor:
         return jt.sqrt(tensor)
 
-    def convert_to_tensor(
-        self, tensor: Tensor, dtype: Optional[str] = None
-    ) -> Tensor:
-        result = tensor if self.is_tensor(tensor) else jt.array(tensor)
+    def convert_to_tensor(self, tensor: Tensor, dtype: Optional[str] = None) -> Tensor:
+        if self.is_tensor(tensor):
+            logical_shape = getattr(tensor, _LOGICAL_SHAPE_ATTRIBUTE, None)
+            result = tensor
+        else:
+            logical_shape = np.shape(tensor)
+            result = jt.array(tensor)
         if dtype is not None:
             result = self.cast(result, dtype)
+        if logical_shape is not None:
+            _set_logical_shape(result, logical_shape)
         return result
 
     def outer_product(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
@@ -254,18 +297,78 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def broadcast_right_multiplication(
         self, tensor1: Tensor, tensor2: Tensor
     ) -> Tensor:
+        if len(tensor2.shape) != 1:
+            raise ValueError(
+                "only order-1 tensors are allowed for `tensor2`,"
+                f" found `tensor2.shape = {tensor2.shape}`"
+            )
         return tensor1 * tensor2
 
-    def broadcast_left_multiplication(
-        self, tensor1: Tensor, tensor2: Tensor
-    ) -> Tensor:
-        return tensor1 * tensor2
+    def broadcast_left_multiplication(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
+        if len(tensor1.shape) != 1:
+            raise ValueError(
+                "only order-1 tensors are allowed for `tensor1`,"
+                f" found `tensor1.shape = {tensor1.shape}`"
+            )
+        broadcast_shape = (tensor1.shape[0],) + (1,) * (len(tensor2.shape) - 1)
+        return tensor2 * self.reshape(tensor1, broadcast_shape)
 
     def sin(self, tensor: Tensor) -> Tensor:
         return jt.sin(tensor)
 
     def cos(self, tensor: Tensor) -> Tensor:
         return jt.cos(tensor)
+
+    def acos(self, a: Tensor) -> Tensor:
+        _require_real(a, "acos")
+        return jt.acos(a)
+
+    def acosh(self, a: Tensor) -> Tensor:
+        _require_real(a, "acosh")
+        return jt.acosh(a)
+
+    def asin(self, a: Tensor) -> Tensor:
+        _require_real(a, "asin")
+        return jt.asin(a)
+
+    def asinh(self, a: Tensor) -> Tensor:
+        _require_real(a, "asinh")
+        return jt.asinh(a)
+
+    def atan(self, a: Tensor) -> Tensor:
+        _require_real(a, "atan")
+        return jt.atan(a)
+
+    def atan2(self, y: Tensor, x: Tensor) -> Tensor:
+        _require_real(y, "atan2")
+        _require_real(x, "atan2")
+        return jt.atan2(y, x)
+
+    def atanh(self, a: Tensor) -> Tensor:
+        _require_real(a, "atanh")
+        return jt.atanh(a)
+
+    def cosh(self, a: Tensor) -> Tensor:
+        if "complex" in self.dtype(a):
+            return (jt.exp(a) + jt.exp(-a)) / 2
+        return jt.cosh(a)
+
+    def tan(self, a: Tensor) -> Tensor:
+        if "complex" in self.dtype(a):
+            return jt.sin(a) / jt.cos(a)
+        return jt.tan(a)
+
+    def tanh(self, a: Tensor) -> Tensor:
+        if "complex" in self.dtype(a):
+            positive = jt.exp(a)
+            negative = jt.exp(-a)
+            return (positive - negative) / (positive + negative)
+        return jt.tanh(a)
+
+    def sinh(self, a: Tensor) -> Tensor:
+        if "complex" in self.dtype(a):
+            return (jt.exp(a) - jt.exp(-a)) / 2
+        return jt.sinh(a)
 
     def exp(self, tensor: Tensor) -> Tensor:
         return jt.exp(tensor)
@@ -317,6 +420,19 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def item(self, tensor: Tensor) -> Union[float, int, complex]:
         return tensor.item()
 
+    def serialize_tensor(self, tensor: Tensor) -> str:
+        stream = io.BytesIO()
+        np.save(stream, self.numpy(tensor), allow_pickle=False)
+        return stream.getvalue().decode("latin-1")
+
+    def deserialize_tensor(self, serialized: str) -> Tensor:
+        stream = io.BytesIO(serialized.encode("latin-1"))
+        return self.convert_to_tensor(np.load(stream, allow_pickle=False))
+
+    def eps(self, dtype: Any) -> float:
+        dtype_name = _dtype_name(dtype, _global_dtype(real=True))
+        return float(np.finfo(dtype_name).eps)
+
     def prod(
         self,
         values: Tensor,
@@ -355,6 +471,12 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def det(self, a: Tensor) -> Tensor:
         return jt.linalg.det(a)
 
+    def eigvalsh(self, a: Tensor) -> Tensor:
+        return jt.linalg.eigvalsh(a)
+
+    def kron(self, a: Tensor, b: Tensor) -> Tensor:
+        return jt.nn.kron(a, b)
+
     def stack(self, a: Sequence[Tensor], axis: int = 0) -> Tensor:
         return jt.stack(a, dim=axis)
 
@@ -380,6 +502,62 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     ) -> Tensor:
         return a.std(dim=axis, keepdims=keepdims)
 
+    def min(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
+        if axis is None:
+            return jt.min(a)
+        return jt.min(a, dim=axis).values
+
+    def max(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
+        if axis is None:
+            return jt.max(a)
+        return jt.max(a, dim=axis).values
+
+    def argmax(self, a: Tensor, axis: int = 0) -> Tensor:
+        return jt.argmax(a, dim=axis).int64()
+
+    def argmin(self, a: Tensor, axis: int = 0) -> Tensor:
+        return jt.argmin(a, dim=axis).int64()
+
+    def argsort(self, a: Tensor, axis: int = -1) -> Tensor:
+        return jt.argsort(a, dim=axis).int64()
+
+    def sort(self, a: Tensor, axis: int = -1) -> Tensor:
+        values, _ = jt.sort(a, dim=axis)
+        return values
+
+    def top_k(self, a: Tensor, k: int) -> Tuple[Tensor, Tensor]:
+        values, indices = jt.topk(a, k, dim=-1)
+        return values, indices.int64()
+
+    def unique_with_counts(self, a: Tensor, **kws: Any) -> Tuple[Tensor, Tensor]:
+        del kws
+        values, _, counts = jt.unique(
+            a,
+            return_inverse=True,
+            return_counts=True,
+        )
+        return values, counts.int64()
+
+    def sigmoid(self, a: Tensor) -> Tensor:
+        return jt.sigmoid(a)
+
+    def relu(self, a: Tensor) -> Tensor:
+        return jt.nn.relu(a)
+
+    def softmax(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
+        if axis is None:
+            shape = tuple(a.shape)
+            return jt.nn.softmax(a.reshape((-1,)), dim=0).reshape(shape)
+        return jt.nn.softmax(a, dim=axis)
+
+    def onehot(self, a: Tensor, num: int) -> Tensor:
+        return jt.nn.one_hot(a.int64(), num)
+
+    def cumsum(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
+        if axis is None:
+            return jt.cumsum(a.reshape((-1,)), dim=0)
+        return jt.cumsum(a, dim=axis)
+
     def size(self, a: Tensor) -> int:
         return reduce(mul, a.shape, 1)
 
@@ -389,16 +567,88 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def cast(self, a: Tensor, dtype: Union[str, Any]) -> Tensor:
         dtype_name = _dtype_name(dtype, _global_dtype())
         a = self.convert_to_tensor(a)
+        logical_shape = getattr(a, _LOGICAL_SHAPE_ATTRIBUTE, None)
         if "complex" in self.dtype(a) and "complex" not in dtype_name:
             a = jt.real(a)
-        return a.astype(dtype_name)
+        result = a.astype(dtype_name)
+        if logical_shape is not None:
+            _set_logical_shape(result, logical_shape)
+        return result
 
-    def arange(
-        self, start: int, stop: Optional[int] = None, step: int = 1
-    ) -> Tensor:
+    def arange(self, start: int, stop: Optional[int] = None, step: int = 1) -> Tensor:
         if stop is None:
             start, stop = 0, start
         return jt.arange(start, stop, step)
+
+    def mod(self, x: Tensor, y: Tensor) -> Tensor:
+        output_dtype = _division_output_dtype(x, y)
+        quotient = jt.floor_divide(x, y).cast(output_dtype)
+        return x - quotient * y
+
+    def floor_divide(self, x: Tensor, y: Tensor) -> Tensor:
+        output_dtype = _division_output_dtype(x, y)
+
+        # Jittor's primitive truncates toward zero. Correct it using the exact
+        # remainder instead of flooring x / y, whose reciprocal approximation
+        # can turn an exact positive integer quotient into 1.9999999.
+        quotient = jt.floor_divide(x, y).cast(output_dtype)
+        remainder = x - quotient * y
+        adjust = (remainder != 0) & ((x < 0) != (y < 0))
+        return quotient - adjust.cast(output_dtype)
+
+    def floor(self, a: Tensor) -> Tensor:
+        return jt.floor(a)
+
+    def clip(self, a: Tensor, a_min: Tensor, a_max: Tensor) -> Tensor:
+        return jt.clamp(a, a_min, a_max)
+
+    def right_shift(self, x: Tensor, y: Tensor) -> Tensor:
+        return jt.right_shift(x, y)
+
+    def left_shift(self, x: Tensor, y: Tensor) -> Tensor:
+        return jt.left_shift(x, y)
+
+    def bitwise_and(self, x: Tensor, y: Tensor) -> Tensor:
+        return jt.bitwise_and(x, y)
+
+    def bitwise_xor(self, x: Tensor, y: Tensor) -> Tensor:
+        return jt.bitwise_xor(x, y)
+
+    def bitwise_or(self, x: Tensor, y: Tensor) -> Tensor:
+        return jt.bitwise_or(x, y)
+
+    def any(self, a: Tensor) -> Any:
+        return jt.any(a)
+
+    def all(self, a: Tensor, axis: Optional[Sequence[int]] = None) -> Any:
+        if axis is None:
+            return jt.all(a)
+        return jt.all(a, dim=tuple(axis))
+
+    def solve(self, A: Tensor, b: Tensor, **kws: Any) -> Tensor:
+        del kws
+        return jt.linalg.solve(A, b)
+
+    def searchsorted(self, a: Tensor, v: Tensor, side: str = "left") -> Tensor:
+        return jt.searchsorted(a, v, side=side)
+
+    def where(
+        self,
+        condition: Tensor,
+        x: Optional[Tensor] = None,
+        y: Optional[Tensor] = None,
+    ) -> Tensor:
+        if x is None and y is None:
+            return jt.where(condition)
+        if x is None or y is None:
+            raise ValueError("`x` and `y` must either both be provided or both be None")
+        return jt.where(condition, x, y)
+
+    def repeat(self, a: Any, repeats: Any, axis: Optional[int] = None) -> Any:
+        return jt.repeat_interleave(a, repeats, dim=axis)
+
+    def meshgrid(self, *args: Any, **kwargs: Any) -> Any:
+        return jt.meshgrid(*args, **kwargs)
 
     def set_random_state(
         self, seed: Optional[int] = None, get_only: bool = False
@@ -450,9 +700,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
     ) -> Callable[..., Any]:
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            value, gradients = self.value_and_grad(f, argnums, has_aux)(
-                *args, **kwargs
-            )
+            value, gradients = self.value_and_grad(f, argnums, has_aux)(*args, **kwargs)
             if has_aux:
                 return gradients, value[1]
             return gradients
@@ -473,6 +721,18 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             return result, gradients
 
         return wrapper
+
+    def vjp(
+        self,
+        f: Callable[..., Any],
+        inputs: Union[Tensor, Sequence[Tensor]],
+        v: Union[Tensor, Sequence[Tensor]],
+    ) -> Tuple[Union[Tensor, Sequence[Tensor]], Union[Tensor, Sequence[Tensor]]]:
+        from jittor.gradfunctional import vjp as jittor_vjp
+
+        normalized_inputs = tuple(inputs) if isinstance(inputs, list) else inputs
+        normalized_v = tuple(v) if isinstance(v, list) else v
+        return jittor_vjp(f, normalized_inputs, normalized_v)
 
     def jit(
         self,

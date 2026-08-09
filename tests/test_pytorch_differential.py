@@ -1,0 +1,95 @@
+"""Cross-process differential tests against the pinned PyTorch backend."""
+
+import numpy as np
+import pytest
+import tensorcircuit as tc
+
+pytestmark = pytest.mark.reference
+
+
+def test_circuit_value_and_gradient_matches_pytorch(jittorb, pytorch_reference):
+    params_numpy = np.array([[0.2, -0.4], [0.1, 0.3]], dtype=np.float32)
+    expected, metadata = pytorch_reference(
+        "circuit_value_and_grad", {"params": params_numpy}
+    )
+    params = jittorb.convert_to_tensor(params_numpy)
+
+    def loss(values):
+        circuit = tc.Circuit(2)
+        circuit.rx(0, theta=values[0, 0])
+        circuit.rx(1, theta=values[0, 1])
+        circuit.rz(0, theta=values[1, 0])
+        circuit.rz(1, theta=values[1, 1])
+        return jittorb.real(
+            circuit.expectation((tc.gates.z(), [0]))
+            + circuit.expectation((tc.gates.z(), [1]))
+        )
+
+    value, gradient = jittorb.value_and_grad(loss)(params)
+    np.testing.assert_allclose(jittorb.numpy(value), expected["value"], rtol=1e-5)
+    np.testing.assert_allclose(
+        jittorb.numpy(gradient), expected["gradient"], rtol=1e-5, atol=1e-5
+    )
+    assert metadata["versions"]["torch"] == "2.5.1+cpu"
+    assert metadata["versions"]["torch_cuda"] is None
+    assert metadata["jittor_available"] is False
+
+
+def test_broadcast_matches_pytorch(jittorb, pytorch_reference):
+    inputs = {
+        "left": np.array([1.0, 2.0, 3.0], dtype=np.float32),
+        "tensor": np.arange(12.0, dtype=np.float32).reshape(3, 2, 2),
+        "right": np.array([1.0, 2.0], dtype=np.float32),
+    }
+    expected, _ = pytorch_reference("broadcast", inputs)
+    left = jittorb.convert_to_tensor(inputs["left"])
+    tensor = jittorb.convert_to_tensor(inputs["tensor"])
+    right = jittorb.convert_to_tensor(inputs["right"])
+
+    np.testing.assert_allclose(
+        jittorb.numpy(jittorb.broadcast_left_multiplication(left, tensor)),
+        expected["left"],
+    )
+    np.testing.assert_allclose(
+        jittorb.numpy(jittorb.broadcast_right_multiplication(tensor, right)),
+        expected["right"],
+    )
+
+
+def test_native_array_ops_match_pytorch(jittorb, pytorch_reference):
+    inputs = {
+        "values": np.array([[3.0, 1.0, 4.0], [2.0, 5.0, 0.0]], dtype=np.float32),
+        "dividend": np.array(
+            [-7.5, -3.0, 3.0, 7.5, 4.0, -4.0, 4.0, -4.0], dtype=np.float32
+        ),
+        "divisor": np.array(
+            [2.0, -2.0, 2.0, -2.0, 2.0, 2.0, -2.0, -2.0], dtype=np.float32
+        ),
+        "integer_dividend": np.array([-3, -4, 3, 4], dtype=np.int32),
+        "integer_divisor": np.array([2, -2, 2, -2], dtype=np.int32),
+    }
+    expected, metadata = pytorch_reference("native_array_ops", inputs)
+    values = jittorb.convert_to_tensor(inputs["values"])
+    dividend = jittorb.convert_to_tensor(inputs["dividend"])
+    divisor = jittorb.convert_to_tensor(inputs["divisor"])
+    integer_dividend = jittorb.convert_to_tensor(inputs["integer_dividend"])
+    integer_divisor = jittorb.convert_to_tensor(inputs["integer_divisor"])
+    top_values, top_indices = jittorb.top_k(values, 2)
+    actual = {
+        "min_axis0": jittorb.min(values, axis=0),
+        "argmax_axis0": jittorb.argmax(values, axis=0),
+        "argsort": jittorb.argsort(values),
+        "top_values": top_values,
+        "top_indices": top_indices,
+        "softmax": jittorb.softmax(values),
+        "mod": jittorb.mod(dividend, divisor),
+        "floor_divide_float": jittorb.floor_divide(dividend, divisor),
+        "floor_divide_int": jittorb.floor_divide(integer_dividend, integer_divisor),
+    }
+
+    for name, result in actual.items():
+        result_numpy = jittorb.numpy(result)
+        np.testing.assert_allclose(result_numpy, expected[name], rtol=1e-6, atol=1e-6)
+        assert result_numpy.dtype == expected[name].dtype
+        assert result_numpy.shape == expected[name].shape
+    assert metadata["versions"]["torch"] == "2.5.1+cpu"

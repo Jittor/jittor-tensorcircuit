@@ -1,0 +1,7001 @@
+{
+  "backend": "jittor",
+  "capabilities": [
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self)"
+        }
+      ],
+      "id": "backend.__init__",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any)"
+        }
+      ],
+      "id": "backend.__repr__",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, dev: Any)"
+        }
+      ],
+      "id": "backend._dev2str",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, A_mv: Callable, b: Tensor, A_args: List, A_kwargs: dict, x0: Tensor, tol: float, atol: float, num_krylov_vectors: int, maxiter: int, M: Optional[Callable]=None)"
+        }
+      ],
+      "id": "backend._gmres",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, str_: str)"
+        }
+      ],
+      "id": "backend._str2dev",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        },
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.abs",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.acos",
+      "note": "Real forward semantics pass; Jittor has no corresponding native complex unary kernels, so complex inputs fail explicitly.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.acosh",
+      "note": "Real forward semantics pass; Jittor has no corresponding native complex unary kernels, so complex inputs fail explicitly.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor1: Tensor, tensor2: Tensor)"
+        }
+      ],
+      "id": "backend.addition",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.adjoint",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: Optional[Sequence[int]]=None)"
+        }
+      ],
+      "id": "backend.all",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.any",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, start: int, stop: Optional[int]=None, step: int=1)"
+        }
+      ],
+      "id": "backend.arange",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: int=0)"
+        }
+      ],
+      "id": "backend.argmax",
+      "note": "Reduction values, sort direction, index dtype, top-k ordering and counts pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: int=0)"
+        }
+      ],
+      "id": "backend.argmin",
+      "note": "Reduction values, sort direction, index dtype, top-k ordering and counts pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: int=-1)"
+        }
+      ],
+      "id": "backend.argsort",
+      "note": "Reduction values, sort direction, index dtype, top-k ordering and counts pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.asin",
+      "note": "Real forward semantics pass; Jittor has no corresponding native complex unary kernels, so complex inputs fail explicitly.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.asinh",
+      "note": "Real forward semantics pass; Jittor has no corresponding native complex unary kernels, so complex inputs fail explicitly.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.atan",
+      "note": "Real forward semantics pass; Jittor has no corresponding native complex unary kernels, so complex inputs fail explicitly.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, y: Tensor, x: Tensor)"
+        }
+      ],
+      "id": "backend.atan2",
+      "note": "Real forward semantics pass; Jittor has no corresponding native complex unary kernels, so complex inputs fail explicitly.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.atanh",
+      "note": "Real forward semantics pass; Jittor has no corresponding native complex unary kernels, so complex inputs fail explicitly.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, x: Tensor, y: Tensor)"
+        }
+      ],
+      "id": "backend.bitwise_and",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, x: Tensor, y: Tensor)"
+        }
+      ],
+      "id": "backend.bitwise_or",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, x: Tensor, y: Tensor)"
+        }
+      ],
+      "id": "backend.bitwise_xor",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor1: Tensor, tensor2: Tensor)"
+        }
+      ],
+      "id": "backend.broadcast_left_multiplication",
+      "note": "TensorNetwork leading-axis broadcast contract is covered by unit and PyTorch differential tests.",
+      "priority": "P0",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_broadcast_multiplication_contract",
+        "tests/test_pytorch_differential.py::test_broadcast_matches_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor1: Tensor, tensor2: Tensor)"
+        }
+      ],
+      "id": "backend.broadcast_right_multiplication",
+      "note": "TensorNetwork trailing-axis broadcast contract is covered by unit and PyTorch differential tests.",
+      "priority": "P0",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_broadcast_multiplication_contract",
+        "tests/test_pytorch_differential.py::test_broadcast_matches_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, dtype: Union[str, Any])"
+        }
+      ],
+      "id": "backend.cast",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, pivot_axis: int=-1, non_negative_diagonal: bool=False)"
+        }
+      ],
+      "id": "backend.cholesky",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, a_min: Tensor, a_max: Tensor)"
+        }
+      ],
+      "id": "backend.clip",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Sequence[Tensor], axis: int=0)"
+        }
+      ],
+      "id": "backend.concat",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, pred: bool, true_fun: Callable[[], Tensor], false_fun: Callable[[], Tensor])"
+        }
+      ],
+      "id": "backend.cond",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        }
+      ],
+      "id": "backend.conj",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "monkey_patch",
+          "owner": "PyTorchBackend",
+          "target": "_conj_torch"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        },
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, dtype: Optional[str]=None)"
+        }
+      ],
+      "id": "backend.convert_to_tensor",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, indices: Tensor, values: Tensor, shape: Tensor)"
+        }
+      ],
+      "id": "backend.coo_sparse_matrix",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.coo_sparse_matrix_from_numpy",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.copy",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        },
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.cos",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.cosh",
+      "note": "Real forward paths and complex64 formula-based forward paths match NumPy.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.cumsum",
+      "note": "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, s: str)"
+        }
+      ],
+      "id": "backend.deserialize_tensor",
+      "note": "Machine epsilon and safe complex64 NumPy-format serialization round trips pass.",
+      "priority": "P1",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_machine_epsilon_and_serialization"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.det",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.device",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, dev: Any)"
+        }
+      ],
+      "id": "backend.device_move",
+      "note": "Currently returns the input and ignores the requested target device.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, k: int=0)"
+        }
+      ],
+      "id": "backend.diagflat",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, offset: int=0, axis1: int=-2, axis2: int=-1)"
+        }
+      ],
+      "id": "backend.diagonal",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor1: Tensor, tensor2: Tensor)"
+        }
+      ],
+      "id": "backend.divide",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.dtype",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, matrix: Tensor)"
+        }
+      ],
+      "id": "backend.eigh",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "monkey_patch",
+          "owner": "PyTorchBackend",
+          "target": "_patched_eigh"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, A: Callable, args: Optional[List[Tensor]]=None, initial_state: Optional[Tensor]=None, shape: Optional[Tuple[int, ...]]=None, dtype: Optional[Type[np.number]]=None, num_krylov_vecs: int=50, numeig: int=1, tol: float=1e-08, which: Text='LR', maxiter: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.eigs",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, A: Callable, args: Optional[List[Tensor]]=None, initial_state: Optional[Tensor]=None, shape: Optional[Tuple[int, ...]]=None, dtype: Optional[Type[np.number]]=None, num_krylov_vecs: int=50, numeig: int=1, tol: float=1e-08, which: Text='LR', maxiter: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.eigsh",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, A: Callable, args: Optional[List[Tensor]]=None, initial_state: Optional[Tensor]=None, shape: Optional[Tuple[int, ...]]=None, dtype: Optional[Type[np.number]]=None, num_krylov_vecs: int=20, numeig: int=1, tol: float=1e-08, delta: float=1e-08, ndiag: int=20, reorthogonalize: bool=False)"
+        }
+      ],
+      "id": "backend.eigsh_lanczos",
+      "priority": "P1",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.eigvalsh",
+      "note": "Real and complex64 forward paths pass; complex backward parity is unavailable or not yet established.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, expression: str, *tensors: Tensor, optimize: bool=True)"
+        }
+      ],
+      "id": "backend.einsum",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, dtype: Type[np.number])"
+        }
+      ],
+      "id": "backend.eps",
+      "note": "Machine epsilon and safe complex64 NumPy-format serialization round trips pass.",
+      "priority": "P1",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_machine_epsilon_and_serialization"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        }
+      ],
+      "id": "backend.exp",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: int)"
+        }
+      ],
+      "id": "backend.expand_dims",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, matrix: Tensor)"
+        },
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.expm",
+      "priority": "P1",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, N: int, dtype: Type[np.number], M: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.eye",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.floor",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, x: Tensor, y: Tensor)"
+        }
+      ],
+      "id": "backend.floor_divide",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Any)"
+        }
+      ],
+      "id": "backend.from_dlpack",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, operand: Tensor, indices: Tensor)"
+        }
+      ],
+      "id": "backend.gather1d",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, seed: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.get_random_state",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, A_mv: Callable, b: Tensor, A_args: Optional[List]=None, A_kwargs: Optional[dict]=None, x0: Optional[Tensor]=None, tol: float=1e-05, atol: Optional[float]=None, num_krylov_vectors: int=20, maxiter: Optional[int]=1, M: Optional[Callable]=None)"
+        }
+      ],
+      "id": "backend.gmres",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], argnums: Union[int, Sequence[int]]=0, has_aux: bool=False)"
+        }
+      ],
+      "id": "backend.grad",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "blocker": "Jittor native complex64 second-order autograd is unavailable.",
+          "status": "blocked-upstream"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "blocker": "Jittor native complex64 second-order autograd is unavailable.",
+          "status": "blocked-upstream"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], argnums: Union[int, Sequence[int]]=0)"
+        }
+      ],
+      "id": "backend.hessian",
+      "priority": "P3",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, dtype: Any=None)"
+        }
+      ],
+      "id": "backend.i",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.imag",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Union[int, Sequence[int], Tensor], shape: Union[int, Sequence[int]], p: Optional[Union[Sequence[float], Tensor]]=None)"
+        }
+      ],
+      "id": "backend.implicit_randc",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, shape: Union[int, Sequence[int]]=1, mean: float=0, stddev: float=1, dtype: Optional[str]=None)"
+        }
+      ],
+      "id": "backend.implicit_randn",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, shape: Union[int, Sequence[int]]=1, low: float=0, high: float=1, dtype: Optional[str]=None)"
+        }
+      ],
+      "id": "backend.implicit_randu",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, mask: Tensor, assignee: Tensor)"
+        }
+      ],
+      "id": "backend.index_update",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, matrix: Tensor)"
+        }
+      ],
+      "id": "backend.inv",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.is_sparse",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.is_tensor",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor)"
+        }
+      ],
+      "id": "backend.item",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "blocker": "The inherited implementation requires jvp, which is unavailable for native complex64.",
+          "status": "blocked-upstream"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "blocker": "The inherited implementation requires jvp, which is unavailable for native complex64.",
+          "status": "blocked-upstream"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], argnums: Union[int, Sequence[int]]=0)"
+        }
+      ],
+      "id": "backend.jacfwd",
+      "priority": "P3",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], argnums: Union[int, Sequence[int]]=0)"
+        }
+      ],
+      "id": "backend.jacrev",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[[Tensor, Tensor], Tensor], init: Tensor, xs: Tensor)"
+        }
+      ],
+      "id": "backend.jaxy_scan",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "functional-fallback"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "functional-fallback"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, fun: Callable, *args: Any, **kwargs: Any)"
+        },
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], static_argnums: Optional[Union[int, Sequence[int]]]=None, jit_compile: Optional[bool]=None, **kws: Any)"
+        }
+      ],
+      "id": "backend.jit",
+      "note": "Returns the original callable and provides no function-level compilation.",
+      "priority": "P1",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "blocker": "Jittor native complex64 second-order autograd is unavailable.",
+          "status": "blocked-upstream"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "blocker": "Jittor native complex64 second-order autograd is unavailable.",
+          "status": "blocked-upstream"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], inputs: Union[Tensor, Sequence[Tensor]], v: Union[Tensor, Sequence[Tensor]])"
+        }
+      ],
+      "id": "backend.jvp",
+      "note": "A real-valued subset may be implemented separately; full TensorCircuit complex semantics are blocked.",
+      "priority": "P3",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, b: Tensor)"
+        }
+      ],
+      "id": "backend.kron",
+      "note": "Real and complex64 forward Kronecker products match NumPy.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, x: Tensor, y: Tensor)"
+        }
+      ],
+      "id": "backend.left_shift",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, keys: Any, axis: int=-1)"
+        }
+      ],
+      "id": "backend.lexsort",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Union[Tensor, Callable[[Tensor], Tensor]], x0: Tensor, m: int=100, tol: Optional[Union[Tensor, float]]=None)"
+        }
+      ],
+      "id": "backend.lobpcg",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Union[Tensor, Callable[[Tensor], Tensor]], x0: Tensor, m: int=100, tol: Optional[Union[Tensor, float]]=None)"
+        }
+      ],
+      "id": "backend.lobpcg_standard",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        }
+      ],
+      "id": "backend.log",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor1: Tensor, tensor2: Tensor)"
+        }
+      ],
+      "id": "backend.matmul",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, A: Tensor, x: Tensor)"
+        }
+      ],
+      "id": "backend.matvec",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.max",
+      "note": "Reduction values, sort direction, index dtype, top-k ordering and counts pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: Optional[Sequence[int]]=None, keepdims: bool=False)"
+        }
+      ],
+      "id": "backend.mean",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, *args: Any, **kwargs: Any)"
+        }
+      ],
+      "id": "backend.meshgrid",
+      "note": "Index lookup, one- and three-argument where, repeat and ij meshgrid pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.min",
+      "note": "Reduction values, sort direction, index dtype, top-k ordering and counts pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, x: Tensor, y: Tensor)"
+        }
+      ],
+      "id": "backend.mod",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor1: Tensor, tensor2: Tensor)"
+        }
+      ],
+      "id": "backend.multiply",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        }
+      ],
+      "id": "backend.norm",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.numpy",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, num: int)"
+        }
+      ],
+      "id": "backend.one_hot",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, num: int)"
+        }
+      ],
+      "id": "backend.onehot",
+      "note": "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, shape: Tuple[int, ...], dtype: Type[np.number])"
+        }
+      ],
+      "id": "backend.ones",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, dtype: Optional[str]=None)"
+        }
+      ],
+      "id": "backend.ones_like",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor1: Tensor, tensor2: Tensor)"
+        }
+      ],
+      "id": "backend.outer_product",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, pivot_axis: int=-1)"
+        }
+      ],
+      "id": "backend.pivot",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Any)"
+        }
+      ],
+      "id": "backend.popc",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, a: Tensor, b: Union[Tensor, float])"
+        }
+      ],
+      "id": "backend.power",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, shots: int, p: Tensor, status: Optional[Tensor]=None, g: Any=None)"
+        }
+      ],
+      "id": "backend.probability_sample",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, values: Tensor, axis: Optional[Sequence[int]]=None, keepdims: bool=False)"
+        }
+      ],
+      "id": "backend.prod",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, pivot_axis: int=-1, non_negative_diagonal: bool=False)"
+        }
+      ],
+      "id": "backend.qr",
+      "note": "Square complex64 QR and phase normalization pass; Jittor complex QR rejects rectangular matrices.",
+      "priority": "P0",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "monkey_patch",
+          "owner": "PyTorchBackend",
+          "target": "_qr_torch"
+        }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal",
+        "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, shape: Tuple[int, ...], dtype: Optional[Type[np.number]]=None, seed: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.randn",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, key: Any)"
+        }
+      ],
+      "id": "backend.random_split",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, shape: Tuple[int, ...], boundaries: Optional[Tuple[float, float]]=(0.0, 1.0), dtype: Optional[Type[np.number]]=None, seed: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.random_uniform",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.real",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.relu",
+      "note": "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Any, repeats: Any, axis: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.repeat",
+      "note": "Index lookup, one- and three-argument where, repeat and ij meshgrid pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, shape: Sequence[Tensor])"
+        }
+      ],
+      "id": "backend.reshape",
+      "note": "Logical scalar provenance is tracked, but its physical Jittor shape remains (1,).",
+      "priority": "P0",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.reshape2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, d: int)"
+        }
+      ],
+      "id": "backend.reshaped",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.reshapem",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.reverse",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, x: Tensor, y: Tensor)"
+        }
+      ],
+      "id": "backend.right_shift",
+      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, pivot_axis: int=-1, non_negative_diagonal: bool=False)"
+        }
+      ],
+      "id": "backend.rq",
+      "note": "Square complex64 RQ and phase normalization pass; Jittor complex QR rejects rectangular matrices.",
+      "priority": "P0",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "monkey_patch",
+          "owner": "PyTorchBackend",
+          "target": "_rq_torch"
+        }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal",
+        "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[[Tensor, Tensor], Tensor], xs: Tensor, init: Tensor)"
+        }
+      ],
+      "id": "backend.scan",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, operand: Tensor, indices: Tensor, updates: Tensor, mode: str='update')"
+        }
+      ],
+      "id": "backend.scatter",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, output: str='real')"
+        }
+      ],
+      "id": "backend.schur",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, v: Tensor, side: str='left')"
+        }
+      ],
+      "id": "backend.searchsorted",
+      "note": "Index lookup, one- and three-argument where, repeat and ij meshgrid pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        }
+      ],
+      "id": "backend.serialize_tensor",
+      "note": "Machine epsilon and safe complex64 NumPy-format serialization round trips pass.",
+      "priority": "P1",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "AbstractBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_machine_epsilon_and_serialization"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, seed: Optional[int]=None, get_only: bool=False)"
+        }
+      ],
+      "id": "backend.set_random_state",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, values: Sequence[Tensor], axis)"
+        }
+      ],
+      "id": "backend.shape_concat",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, values: Tensor)"
+        }
+      ],
+      "id": "backend.shape_prod",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        }
+      ],
+      "id": "backend.shape_tensor",
+      "note": "Length-one vectors are preserved; a logical scalar fails explicitly because Jittor cannot represent an empty shape tensor.",
+      "priority": "P0",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        }
+      ],
+      "id": "backend.shape_tuple",
+      "note": "Input provenance distinguishes NumPy scalars, but Jittor core still has no physical rank-0 tensor.",
+      "priority": "P0",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.sigmoid",
+      "note": "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        }
+      ],
+      "id": "backend.sign",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        },
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.sin",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.sinh",
+      "note": "Real forward paths and complex64 formula-based forward paths match NumPy.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.size",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.sizen",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, start_indices: Tuple[int, ...], slice_sizes: Tuple[int, ...])"
+        }
+      ],
+      "id": "backend.slice",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Sequence[Tensor], axis: Optional[int]=None)"
+        }
+      ],
+      "id": "backend.softmax",
+      "note": "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, A: Tensor, b: Tensor, **kws: Any)"
+        }
+      ],
+      "id": "backend.solve",
+      "note": "Real and complex64 forward paths pass; complex backward parity is unavailable or not yet established.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: int=-1)"
+        }
+      ],
+      "id": "backend.sort",
+      "note": "Reduction values, sort direction, index dtype, top-k ordering and counts pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, coo: Tensor, strict: bool=False)"
+        }
+      ],
+      "id": "backend.sparse_csr_from_coo",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, sp_a: Tensor, b: Tensor)"
+        }
+      ],
+      "id": "backend.sparse_dense_matmul",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        }
+      ],
+      "id": "backend.sparse_shape",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, v: int, z: Tensor, M: int)"
+        }
+      ],
+      "id": "backend.special_jv",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor)"
+        }
+      ],
+      "id": "backend.sqrt",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, psd: bool=False)"
+        }
+      ],
+      "id": "backend.sqrtmh",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Sequence[Tensor], axis: int=0)"
+        }
+      ],
+      "id": "backend.stack",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, g: Any, a: Union[int, Sequence[int], Tensor], shape: Union[int, Sequence[int]], p: Optional[Union[Sequence[float], Tensor]]=None)"
+        }
+      ],
+      "id": "backend.stateful_randc",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, g: Any, shape: Union[int, Sequence[int]]=1, mean: float=0, stddev: float=1, dtype: Optional[str]=None)"
+        }
+      ],
+      "id": "backend.stateful_randn",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, g: Any, shape: Union[int, Sequence[int]]=1, low: float=0, high: float=1, dtype: Optional[str]=None)"
+        }
+      ],
+      "id": "backend.stateful_randu",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axis: Optional[Sequence[int]]=None, keepdims: bool=False)"
+        }
+      ],
+      "id": "backend.std",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.stop_gradient",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor1: Tensor, tensor2: Tensor)"
+        }
+      ],
+      "id": "backend.subtraction",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, axis: Optional[Sequence[int]]=None, keepdims: bool=False)"
+        }
+      ],
+      "id": "backend.sum",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "monkey_patch",
+          "owner": "PyTorchBackend",
+          "target": "_sum_torch"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, pivot_axis: int=-1, max_singular_values: Optional[int]=None, max_truncation_error: Optional[float]=None, relative: Optional[bool]=False)"
+        }
+      ],
+      "id": "backend.svd",
+      "note": "Maximum-rank truncation exists; error-based truncation is not implemented.",
+      "priority": "P0",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, index: Tensor, branches: Sequence[Callable[[], Tensor]])"
+        }
+      ],
+      "id": "backend.switch",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.tan",
+      "note": "Real forward paths and complex64 formula-based forward paths match NumPy.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.tanh",
+      "note": "Real forward paths and complex64 formula-based forward paths match NumPy.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_real_unary_math"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, a: Tensor, b: Tensor, axes: Union[int, Sequence[Sequence[int]]])"
+        }
+      ],
+      "id": "backend.tensordot",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, rep: Tensor)"
+        }
+      ],
+      "id": "backend.tile",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, sp_a: Tensor)"
+        }
+      ],
+      "id": "backend.to_dense",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.to_dlpack",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, k: int)"
+        }
+      ],
+      "id": "backend.top_k",
+      "note": "Reduction values, sort direction, index dtype, top-k ordering and counts pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, offset: int=0, axis1: int=-2, axis2: int=-1)"
+        }
+      ],
+      "id": "backend.trace",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, tensor: Tensor, perm: Optional[Sequence[int]]=None)"
+        }
+      ],
+      "id": "backend.transpose",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited",
+          "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, pytree: Any)"
+        }
+      ],
+      "id": "backend.tree_flatten",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], *pytrees: Any)"
+        }
+      ],
+      "id": "backend.tree_map",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, treedef: Any, leaves: Any)"
+        }
+      ],
+      "id": "backend.tree_unflatten",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, **kws: Any)"
+        }
+      ],
+      "id": "backend.unique_with_counts",
+      "note": "Reduction values, sort direction, index dtype, top-k ordering and counts pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], argnums: Union[int, Sequence[int]]=0, has_aux: bool=False)"
+        }
+      ],
+      "id": "backend.value_and_grad",
+      "note": "The current one-argument first-order circuit gradient matches PyTorch; broader argnums and pytree parity remain unverified.",
+      "priority": "P1",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient",
+        "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], argnums: Union[int, Sequence[int]]=0, vectorized_argnums: Union[int, Sequence[int]]=0, has_aux: bool=False)"
+        }
+      ],
+      "id": "backend.vectorized_value_and_grad",
+      "priority": "P3",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], inputs: Union[Tensor, Sequence[Tensor]], v: Union[Tensor, Sequence[Tensor]])"
+        }
+      ],
+      "id": "backend.vjp",
+      "note": "Single and multiple inputs/outputs plus complex64 Wirtinger cases pass the PyTorch-compatible subset.",
+      "priority": "P3",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_vjp_real_multi_output_and_complex"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "functional-fallback"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "functional-fallback"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, f: Callable[..., Any], vectorized_argnums: Union[int, Sequence[int]]=0)"
+        }
+      ],
+      "id": "backend.vmap",
+      "note": "Uses a Python loop and stack rather than a native vectorization transform.",
+      "priority": "P1",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "verified-pass"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "verified-pass"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, condition: Tensor, x: Optional[Tensor]=None, y: Optional[Tensor]=None)"
+        }
+      ],
+      "id": "backend.where",
+      "note": "Index lookup, one- and three-argument where, repeat and ij meshgrid pass targeted tests.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensornetwork",
+          "owner": "AbstractBackend",
+          "signature": "(self, shape: Tuple[int, ...], dtype: Type[np.number])"
+        }
+      ],
+      "id": "backend.zeros",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, dtype: Optional[str]=None)"
+        }
+      ],
+      "id": "backend.zeros_like",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    }
+  ],
+  "profile_constraints": {
+    "cpu-complex128-eager": "Not a supported full-backend profile: the Jittor branch lacks a complete native complex128 path. Per-method entries remain unverified unless an override records stronger evidence.",
+    "cuda-complex128-eager": "Not a supported full-backend profile: the Jittor branch lacks a complete native complex128 path. Per-method entries remain unverified unless an override records stronger evidence."
+  },
+  "profiles": [
+    "cpu-complex64-eager",
+    "cuda-complex64-eager",
+    "cpu-complex128-eager",
+    "cuda-complex128-eager"
+  ],
+  "schema_version": 1,
+  "sources": {
+    "jittor_backend": "jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+    "tensorcircuit_extended": "tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+    "tensorcircuit_pytorch": "tensorcircuit-ng/tensorcircuit/backends/pytorch_backend.py",
+    "tensornetwork_abstract": ".venv/lib/python3.11/site-packages/tensornetwork/backends/abstract_backend.py",
+    "tensornetwork_pytorch": ".venv/lib/python3.11/site-packages/tensornetwork/backends/pytorch/pytorch_backend.py"
+  },
+  "status_definitions": {
+    "blocked-upstream": "Completion currently requires a Jittor core capability.",
+    "functional-fallback": "Produces eager results but lacks the native transform or performance contract.",
+    "missing": "Resolution ends at an abstract NotImplementedError stub.",
+    "partial": "Only a documented subset of the contract is implemented.",
+    "unverified": "A concrete path exists but has no targeted parity evidence yet.",
+    "verified-pass": "Targeted tests pass for this profile."
+  },
+  "summary": {
+    "contract_methods": 177,
+    "jittor_resolution": {
+      "abstract_stub": 22,
+      "concrete": 125,
+      "generic_fallback": 30
+    },
+    "profile_status": {
+      "cpu-complex128-eager": {
+        "blocked-upstream": 0,
+        "functional-fallback": 0,
+        "missing": 22,
+        "partial": 0,
+        "unverified": 155,
+        "verified-pass": 0
+      },
+      "cpu-complex64-eager": {
+        "blocked-upstream": 3,
+        "functional-fallback": 2,
+        "missing": 21,
+        "partial": 17,
+        "unverified": 95,
+        "verified-pass": 39
+      },
+      "cuda-complex128-eager": {
+        "blocked-upstream": 0,
+        "functional-fallback": 0,
+        "missing": 22,
+        "partial": 0,
+        "unverified": 155,
+        "verified-pass": 0
+      },
+      "cuda-complex64-eager": {
+        "blocked-upstream": 3,
+        "functional-fallback": 2,
+        "missing": 21,
+        "partial": 17,
+        "unverified": 95,
+        "verified-pass": 39
+      }
+    },
+    "pytorch_gap_priorities": {
+      "P0": 0,
+      "P1": 2,
+      "P2": 12,
+      "P3": 2
+    },
+    "pytorch_parity_gaps": 16,
+    "pytorch_resolution": {
+      "abstract_stub": 9,
+      "concrete": 143,
+      "generic_fallback": 25
+    }
+  }
+}

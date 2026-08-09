@@ -1,0 +1,187 @@
+# 后端能力矩阵
+
+本文件由 `python tools/backend_capabilities.py generate` 自动生成。
+`resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
+
+- 合同方法数：177
+- PyTorch 有具体路径、Jittor 仍为 stub 的差距：16
+
+| 能力 | Jittor resolution | PyTorch resolution | CPU complex64 | 优先级 |
+| --- | --- | --- | --- | --- |
+| backend.__init__ | concrete | concrete | unverified |  |
+| backend.__repr__ | generic_fallback | generic_fallback | unverified |  |
+| backend._dev2str | abstract_stub | concrete | missing | P2 |
+| backend._gmres | abstract_stub | abstract_stub | missing |  |
+| backend._str2dev | abstract_stub | concrete | missing | P2 |
+| backend.abs | concrete | concrete | unverified |  |
+| backend.acos | concrete | concrete | partial | P2 |
+| backend.acosh | concrete | concrete | partial | P2 |
+| backend.addition | concrete | concrete | unverified |  |
+| backend.adjoint | generic_fallback | generic_fallback | unverified |  |
+| backend.all | concrete | concrete | verified-pass | P2 |
+| backend.any | concrete | concrete | verified-pass | P2 |
+| backend.arange | concrete | concrete | unverified |  |
+| backend.argmax | concrete | concrete | verified-pass | P2 |
+| backend.argmin | concrete | concrete | verified-pass | P2 |
+| backend.argsort | concrete | concrete | verified-pass | P2 |
+| backend.asin | concrete | concrete | partial | P2 |
+| backend.asinh | concrete | concrete | partial | P2 |
+| backend.atan | concrete | concrete | partial | P2 |
+| backend.atan2 | concrete | concrete | partial | P2 |
+| backend.atanh | concrete | concrete | partial | P2 |
+| backend.bitwise_and | concrete | concrete | verified-pass | P2 |
+| backend.bitwise_or | concrete | concrete | verified-pass | P2 |
+| backend.bitwise_xor | concrete | concrete | verified-pass | P2 |
+| backend.broadcast_left_multiplication | concrete | concrete | verified-pass | P0 |
+| backend.broadcast_right_multiplication | concrete | concrete | verified-pass | P0 |
+| backend.cast | concrete | concrete | unverified |  |
+| backend.cholesky | abstract_stub | abstract_stub | missing |  |
+| backend.clip | concrete | concrete | verified-pass | P2 |
+| backend.concat | concrete | concrete | unverified |  |
+| backend.cond | concrete | concrete | unverified |  |
+| backend.conj | concrete | concrete | unverified |  |
+| backend.convert_to_tensor | concrete | concrete | unverified |  |
+| backend.coo_sparse_matrix | abstract_stub | concrete | missing | P2 |
+| backend.coo_sparse_matrix_from_numpy | generic_fallback | generic_fallback | unverified |  |
+| backend.copy | concrete | concrete | unverified |  |
+| backend.cos | concrete | concrete | unverified |  |
+| backend.cosh | concrete | concrete | verified-pass | P2 |
+| backend.cumsum | concrete | concrete | verified-pass | P2 |
+| backend.deserialize_tensor | concrete | abstract_stub | verified-pass | P1 |
+| backend.det | concrete | concrete | unverified |  |
+| backend.device | concrete | concrete | unverified |  |
+| backend.device_move | concrete | concrete | partial | P2 |
+| backend.diagflat | concrete | concrete | unverified |  |
+| backend.diagonal | concrete | concrete | unverified |  |
+| backend.divide | concrete | concrete | unverified |  |
+| backend.dtype | concrete | concrete | unverified |  |
+| backend.eigh | concrete | concrete | unverified |  |
+| backend.eigs | abstract_stub | abstract_stub | missing |  |
+| backend.eigsh | abstract_stub | abstract_stub | missing |  |
+| backend.eigsh_lanczos | abstract_stub | concrete | missing | P1 |
+| backend.eigvalsh | concrete | concrete | partial | P2 |
+| backend.einsum | concrete | concrete | unverified |  |
+| backend.eps | concrete | concrete | verified-pass | P1 |
+| backend.exp | concrete | concrete | unverified |  |
+| backend.expand_dims | concrete | concrete | unverified |  |
+| backend.expm | abstract_stub | concrete | missing | P1 |
+| backend.eye | concrete | concrete | unverified |  |
+| backend.floor | concrete | concrete | verified-pass | P2 |
+| backend.floor_divide | concrete | concrete | verified-pass | P2 |
+| backend.from_dlpack | abstract_stub | concrete | missing | P2 |
+| backend.gather1d | generic_fallback | generic_fallback | unverified |  |
+| backend.get_random_state | generic_fallback | generic_fallback | unverified |  |
+| backend.gmres | generic_fallback | generic_fallback | unverified |  |
+| backend.grad | concrete | concrete | unverified |  |
+| backend.hessian | generic_fallback | generic_fallback | blocked-upstream | P3 |
+| backend.i | concrete | concrete | unverified |  |
+| backend.imag | concrete | concrete | unverified |  |
+| backend.implicit_randc | generic_fallback | generic_fallback | unverified |  |
+| backend.implicit_randn | generic_fallback | generic_fallback | unverified |  |
+| backend.implicit_randu | generic_fallback | generic_fallback | unverified |  |
+| backend.index_update | concrete | concrete | unverified |  |
+| backend.inv | concrete | concrete | unverified |  |
+| backend.is_sparse | abstract_stub | concrete | missing | P2 |
+| backend.is_tensor | concrete | concrete | unverified |  |
+| backend.item | concrete | concrete | unverified |  |
+| backend.jacfwd | generic_fallback | generic_fallback | blocked-upstream | P3 |
+| backend.jacrev | generic_fallback | generic_fallback | unverified |  |
+| backend.jaxy_scan | generic_fallback | generic_fallback | unverified |  |
+| backend.jit | concrete | concrete | functional-fallback | P1 |
+| backend.jvp | abstract_stub | concrete | blocked-upstream | P3 |
+| backend.kron | concrete | concrete | verified-pass | P2 |
+| backend.left_shift | concrete | concrete | verified-pass | P2 |
+| backend.lexsort | abstract_stub | concrete | missing | P2 |
+| backend.lobpcg | generic_fallback | generic_fallback | unverified |  |
+| backend.lobpcg_standard | abstract_stub | concrete | missing | P2 |
+| backend.log | concrete | concrete | unverified |  |
+| backend.matmul | concrete | concrete | unverified |  |
+| backend.matvec | generic_fallback | generic_fallback | unverified |  |
+| backend.max | concrete | concrete | verified-pass | P2 |
+| backend.mean | concrete | concrete | unverified |  |
+| backend.meshgrid | concrete | concrete | verified-pass | P2 |
+| backend.min | concrete | concrete | verified-pass | P2 |
+| backend.mod | concrete | concrete | verified-pass | P2 |
+| backend.multiply | concrete | concrete | unverified |  |
+| backend.norm | concrete | concrete | unverified |  |
+| backend.numpy | concrete | concrete | unverified |  |
+| backend.one_hot | generic_fallback | generic_fallback | unverified |  |
+| backend.onehot | concrete | concrete | verified-pass | P2 |
+| backend.ones | concrete | concrete | unverified |  |
+| backend.ones_like | concrete | concrete | unverified |  |
+| backend.outer_product | concrete | concrete | unverified |  |
+| backend.pivot | generic_fallback | generic_fallback | unverified |  |
+| backend.popc | abstract_stub | concrete | missing | P2 |
+| backend.power | concrete | abstract_stub | unverified |  |
+| backend.probability_sample | generic_fallback | generic_fallback | unverified |  |
+| backend.prod | concrete | concrete | unverified |  |
+| backend.qr | concrete | concrete | partial | P0 |
+| backend.randn | concrete | concrete | unverified |  |
+| backend.random_split | generic_fallback | generic_fallback | unverified |  |
+| backend.random_uniform | concrete | concrete | unverified |  |
+| backend.real | concrete | concrete | unverified |  |
+| backend.relu | concrete | concrete | verified-pass | P2 |
+| backend.repeat | concrete | concrete | verified-pass | P2 |
+| backend.reshape | concrete | concrete | partial | P0 |
+| backend.reshape2 | generic_fallback | generic_fallback | unverified |  |
+| backend.reshaped | generic_fallback | generic_fallback | unverified |  |
+| backend.reshapem | generic_fallback | generic_fallback | unverified |  |
+| backend.reverse | generic_fallback | concrete | unverified |  |
+| backend.right_shift | concrete | concrete | verified-pass | P2 |
+| backend.rq | concrete | concrete | partial | P0 |
+| backend.scan | generic_fallback | generic_fallback | unverified |  |
+| backend.scatter | abstract_stub | concrete | missing | P2 |
+| backend.schur | abstract_stub | abstract_stub | missing |  |
+| backend.searchsorted | concrete | concrete | verified-pass | P2 |
+| backend.serialize_tensor | concrete | abstract_stub | verified-pass | P1 |
+| backend.set_random_state | concrete | concrete | unverified |  |
+| backend.shape_concat | concrete | concrete | unverified |  |
+| backend.shape_prod | concrete | concrete | unverified |  |
+| backend.shape_tensor | concrete | concrete | partial | P0 |
+| backend.shape_tuple | concrete | concrete | partial | P0 |
+| backend.sigmoid | concrete | concrete | verified-pass | P2 |
+| backend.sign | concrete | concrete | unverified |  |
+| backend.sin | concrete | concrete | unverified |  |
+| backend.sinh | concrete | concrete | verified-pass | P2 |
+| backend.size | concrete | concrete | unverified |  |
+| backend.sizen | generic_fallback | generic_fallback | unverified |  |
+| backend.slice | concrete | concrete | unverified |  |
+| backend.softmax | concrete | concrete | verified-pass | P2 |
+| backend.solve | concrete | concrete | partial | P2 |
+| backend.sort | concrete | concrete | verified-pass | P2 |
+| backend.sparse_csr_from_coo | generic_fallback | concrete | unverified |  |
+| backend.sparse_dense_matmul | abstract_stub | concrete | missing | P2 |
+| backend.sparse_shape | concrete | concrete | unverified |  |
+| backend.special_jv | abstract_stub | abstract_stub | missing |  |
+| backend.sqrt | concrete | concrete | unverified |  |
+| backend.sqrtmh | generic_fallback | generic_fallback | unverified |  |
+| backend.stack | concrete | concrete | unverified |  |
+| backend.stateful_randc | concrete | concrete | unverified |  |
+| backend.stateful_randn | concrete | concrete | unverified |  |
+| backend.stateful_randu | concrete | concrete | unverified |  |
+| backend.std | concrete | concrete | unverified |  |
+| backend.stop_gradient | concrete | concrete | unverified |  |
+| backend.subtraction | concrete | concrete | unverified |  |
+| backend.sum | concrete | concrete | unverified |  |
+| backend.svd | concrete | concrete | partial | P0 |
+| backend.switch | concrete | concrete | unverified |  |
+| backend.tan | concrete | concrete | verified-pass | P2 |
+| backend.tanh | concrete | concrete | verified-pass | P2 |
+| backend.tensordot | concrete | concrete | unverified |  |
+| backend.tile | concrete | concrete | unverified |  |
+| backend.to_dense | abstract_stub | concrete | missing | P2 |
+| backend.to_dlpack | abstract_stub | concrete | missing | P2 |
+| backend.top_k | concrete | concrete | verified-pass | P2 |
+| backend.trace | concrete | concrete | unverified |  |
+| backend.transpose | concrete | concrete | unverified |  |
+| backend.tree_flatten | generic_fallback | concrete | unverified |  |
+| backend.tree_map | generic_fallback | concrete | unverified |  |
+| backend.tree_unflatten | generic_fallback | concrete | unverified |  |
+| backend.unique_with_counts | concrete | concrete | verified-pass | P2 |
+| backend.value_and_grad | concrete | concrete | partial | P1 |
+| backend.vectorized_value_and_grad | abstract_stub | concrete | missing | P3 |
+| backend.vjp | concrete | concrete | verified-pass | P3 |
+| backend.vmap | concrete | concrete | functional-fallback | P1 |
+| backend.where | concrete | concrete | verified-pass | P2 |
+| backend.zeros | concrete | concrete | unverified |  |
+| backend.zeros_like | concrete | concrete | unverified |  |

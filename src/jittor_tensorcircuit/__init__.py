@@ -25,4 +25,3 @@ def enable() -> Any:
 
 
 __all__ = ["enable", "__version__"]
-

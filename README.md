@@ -2,15 +2,75 @@
 
 TensorCircuit-NG 的 Jittor 后端插件。
 
-## 安装
+## 开发环境
 
-在同时安装了专用 Jittor 和 `tensorcircuit-ng` 的 Python 环境中执行：
+从三个仓库的共同父目录创建 uv 环境，并全部使用本地 editable 安装：
 
 ```bash
-pip install -e .
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python \
+  -e ./jittor \
+  -e ./tensorcircuit-ng \
+  -e './jittor-tensorcircuit[dev,gpu]'
 ```
 
-注意，jittor需要安装我们指定的1.3.11.1a版本，以支持复数数据类型。
+本项目固定使用专用 Jittor `1.3.11.1a1`，以支持原生复数类型。不要让
+`pip` 从 PyPI 替换本地 Jittor 或 TensorCircuit-NG。
+
+CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程第一次
+`import jittor` 之前选择 profile，并且切换 profile 后启动新进程：
+
+```bash
+cd jittor-tensorcircuit
+
+# CPU 开发
+source scripts/activate_cpu.sh
+
+# 正式 GPU 开发基线；GPU extra 提供 numpy_code 所需的 CuPy
+# 首次使用先安装约 5.6 GB 的 CUDA 12.2 + cuDNN 8
+source scripts/activate_gpu_jtcuda.sh
+python -m jittor_utils.install_cuda
+
+# 仅验证本机 CUDA 编译器，不启用 cuDNN/cuFFT/cuSPARSE
+source scripts/activate_gpu_system_smoke.sh
+```
+
+常用验证命令：
+
+```bash
+source scripts/activate_cpu.sh
+python -m pytest -q --jittor-device=cpu
+python example.py
+
+source scripts/activate_gpu_jtcuda.sh
+python -m pytest -q tests/test_plugin.py --jittor-device=cuda
+python scripts/gpu_smoke.py
+```
+
+PyTorch 差分使用独立的 CPU-only uv lock 和进程，不能把 PyTorch 安装到
+Jittor 主环境：
+
+```bash
+scripts/setup_torch_reference.sh
+source scripts/activate_cpu.sh
+python -m pytest -q -m reference --jittor-device=cpu
+```
+
+参考环境固定为 Python 3.11.13、PyTorch 2.5.1 CPU、NumPy 1.26.4、
+SciPy 1.17.1 和 TensorNetwork-NG 0.5.1；TensorCircuit-NG 使用本地 editable
+源码。差分通过 JSON 请求和禁用 pickle 的 NPZ 交换数据，Jittor 与 PyTorch
+不会进入同一解释器。
+
+能力矩阵由两层抽象接口、PyTorchBackend 和 JittorBackend 的源码生成：
+
+```bash
+python tools/backend_capabilities.py generate
+python tools/backend_capabilities.py check
+```
+
+机器可读结果见 [backend-capabilities.json](docs/backend-capabilities.json)，
+便于阅读的表格见 [backend-capabilities.md](docs/backend-capabilities.md)。语义判断
+集中在 `backend-capabilities.overrides.toml`，不能仅因存在同名实现就标记为通过。
 
 ## 使用
 
@@ -21,3 +81,7 @@ import jittor_tensorcircuit as jtc
 jtc.enable()
 K = tc.set_backend("jittor")
 ```
+
+## 开发规划
+
+完整后端的环境审计、能力差距和分阶段路线见 [开发规划](docs/development-plan.md)。需要反馈给 Jittor 核心维护者的正确性与性能缺口见 [Jittor 核心能力清单](docs/jittor-core-gaps.md)。

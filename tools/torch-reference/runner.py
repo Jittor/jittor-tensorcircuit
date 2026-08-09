@@ -1,0 +1,150 @@
+"""Run deterministic TensorCircuit cases in the isolated PyTorch process."""
+
+import argparse
+import importlib.metadata
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+from typing import Any, Callable, Dict
+
+import numpy as np
+import tensorcircuit as tc
+import torch
+
+SCHEMA_VERSION = 1
+
+
+def _circuit_value_and_grad(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    params = backend.convert_to_tensor(inputs["params"], dtype="float32")
+
+    def loss(values: Any) -> Any:
+        circuit = tc.Circuit(2)
+        circuit.rx(0, theta=values[0, 0])
+        circuit.rx(1, theta=values[0, 1])
+        circuit.rz(0, theta=values[1, 0])
+        circuit.rz(1, theta=values[1, 1])
+        return backend.real(
+            circuit.expectation((tc.gates.z(), [0]))
+            + circuit.expectation((tc.gates.z(), [1]))
+        )
+
+    value, gradient = backend.value_and_grad(loss)(params)
+    return {
+        "value": value.detach().cpu().numpy(),
+        "gradient": gradient.detach().cpu().numpy(),
+    }
+
+
+def _broadcast(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    left = backend.convert_to_tensor(inputs["left"])
+    tensor = backend.convert_to_tensor(inputs["tensor"])
+    right = backend.convert_to_tensor(inputs["right"])
+    return {
+        "left": backend.broadcast_left_multiplication(left, tensor)
+        .detach()
+        .cpu()
+        .numpy(),
+        "right": backend.broadcast_right_multiplication(tensor, right)
+        .detach()
+        .cpu()
+        .numpy(),
+    }
+
+
+def _native_array_ops(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    values = backend.convert_to_tensor(inputs["values"])
+    dividend = backend.convert_to_tensor(inputs["dividend"])
+    divisor = backend.convert_to_tensor(inputs["divisor"])
+    integer_dividend = backend.convert_to_tensor(inputs["integer_dividend"])
+    integer_divisor = backend.convert_to_tensor(inputs["integer_divisor"])
+    top_values, top_indices = backend.top_k(values, 2)
+    outputs = {
+        "min_axis0": backend.min(values, axis=0),
+        "argmax_axis0": backend.argmax(values, axis=0),
+        "argsort": backend.argsort(values),
+        "top_values": top_values,
+        "top_indices": top_indices,
+        "softmax": backend.softmax(values),
+        "mod": backend.mod(dividend, divisor),
+        "floor_divide_float": backend.floor_divide(dividend, divisor),
+        "floor_divide_int": backend.floor_divide(integer_dividend, integer_divisor),
+    }
+    return {name: value.detach().cpu().numpy() for name, value in outputs.items()}
+
+
+CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
+    "broadcast": _broadcast,
+    "circuit_value_and_grad": _circuit_value_and_grad,
+    "native_array_ops": _native_array_ops,
+}
+
+
+def _git_revision(path: Path) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(path), "rev-parse", "HEAD"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout.strip() if result.returncode == 0 else "unknown"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("request", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+
+    request = json.loads(args.request.read_text(encoding="utf-8"))
+    if request.get("schema_version") != SCHEMA_VERSION:
+        raise ValueError("unsupported request schema")
+    case_id = request.get("case_id")
+    if case_id not in CASES:
+        raise ValueError(f"unknown reference case: {case_id!r}")
+
+    input_path = Path(request["input_file"])
+    with np.load(input_path, allow_pickle=False) as archive:
+        inputs = {name: archive[name] for name in archive.files}
+
+    torch.set_num_threads(1)
+    tc.set_dtype(request.get("dtype", "complex64"))
+    outputs = CASES[case_id](inputs)
+
+    args.output.mkdir(parents=True, exist_ok=True)
+    result_file = args.output / "result.npz"
+    np.savez(result_file, **outputs)
+    tc_root = Path(tc.__file__).resolve().parents[1]
+    metadata = {
+        "schema_version": SCHEMA_VERSION,
+        "case_id": case_id,
+        "status": "ok",
+        "backend": "pytorch",
+        "device": "cpu",
+        "versions": {
+            "numpy": np.__version__,
+            "tensorcircuit": tc.__version__,
+            "tensornetwork": importlib.metadata.version("tensornetwork-ng"),
+            "torch": torch.__version__,
+            "torch_cuda": torch.version.cuda,
+        },
+        "tensorcircuit_revision": _git_revision(tc_root),
+        "jittor_available": importlib.util.find_spec("jittor") is not None,
+        "outputs": {
+            name: {"dtype": str(value.dtype), "shape": list(value.shape)}
+            for name, value in outputs.items()
+        },
+        "result_file": str(result_file.resolve()),
+    }
+    metadata_file = args.output / "result.json"
+    metadata_file.write_text(
+        json.dumps(metadata, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    print(json.dumps({"result": str(metadata_file.resolve())}))
+
+
+if __name__ == "__main__":
+    main()

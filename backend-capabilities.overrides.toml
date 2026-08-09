@@ -1,0 +1,195 @@
+schema_version = 1
+
+[[capability]]
+id = "backend.broadcast_left_multiplication"
+priority = "P0"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "TensorNetwork leading-axis broadcast contract is covered by unit and PyTorch differential tests."
+tests = ["tests/test_plugin.py::TestPlugin::test_broadcast_multiplication_contract", "tests/test_pytorch_differential.py::test_broadcast_matches_pytorch"]
+
+[[capability]]
+id = "backend.broadcast_right_multiplication"
+priority = "P0"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "TensorNetwork trailing-axis broadcast contract is covered by unit and PyTorch differential tests."
+tests = ["tests/test_plugin.py::TestPlugin::test_broadcast_multiplication_contract", "tests/test_pytorch_differential.py::test_broadcast_matches_pytorch"]
+
+[[capability]]
+id = "backend.shape_tuple"
+priority = "P0"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Input provenance distinguishes NumPy scalars, but Jittor core still has no physical rank-0 tensor."
+tests = ["tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector"]
+
+[[capability]]
+id = "backend.shape_tensor"
+priority = "P0"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Length-one vectors are preserved; a logical scalar fails explicitly because Jittor cannot represent an empty shape tensor."
+tests = ["tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector"]
+
+[[capability]]
+id = "backend.reshape"
+priority = "P0"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Logical scalar provenance is tracked, but its physical Jittor shape remains (1,)."
+tests = ["tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector"]
+
+[[capability]]
+id = "backend.qr"
+priority = "P0"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Square complex64 QR and phase normalization pass; Jittor complex QR rejects rectangular matrices."
+tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction"]
+
+[[capability]]
+id = "backend.rq"
+priority = "P0"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Square complex64 RQ and phase normalization pass; Jittor complex QR rejects rectangular matrices."
+tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction"]
+
+[[capability]]
+id = "backend.svd"
+priority = "P0"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Maximum-rank truncation exists; error-based truncation is not implemented."
+
+[[capability]]
+id = "backend.value_and_grad"
+priority = "P1"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "The current one-argument first-order circuit gradient matches PyTorch; broader argnums and pytree parity remain unverified."
+tests = ["tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient", "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch"]
+
+[[capability]]
+id = "backend.jit"
+priority = "P1"
+status = "functional-fallback"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Returns the original callable and provides no function-level compilation."
+
+[[capability]]
+id = "backend.vmap"
+priority = "P1"
+status = "functional-fallback"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Uses a Python loop and stack rather than a native vectorization transform."
+
+[[capability]]
+id = "backend.device_move"
+priority = "P2"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Currently returns the input and ignores the requested target device."
+
+[[capability]]
+id = "backend.jvp"
+priority = "P3"
+status = "blocked-upstream"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+blocker = "Jittor native complex64 second-order autograd is unavailable."
+note = "A real-valued subset may be implemented separately; full TensorCircuit complex semantics are blocked."
+
+[[capability]]
+id = "backend.jacfwd"
+priority = "P3"
+status = "blocked-upstream"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+blocker = "The inherited implementation requires jvp, which is unavailable for native complex64."
+
+[[capability]]
+id = "backend.hessian"
+priority = "P3"
+status = "blocked-upstream"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+blocker = "Jittor native complex64 second-order autograd is unavailable."
+
+[[capability_group]]
+ids = ["backend.acos", "backend.acosh", "backend.asin", "backend.asinh", "backend.atan", "backend.atan2", "backend.atanh"]
+priority = "P2"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Real forward semantics pass; Jittor has no corresponding native complex unary kernels, so complex inputs fail explicitly."
+tests = ["tests/test_native_ops.py::test_real_unary_math"]
+
+[[capability_group]]
+ids = ["backend.cosh", "backend.sinh", "backend.tan", "backend.tanh"]
+priority = "P2"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Real forward paths and complex64 formula-based forward paths match NumPy."
+tests = ["tests/test_native_ops.py::test_real_unary_math"]
+
+[[capability_group]]
+ids = ["backend.min", "backend.max", "backend.argmax", "backend.argmin", "backend.argsort", "backend.sort", "backend.top_k", "backend.unique_with_counts"]
+priority = "P2"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Reduction values, sort direction, index dtype, top-k ordering and counts pass targeted tests."
+tests = ["tests/test_native_ops.py::test_reductions_sorting_and_counts", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
+
+[[capability_group]]
+ids = ["backend.sigmoid", "backend.relu", "backend.softmax", "backend.onehot", "backend.cumsum"]
+priority = "P2"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests."
+tests = ["tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
+
+[[capability_group]]
+ids = ["backend.mod", "backend.floor_divide", "backend.floor", "backend.clip", "backend.right_shift", "backend.left_shift", "backend.bitwise_and", "backend.bitwise_xor", "backend.bitwise_or", "backend.any", "backend.all"]
+priority = "P2"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests."
+tests = ["tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
+
+[[capability_group]]
+ids = ["backend.searchsorted", "backend.where", "backend.repeat", "backend.meshgrid"]
+priority = "P2"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Index lookup, one- and three-argument where, repeat and ij meshgrid pass targeted tests."
+tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"]
+
+[[capability_group]]
+ids = ["backend.eigvalsh", "backend.solve"]
+priority = "P2"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Real and complex64 forward paths pass; complex backward parity is unavailable or not yet established."
+tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"]
+
+[[capability_group]]
+ids = ["backend.kron"]
+priority = "P2"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Real and complex64 forward Kronecker products match NumPy."
+tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"]
+
+[[capability_group]]
+ids = ["backend.eps", "backend.serialize_tensor", "backend.deserialize_tensor"]
+priority = "P1"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Machine epsilon and safe complex64 NumPy-format serialization round trips pass."
+tests = ["tests/test_native_ops.py::test_machine_epsilon_and_serialization"]
+
+[[capability_group]]
+ids = ["backend.vjp"]
+priority = "P3"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Single and multiple inputs/outputs plus complex64 Wirtinger cases pass the PyTorch-compatible subset."
+tests = ["tests/test_native_ops.py::test_vjp_real_multi_output_and_complex"]
