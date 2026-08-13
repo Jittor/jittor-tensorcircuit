@@ -57,9 +57,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         # Jittor represents mathematical scalars as one-element vectors.
         return tensor.reshape(target or (1,))
 
-    def transpose(
-        self, tensor: Tensor, perm: Optional[Sequence[int]] = None
-    ) -> Tensor:
+    def transpose(self, tensor: Tensor, perm: Optional[Sequence[int]] = None) -> Tensor:
         if perm is None:
             perm = tuple(reversed(range(len(tensor.shape))))
         if not perm:
@@ -95,9 +93,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
         u, s, vh = jt.linalg.svd(matrix, full_matrices=False)
         keep = (
-            len(s)
-            if max_singular_values is None
-            else min(max_singular_values, len(s))
+            len(s) if max_singular_values is None else min(max_singular_values, len(s))
         )
         s_rest = s[keep:]
         u = u[:, :keep].reshape(left_dims + (keep,))
@@ -165,9 +161,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def sqrt(self, tensor: Tensor) -> Tensor:
         return jt.sqrt(tensor)
 
-    def convert_to_tensor(
-        self, tensor: Tensor, dtype: Optional[str] = None
-    ) -> Tensor:
+    def convert_to_tensor(self, tensor: Tensor, dtype: Optional[str] = None) -> Tensor:
         result = tensor if self.is_tensor(tensor) else jt.array(tensor)
         if dtype is not None:
             result = self.cast(result, dtype)
@@ -256,9 +250,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     ) -> Tensor:
         return tensor1 * tensor2
 
-    def broadcast_left_multiplication(
-        self, tensor1: Tensor, tensor2: Tensor
-    ) -> Tensor:
+    def broadcast_left_multiplication(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
         return tensor1 * tensor2
 
     def sin(self, tensor: Tensor) -> Tensor:
@@ -393,9 +385,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             a = jt.real(a)
         return a.astype(dtype_name)
 
-    def arange(
-        self, start: int, stop: Optional[int] = None, step: int = 1
-    ) -> Tensor:
+    def arange(self, start: int, stop: Optional[int] = None, step: int = 1) -> Tensor:
         if stop is None:
             start, stop = 0, start
         return jt.arange(start, stop, step)
@@ -450,9 +440,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
     ) -> Callable[..., Any]:
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            value, gradients = self.value_and_grad(f, argnums, has_aux)(
-                *args, **kwargs
-            )
+            value, gradients = self.value_and_grad(f, argnums, has_aux)(*args, **kwargs)
             if has_aux:
                 return gradients, value[1]
             return gradients

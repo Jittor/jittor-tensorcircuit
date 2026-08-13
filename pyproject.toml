@@ -9,14 +9,31 @@ description = "Jittor backend plugin for TensorCircuit-NG"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }
-dependencies = [
-    "jittor",
-    "tensorcircuit-ng>=1.8.0",
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.6.0",
 ]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements/jittor.txt"] }
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+[tool.ruff]
+target-version = "py39"
+line-length = 88
+extend-exclude = ["__pycache__", "*.egg-info"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
