@@ -18,9 +18,7 @@ def loss(params, n):
         circuit.rx(i, theta=params[0, i])
     for i in range(n):
         circuit.rz(i, theta=params[1, i])
-    return K.real(
-        sum(circuit.expectation((tc.gates.z(), [i])) for i in range(n))
-    )
+    return K.real(sum(circuit.expectation((tc.gates.z(), [i])) for i in range(n)))
 
 
 value_and_grad = K.jit(K.value_and_grad(loss), static_argnums=1)
@@ -29,4 +27,3 @@ value, gradient = value_and_grad(K.convert_to_tensor(PARAMETERS), N)
 print("backend:", K.name)
 print("value:", K.numpy(value))
 print("gradient:\n", K.numpy(gradient))
-

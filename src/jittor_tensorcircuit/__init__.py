@@ -11,8 +11,8 @@ except PackageNotFoundError:
 
 def enable() -> Any:
     """Register the Jittor backend with TensorCircuit and TensorNetwork."""
-    from tensornetwork.backends import backend_factory as tn_backend_factory
     from tensorcircuit.backends import backend_factory as tc_backend_factory
+    from tensornetwork.backends import backend_factory as tn_backend_factory
 
     from .backend import JittorBackend
 
@@ -25,4 +25,3 @@ def enable() -> Any:
 
 
 __all__ = ["enable", "__version__"]
-

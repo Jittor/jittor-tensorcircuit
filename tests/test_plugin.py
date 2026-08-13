@@ -37,9 +37,7 @@ class PluginTest(unittest.TestCase):
         np.testing.assert_allclose(backend.numpy(value), 1.9011276, rtol=1e-5)
         np.testing.assert_allclose(
             backend.numpy(gradient),
-            np.array(
-                [[-0.19866933, 0.38941833], [0.0, 0.0]], dtype=np.float32
-            ),
+            np.array([[-0.19866933, 0.38941833], [0.0, 0.0]], dtype=np.float32),
             atol=1e-5,
         )
 
