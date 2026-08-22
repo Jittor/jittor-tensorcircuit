@@ -78,16 +78,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -98,20 +98,24 @@
         }
       ],
       "id": "backend._dev2str",
+      "note": "CPU/current-GPU residency and canonical device strings are supported; independent per-tensor or multi-GPU placement is not.",
       "priority": "P2",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_unsupported_jit_and_device_move_fail_fast"
+      ]
     },
     {
       "assessment": {
@@ -153,16 +157,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -173,20 +177,24 @@
         }
       ],
       "id": "backend._str2dev",
+      "note": "CPU/current-GPU residency and canonical device strings are supported; independent per-tensor or multi-GPU placement is not.",
       "priority": "P2",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_unsupported_jit_and_device_move_fail_fast"
+      ]
     },
     {
       "assessment": {
@@ -1339,16 +1347,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -1359,20 +1367,24 @@
         }
       ],
       "id": "backend.coo_sparse_matrix",
+      "note": "Rank-2 COO creation, conversion, NumPy export and differentiable multiplication work, but Jittor spmm currently densifies internally.",
       "priority": "P2",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_scatter_and_sparse_functional_fallbacks"
+      ]
     },
     {
       "assessment": {
@@ -1660,13 +1672,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -1677,6 +1689,8 @@
         }
       ],
       "id": "backend.device",
+      "note": "CPU/current-GPU residency and canonical device strings are supported; independent per-tensor or multi-GPU placement is not.",
+      "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -1689,7 +1703,10 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_unsupported_jit_and_device_move_fail_fast"
+      ]
     },
     {
       "assessment": {
@@ -1714,7 +1731,7 @@
         }
       ],
       "id": "backend.device_move",
-      "note": "Currently returns the input and ignores the requested target device.",
+      "note": "Same-device moves are accepted; cross-device moves fail explicitly because Jittor uses process-wide device flags.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -1728,7 +1745,10 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_unsupported_jit_and_device_move_fail_fast"
+      ]
     },
     {
       "assessment": {
@@ -1993,16 +2013,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -2013,20 +2033,25 @@
         }
       ],
       "id": "backend.eigsh_lanczos",
-      "priority": "P1",
-      "pytorch_gap": true,
+      "note": "An eager Jittor Lanczos loop supports callable operators, complex inner products, multiple eigenpairs and reorthogonalization; it is not a compiled transform.",
+      "priority": "P2",
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "AbstractBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop",
+        "tests/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"
+      ]
     },
     {
       "assessment": {
@@ -2226,16 +2251,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -2251,20 +2276,25 @@
         }
       ],
       "id": "backend.expm",
-      "priority": "P1",
-      "pytorch_gap": true,
+      "note": "A differentiable eager scaling-and-squaring Taylor implementation supports square matrices and batches; it is not a native optimized matrix exponential.",
+      "priority": "P2",
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "AbstractBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop",
+        "tests/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"
+      ]
     },
     {
       "assessment": {
@@ -2395,13 +2425,15 @@
           "status": "missing"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "blocker": "Jittor core has no DLPack capsule ownership, device, or stream adapter.",
+          "status": "blocked-upstream"
         },
         "cuda-complex128-eager": {
           "status": "missing"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "blocker": "Jittor core has no DLPack capsule ownership, device, or stream adapter.",
+          "status": "blocked-upstream"
         }
       },
       "contracts": [
@@ -2417,15 +2449,18 @@
       "resolution": {
         "jittor": {
           "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop"
+      ]
     },
     {
       "assessment": {
@@ -2877,16 +2912,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -2897,20 +2932,24 @@
         }
       ],
       "id": "backend.is_sparse",
+      "note": "Rank-2 COO creation, conversion, NumPy export and differentiable multiplication work, but Jittor spmm currently densifies internally.",
       "priority": "P2",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_scatter_and_sparse_functional_fallbacks"
+      ]
     },
     {
       "assessment": {
@@ -2992,15 +3031,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "blocker": "The inherited implementation requires jvp, which is unavailable for native complex64.",
-          "status": "blocked-upstream"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "blocker": "The inherited implementation requires jvp, which is unavailable for native complex64.",
-          "status": "blocked-upstream"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -3011,6 +3048,7 @@
         }
       ],
       "id": "backend.jacfwd",
+      "note": "The inherited implementation can use the real JVP subset; native complex64 remains blocked upstream.",
       "priority": "P3",
       "pytorch_gap": false,
       "resolution": {
@@ -3128,7 +3166,7 @@
         }
       ],
       "id": "backend.jit",
-      "note": "Returns the original callable and provides no function-level compilation.",
+      "note": "Returns the original callable for eager use and fails explicitly when jit_compile=True is requested.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -3142,23 +3180,24 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_unsupported_jit_and_device_move_fail_fast"
+      ]
     },
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "blocker": "Jittor native complex64 second-order autograd is unavailable.",
-          "status": "blocked-upstream"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "blocker": "Jittor native complex64 second-order autograd is unavailable.",
-          "status": "blocked-upstream"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -3169,21 +3208,24 @@
         }
       ],
       "id": "backend.jvp",
-      "note": "A real-valued subset may be implemented separately; full TensorCircuit complex semantics are blocked.",
+      "note": "Real-valued JVP is connected to jt.gradfunctional.jvp; native complex64 inputs or outputs fail explicitly because second-order autograd is unavailable.",
       "priority": "P3",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_real_jvp_and_complex_fail_fast"
+      ]
     },
     {
       "assessment": {
@@ -3273,16 +3315,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -3293,20 +3335,24 @@
         }
       ],
       "id": "backend.lexsort",
+      "note": "Correct eager semantics use a NumPy host round-trip because Jittor has no stable lexsort primitive.",
       "priority": "P2",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop"
+      ]
     },
     {
       "assessment": {
@@ -3348,16 +3394,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -3368,20 +3414,24 @@
         }
       ],
       "id": "backend.lobpcg_standard",
+      "note": "Dense and SparseVar inputs use an exact dense eigh fallback; callable operators and iterative sparse complexity are unsupported.",
       "priority": "P2",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop"
+      ]
     },
     {
       "assessment": {
@@ -4044,16 +4094,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -4064,20 +4114,24 @@
         }
       ],
       "id": "backend.popc",
+      "note": "Non-negative integer population count uses a bit loop; negative inputs fail explicitly until signed-width semantics and large scalar conversion are fixed.",
       "priority": "P2",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop"
+      ]
     },
     {
       "assessment": {
@@ -4473,13 +4527,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -4490,7 +4544,7 @@
         }
       ],
       "id": "backend.reshape",
-      "note": "Logical scalar provenance is tracked, but its physical Jittor shape remains (1,).",
+      "note": "Empty target shapes now produce physical rank-0 Jittor Vars.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -4506,7 +4560,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector"
+        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector",
+        "tests/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops"
       ]
     },
     {
@@ -4784,16 +4839,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -4804,20 +4859,24 @@
         }
       ],
       "id": "backend.scatter",
+      "note": "N-D, sub-tensor, update/add/sub and repeated-index accumulation semantics pass targeted tests.",
       "priority": "P2",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_scatter_and_sparse_functional_fallbacks"
+      ]
     },
     {
       "assessment": {
@@ -5057,13 +5116,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -5074,7 +5133,7 @@
         }
       ],
       "id": "backend.shape_tensor",
-      "note": "Length-one vectors are preserved; a logical scalar fails explicitly because Jittor cannot represent an empty shape tensor.",
+      "note": "A rank-0 tensor produces an empty int32 shape vector while a length-one vector produces [1].",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -5090,7 +5149,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector"
+        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector",
+        "tests/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops"
       ]
     },
     {
@@ -5099,13 +5159,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -5116,7 +5176,7 @@
         }
       ],
       "id": "backend.shape_tuple",
-      "note": "Input provenance distinguishes NumPy scalars, but Jittor core still has no physical rank-0 tensor.",
+      "note": "Jittor now preserves physical rank-0 tensors and distinguishes them from length-one vectors.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -5132,7 +5192,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector"
+        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector",
+        "tests/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops"
       ]
     },
     {
@@ -5578,16 +5639,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -5598,20 +5659,24 @@
         }
       ],
       "id": "backend.sparse_dense_matmul",
+      "note": "Rank-2 COO creation, conversion, NumPy export and differentiable multiplication work, but Jittor spmm currently densifies internally.",
       "priority": "P2",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_scatter_and_sparse_functional_fallbacks"
+      ]
     },
     {
       "assessment": {
@@ -6295,16 +6360,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -6315,20 +6380,24 @@
         }
       ],
       "id": "backend.to_dense",
+      "note": "Rank-2 COO creation, conversion, NumPy export and differentiable multiplication work, but Jittor spmm currently densifies internally.",
       "priority": "P2",
-      "pytorch_gap": true,
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_scatter_and_sparse_functional_fallbacks"
+      ]
     },
     {
       "assessment": {
@@ -6336,13 +6405,15 @@
           "status": "missing"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "blocker": "Jittor core has no DLPack capsule ownership, device, or stream adapter.",
+          "status": "blocked-upstream"
         },
         "cuda-complex128-eager": {
           "status": "missing"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "blocker": "Jittor core has no DLPack capsule ownership, device, or stream adapter.",
+          "status": "blocked-upstream"
         }
       },
       "contracts": [
@@ -6358,15 +6429,18 @@
       "resolution": {
         "jittor": {
           "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop"
+      ]
     },
     {
       "assessment": {
@@ -6685,16 +6759,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -6705,20 +6779,24 @@
         }
       ],
       "id": "backend.vectorized_value_and_grad",
-      "priority": "P3",
-      "pytorch_gap": true,
+      "note": "Value and gradient semantics are implemented using the existing Python-loop vmap fallback, including summation for differentiated non-vectorized arguments.",
+      "priority": "P2",
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
         },
         "pytorch": {
           "implementation": "concrete",
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad"
+      ]
     },
     {
       "assessment": {
@@ -6947,51 +7025,51 @@
   "summary": {
     "contract_methods": 177,
     "jittor_resolution": {
-      "abstract_stub": 22,
-      "concrete": 125,
+      "abstract_stub": 8,
+      "concrete": 139,
       "generic_fallback": 30
     },
     "profile_status": {
       "cpu-complex128-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 0,
-        "missing": 22,
+        "missing": 8,
         "partial": 0,
-        "unverified": 155,
+        "unverified": 169,
         "verified-pass": 0
       },
       "cpu-complex64-eager": {
         "blocked-upstream": 3,
-        "functional-fallback": 2,
-        "missing": 21,
-        "partial": 17,
-        "unverified": 95,
-        "verified-pass": 39
+        "functional-fallback": 11,
+        "missing": 6,
+        "partial": 20,
+        "unverified": 94,
+        "verified-pass": 43
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 0,
-        "missing": 22,
+        "missing": 8,
         "partial": 0,
-        "unverified": 155,
+        "unverified": 169,
         "verified-pass": 0
       },
       "cuda-complex64-eager": {
         "blocked-upstream": 3,
-        "functional-fallback": 2,
-        "missing": 21,
-        "partial": 17,
-        "unverified": 95,
-        "verified-pass": 39
+        "functional-fallback": 11,
+        "missing": 6,
+        "partial": 20,
+        "unverified": 94,
+        "verified-pass": 43
       }
     },
     "pytorch_gap_priorities": {
       "P0": 0,
-      "P1": 2,
-      "P2": 12,
-      "P3": 2
+      "P1": 0,
+      "P2": 2,
+      "P3": 0
     },
-    "pytorch_parity_gaps": 16,
+    "pytorch_parity_gaps": 2,
     "pytorch_resolution": {
       "abstract_stub": 9,
       "concrete": 143,

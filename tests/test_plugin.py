@@ -53,9 +53,122 @@ class TestPlugin:
         assert backend.shape_tuple(vector) == (1,)
         assert backend.shape_tuple(cast_vector) == (1,)
         np.testing.assert_array_equal(backend.numpy(backend.shape_tensor(vector)), [1])
+        scalar_shape = backend.shape_tensor(scalar)
+        assert backend.shape_tuple(scalar_shape) == (0,)
+        np.testing.assert_array_equal(backend.numpy(scalar_shape), [])
         assert backend.shape_tuple(backend.reshape(vector, ())) == ()
-        with pytest.raises(NotImplementedError, match="empty shape tensor"):
-            backend.shape_tensor(scalar)
+
+    def test_zero_dimensional_contract_survives_native_ops(self, jittorb):
+        backend = jittorb
+        vector = backend.convert_to_tensor(np.array([2.0, 3.0], dtype=np.float32))
+
+        reduced = backend.sum(vector)
+        indexed = vector[0]
+        contracted = backend.tensordot(vector, vector, axes=1)
+        einsum = backend.einsum("i,i->", vector, vector)
+        reshaped = backend.reshaped(backend.ones([], dtype="float32"), 2)
+
+        for scalar in (reduced, indexed, contracted, einsum, reshaped):
+            assert backend.shape_tuple(scalar) == ()
+            assert backend.numpy(scalar).shape == ()
+
+        broadcast = backend.addition(reduced, vector)
+        assert backend.shape_tuple(broadcast) == (2,)
+        np.testing.assert_allclose(backend.numpy(broadcast), [7.0, 8.0])
+
+        restored = backend.deserialize_tensor(backend.serialize_tensor(reduced))
+        assert backend.shape_tuple(restored) == ()
+        np.testing.assert_allclose(backend.numpy(restored), 5.0)
+
+        x = backend.convert_to_tensor(np.asarray(2.0, dtype=np.float32))
+        value, gradient = backend.value_and_grad(lambda a: a**3)(x)
+        assert backend.shape_tuple(value) == ()
+        assert backend.shape_tuple(gradient) == ()
+        np.testing.assert_allclose(backend.numpy(value), 8.0)
+        np.testing.assert_allclose(backend.numpy(gradient), 12.0)
+
+    def test_complex128_fails_before_jittor_dispatch(self, jittorb):
+        backend = jittorb
+        message = "no native complex128 dtype"
+
+        with pytest.raises(NotImplementedError, match=message):
+            backend.ones([2], dtype="complex128")
+        with pytest.raises(NotImplementedError, match=message):
+            backend.cast(backend.ones([2]), "complex128")
+        with pytest.raises(NotImplementedError, match=message):
+            backend.convert_to_tensor(np.ones(2, dtype=np.complex128))
+
+    def test_real_jvp_and_complex_fail_fast(self, jittorb):
+        backend = jittorb
+        inputs = backend.convert_to_tensor(np.array([1.0, 2.0], dtype=np.float32))
+        tangents = backend.convert_to_tensor(np.array([3.0, 4.0], dtype=np.float32))
+
+        value, tangent = backend.jvp(lambda x: x**2, inputs, tangents)
+        np.testing.assert_allclose(backend.numpy(value), [1.0, 4.0])
+        np.testing.assert_allclose(backend.numpy(tangent), [6.0, 16.0])
+
+        values, tangents = backend.jvp(
+            lambda x, y: (x + y, x - y),
+            [inputs, inputs * 2.0],
+            [tangents, tangents * 2.0],
+        )
+        np.testing.assert_allclose(backend.numpy(values[0]), [3.0, 6.0])
+        np.testing.assert_allclose(backend.numpy(values[1]), [-1.0, -2.0])
+        np.testing.assert_allclose(backend.numpy(tangents[0]), [9.0, 12.0])
+        np.testing.assert_allclose(backend.numpy(tangents[1]), [-3.0, -4.0])
+
+        complex_inputs = backend.cast(inputs, "complex64")
+        with pytest.raises(NotImplementedError, match="second-order autograd"):
+            backend.jvp(lambda x: x**2, complex_inputs, complex_inputs)
+
+    def test_vectorized_value_and_grad(self, jittorb):
+        backend = jittorb
+        samples = backend.convert_to_tensor(
+            np.array([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]], dtype=np.float32)
+        )
+        weights = backend.convert_to_tensor(np.array([0.5, 2.0], dtype=np.float32))
+
+        def loss(sample, weight):
+            return backend.sum((sample * weight) ** 2)
+
+        values, (sample_gradients, weight_gradient) = backend.vvag(
+            loss, argnums=(0, 1), vectorized_argnums=0
+        )(samples, weights)
+
+        expected_values = np.sum(
+            (backend.numpy(samples) * backend.numpy(weights)) ** 2, axis=1
+        )
+        expected_sample_gradients = (
+            2 * backend.numpy(samples) * backend.numpy(weights) ** 2
+        )
+        expected_weight_gradient = np.sum(
+            2 * backend.numpy(samples) ** 2 * backend.numpy(weights), axis=0
+        )
+        np.testing.assert_allclose(backend.numpy(values), expected_values)
+        np.testing.assert_allclose(
+            backend.numpy(sample_gradients), expected_sample_gradients
+        )
+        np.testing.assert_allclose(
+            backend.numpy(weight_gradient), expected_weight_gradient
+        )
+
+        def loss_with_aux(sample, weight):
+            value = loss(sample, weight)
+            return value, backend.sum(sample)
+
+        (aux_values, auxiliary), aux_gradient = backend.vvag(
+            loss_with_aux,
+            argnums=1,
+            vectorized_argnums=0,
+            has_aux=True,
+        )(samples, weights)
+        np.testing.assert_allclose(backend.numpy(aux_values), expected_values)
+        np.testing.assert_allclose(
+            backend.numpy(auxiliary), np.sum(backend.numpy(samples), axis=1)
+        )
+        np.testing.assert_allclose(
+            backend.numpy(aux_gradient), expected_weight_gradient
+        )
 
     def test_broadcast_multiplication_contract(self, jittorb):
         backend = jittorb
@@ -105,6 +218,40 @@ class TestPlugin:
         np.testing.assert_allclose(qn @ qn.conj().T, np.eye(2), atol=1e-5)
         np.testing.assert_allclose(np.imag(np.diag(rn)), 0.0, atol=1e-5)
         assert np.all(np.real(np.diag(rn)) >= 0.0)
+
+    def test_rectangular_complex_qr_fails_clearly(self, jittorb):
+        backend = jittorb
+        matrix = backend.convert_to_tensor(np.ones((2, 3), dtype=np.complex64))
+
+        with pytest.raises(NotImplementedError, match="rectangular complex QR"):
+            backend.qr(matrix, pivot_axis=1)
+        with pytest.raises(NotImplementedError, match="rectangular complex QR"):
+            backend.rq(matrix, pivot_axis=1)
+
+    def test_unsupported_jit_and_device_move_fail_fast(self, jittorb):
+        backend = jittorb
+        tensor = backend.ones([2], dtype="float32")
+        current_device = "gpu:0" if jt.flags.use_cuda else "cpu"
+        other_device = "cpu" if jt.flags.use_cuda else "gpu:0"
+
+        assert backend.device(tensor) == current_device
+        assert backend.device_move(tensor, current_device) is tensor
+        assert backend._str2dev("cuda:1") == "gpu:1"
+        with pytest.raises(NotImplementedError, match="process-wide device flags"):
+            backend.device_move(tensor, other_device)
+        with pytest.raises(NotImplementedError, match="jit_compile=True"):
+            backend.jit(lambda x: x, jit_compile=True)
+
+    def test_stateful_random_choice_accepts_python_sequences(self, jittorb):
+        backend = jittorb
+        generator = backend.set_random_state(7, get_only=True)
+        values = backend.stateful_randc(
+            generator,
+            [10, 20],
+            shape=(8,),
+            p=[0.0, 1.0],
+        )
+        np.testing.assert_array_equal(backend.numpy(values), np.full(8, 20))
 
     def test_complex_qr_rq_phase_direction(self, jittorb):
         backend = jittorb

@@ -2,6 +2,7 @@
 
 import numpy as np
 import pytest
+from scipy.linalg import expm as scipy_expm
 
 
 def _numpy(backend, value):
@@ -342,3 +343,118 @@ def test_vjp_real_multi_output_and_complex(jittorb):
     np.testing.assert_allclose(
         _numpy(jittorb, square_gradient), np.array([2.0 - 2.0j]), atol=1e-5
     )
+
+
+def test_scatter_and_sparse_functional_fallbacks(jittorb):
+    operand = jittorb.zeros([3, 2, 2], dtype="float32")
+    indices = jittorb.convert_to_tensor([[0], [2]], dtype="int32")
+    updates = jittorb.convert_to_tensor(
+        [[[1.0, 1.0], [1.0, 1.0]], [[2.0, 2.0], [2.0, 2.0]]],
+        dtype="float32",
+    )
+    scattered = jittorb.scatter(operand, indices, updates)
+    expected = np.zeros((3, 2, 2), dtype=np.float32)
+    expected[0] = 1.0
+    expected[2] = 2.0
+    np.testing.assert_allclose(_numpy(jittorb, scattered), expected)
+
+    repeated_indices = jittorb.convert_to_tensor([[0], [0], [1]], dtype="int32")
+    repeated_updates = jittorb.convert_to_tensor([1.0, 2.0, 4.0])
+    accumulated = jittorb.scatter(
+        jittorb.zeros([3]), repeated_indices, repeated_updates, mode="add"
+    )
+    np.testing.assert_allclose(_numpy(jittorb, accumulated), [3.0, 4.0, 0.0])
+    subtracted = jittorb.scatter(
+        jittorb.ones([3]),
+        jittorb.convert_to_tensor([[0], [2]], dtype="int32"),
+        jittorb.convert_to_tensor([0.5, 1.5]),
+        mode="sub",
+    )
+    np.testing.assert_allclose(_numpy(jittorb, subtracted), [0.5, 1.0, -0.5])
+
+    sparse_indices = jittorb.convert_to_tensor([[0, 0], [1, 1], [2, 0]], dtype="int32")
+    sparse_values = jittorb.convert_to_tensor([1.0, 2.0, 3.0])
+    sparse = jittorb.coo_sparse_matrix(sparse_indices, sparse_values, (3, 2))
+    dense_expected = np.array([[1.0, 0.0], [0.0, 2.0], [3.0, 0.0]])
+    assert jittorb.is_sparse(sparse)
+    assert not jittorb.is_sparse(operand)
+    np.testing.assert_allclose(
+        _numpy(jittorb, jittorb.to_dense(sparse)), dense_expected
+    )
+    np.testing.assert_allclose(jittorb.numpy(sparse).toarray(), dense_expected)
+
+    rhs = jittorb.convert_to_tensor([[2.0], [5.0]])
+    product = jittorb.sparse_dense_matmul(sparse, rhs)
+    np.testing.assert_allclose(_numpy(jittorb, product), [[2.0], [10.0], [6.0]])
+    gradient = jittorb.value_and_grad(
+        lambda values: jittorb.sum(
+            jittorb.sparse_dense_matmul(
+                jittorb.coo_sparse_matrix(sparse_indices, values, (3, 2)), rhs
+            )
+        )
+    )(sparse_values)[1]
+    np.testing.assert_allclose(_numpy(jittorb, gradient), [2.0, 5.0, 2.0])
+
+
+def test_expm_lobpcg_lexsort_popc_and_blocked_interop(jittorb):
+    matrices = np.array(
+        [
+            [[0.0, 1.0], [-1.0, 0.0]],
+            [[1.0, 0.25], [0.0, -0.5]],
+        ],
+        dtype=np.float32,
+    )
+    actual = jittorb.expm(jittorb.convert_to_tensor(matrices))
+    expected = np.stack([scipy_expm(matrix) for matrix in matrices])
+    np.testing.assert_allclose(_numpy(jittorb, actual), expected, rtol=1e-5, atol=1e-5)
+
+    parameter = jittorb.convert_to_tensor(np.asarray(0.4, dtype=np.float32))
+
+    def exponential_loss(value):
+        zeros = jittorb.zeros([], dtype="float32")
+        matrix = jittorb.stack((value, zeros, zeros, -value)).reshape((2, 2))
+        return jittorb.sum(jittorb.expm(matrix))
+
+    value, gradient = jittorb.value_and_grad(exponential_loss)(parameter)
+    np.testing.assert_allclose(
+        _numpy(jittorb, value), np.exp(0.4) + np.exp(-0.4), rtol=1e-5
+    )
+    np.testing.assert_allclose(
+        _numpy(jittorb, gradient), np.exp(0.4) - np.exp(-0.4), rtol=2e-5
+    )
+
+    diagonal = jittorb.convert_to_tensor(np.diag([1.0, 4.0, 2.0, 3.0]))
+    initial = jittorb.ones([4, 2])
+    eigenvalues, eigenvectors, iterations = jittorb.lobpcg_standard(diagonal, initial)
+    np.testing.assert_allclose(_numpy(jittorb, eigenvalues), [4.0, 3.0])
+    np.testing.assert_allclose(
+        _numpy(jittorb, eigenvectors).T @ _numpy(jittorb, eigenvectors), np.eye(2)
+    )
+    assert iterations == 1
+
+    keys = (
+        jittorb.convert_to_tensor([1, 2, 1, 2]),
+        jittorb.convert_to_tensor([2, 2, 1, 1]),
+    )
+    np.testing.assert_array_equal(_numpy(jittorb, jittorb.lexsort(keys)), [2, 3, 0, 1])
+    integers = jittorb.convert_to_tensor([1, 3, 7, 15], dtype="int32")
+    np.testing.assert_array_equal(_numpy(jittorb, jittorb.popc(integers)), [1, 2, 3, 4])
+
+    with pytest.raises(NotImplementedError, match="DLPack ownership"):
+        jittorb.to_dlpack(integers)
+    with pytest.raises(NotImplementedError, match="DLPack ownership"):
+        jittorb.from_dlpack(object())
+
+    lanczos_initial = jittorb.convert_to_tensor([1.0, 0.5, -0.25, 0.75])
+    lowest, states = jittorb.eigsh_lanczos(
+        lambda vector: diagonal @ vector,
+        initial_state=lanczos_initial,
+        num_krylov_vecs=4,
+        numeig=2,
+        ndiag=2,
+        reorthogonalize=True,
+    )
+    np.testing.assert_allclose(_numpy(jittorb, lowest), [1.0, 2.0], atol=1e-5)
+    for eigenvalue, state in zip(_numpy(jittorb, lowest), states):
+        residual = diagonal @ state - state * float(eigenvalue)
+        np.testing.assert_allclose(_numpy(jittorb, residual), np.zeros(4), atol=1e-5)

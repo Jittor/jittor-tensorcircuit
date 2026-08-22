@@ -93,3 +93,76 @@ def test_native_array_ops_match_pytorch(jittorb, pytorch_reference):
         assert result_numpy.dtype == expected[name].dtype
         assert result_numpy.shape == expected[name].shape
     assert metadata["versions"]["torch"] == "2.5.1+cpu"
+
+
+def test_advanced_backend_ops_match_pytorch(jittorb, pytorch_reference):
+    inputs = {
+        "matrices": np.array(
+            [
+                [[0.0, 1.0], [-1.0, 0.0]],
+                [[1.0, 0.25], [0.0, -0.5]],
+            ],
+            dtype=np.float32,
+        ),
+        "operand": np.ones((3, 3), dtype=np.float32),
+        "indices": np.array([[0, 0], [2, 2]], dtype=np.int64),
+        "updates": np.array([2.0, 3.0], dtype=np.float32),
+        "sparse_indices": np.array([[0, 0], [1, 1], [2, 0]], dtype=np.int64),
+        "sparse_values": np.array([1.0, 2.0, 3.0], dtype=np.float32),
+        "rhs": np.array([[2.0], [5.0]], dtype=np.float32),
+        "key_0": np.array([1, 2, 1, 2], dtype=np.int32),
+        "key_1": np.array([2, 2, 1, 1], dtype=np.int32),
+        "integers": np.array([1, 3, 7, 15], dtype=np.int32),
+        "parameter": np.asarray(0.4, dtype=np.float32),
+        "diagonal": np.diag([1.0, 4.0, 2.0, 3.0]).astype(np.float32),
+        "lanczos_initial": np.array([1.0, 0.5, -0.25, 0.75], dtype=np.float32),
+    }
+    expected, _ = pytorch_reference("advanced_backend_ops", inputs)
+
+    matrices = jittorb.convert_to_tensor(inputs["matrices"])
+    operand = jittorb.convert_to_tensor(inputs["operand"])
+    indices = jittorb.convert_to_tensor(inputs["indices"], dtype="int32")
+    updates = jittorb.convert_to_tensor(inputs["updates"])
+    sparse_indices = jittorb.convert_to_tensor(inputs["sparse_indices"], dtype="int32")
+    sparse_values = jittorb.convert_to_tensor(inputs["sparse_values"])
+    sparse = jittorb.coo_sparse_matrix(sparse_indices, sparse_values, (3, 2))
+    rhs = jittorb.convert_to_tensor(inputs["rhs"])
+    keys = tuple(jittorb.convert_to_tensor(inputs[name]) for name in ("key_0", "key_1"))
+    integers = jittorb.convert_to_tensor(inputs["integers"], dtype="int32")
+
+    parameter = jittorb.convert_to_tensor(inputs["parameter"])
+
+    def exponential_loss(value):
+        zero = jittorb.zeros([], dtype="float32")
+        matrix = jittorb.stack((value, zero, zero, -value)).reshape((2, 2))
+        return jittorb.sum(jittorb.expm(matrix))
+
+    exponential_value, exponential_gradient = jittorb.value_and_grad(exponential_loss)(
+        parameter
+    )
+    diagonal = jittorb.convert_to_tensor(inputs["diagonal"])
+    lanczos_initial = jittorb.convert_to_tensor(inputs["lanczos_initial"])
+    lanczos_values, _ = jittorb.eigsh_lanczos(
+        lambda vector: diagonal @ vector,
+        initial_state=lanczos_initial,
+        num_krylov_vecs=4,
+        numeig=2,
+        ndiag=2,
+        reorthogonalize=True,
+    )
+    actual = {
+        "expm": jittorb.expm(matrices),
+        "expm_value": exponential_value,
+        "expm_gradient": exponential_gradient,
+        "scatter_update": jittorb.scatter(operand, indices, updates),
+        "scatter_add": jittorb.scatter(operand, indices, updates, mode="add"),
+        "sparse_dense": jittorb.to_dense(sparse),
+        "sparse_product": jittorb.sparse_dense_matmul(sparse, rhs),
+        "lexsort": jittorb.lexsort(keys),
+        "popc": jittorb.popc(integers),
+        "lanczos_values": lanczos_values,
+    }
+    for name, result in actual.items():
+        result_numpy = np.asarray(jittorb.numpy(result))
+        np.testing.assert_allclose(result_numpy, expected[name], rtol=2e-5, atol=2e-5)
+        assert result_numpy.shape == expected[name].shape

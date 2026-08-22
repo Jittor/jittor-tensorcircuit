@@ -51,25 +51,26 @@ TensorCircuit 文档强调的核心变换是 AD、JIT 和 VMAP；PyTorchBackend 
 - Bell 态前向结果正确。
 - 两比特 RX/RZ 线路期望值正确。
 - `value_and_grad` 一阶梯度与解析结果一致。
-- 插件当前 17 项 CPU 测试通过，其中 3 项是隔离进程的 PyTorch 差分测试。
-- 本轮新增的 7 组 native-op 定向测试在官方 CUDA profile 下全部通过，无 failure、error 或 skip。
-- CPU 原生 complex64 的 18 项测试和复数线性代数的 11 项测试通过。
+- 插件当前 27 项 CPU 测试通过，其中 4 项是隔离进程的 PyTorch 差分测试。
+- 本轮新增的 9 组 native-op 定向测试在官方 CUDA profile 下全部通过，无 failure、error 或 skip。
+- Jittor 0-D 专项测试在 CPU、CUDA 各 6 项通过；CPU 原生 complex64、
+  复数线性代数和 gradfunctional 合计 36 项通过。
 - 官方 CUDA 12.2 + cuDNN 8 profile 下，TensorCircuit 前向和一阶梯度实际驻留 GPU，cuBLAS 和 cuDNN 调用测试通过。
 - 使用系统 CUDA 12.9、独立 Jittor cache 和 `conv_opt=1` 时，基础 GPU 驻留探针通过。
 - `jittorb` fixture 能恢复 backend、dtype、contractor 和 Jittor device 全局状态，CUDA profile 会检查真实 device 驻留。
-- 独立 PyTorch 2.5.1 CPU 参考环境已锁定；线路一阶梯度、左右广播及原生数组算子的跨进程差分通过。
+- 独立 PyTorch 2.5.1 CPU 参考环境已锁定；线路一阶梯度、左右广播、原生数组算子及进阶后端算子的跨进程差分通过。
 - capability matrix 从两层抽象接口和两个后端源码生成，并在测试中检查生成物漂移。
 
 当前接口统计：
 
 - TensorNetwork 与 TensorCircuit 两层合同合并后有 177 个唯一方法。
-- Jittor 的实际 MRO 有 22 个方法落到抽象 stub；另有 30 个路径使用上游 generic fallback。
-- PyTorch 有具体实现路径、Jittor 仍为抽象 stub 的 Level A 差距已从 60 项降到 16 项。
+- Jittor 的实际 MRO 有 8 个方法落到抽象 stub；另有 30 个路径使用上游 generic fallback。
+- PyTorch 有具体实现路径、Jittor 仍为抽象 stub 的 Level A 差距已从 60 项降到 2 项，均为 DLPack 核心阻塞。
 - 上述数字由 `tools/backend_capabilities.py` 自动生成，不在规划文档中手工维护清单。
 - TensorCircuit 当前有 48 个包含 `torchb` 的 backend 测试，可作为 Level A 的初始验收集合。
-- `jit` 当前是 no-op。
+- `jit` 默认是 eager no-op，显式 `jit_compile=True` 会 fail-fast。
 - `vmap` 当前是 Python 循环。
-- `device_move` 当前不执行迁移。
+- `device_move` 接受 same-device 请求，跨设备请求在完整语义实现前 fail-fast。
 
 ## 4. 本机开发环境审计
 
@@ -177,12 +178,12 @@ profile 必须在当前 Python 进程第一次 `import jittor` 前 source；切�
 
 ### 5.2 需要先修正的现有实现
 
-- 统一标量适配：Jittor 无 0-D tensor，不能无条件把真实 `(1,)` 向量解释成标量。
+- 删除旧标量 provenance workaround，直接使用 Jittor 真实 0-D tensor，并持续覆盖 `(1,)` 向量差分。
 - 修复 `broadcast_left_multiplication` 的左广播方向。
 - 修复复数 QR/RQ 的相位共轭和非负对角语义。
 - 为 SVD 的 `max_truncation_error` 定义正确截断行为。
-- 修复 `stateful_randc` 对 Python Sequence 的处理。
-- `device_move` 不得继续静默 no-op。
+- `stateful_randc` 已支持 Python Sequence 和 tensor 输入。
+- `device_move` 对跨设备请求已 fail-fast，不再静默 no-op；完整迁移语义仍待实现。
 - `cond/switch` 必须明确 eager-only，避免假装图内可编译。
 - capability 缺失应抛出具体错误，避免错误结果或隐式降级。
 
@@ -244,8 +245,8 @@ profile、跨进程差分协议和自动 capability matrix 均已落地。矩阵
 
 - 已修复 left broadcast 作用于错误轴的问题，并为左右 broadcast 补齐一维输入校验。
 - 已修复 complex QR/RQ 的相位共轭方向；零对角相位按 1 处理，避免破坏正交性。
-- 已为 NumPy/Python 输入和显式 reshape 增加受限 shape provenance，使标量和长度 1 向量在这些边界可区分，同时保持 TensorNetwork 标量收缩路径可运行。
-- 标量 shape 尚未完成核心级兼容：Jittor 仍不能物理表示 0-D Var 或空 shape tensor；`shape_tensor` 对标量目前 fail-fast。
+- Jittor 提交 `a5745885` 已支持物理 0-D；插件已删除 shape provenance，并贯通 scalar/vector、shape tensor、全收缩、序列化和标量梯度。
+- 实际 TensorCircuit 回归发现并修复了 `torch_compat.tensordot`、complex bridge 和 scalar `pow` backward 三处残余 `(1,)` workaround，需合入 Jittor 主分支。
 - complex QR/RQ 目前仍只支持方阵；Jittor `complex_qr` 的矩形输出 shape 是核心阻塞。
 - P1 尚未完成：TensorNetwork 缺失硬接口、SVD 截断、零长度维度、矩形 complex decomposition 和完整差分测试仍待实现。
 
@@ -391,9 +392,9 @@ Level A 首批直接映射 TensorCircuit 中包含 `torchb` 的 48 个测试，�
 1. 将 JittorBackend 加入 TensorNetwork/TensorCircuit 通用 backend tests，先覆盖 P1 的 shape、broadcast 和 decomposition。
 2. 补齐 `eps`、序列化、`cholesky`、`expm` 等 TensorNetwork 硬接口。
 3. 扩展当前跨进程差分 case 到 contraction、SVD、线路 state/expectation 和有限差分梯度。
-4. 接入已有的 `vjp`、实数 `jvp` 和真实 device API。
+4. 加固已接入的 `vjp`、实数 `jvp`、VVAG 和真实 device residency API。
 5. 再扩展 DMCircuit、sampling、noise 和 MPS。
-6. 将 0-D、矩形 complex QR、complex128 和 complex 线性代数反向拆成 Jittor 核心 issue，不在插件中做静默替代。
+6. 将矩形 complex QR、complex128 和 complex 线性代数反向拆成 Jittor 核心 issue；0-D 转为持续回归项。
 
 ## 9. 参考资料与源码依据
 

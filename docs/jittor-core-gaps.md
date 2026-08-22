@@ -2,14 +2,14 @@
 
 状态：可反馈版本
 
-日期：2026-08-09
+日期：2026-08-22
 
 面向：Jittor 核心维护者
 验证基线：Jittor 1.3.11.1a1、TensorCircuit-NG 1.8.0、TensorNetwork-NG 0.5.1、PyTorch 2.5.1+cpu
 
 ## 1. 目的与判定标准
 
-`jittor-tensorcircuit` 的长期目标是对齐 TensorCircuit 的 PyTorch 后端。能力矩阵有 177 个合同方法。本轮开始时有 60 个方法属于“PyTorch 有具体实现、Jittor 插件仍落到抽象 stub”；补齐一批现有 Jittor 原语可实现的接口后，该数字已降到 16。初始的 60 个差距不能解释成 60 个 Jittor 核心缺陷：大多数是插件适配工作。
+`jittor-tensorcircuit` 的长期目标是对齐 TensorCircuit 的 PyTorch 后端。能力矩阵有 177 个合同方法。本轮开始时有 60 个方法属于“PyTorch 有具体实现、Jittor 插件仍落到抽象 stub”；补齐现有 Jittor 原语可实现的接口后，该数字已降到 2，均为 DLPack。初始的 60 个差距不能解释成 60 个 Jittor 核心缺陷：大多数是插件适配工作。
 
 本文只把满足以下任一条件的工作归入 Jittor 核心：
 
@@ -29,7 +29,7 @@
 | --- | --- | --- | --- |
 | 数学与激活 | `acos`、`asin`、`atan2`、`tanh`、`sigmoid`、`relu`、`softmax` 等 | unary/binary op、`jt.nn` | 薄包装并对齐 axis、dtype 和复数拒绝语义 |
 | 聚合与排序 | `min/max`、`argmin/argmax`、`sort/argsort/top_k`、`all/any` | reduce、argsort、topk | 对齐 axis、keepdims、索引 dtype 和稳定排序 |
-| 索引与 shape 操作 | `where`、`scatter`、`repeat`、`searchsorted`、`onehot`、`cumsum`、`meshgrid` | `jt.where`、reindex/setitem、reshape/concat | 组合实现并测试零长度维度；0-D 除外 |
+| 索引与 shape 操作 | `where`、`scatter`、`repeat`、`searchsorted`、`onehot`、`cumsum`、`meshgrid` | `jt.where`、reindex/setitem、reshape/concat | 组合实现并测试 0-D 与零长度维度 |
 | 基础线性代数 | `solve`、`cholesky`、`eigvalsh`、`det`、`inv` | `jt.linalg` | 薄包装；复数反向能力按第 3.4 节单独限制 |
 | TensorNetwork 语义 | broadcast、SVD 截断选择、`eps`、serialize/deserialize | reshape、切片、NumPy 序列化 | 截断策略和协议属于插件逻辑；不得静默降精度 |
 | 一阶反向 AD | `grad`、`value_and_grad`、`vjp` | `jt.grad`、`jt.gradfunctional.vjp` | 补多 `argnums`、pytree、`has_aux` 和 Wirtinger 语义 |
@@ -37,7 +37,7 @@
 | 随机数 | stateful/implicit random API | Jittor random op 或 NumPy Generator | 先完成 eager 可复现语义，明确 key/state 生命周期 |
 | eager 控制流 | `cond`、`switch`、`scan` | Python 分支和循环 | 实现 eager 合同并明确不是图内控制流 |
 | pytree 与优化器 | tree utilities、optimizer adapter | Python 容器、Jittor optimizer | 处理嵌套结构和 Jittor 以 loss 为中心的更新方式 |
-| 当前设备迁移 | `device`、CPU/GPU `device_move` | `Var.location()`、`Var.migrate_to_cpu()`、`Var.migrate_to_gpu()` | 当前插件仍是 no-op，但已有核心 API 可完成单 CPU/当前 GPU 迁移 |
+| 当前设备迁移 | `device`、CPU/GPU `device_move` | `Var.location()`、`Var.migrate_to_cpu()`、`Var.migrate_to_gpu()` | 当前可识别真实 residency；跨设备迁移在完整语义建立前 fail-fast |
 | 稀疏功能语义 | COO、`is_sparse`、`to_dense` | `jittor.sparse.SparseVar` | 可先实现正确但会 densify 的功能型路径；不得标为高性能稀疏 |
 | 高级算法的功能版本 | `expm`、Lanczos、LOBPCG、`special_jv` | matmul、solve、QR、循环和基础数学 op | 可在插件中实现可微组合算法；原生性能版本见第 4 节 |
 
@@ -45,39 +45,42 @@
 
 ### 2.1 当前插件补齐进度
 
-本轮已直接实现或接入 46 个合同路径，PyTorch parity stub 差距从 60 降到 16：
+本轮已直接实现或接入 60 个合同路径，PyTorch parity stub 差距从 60 降到 2：
 
 - 数学与激活：实数 `acos/acosh/asin/asinh/atan/atan2/atanh`，以及支持 complex64 前向的 `cosh/sinh/tan/tanh`、`sigmoid/relu/softmax`。
 - 聚合、排序和编码：`min/max/argmin/argmax/sort/argsort/top_k/unique_with_counts/onehot/cumsum`。
 - 数值、布尔和索引：`mod/floor_divide/floor/clip`、移位与位运算、`all/any/searchsorted/where/repeat/meshgrid`。
 - 线性代数与协议：`kron/eigvalsh/solve/eps/serialize_tensor/deserialize_tensor`。
-- 一阶自动微分：接入 `jt.gradfunctional.vjp`，已覆盖单/多输入输出和 complex64 Wirtinger 用例。
+- 自动微分：接入 `vjp`、实数 `jvp` 和循环版 `vectorized_value_and_grad/vvag`；complex64 JVP 明确 fail-fast。
+- shape 与设备：真实 0-D 已贯通 TensorNetwork shape 合同；`device/_dev2str/_str2dev` 已接入当前 residency，跨设备迁移不再静默 no-op。
+- 进阶功能：加入 scatter、rank-2 COO/稀疏乘、`lexsort/popc`、可微 eager `expm`、dense-eigh LOBPCG fallback 和 callable Lanczos。
 
-这些接口已有完整 CPU 测试、官方 CUDA 12.2 + cuDNN 8 profile 测试和独立 PyTorch 2.5.1 差分。能力边界仍保守记录：复数反三角/反双曲尚无 Jittor native kernel；`eigvalsh/solve` 只确认前向，复数 backward 不宣称支持；序列化走安全的 NumPy bytes 协议。
+这些接口组已有 CPU 与官方 CUDA 12.2 + cuDNN 8 profile 测试；代表性线路、广播和数组算子另有独立 PyTorch 2.5.1 差分。能力边界仍保守记录：复数反三角/反双曲尚无 Jittor native kernel；`eigvalsh/solve` 只确认前向，复数 backward 不宣称支持；稀疏乘会 densify，`lexsort` 会 host round-trip，序列化走安全的 NumPy bytes 协议。
 
-当前余下的 16 个 PyTorch parity stub 是：`_dev2str`、`_str2dev`、`coo_sparse_matrix`、`eigsh_lanczos`、`expm`、`from_dlpack`、`is_sparse`、`jvp`、`lexsort`、`lobpcg_standard`、`popc`、`scatter`、`sparse_dense_matmul`、`to_dense`、`to_dlpack`、`vectorized_value_and_grad`。其中 DLPack 和完整复数 JVP 是明确核心阻塞；稀疏接口可先做 densify 功能版本，但原生复杂度仍需核心支持；其余主要是插件算法或适配工作。
+当前余下的 2 个 PyTorch parity stub 是 `from_dlpack` 和 `to_dlpack`，都属于明确的核心阻塞。完整复数 JVP 虽不再是接口 stub，仍属于第 3.3 节的上游能力阻塞。
 
-## 3. 必须进入 Jittor 核心的正确性能力
+## 3. Jittor 核心正确性能力
 
-### 3.1 真实 0-D `Var` 与空 shape tensor
+### 3.1 已解除：真实 0-D `Var` 与空 shape tensor
 
-当前行为：Jittor 把标量和真实长度 1 向量都物理表示为 `(1,)`。插件只能在部分输入、cast 和显式 reshape 边界上附加 Python provenance，算子生成新 `Var` 后该信息无法可靠传播。`shape_tensor` 对逻辑标量只能 fail-fast。
+当前行为：Jittor 提交 `a5745885` 已加入真实 0-D `Var`。接入 TensorCircuit 后又发现三条遗留路径，并已在当前工作区做最小修复：torch-compatible `tensordot` 全收缩不再强制 `(1,)`；complex64/real bridge 的标量反向恢复 `()`；标量 `pow` 反向常量创建为 0-D。
 
 源码证据：
 
-- `jittor/python/jittor/src/var.cc`，`Var::numel()`：空 shape 会执行 `shape.push_back(1)`。
-- `jittor/python/jittor/src/ops/reshape_op.cc`，`ReshapeOp::ReshapeOp`：`ASSERT(shape.size() > 0)`，明确拒绝空 target shape。
-- `jittor/python/jittor/src/ops/array_op.cc` 和 `jittor/python/jittor/src/pyjt/py_array_op.cc`：`(1,)` 会设置内部 `_is_scalar`，因此该 flag 同样不能区分标量与长度 1 向量。
-- `jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py`，`_LOGICAL_SHAPE_ATTRIBUTE`、`reshape`、`shape_tuple`、`shape_tensor`：展示了插件侧受限 workaround 和 fail-fast 路径。
+- `jittor/python/jittor/src/var.cc`、`reshape_op.cc` 现已允许空 shape。
+- `jittor/python/jittor/torch_compat.py`，`_tensordot`：全收缩必须 `reshape([])`。
+- `jittor/python/jittor/nn.py`，`_real2_to_complex64_raw`：标量 bridge 输出 shape 必须保留为空。
+- `jittor/python/jittor/src/ops/binary_op.cc`，`BinaryOp::grad` 的 `pow` 分支：常量 1 必须创建为 0-D。
+- `jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py`：逻辑 shape provenance workaround 已删除，直接返回物理 shape。
 
-影响的 parity 接口：
+已通过的 parity 接口：
 
 - `reshape`、`shape_tuple`、`shape_tensor`、`shape_concat`、`ones([])`、`zeros([])`。
 - 所有 full reduction、索引得到的标量、标量 loss 和全收缩 `tensordot/einsum`。
 - TensorCircuit `jvp/jacfwd/hessian` 的标量 seed、`vmap` 的标量输出堆叠。
-- TensorNetwork `reshaped` 的 size-one case；PyTorch 结果 shape 为 `()`，当前 Jittor 为 `(1,)`。
+- TensorNetwork `reshaped` 的 size-one case现在返回物理 `()`。
 
-建议核心设计：允许 `Var.shape.size()==0` 且 `numel()==1`，使 array、reshape、reduce、getitem、broadcast、serialization、codegen 和 CPU/CUDA kernel 都把 rank 与 numel 分开处理。不要继续用“numel 为 1”推断标量。
+剩余要求：将上述三处补丁合入 Jittor 主分支，并继续审计带有“Jittor 无 0-D”注释或显式 `(1,)` 标量 workaround 的兼容层代码。rank 与 numel 必须持续分开处理。
 
 验收测试：
 
@@ -86,7 +89,7 @@
 3. 1-D full reduction、整数索引、dot/full `tensordot` 返回 0-D；`keepdims=True` 保留维度。
 4. 0-D 与 `(1,)` 的 broadcast、stack、concat、getitem、setitem、serialize/deserialize 分别符合 NumPy/PyTorch。
 5. 0-D real/complex loss 的一阶和二阶梯度通过解析值与 PyTorch 差分。
-6. 将 `tensorcircuit-ng/tests/test_backends.py::test_backend_reshaped_scalar_size_one` 加入 Jittor 后端，不允许 xfail。
+6. TensorCircuit 的标量 expectation/value-and-grad 与 `reshaped` 合同通过，不允许 xfail。
 
 ### 3.2 原生 `complex128`
 
@@ -125,7 +128,7 @@
 
 - `jittor/python/jittor/gradfunctional/functional.py`，`jvp`：注释说明没有 forward-mode AD，并在 native complex 输入/输出上抛出 `NotImplementedError`。
 - `jittor/python/jittor/test/test_complex64_gradfunctional.py`：当前回归合同明确要求 native complex JVP 抛错，而 real JVP 和 legacy `ComplexNumber` JVP 可运行。
-- `jittor-tensorcircuit/backend-capabilities.overrides.toml`：`backend.jvp`、`backend.jacfwd`、`backend.hessian` 标为 `blocked-upstream`。
+- `jittor-tensorcircuit/backend-capabilities.overrides.toml`：实数 `jvp/jacfwd` 标为 partial，complex64 路径和 `hessian` 仍记录上游阻塞。
 
 影响的 parity 接口：
 
@@ -204,7 +207,7 @@
 
 ### 3.6 原生稀疏格式与稀疏 kernel
 
-当前行为：`SparseVar` 能保存 COO 元数据，但 `spmm` 有明确 TODO，并立即 `to_dense()` 后调用 dense matmul。插件可以提供功能型 API，却无法满足大 Hamiltonian、LOBPCG 或稀疏梯度的内存复杂度。
+当前行为：`SparseVar` 能保存 COO 元数据，但 `spmm` 有明确 TODO，并立即 `to_dense()` 后调用 dense matmul。接入插件时还发现 `to_dense()` 的切分索引保留 `(1, nnz)`，导致 values 的梯度 shape 错为 `(1, nnz)`；当前工作区已将每个索引 reshape 为 `(nnz,)` 并加入回归。插件可以提供功能型 API，却无法满足大 Hamiltonian、LOBPCG 或稀疏梯度的内存复杂度。
 
 源码证据：
 
@@ -302,6 +305,25 @@
 4. 干净 cache、热 cache、system CUDA 和 Jittor CUDA 四组 CI smoke。
 5. 错误信息区分“header 未发现”“ABI 不支持”“动态库缺失”，不能统一误报为未安装开发包。
 
+### 3.10 Python 大整数标量被静默截断为 int32
+
+当前行为：Jittor 把 Python `int` 标量无条件写入 `tmp_data.i32`。例如 int64 `Var` 乘以 `0x0101010101010101` 时，右侧常量先被截成 `0x01010101`，结果虽仍推导为 int64，但高 32 位已经丢失。本轮实现 `popc` 时已稳定复现。插件目前改用只含小常量的逐位算法，并对负数 fail-fast；这只是正确性 workaround。
+
+源码证据：
+
+- `jittor/python/jittor/src/pyjt/py_array_op.cc`，`ArrayOp::ArrayOp(PyObject*)` 的 `PyLong_CheckExact` 分支固定写入 `tmp_data.i32`。
+- `jittor/python/jittor/src/pyjt/py_converter.h`，`from_py_object<ArrayArgs>` 有相同的固定 int32 转换。
+- `jittor/python/jittor/src/pyjt/numpy.h`，`tmp_data_t` 目前没有 int64 成员。
+
+建议核心设计：Python 整数在 int32 范围内继续使用 int32，超出范围时无损创建 int64；超过 int64/uint64 可表达范围时明确报错。列表、元组和 NumPy scalar 也必须使用同一套有范围检查的规则，不能先截断再由 binary dtype promotion 扩宽。
+
+验收测试：
+
+1. `jt.array(0x0101010101010101)` 返回数值无损的 int64 0-D Var。
+2. int64 Var 与大 Python 整数执行乘法、位与、位或和异或时与 NumPy/PyTorch 一致。
+3. int32 边界、int64 边界、负数以及溢出 int64 的 Python 整数分别有明确合同。
+4. CPU/CUDA 均覆盖，避免 codegen literal 或 host conversion 再次截断。
+
 ## 4. 核心增强项：插件可做正确版本，但原生实现更合适
 
 以下项目不是插件正确性的硬阻塞。应先允许插件实现可微组合版本，再根据 profiling 决定是否进入核心。
@@ -320,7 +342,7 @@
 
 建议按依赖关系推进，而不是按 TensorCircuit 方法数量推进：
 
-1. 0-D `Var` 和 shape 语义。它会影响 reduction、AD seed、vmap 和大量上层 shape 测试。
+1. 合入并持续回归已完成的 0-D `Var` 和 shape 语义。
 2. complex64 二阶 autograd/JVP，以及 complex QR/SVD/eigh shape/backward。
 3. `complex128` dtype 全链路；随后复用第 2 步的复数 AD/linalg 测试。
 4. DLPack 和明确的 tensor device/id 模型，为外部差分和多 GPU 奠定基础。
@@ -329,7 +351,7 @@
 7. 系统 cuDNN 9 与 cache/module 搜索修复。
 8. 按 benchmark 结果选择 matrix exponential、高级谱算法和函数级 compile。
 
-其中 0-D、complex 二阶 AD、complex linalg backward 和 complex128 是量子后端正确性优先项；稀疏、vmap 和原生高级算法主要决定可扩展性与性能。
+其中 0-D 已完成第一轮贯通；complex 二阶 AD、complex linalg backward 和 complex128 仍是量子后端正确性优先项。稀疏、vmap 和原生高级算法主要决定可扩展性与性能。
 
 ## 6. 联合验收方式
 

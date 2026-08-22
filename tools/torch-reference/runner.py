@@ -76,7 +76,57 @@ def _native_array_ops(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     return {name: value.detach().cpu().numpy() for name, value in outputs.items()}
 
 
+def _advanced_backend_ops(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    matrices = backend.convert_to_tensor(inputs["matrices"])
+    operand = backend.convert_to_tensor(inputs["operand"])
+    indices = backend.convert_to_tensor(inputs["indices"], dtype="int64")
+    updates = backend.convert_to_tensor(inputs["updates"])
+    sparse_indices = backend.convert_to_tensor(inputs["sparse_indices"], dtype="int64")
+    sparse_values = backend.convert_to_tensor(inputs["sparse_values"])
+    sparse = backend.coo_sparse_matrix(sparse_indices, sparse_values, (3, 2))
+    rhs = backend.convert_to_tensor(inputs["rhs"])
+    keys = tuple(backend.convert_to_tensor(inputs[name]) for name in ("key_0", "key_1"))
+    integers = backend.convert_to_tensor(inputs["integers"], dtype="int32")
+
+    parameter = backend.convert_to_tensor(inputs["parameter"], dtype="float32")
+
+    def exponential_loss(value: Any) -> Any:
+        zero = backend.zeros([], dtype="float32")
+        matrix = backend.stack((value, zero, zero, -value)).reshape((2, 2))
+        return backend.sum(backend.expm(matrix))
+
+    exponential_value, exponential_gradient = backend.value_and_grad(exponential_loss)(
+        parameter
+    )
+
+    diagonal = backend.convert_to_tensor(inputs["diagonal"])
+    lanczos_initial = backend.convert_to_tensor(inputs["lanczos_initial"])
+    lanczos_values, _ = backend.eigsh_lanczos(
+        lambda vector: diagonal @ vector,
+        initial_state=lanczos_initial,
+        num_krylov_vecs=4,
+        numeig=2,
+        ndiag=2,
+        reorthogonalize=True,
+    )
+    outputs = {
+        "expm": backend.expm(matrices),
+        "expm_value": exponential_value,
+        "expm_gradient": exponential_gradient,
+        "scatter_update": backend.scatter(operand, indices, updates),
+        "scatter_add": backend.scatter(operand, indices, updates, mode="add"),
+        "sparse_dense": backend.to_dense(sparse),
+        "sparse_product": backend.sparse_dense_matmul(sparse, rhs),
+        "lexsort": backend.lexsort(keys),
+        "popc": backend.popc(integers),
+        "lanczos_values": lanczos_values,
+    }
+    return {name: value.detach().cpu().numpy() for name, value in outputs.items()}
+
+
 CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
+    "advanced_backend_ops": _advanced_backend_ops,
     "broadcast": _broadcast,
     "circuit_value_and_grad": _circuit_value_and_grad,
     "native_array_ops": _native_array_ops,
