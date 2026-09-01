@@ -194,11 +194,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        if "complex" in self.dtype(matrix) and matrix.shape[0] < matrix.shape[1]:
-            raise NotImplementedError(
-                "JittorBackend complex QR supports square and tall matrices; "
-                "wide complex QR is not supported by Jittor."
-            )
         q, r = jt.linalg.qr(matrix)
         if non_negative_diagonal:
             phases = _unit_phase(jt.diagonal(r))
@@ -216,11 +211,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        if "complex" in self.dtype(matrix) and matrix.shape[0] > matrix.shape[1]:
-            raise NotImplementedError(
-                "JittorBackend complex RQ supports square and wide matrices; "
-                "tall complex RQ is not supported by Jittor."
-            )
         qh, rh = jt.linalg.qr(jt.conj(matrix).transpose((1, 0)))
         if non_negative_diagonal:
             phases = _unit_phase(jt.diagonal(rh))
@@ -811,11 +801,15 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.arange(start, stop, step)
 
     def mod(self, x: Tensor, y: Tensor) -> Tensor:
+        x = self.convert_to_tensor(x)
+        y = self.convert_to_tensor(y)
         output_dtype = _division_output_dtype(x, y)
         quotient = jt.floor_divide(x, y).cast(output_dtype)
         return x - quotient * y
 
     def floor_divide(self, x: Tensor, y: Tensor) -> Tensor:
+        x = self.convert_to_tensor(x)
+        y = self.convert_to_tensor(y)
         output_dtype = _division_output_dtype(x, y)
 
         # Jittor's primitive truncates toward zero. Correct it using the exact

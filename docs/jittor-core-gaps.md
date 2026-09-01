@@ -4,7 +4,7 @@
 
 更新日期：2026-09-01
 
-验证基线：`514flowey/jittor@cc63603b`
+验证基线：`514flowey/jittor` 的 `xiazhuo/scalar-newaxis-getitem@66d896a6`；该分支基于 `xiazhuo/tensorcircuit-backend-followup@cc63603b`
 
 ## 1. 边界
 
@@ -29,9 +29,9 @@
 
 在抽象合同范围内，0-D、complex128、复数 JVP/VJP、部分原生算子的高阶 AD、主要复数线性代数、rank-2 sparse、DLPack 和 per-tensor device 已经具备可接入的核心基础。
 
-开发分支 `xiazhuo/complex-scalar-promotion-grad`（`6111c359`）还修复了 wrapped scalar 与 complex tensor 的类型提升：`complex64 Var * np.pi / 2` 现在保持 complex64 并正确回传梯度。该问题会让 TensorCircuit `iswap` 和 U1Circuit 的参数梯度静默为零，因此在修复合入 Jittor 基线前仍是 beta 正确性阻塞。
+基线包含 `xiazhuo/complex-scalar-promotion-grad`（`6111c359`）的 wrapped scalar 类型提升修复：`complex64 Var * np.pi / 2` 现在保持 complex64 并正确回传梯度，TensorCircuit `iswap` 和 U1Circuit 参数梯度不再静默为零。`7a423457` 进一步修复 0-D Var 的 newaxis/0-D tensor getitem，并补齐 complex wide reduced QR 前向；`66d896a6` 补齐带未索引维度的 0-D tensor getitem/setitem 模板边界。这些修复使 U1 与 MPS 的 CPU 基础测量路径以及 U1 CUDA 路径可运行，在合入 Jittor 发布基线前仍是插件安装与发布依赖。
 
-当前最明确的正确性/组合阻塞是 native `vmap` 与 `gradfunctional` 不兼容。wide QR/tall RQ、complex `solve` backward 和 `numpy_code` 二阶求导崩溃属于已从源码与最小复现确认的正确性/安全性缺口；DLPack 完整协议、函数级 compile、独立设备内 RNG 和设备内稳定排序属于互操作或性能能力缺口。其他 partial 项应先完成插件差分；只有出现可复现的核心失败后再升级为 Jittor issue。
+当前最明确的正确性/组合阻塞是 native `vmap` 与 `gradfunctional` 不兼容，以及 lazy getitem/setitem 的元数据无法安全跨越部分融合图生命周期。wide QR/tall RQ backward、complex `solve` backward 和 `numpy_code` 二阶求导崩溃属于已从源码与最小复现确认的正确性/安全性缺口；DLPack 完整协议、函数级 compile、独立设备内 RNG 和设备内稳定排序属于互操作或性能能力缺口。其他 partial 项应先完成插件差分；只有出现可复现的核心失败后再升级为 Jittor issue。
 
 ## 3. 需要 Jittor 核心处理的问题
 
@@ -73,7 +73,7 @@
 7. TensorCircuit 实际进入 vmapped 函数的 linalg、sparse 和自定义 op 有 batching rule，未支持路径稳定 fail-fast。
 8. 明确定义并测试 `randomness="same"` 与 `randomness="different"`。
 
-### 3.2 QR/RQ 的矩形 shape 与 backward 覆盖不完整
+### 3.2 QR/RQ 的矩形 backward 覆盖不完整
 
 优先级：P1
 
@@ -83,7 +83,7 @@
 
 当前机制：
 
-complex QR 的 forward/backward 都只支持 reduced QR 的 `M >= N`。实数 QR forward 支持任意 `M,N`，但 backward 同样只支持 `M >= N`。因此插件可以完整支持 square/tall QR；RQ 通过对伴随矩阵做 QR，可完整支持 square/wide RQ。wide QR 和 tall RQ 在复数 forward 或实数/复数 backward 路径会 fail-fast。PyTorch `torch.linalg.qr(mode="reduced")` 支持两种矩形方向及其 backward。
+基线 `7a423457` 已把 complex reduced QR forward 从 `M >= N` 扩展到任意 `M,N`，因此 complex QR/RQ 的两种矩形方向前向均可用，MPS canonical-center 移动及基础测量不再被 wide QR 阻塞。complex backward 仍要求 QR 的 `M >= N`；实数 QR forward 支持任意 `M,N`，但 backward 同样只支持 `M >= N`。wide QR 和由其伴随变换得到的 tall RQ backward 会明确 fail-fast。PyTorch `torch.linalg.qr(mode="reduced")` 支持两种矩形方向及其 backward。
 
 核心验收：
 
@@ -272,6 +272,33 @@ complex QR 的 forward/backward 都只支持 reduced QR 的 `M >= N`。实数 QR
 3. real/complex、batched/unbatched 和多输出 factorization 都覆盖。
 4. 与 `jvp/vjp/vmap` 的组合具有明确、可测试的支持矩阵。
 
+### 3.10 lazy getitem/setitem 的 JIT 元数据生命周期
+
+优先级：P1
+
+影响接口：带 tensor index 的 `getitem`/`setitem`，以及 MPSCircuit 在 CUDA 上的逐位 `measure` 与 `sample`。
+
+源码位置：
+
+- `jittor/python/jittor/src/ops/getitem_op.{h,cc}`
+- `jittor/python/jittor/src/ops/setitem_op.{h,cc}`
+- `jittor/python/jittor/src/var_slices.h`
+- `jittor/python/jittor/src/fused_op.cc` 与 `opt/var_relay.cc`
+
+当前机制：
+
+`GetitemOp`/`SetitemOp` 把动态索引保存在 `VarSlices` 的 raw `Var*` 中，JIT 同时从 `Op::inputs()` 读取被索引张量。TensorCircuit MPSCircuit 的 CUDA 测量会构造 `ps[outcome]`、`basis[outcome]` 和后续矩阵分解组成的 lazy graph；物化最终 outcome 时，已确认有 `GetitemOp::jit_prepare` 在 `_inputs.size() == 0` 的状态下被再次调用，原行为是进程级 segfault。临时在每个 outcome 后执行同步可以避开崩溃，但会破坏 lazy/JIT 语义，不能作为插件修复提交。
+
+`66d896a6` 已修复两个独立的小问题：0-D tensor index 的 `VD-1` 模板展开，以及 `jit_prepare` 在 `iv < 0` 时提前引用 `vs.slices[iv]`。它们通过 CPU/CUDA 单算子回归，但没有解决上述整图生命周期问题。正确修复需要让动态 slice 元数据参与 fusion/relay 的 Var 重写，或保证相关算子在输入边释放前完成 JIT 准备，不能只延长 Python holder 生命周期。
+
+核心验收：
+
+1. 不插入 `.sync()`/`.numpy()`，MPSCircuit Bell state 的 CUDA `measure(..., with_prob=True)` 返回 `[0,0]` 或 `[1,1]` 及概率 0.5。
+2. 同一线路批量 `sample(format="sample_bin")` 保持 Bell correlation，且结果驻留 CUDA。
+3. 0-D、rank-1 和 broadcast tensor index 的 getitem/setitem 在 CPU/CUDA lazy graph 中均不崩溃。
+4. 与 matmul/QR、stack、cast 和反向图组合后输入边与 slice Var 生命周期有效。
+5. 不通过强制 host round-trip 或每次索引全局同步实现。
+
 ## 4. 尚未判定为核心问题的验证项
 
 以下能力已有核心实现或可在插件组合，当前缺的是系统 parity 证据。发生失败前不应直接归因于 Jittor：
@@ -293,17 +320,18 @@ complex QR 的 forward/backward 都只支持 reduced QR 的 `M >= N`。实数 QR
 
 建议按以下顺序反馈或推进：
 
-1. `BatchedVar` 与 `gradfunctional` 的组合语义。
-2. real/complex wide reduced QR、tall RQ 及 backward。
-3. complex `solve` backward 的共轭语义。
-4. `numpy_code` 高阶 AD 的安全 fail-fast 与可微合同。
-5. random dtype 静默失效，以及独立、设备内的 stateful RNG。
-6. DLPack 非连续/copy/stream 协议边界。
-7. 函数级 compile。
-8. 设备内 stable argsort/lexsort。
-9. 由实际 TensorCircuit workload 驱动的 batched sparse 扩展。
+1. lazy getitem/setitem 的 JIT 元数据生命周期。
+2. `BatchedVar` 与 `gradfunctional` 的组合语义。
+3. real/complex wide reduced QR、tall RQ 的 backward。
+4. complex `solve` backward 的共轭语义。
+5. `numpy_code` 高阶 AD 的安全 fail-fast 与可微合同。
+6. random dtype 静默失效，以及独立、设备内的 stateful RNG。
+7. DLPack 非连续/copy/stream 协议边界。
+8. 函数级 compile。
+9. 设备内 stable argsort/lexsort。
+10. 由实际 TensorCircuit workload 驱动的 batched sparse 扩展。
 
-其中第 1 项会直接阻止插件启用原生 PyTorch 风格 transform composition；第 2 项会阻止部分矩形 TensorNetwork 分解；第 3 项若直接调用 Jittor solve 会产生错误的复数梯度。插件应对已知错误路径提供正确 fallback 或 fail-fast。其余能力都有正确性 fallback、受限子集或明确 fail-fast，可以与插件的 PyTorch 语义差分并行推进。
+其中第 1 项直接阻塞 MPSCircuit 的 CUDA 基础采样；第 2 项会阻止插件启用原生 PyTorch 风格 transform composition；第 3 项会阻止部分矩形 TensorNetwork 分解；第 4 项若直接调用 Jittor solve 会产生错误的复数梯度。插件应对已知错误路径提供正确 fallback 或 fail-fast。其余能力都有正确性 fallback、受限子集或明确 fail-fast，可以与插件的 PyTorch 语义差分并行推进。
 
 ## 6. 反馈模板要求
 

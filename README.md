@@ -15,7 +15,10 @@ uv pip install --python .venv/bin/python \
 ```
 
 当前临时基线固定为 [`514flowey/jittor`](https://github.com/514flowey/jittor)
-的 `xiazhuo/tensorcircuit-backend-followup` 分支、提交 `cc63603b`。该基线的
+的 `xiazhuo/scalar-newaxis-getitem` 分支、提交 `66d896a6`。该分支基于
+`xiazhuo/tensorcircuit-backend-followup`，并包含 TensorCircuit 所需的
+complex scalar promotion、0-D indexing、0-D tensor getitem/setitem 和
+complex wide QR 前向修复。其
 包版本仍显示为 `1.3.11.1a1`，因此不能仅靠版本号确认源码；安装后应核对
 本地 Jittor 仓库提交。不要让 `pip` 从 PyPI 替换本地 Jittor 或
 TensorCircuit-NG。
@@ -49,6 +52,10 @@ source scripts/activate_gpu_jtcuda.sh
 python -m pytest -q tests/test_plugin.py --jittor-device=cuda
 python scripts/gpu_smoke.py
 ```
+
+基础 `measure/sample` 已覆盖 Circuit、DMCircuit、MPSCircuit 和 U1Circuit。
+当前 MPSCircuit 的该路径在 CPU 通过；CUDA 会因 Jittor lazy getitem 的 JIT
+生命周期问题明确跳过，其余三类 CUDA 路径通过。
 
 PyTorch 差分使用独立的 CPU-only uv lock 和进程，不能把 PyTorch 安装到
 Jittor 主环境：

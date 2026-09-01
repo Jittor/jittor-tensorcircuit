@@ -343,14 +343,14 @@ class TestPlugin:
         np.testing.assert_allclose(np.imag(np.diag(rn)), 0.0, atol=1e-5)
         assert np.all(np.real(np.diag(rn)) >= 0.0)
 
-    def test_rectangular_complex_qr_and_rq_supported_or_fail_clearly(self, jittorb):
+    def test_rectangular_complex_qr_and_rq_forward_and_backward_boundary(self, jittorb):
         backend = jittorb
         wide_numpy = np.arange(6, dtype=np.float32).reshape(2, 3).astype(np.complex64)
         wide_numpy += 0.25j
         wide = backend.convert_to_tensor(wide_numpy)
 
-        with pytest.raises(NotImplementedError, match="wide complex QR"):
-            backend.qr(wide, pivot_axis=1)
+        q, r = backend.qr(wide, pivot_axis=1)
+        np.testing.assert_allclose(backend.numpy(q @ r), wide_numpy, atol=1e-5)
         r, q = backend.rq(wide, pivot_axis=1)
         np.testing.assert_allclose(backend.numpy(r @ q), wide_numpy, atol=1e-5)
 
@@ -358,8 +358,22 @@ class TestPlugin:
         tall = backend.convert_to_tensor(tall_numpy)
         q, r = backend.qr(tall, pivot_axis=1)
         np.testing.assert_allclose(backend.numpy(q @ r), tall_numpy, atol=1e-5)
-        with pytest.raises(NotImplementedError, match="tall complex RQ"):
-            backend.rq(tall, pivot_axis=1)
+        r, q = backend.rq(tall, pivot_axis=1)
+        np.testing.assert_allclose(backend.numpy(r @ q), tall_numpy, atol=1e-5)
+
+        wide.start_grad()
+        with pytest.raises(NotImplementedError, match="tall/square"):
+            q, r = backend.qr(wide, pivot_axis=1)
+            jt.grad(
+                backend.sum(backend.abs(q)) + backend.sum(backend.abs(r)), wide
+            ).sync()
+
+        tall.start_grad()
+        with pytest.raises(NotImplementedError, match="tall/square"):
+            r, q = backend.rq(tall, pivot_axis=1)
+            jt.grad(
+                backend.sum(backend.abs(r)) + backend.sum(backend.abs(q)), tall
+            ).sync()
 
     def test_jit_and_device_move_contract(self, jittorb):
         backend = jittorb

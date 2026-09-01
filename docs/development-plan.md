@@ -35,7 +35,7 @@
 
 ### 2.1 固定基线
 
-- Jittor：`514flowey/jittor`，分支 `xiazhuo/complex-scalar-promotion-grad`，提交 `6111c359`；该分支基于 `xiazhuo/tensorcircuit-backend-followup`
+- Jittor：`514flowey/jittor`，分支 `xiazhuo/scalar-newaxis-getitem`，提交 `66d896a6`；该分支包含 `xiazhuo/complex-scalar-promotion-grad` 的修复，并基于 `xiazhuo/tensorcircuit-backend-followup`
 - TensorCircuit-NG：工作区本地源码，版本 `1.8.0`
 - TensorNetwork-NG：`0.5.1`
 - PyTorch 参考环境：`2.5.1+cpu`
@@ -70,9 +70,11 @@ TensorNetwork-NG 是直接依赖。插件需要同时注册 TensorCircuit 和 Te
 
 - CPU/CUDA eager、complex64 为必须 profile；complex128 是增强 profile。
 - `Circuit` 的常用固定门、参数化单比特门、常用双比特门、state、expectation 和一阶参数梯度通过。
+- `Circuit` 的基础 `measure`、实现概率、完整状态/张量网络两种 `sample` 路径、常用 sample format 和固定生成器可复现性通过。
 - `DMCircuit` 的基础 density-matrix 输入、常见 Kraus/noise channel 和一阶噪声参数梯度通过。
-- `MPSCircuit` 的无截断基础线路及梯度通过；最大 bond-rank 截断至少满足 SVD 数学 oracle 和 state/expectation 自洽。
-- `U1Circuit` 的初始化、常用守恒门、to-dense、expectation 和一阶参数梯度通过。
+- `DMCircuit` 的混态 `measure` 结果/实现概率，以及完整状态/张量网络两种 `sample` 路径通过。
+- `MPSCircuit` 的无截断基础线路、梯度、`measure` 和 `sample` 通过；最大 bond-rank 截断至少满足 SVD 数学 oracle 和 state/expectation 自洽。
+- `U1Circuit` 的初始化、常用守恒门、to-dense、expectation、一阶参数梯度、`measure` 和保持粒子数的 `sample` 通过。
 - 不在 beta 支持范围的路径必须明确 fail-fast，不能 silent zero、silent cast 或 silent device no-op。
 
 beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 native `vmap`、函数级 compile 和所有 fallback 的性能等价。
@@ -83,13 +85,14 @@ beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 nati
 - 基础线路、expectation、state、`value_and_grad`。
 - dense Circuit、带 SVD 的 MPSCircuit、DMCircuit Kraus 流程和 U1Circuit 的跨进程 PyTorch 工作流差分。
 - 常用固定门/参数化门组合、DMCircuit 噪声参数梯度和 U1Circuit `iswap` 梯度的 PyTorch 差分。
+- Circuit/DMCircuit/MPSCircuit/U1Circuit 的基础 `measure`、实现概率和 `sample` 工作流回归；覆盖显式 `status`、两种 Circuit 采样路径、常用格式、固定 seed 可复现性、Bell correlation 与 U1 粒子数守恒。CPU 四类均通过；CUDA 的 Circuit/DMCircuit/U1Circuit 通过，MPSCircuit 因 Jittor lazy getitem 生命周期问题明确跳过，尚未达到该项 beta 出口。
 - 任意秩 TensorNetwork outer product、complex SVD 最大 rank 截断的 NumPy oracle，以及截断 MPS 的 state/expectation 自洽测试。
 - pytree/multi-argnum 求导、`has_aux` 返回结构和基础 Jittor optimizer adapter。
 - 真实 0-D Var 和长度一向量区分。
 - complex64、complex128 基础张量、线路前向和一阶梯度。
 - 实数及复数 JVP、VJP，实数 jacfwd 和 Hessian 基础路径。
 - 常用数组、排序、激活、编码、索引、scatter 和基础线性代数接口。
-- complex QR/RQ 的已支持矩形方向及相位规范化。
+- complex QR/RQ 的完整矩形前向及相位规范化；不支持的矩形 backward 明确 fail-fast。
 - rank-2 COO/CSR、duplicate accumulation、sparse-dense matmul。
 - CPU/CUDA DLPack 连续张量 round-trip。
 - per-tensor CPU/GPU migration 和物理 device id。
@@ -115,7 +118,7 @@ beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 nati
 - `value_and_grad`：基础线路及基本多 `argnums`、pytree、`has_aux` 通过；复杂容器/aliasing 组合覆盖不足。
 - `vjp`：数值和 complex64 基础路径通过；当前保留计算图以支持抽象层 Hessian，而 PyTorchBackend 默认 detach 且其继承 Hessian 在 `vmap` 组合中报错，需由 TensorCircuit 明确统一合同。
 - `jacfwd`、Hessian：实数基础路径通过；复杂 pytree 与复数差分不足。
-- QR/RQ：complex QR 支持 square/tall，RQ 支持 square/wide；反方向的 complex forward 和 real/complex backward 由 Jittor 核心 fail-fast。
+- QR/RQ：complex reduced QR/RQ 的两种矩形方向前向均可用；wide QR/tall RQ 的 real/complex backward 仍由 Jittor 核心 fail-fast。
 - SVD：支持按最大 rank 截断并通过 NumPy reconstruction oracle；基于 truncation error 的合同未完成。TensorNetwork-NG 0.5.1 PyTorch 路径对 complex `torch.svd` 返回的 `V` 只转置而未共轭，不能作为 complex MPS 截断真值，Jittor 不对齐该已确认缺陷。
 - `eigh/eigvalsh`：complex eigenvalue dtype 已在插件边界归一化为 PyTorch 的实 dtype；复数 backward 和 batched parity 仍需系统验证。
 - `solve`：实数走原生实现；complex 暂用可微 `inv + matmul` 绕过原生 backward 的共轭错误，已通过隔离进程 PyTorch 梯度差分，batched/退化矩阵仍待覆盖。
@@ -134,7 +137,7 @@ Jittor 和 PyTorch 使用不同 OpenMP、CUDA 和运行时组件，同进程切�
 2. Jittor runner 在主 `.venv` 中运行。
 3. NumPy comparator 比较两个结果。
 
-输入和输出只通过禁用 pickle 的 JSON/NPZ 交换。随机接口不比较两套框架相同 seed 的逐元素结果；应使用预生成输入或比较统计量。
+输入和输出只通过禁用 pickle 的 JSON/NPZ 交换。随机接口不比较两套框架相同 seed 的逐元素结果；基础 `measure/sample` 优先使用显式 `status` 对照解析概率，并单独检查各 backend 固定 seed 的自身可复现性。真正随机采样只比较合法支撑集和统计分布。
 
 ### 4.2 每个接口的检查维度
 
@@ -178,7 +181,7 @@ functional fallback 可以作为阶段性结果，但不能标记为原生性能
 
 当前首要核心问题是 native `vmap` 与 `gradfunctional.jvp/vjp` 的 `BatchedVar` 组合，以及 native vmap 的算子 batching rule 覆盖。插件继续使用循环 fallback 保证正确性，同时由 Jittor 核心定义 batching 下的 detach、grad seed 和 graph retention。
 
-其次处理 real/complex 矩形 QR/RQ、complex solve backward、random dtype、DLPack 完整协议和 `numpy_code` 高阶 AD 安全性。`jit_compile=True`、独立 device RNG 和 stable lexsort 可与性能阶段并行推进。具体证据与验收条件见 `jittor-core-gaps.md`。
+其次处理 lazy getitem/setitem 在 fusion/relay 后的元数据生命周期、real/complex wide QR 与 tall RQ 的 backward、complex solve backward、random dtype、DLPack 完整协议和 `numpy_code` 高阶 AD 安全性。complex 矩形 QR/RQ 前向已在基线 `7a423457` 补齐，0-D tensor getitem/setitem 的独立模板问题已在 `66d896a6` 修复。`jit_compile=True`、独立 device RNG 和 stable lexsort 可与性能阶段并行推进。具体证据与验收条件见 `jittor-core-gaps.md`。
 
 ### 阶段 C：替换性能 fallback
 
@@ -203,7 +206,7 @@ black --check src tests example.py tools
 mypy src/jittor_tensorcircuit
 
 source scripts/activate_gpu_jtcuda.sh
-CUDA_VISIBLE_DEVICES=0 python -m pytest -q tests/test_plugin.py tests/test_native_ops.py --jittor-device=cuda
+CUDA_VISIBLE_DEVICES=0 python -m pytest -q tests/test_plugin.py tests/test_native_ops.py tests/test_measure_sample.py --jittor-device=cuda
 
 source scripts/activate_cpu.sh
 python -m pytest -q -m reference --jittor-device=cpu
