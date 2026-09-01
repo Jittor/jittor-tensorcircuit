@@ -6,9 +6,19 @@
 
 ## 1. 目标与范围
 
-当前目标是让 `JittorBackend` 对齐 TensorCircuit-NG 的 `PyTorchBackend`，而不是立即实现 `ExtendedBackend` 的全部理论接口。
+最终目标是在 TensorCircuit-NG 中提供一个较完整、行为明确的 Jittor backend。当前里程碑先对齐 `PyTorchBackend` 已有能力，而不是立即实现 `ExtendedBackend` 的全部理论接口。
 
 本阶段的完成标准是：对于 PyTorchBackend 已有具体实现的接口，JittorBackend 具备一致或有明确边界的 value、dtype、shape、device、自动微分和异常语义，并通过 CPU/CUDA 测试或隔离进程差分。
+
+对标依据按以下优先级解释：
+
+1. TensorNetwork `AbstractBackend` 与 TensorCircuit `ExtendedBackend` 的公共合同是最终 API 边界。
+2. TensorCircuit `PyTorchBackend` 是当前实现范围和常见语义的首要参考；它已实现而 Jittor 缺失的路径属于当前里程碑缺口。
+3. `Circuit`、`DMCircuit`、`MPSCircuit`、`U1Circuit` 等真实工作流的正确性高于机械复制单个 backend 的内部细节。
+4. 当 PyTorchBackend 与公共合同冲突、存在已确认错误，或其组合路径本身不可运行时，不复制该缺陷；应保留正确实现、增加差分或解析测试，并记录有意差异。
+5. PyTorchBackend 也未实现的接口继续保留在完整矩阵中，但暂不阻塞当前里程碑。
+
+因此，“对标 PyTorch”表示阶段性兼容基线，不表示 PyTorchBackend 是高于公共合同和量子工作流的最终规范。
 
 以下接口因 PyTorchBackend 本身也没有具体实现，暂不进入当前主线：
 
@@ -54,10 +64,13 @@ TensorNetwork-NG 是直接依赖。插件需要同时注册 TensorCircuit 和 Te
 
 这不代表 parity 已完成。当前 CPU complex64 profile 中只有 43 项标记为 targeted verified-pass；其余大量接口仍是 unverified、partial 或 functional fallback。后续工作重点从“补同名方法”转为“验证和收紧可观察语义”。
 
+当前成熟度定位为 experimental alpha：常见 eager Circuit/VQE 路径已经可用于开发验证，但尚不能宣称覆盖任意 TensorCircuit 模型或具备 PyTorch 原生性能。发布 beta 前至少要让主要线路工作流、核心一阶 AD、CPU/CUDA device residency 和常用 linalg/sparse 路径形成稳定回归集合。
+
 ### 3.1 已建立的能力
 
 - TensorCircuit/TensorNetwork 双注册和 `tc.set_backend("jittor")`。
 - 基础线路、expectation、state、`value_and_grad`。
+- dense Circuit、带 SVD 的 MPSCircuit、DMCircuit Kraus 流程和 U1Circuit 的跨进程 PyTorch 工作流差分。
 - pytree/multi-argnum 求导、`has_aux` 返回结构和基础 Jittor optimizer adapter。
 - 真实 0-D Var 和长度一向量区分。
 - complex64、complex128 基础张量、线路前向和一阶梯度。

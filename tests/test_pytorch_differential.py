@@ -117,6 +117,73 @@ def test_complex_spectral_value_dtypes_match_pytorch(jittorb, pytorch_reference)
         assert result_numpy.shape == expected[name].shape
 
 
+def test_tensorcircuit_workflows_match_pytorch(jittorb, pytorch_reference):
+    params_numpy = np.array([0.2, -0.3], dtype=np.float32)
+    expected, _ = pytorch_reference("tensorcircuit_workflows", {"params": params_numpy})
+    params = jittorb.convert_to_tensor(params_numpy)
+
+    def dense_loss(values):
+        circuit = tc.Circuit(3)
+        circuit.rx(0, theta=values[0])
+        circuit.cnot(0, 1)
+        circuit.ry(2, theta=values[1])
+        circuit.cnot(1, 2)
+        return jittorb.real(circuit.expectation_ps(z=[0, 2]))
+
+    def mps_loss(values):
+        circuit = tc.MPSCircuit(3, split={"max_singular_values": 4})
+        circuit.rx(0, theta=values[0])
+        circuit.cnot(0, 1)
+        circuit.ry(2, theta=values[1])
+        circuit.cnot(1, 2)
+        return jittorb.real(circuit.expectation_ps(z=[0, 2]))
+
+    dense_value, dense_gradient = jittorb.value_and_grad(dense_loss)(params)
+    mps_value, mps_gradient = jittorb.value_and_grad(mps_loss)(params)
+
+    dense = tc.Circuit(3)
+    mps = tc.MPSCircuit(3, split={"max_singular_values": 4})
+    for circuit in (dense, mps):
+        circuit.rx(0, theta=params[0])
+        circuit.cnot(0, 1)
+        circuit.ry(2, theta=params[1])
+        circuit.cnot(1, 2)
+
+    density_matrix = tc.DMCircuit(2, dminputs=0.25 * np.eye(4))
+    density_matrix.H(0)
+    density_matrix.general_kraus(
+        [
+            np.sqrt(0.5) * tc.gates._i_matrix,
+            np.sqrt(0.5) * tc.gates._x_matrix,
+        ],
+        1,
+    )
+
+    u1 = tc.U1Circuit(4, k=2, filled=[0, 1])
+    u1.swap(1, 2)
+    u1.rzz(0, 2, theta=params[0])
+
+    actual = {
+        "dense_state": dense.state(),
+        "dense_value": dense_value,
+        "dense_gradient": dense_gradient,
+        "mps_state": mps.state(),
+        "mps_value": mps_value,
+        "mps_gradient": mps_gradient,
+        "dm_expectation": density_matrix.expectation_ps(z=[0]),
+        "u1_state": u1.to_dense(),
+        "u1_expectation": u1.expectation_ps(z=[0, 2]),
+    }
+    for name, result in actual.items():
+        np.testing.assert_allclose(
+            jittorb.numpy(result), expected[name], rtol=2e-5, atol=2e-5
+        )
+
+    np.testing.assert_allclose(
+        jittorb.numpy(dense.state()), jittorb.numpy(mps.state()), atol=2e-5
+    )
+
+
 def test_native_array_ops_match_pytorch(jittorb, pytorch_reference):
     inputs = {
         "values": np.array([[3.0, 1.0, 4.0], [2.0, 5.0, 0.0]], dtype=np.float32),

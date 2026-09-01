@@ -137,6 +137,13 @@ def test_activation_encoding_and_cumulative_ops(jittorb):
     np.testing.assert_array_equal(_numpy(jittorb, actual_onehot), expected_onehot)
     assert jittorb.dtype(actual_onehot) == "int64"
 
+    scalar_index = jittorb.convert_to_tensor(np.asarray(1, dtype=np.int32))
+    scalar_onehot = jittorb.onehot(scalar_index, 3)
+    assert jittorb.shape_tuple(scalar_onehot) == (3,)
+    np.testing.assert_array_equal(
+        _numpy(jittorb, scalar_onehot), np.eye(3, dtype=np.int64)[1]
+    )
+
     np.testing.assert_allclose(
         _numpy(jittorb, jittorb.cumsum(tensor)), np.cumsum(values.reshape(-1))
     )
@@ -249,6 +256,11 @@ def test_index_grid_repeat_and_linear_algebra(jittorb):
     assert len(actual_indices) == len(expected_indices)
     for actual, expected in zip(actual_indices, expected_indices):
         np.testing.assert_array_equal(_numpy(jittorb, actual), expected)
+
+    scalar = jittorb.convert_to_tensor(np.asarray(2, dtype=np.int32))
+    scalar_result = jittorb.where(scalar > 1, 3, scalar)
+    assert jittorb.shape_tuple(scalar_result) == ()
+    np.testing.assert_array_equal(_numpy(jittorb, scalar_result), 3)
 
     grid_x = jittorb.convert_to_tensor(np.array([1, 2], dtype=np.int32))
     grid_y = jittorb.convert_to_tensor(np.array([3, 4, 5], dtype=np.int32))

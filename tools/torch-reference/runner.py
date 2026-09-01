@@ -87,6 +87,65 @@ def _complex_spectral_values(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndar
     }
 
 
+def _tensorcircuit_workflows(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    params = backend.convert_to_tensor(inputs["params"], dtype="float32")
+
+    def dense_loss(values: Any) -> Any:
+        circuit = tc.Circuit(3)
+        circuit.rx(0, theta=values[0])
+        circuit.cnot(0, 1)
+        circuit.ry(2, theta=values[1])
+        circuit.cnot(1, 2)
+        return backend.real(circuit.expectation_ps(z=[0, 2]))
+
+    def mps_loss(values: Any) -> Any:
+        circuit = tc.MPSCircuit(3, split={"max_singular_values": 4})
+        circuit.rx(0, theta=values[0])
+        circuit.cnot(0, 1)
+        circuit.ry(2, theta=values[1])
+        circuit.cnot(1, 2)
+        return backend.real(circuit.expectation_ps(z=[0, 2]))
+
+    dense_value, dense_gradient = backend.value_and_grad(dense_loss)(params)
+    mps_value, mps_gradient = backend.value_and_grad(mps_loss)(params)
+
+    dense = tc.Circuit(3)
+    mps = tc.MPSCircuit(3, split={"max_singular_values": 4})
+    for circuit in (dense, mps):
+        circuit.rx(0, theta=params[0])
+        circuit.cnot(0, 1)
+        circuit.ry(2, theta=params[1])
+        circuit.cnot(1, 2)
+
+    density_matrix = tc.DMCircuit(2, dminputs=0.25 * np.eye(4))
+    density_matrix.H(0)
+    density_matrix.general_kraus(
+        [
+            np.sqrt(0.5) * tc.gates._i_matrix,
+            np.sqrt(0.5) * tc.gates._x_matrix,
+        ],
+        1,
+    )
+
+    u1 = tc.U1Circuit(4, k=2, filled=[0, 1])
+    u1.swap(1, 2)
+    u1.rzz(0, 2, theta=params[0])
+
+    outputs = {
+        "dense_state": dense.state(),
+        "dense_value": dense_value,
+        "dense_gradient": dense_gradient,
+        "mps_state": mps.state(),
+        "mps_value": mps_value,
+        "mps_gradient": mps_gradient,
+        "dm_expectation": density_matrix.expectation_ps(z=[0]),
+        "u1_state": u1.to_dense(),
+        "u1_expectation": u1.expectation_ps(z=[0, 2]),
+    }
+    return {name: value.detach().cpu().numpy() for name, value in outputs.items()}
+
+
 def _native_array_ops(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     backend = tc.set_backend("pytorch")
     values = backend.convert_to_tensor(inputs["values"])
@@ -165,6 +224,7 @@ CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
     "complex_solve_gradient": _complex_solve_gradient,
     "complex_spectral_values": _complex_spectral_values,
     "native_array_ops": _native_array_ops,
+    "tensorcircuit_workflows": _tensorcircuit_workflows,
 }
 
 

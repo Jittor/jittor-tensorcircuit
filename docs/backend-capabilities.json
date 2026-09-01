@@ -1567,7 +1567,7 @@
         }
       ],
       "id": "backend.cumsum",
-      "note": "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests.",
+      "note": "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -1584,7 +1584,8 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -3721,7 +3722,7 @@
         }
       ],
       "id": "backend.meshgrid",
-      "note": "Index lookup, one- and three-argument where, repeat and ij meshgrid pass targeted tests.",
+      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -3737,7 +3738,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -3997,7 +3999,7 @@
         }
       ],
       "id": "backend.onehot",
-      "note": "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests.",
+      "note": "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -4014,7 +4016,8 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -4588,7 +4591,7 @@
         }
       ],
       "id": "backend.relu",
-      "note": "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests.",
+      "note": "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -4605,7 +4608,8 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -4631,7 +4635,7 @@
         }
       ],
       "id": "backend.repeat",
-      "note": "Index lookup, one- and three-argument where, repeat and ij meshgrid pass targeted tests.",
+      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -4647,7 +4651,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -5068,7 +5073,7 @@
         }
       ],
       "id": "backend.searchsorted",
-      "note": "Index lookup, one- and three-argument where, repeat and ij meshgrid pass targeted tests.",
+      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5084,7 +5089,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -5351,7 +5357,7 @@
         }
       ],
       "id": "backend.sigmoid",
-      "note": "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests.",
+      "note": "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5368,7 +5374,8 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -5626,7 +5633,7 @@
         }
       ],
       "id": "backend.softmax",
-      "note": "Activation, flatten-on-axis-None, encoding dtype and cumulative semantics pass targeted tests.",
+      "note": "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5643,7 +5650,8 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -6894,7 +6902,7 @@
         }
       ],
       "id": "backend.value_and_grad",
-      "note": "Circuit gradients plus basic multi-argnum and pytree reconstruction pass; nested edge cases and broader PyTorch differential coverage remain incomplete.",
+      "note": "Dense Circuit and SVD-based MPSCircuit gradients plus basic multi-argnum and pytree reconstruction pass; nested edge cases and broader differential coverage remain incomplete.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6912,7 +6920,8 @@
       "tests": [
         "tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient",
         "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer",
-        "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch"
+        "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch",
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -7105,7 +7114,7 @@
         }
       ],
       "id": "backend.where",
-      "note": "Index lookup, one- and three-argument where, repeat and ij meshgrid pass targeted tests.",
+      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -7121,7 +7130,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {

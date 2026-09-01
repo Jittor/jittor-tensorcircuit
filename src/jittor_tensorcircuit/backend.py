@@ -782,7 +782,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.nn.softmax(a, dim=axis)
 
     def onehot(self, a: Tensor, num: int) -> Tensor:
-        return jt.nn.one_hot(a.int64(), num)
+        indices = a.int64()
+        if len(indices.shape) == 0:
+            return (jt.arange(num, dtype="int64") == indices).int64()
+        return jt.nn.one_hot(indices, num)
 
     def cumsum(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
         if axis is None:
@@ -889,7 +892,14 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             return jt.where(condition)
         if x is None or y is None:
             raise ValueError("`x` and `y` must either both be provided or both be None")
-        return jt.where(condition, x, y)
+        result = jt.where(condition, x, y)
+        values = (condition, x, y)
+        if all(
+            len(value.shape) == 0 if isinstance(value, jt.Var) else np.ndim(value) == 0
+            for value in values
+        ):
+            return result.reshape(())
+        return result
 
     def repeat(self, a: Any, repeats: Any, axis: Optional[int] = None) -> Any:
         return jt.repeat_interleave(a, repeats, dim=axis)
