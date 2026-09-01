@@ -17,6 +17,14 @@ note = "TensorNetwork trailing-axis broadcast contract is covered by unit and Py
 tests = ["tests/test_plugin.py::TestPlugin::test_broadcast_multiplication_contract", "tests/test_pytorch_differential.py::test_broadcast_matches_pytorch"]
 
 [[capability]]
+id = "backend.outer_product"
+priority = "P0"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "TensorNetwork arbitrary-rank outer product preserves every input axis via zero-axis tensordot."
+tests = ["tests/test_native_ops.py::test_tensornetwork_outer_product_preserves_all_axes"]
+
+[[capability]]
 id = "backend.shape_tuple"
 priority = "P0"
 status = "verified-pass"
@@ -61,16 +69,16 @@ id = "backend.svd"
 priority = "P0"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Complex singular-value dtype matches TensorNetwork's PyTorchBackend recast contract and maximum-rank truncation exists; error-based truncation is not implemented."
-tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch"]
+note = "Complex singular-value dtype matches TensorNetwork's PyTorchBackend recast contract; maximum-rank truncation matches a NumPy reconstruction oracle, while error-based truncation is not implemented."
+tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch", "tests/test_native_ops.py::test_complex_svd_rank_truncation_matches_numpy", "tests/test_plugin.py::TestPlugin::test_mps_rank_truncation_state_and_expectation_are_consistent"]
 
 [[capability]]
 id = "backend.value_and_grad"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Dense Circuit and SVD-based MPSCircuit gradients plus basic multi-argnum and pytree reconstruction pass; nested edge cases and broader differential coverage remain incomplete."
-tests = ["tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer", "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch", "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"]
+note = "Dense Circuit, SVD-based MPSCircuit, parameterized noise and U1Circuit gradients plus basic multi-argnum and pytree reconstruction pass; nested edge cases remain incomplete."
+tests = ["tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer", "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch", "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch", "tests/test_pytorch_differential.py::test_common_gate_circuit_matches_pytorch", "tests/test_pytorch_differential.py::test_dmcircuit_noise_gradient_matches_pytorch", "tests/test_pytorch_differential.py::test_u1_gradient_matches_pytorch_and_analytic"]
 
 [[capability]]
 id = "backend.grad"

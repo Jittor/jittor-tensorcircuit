@@ -260,7 +260,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return result
 
     def outer_product(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
-        return jt.outer(tensor1, tensor2)
+        return jt.tensordot(tensor1, tensor2, dims=0)
 
     def einsum(
         self, expression: str, *tensors: Tensor, optimize: bool = True

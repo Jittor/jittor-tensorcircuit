@@ -35,7 +35,7 @@
 
 ### 2.1 固定基线
 
-- Jittor：`514flowey/jittor`，分支 `xiazhuo/tensorcircuit-backend-followup`，提交 `cc63603b`
+- Jittor：`514flowey/jittor`，分支 `xiazhuo/complex-scalar-promotion-grad`，提交 `6111c359`；该分支基于 `xiazhuo/tensorcircuit-backend-followup`
 - TensorCircuit-NG：工作区本地源码，版本 `1.8.0`
 - TensorNetwork-NG：`0.5.1`
 - PyTorch 参考环境：`2.5.1+cpu`
@@ -62,15 +62,28 @@ TensorNetwork-NG 是直接依赖。插件需要同时注册 TensorCircuit 和 Te
 
 六个 abstract stub 正是第 1 节暂缓的接口。PyTorchBackend 在抽象合同外提供的 `optimizer` adapter 已在插件实现基础 pytree/Adam 路径，因此同名实现缺口重新归零。
 
-这不代表 parity 已完成。当前 CPU complex64 profile 中只有 43 项标记为 targeted verified-pass；其余大量接口仍是 unverified、partial 或 functional fallback。后续工作重点从“补同名方法”转为“验证和收紧可观察语义”。
+这不代表 parity 已完成。当前 CPU complex64 profile 中有 44 项标记为 targeted verified-pass；其余接口仍有 81 项 unverified、39 项 partial、10 项 functional fallback 和 6 项 missing。后续工作重点从“补同名方法”转为“验证和收紧可观察语义”。
 
 当前成熟度定位为 experimental alpha：常见 eager Circuit/VQE 路径已经可用于开发验证，但尚不能宣称覆盖任意 TensorCircuit 模型或具备 PyTorch 原生性能。发布 beta 前至少要让主要线路工作流、核心一阶 AD、CPU/CUDA device residency 和常用 linalg/sparse 路径形成稳定回归集合。
+
+本项目 beta 的验收范围固定为“基础、普遍的电路构建和运行”：
+
+- CPU/CUDA eager、complex64 为必须 profile；complex128 是增强 profile。
+- `Circuit` 的常用固定门、参数化单比特门、常用双比特门、state、expectation 和一阶参数梯度通过。
+- `DMCircuit` 的基础 density-matrix 输入、常见 Kraus/noise channel 和一阶噪声参数梯度通过。
+- `MPSCircuit` 的无截断基础线路及梯度通过；最大 bond-rank 截断至少满足 SVD 数学 oracle 和 state/expectation 自洽。
+- `U1Circuit` 的初始化、常用守恒门、to-dense、expectation 和一阶参数梯度通过。
+- 不在 beta 支持范围的路径必须明确 fail-fast，不能 silent zero、silent cast 或 silent device no-op。
+
+beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 native `vmap`、函数级 compile 和所有 fallback 的性能等价。
 
 ### 3.1 已建立的能力
 
 - TensorCircuit/TensorNetwork 双注册和 `tc.set_backend("jittor")`。
 - 基础线路、expectation、state、`value_and_grad`。
 - dense Circuit、带 SVD 的 MPSCircuit、DMCircuit Kraus 流程和 U1Circuit 的跨进程 PyTorch 工作流差分。
+- 常用固定门/参数化门组合、DMCircuit 噪声参数梯度和 U1Circuit `iswap` 梯度的 PyTorch 差分。
+- 任意秩 TensorNetwork outer product、complex SVD 最大 rank 截断的 NumPy oracle，以及截断 MPS 的 state/expectation 自洽测试。
 - pytree/multi-argnum 求导、`has_aux` 返回结构和基础 Jittor optimizer adapter。
 - 真实 0-D Var 和长度一向量区分。
 - complex64、complex128 基础张量、线路前向和一阶梯度。
@@ -103,7 +116,7 @@ TensorNetwork-NG 是直接依赖。插件需要同时注册 TensorCircuit 和 Te
 - `vjp`：数值和 complex64 基础路径通过；当前保留计算图以支持抽象层 Hessian，而 PyTorchBackend 默认 detach 且其继承 Hessian 在 `vmap` 组合中报错，需由 TensorCircuit 明确统一合同。
 - `jacfwd`、Hessian：实数基础路径通过；复杂 pytree 与复数差分不足。
 - QR/RQ：complex QR 支持 square/tall，RQ 支持 square/wide；反方向的 complex forward 和 real/complex backward 由 Jittor 核心 fail-fast。
-- SVD：支持按最大 rank 截断；基于 truncation error 的合同未完成。
+- SVD：支持按最大 rank 截断并通过 NumPy reconstruction oracle；基于 truncation error 的合同未完成。TensorNetwork-NG 0.5.1 PyTorch 路径对 complex `torch.svd` 返回的 `V` 只转置而未共轭，不能作为 complex MPS 截断真值，Jittor 不对齐该已确认缺陷。
 - `eigh/eigvalsh`：complex eigenvalue dtype 已在插件边界归一化为 PyTorch 的实 dtype；复数 backward 和 batched parity 仍需系统验证。
 - `solve`：实数走原生实现；complex 暂用可微 `inv + matmul` 绕过原生 backward 的共轭错误，已通过隔离进程 PyTorch 梯度差分，batched/退化矩阵仍待覆盖。
 - complex inverse trigonometric/hyperbolic：实数路径可用；复数 branch cut 与梯度尚未对齐 PyTorch。

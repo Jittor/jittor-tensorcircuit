@@ -4144,13 +4144,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -4161,6 +4161,8 @@
         }
       ],
       "id": "backend.outer_product",
+      "note": "TensorNetwork arbitrary-rank outer product preserves every input axis via zero-axis tensordot.",
+      "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -4173,7 +4175,10 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_native_ops.py::test_tensornetwork_outer_product_preserves_all_axes"
+      ]
     },
     {
       "assessment": {
@@ -6310,7 +6315,7 @@
         }
       ],
       "id": "backend.svd",
-      "note": "Complex singular-value dtype matches TensorNetwork's PyTorchBackend recast contract and maximum-rank truncation exists; error-based truncation is not implemented.",
+      "note": "Complex singular-value dtype matches TensorNetwork's PyTorchBackend recast contract; maximum-rank truncation matches a NumPy reconstruction oracle, while error-based truncation is not implemented.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -6326,7 +6331,9 @@
         }
       },
       "tests": [
-        "tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch"
+        "tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch",
+        "tests/test_native_ops.py::test_complex_svd_rank_truncation_matches_numpy",
+        "tests/test_plugin.py::TestPlugin::test_mps_rank_truncation_state_and_expectation_are_consistent"
       ]
     },
     {
@@ -6902,7 +6909,7 @@
         }
       ],
       "id": "backend.value_and_grad",
-      "note": "Dense Circuit and SVD-based MPSCircuit gradients plus basic multi-argnum and pytree reconstruction pass; nested edge cases and broader differential coverage remain incomplete.",
+      "note": "Dense Circuit, SVD-based MPSCircuit, parameterized noise and U1Circuit gradients plus basic multi-argnum and pytree reconstruction pass; nested edge cases remain incomplete.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6921,7 +6928,10 @@
         "tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient",
         "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer",
         "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch",
+        "tests/test_pytorch_differential.py::test_common_gate_circuit_matches_pytorch",
+        "tests/test_pytorch_differential.py::test_dmcircuit_noise_gradient_matches_pytorch",
+        "tests/test_pytorch_differential.py::test_u1_gradient_matches_pytorch_and_analytic"
       ]
     },
     {
@@ -7256,8 +7266,8 @@
         "functional-fallback": 10,
         "missing": 6,
         "partial": 39,
-        "unverified": 82,
-        "verified-pass": 43
+        "unverified": 81,
+        "verified-pass": 44
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
@@ -7272,8 +7282,8 @@
         "functional-fallback": 10,
         "missing": 6,
         "partial": 39,
-        "unverified": 82,
-        "verified-pass": 43
+        "unverified": 81,
+        "verified-pass": 44
       }
     },
     "pytorch_gap_priorities": {

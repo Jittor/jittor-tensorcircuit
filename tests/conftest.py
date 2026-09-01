@@ -160,13 +160,20 @@ def pytorch_reference(
             ),
             encoding="utf-8",
         )
-        process = subprocess.run(
-            [str(python), str(runner), str(request_file), str(output)],
-            check=False,
-            capture_output=True,
-            text=True,
-            env=clean_environment,
-        )
+        try:
+            process = subprocess.run(
+                [str(python), str(runner), str(request_file), str(output)],
+                check=False,
+                capture_output=True,
+                text=True,
+                env=clean_environment,
+                timeout=120,
+            )
+        except subprocess.TimeoutExpired as error:
+            pytest.fail(
+                f"PyTorch reference process timed out for {case_id!r} after "
+                f"{error.timeout} seconds"
+            )
         if process.returncode != 0:
             pytest.fail(
                 "PyTorch reference process failed:\n"

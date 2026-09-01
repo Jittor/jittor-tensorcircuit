@@ -29,6 +29,8 @@
 
 在抽象合同范围内，0-D、complex128、复数 JVP/VJP、部分原生算子的高阶 AD、主要复数线性代数、rank-2 sparse、DLPack 和 per-tensor device 已经具备可接入的核心基础。
 
+开发分支 `xiazhuo/complex-scalar-promotion-grad`（`6111c359`）还修复了 wrapped scalar 与 complex tensor 的类型提升：`complex64 Var * np.pi / 2` 现在保持 complex64 并正确回传梯度。该问题会让 TensorCircuit `iswap` 和 U1Circuit 的参数梯度静默为零，因此在修复合入 Jittor 基线前仍是 beta 正确性阻塞。
+
 当前最明确的正确性/组合阻塞是 native `vmap` 与 `gradfunctional` 不兼容。wide QR/tall RQ、complex `solve` backward 和 `numpy_code` 二阶求导崩溃属于已从源码与最小复现确认的正确性/安全性缺口；DLPack 完整协议、函数级 compile、独立设备内 RNG 和设备内稳定排序属于互操作或性能能力缺口。其他 partial 项应先完成插件差分；只有出现可复现的核心失败后再升级为 Jittor issue。
 
 ## 3. 需要 Jittor 核心处理的问题
@@ -283,7 +285,7 @@ complex QR 的 forward/backward 都只支持 reduced QR 的 `M >= N`。实数 QR
 - SVD truncation policy
 - `optimizer` adapter 的更多 optimizer/state 边界与 PyTorch pytree 细节
 
-其中 optimizer/pytree 项属于插件层：插件现已实现基础 pytree 求导、PyTorch `has_aux` 返回结构和显式 gradient optimizer adapter，并正确推进 Jittor optimizer step counter；其他 optimizer 类型、state 和容器边界仍需插件测试。complex `eigh/eigvalsh` 的数学实值输出也已在 adapter 边界取 real；TensorNetwork PyTorchBackend 的 SVD 则有意把 singular values 转回输入 dtype，插件已保持这一公开合同。它们不应作为 Jittor core issue 反馈。
+其中 optimizer/pytree 项属于插件层：插件现已实现基础 pytree 求导、PyTorch `has_aux` 返回结构和显式 gradient optimizer adapter，并正确推进 Jittor optimizer step counter；其他 optimizer 类型、state 和容器边界仍需插件测试。complex `eigh/eigvalsh` 的数学实值输出也已在 adapter 边界取 real；TensorNetwork PyTorchBackend 的 SVD 则有意把 singular values 转回输入 dtype，插件已保持这一公开合同。TensorNetwork-NG 0.5.1 的 PyTorch complex SVD 还存在 `torch.svd` 返回 `V` 后只转置、不共轭的问题，complex MPS 截断不能以该结果为真值，应改用 NumPy reconstruction oracle。以上都不应作为 Jittor core issue 反馈。
 
 处理流程：先增加 PyTorch 隔离进程差分；确认最小失败；读取对应 Jittor 源码；能在插件修复则留在插件，只有涉及核心模型或 kernel 才提交 Jittor issue。
 

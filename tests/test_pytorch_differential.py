@@ -184,6 +184,92 @@ def test_tensorcircuit_workflows_match_pytorch(jittorb, pytorch_reference):
     )
 
 
+def test_common_gate_circuit_matches_pytorch(jittorb, pytorch_reference):
+    params_numpy = np.array([0.21, -0.34, 0.18, 0.47, -0.29], dtype=np.float32)
+    expected, _ = pytorch_reference("common_gate_circuit", {"params": params_numpy})
+    params = jittorb.convert_to_tensor(params_numpy)
+
+    def build(values):
+        circuit = tc.Circuit(4)
+        circuit.H(0)
+        circuit.x(1)
+        circuit.rx(2, theta=values[0])
+        circuit.ry(3, theta=values[1])
+        circuit.rz(0, theta=values[2])
+        circuit.cnot(0, 1)
+        circuit.cz(1, 2)
+        circuit.swap(2, 3)
+        circuit.rxx(0, 2, theta=values[3])
+        circuit.ryy(1, 3, theta=values[4])
+        circuit.rzz(0, 3, theta=values[0] - values[1])
+        circuit.iswap(1, 2, theta=values[2])
+        return circuit
+
+    def loss(values):
+        circuit = build(values)
+        observable = (
+            circuit.expectation_ps(z=[0, 2])
+            + 0.3 * circuit.expectation_ps(x=[1])
+            - 0.2 * circuit.expectation_ps(y=[3])
+        )
+        return jittorb.real(observable)
+
+    value, gradient = jittorb.value_and_grad(loss)(params)
+    actual = {"state": build(params).state(), "value": value, "gradient": gradient}
+    for name, result in actual.items():
+        np.testing.assert_allclose(
+            jittorb.numpy(result), expected[name], rtol=2e-5, atol=2e-5
+        )
+
+
+def test_dmcircuit_noise_gradient_matches_pytorch(jittorb, pytorch_reference):
+    probability_numpy = np.asarray(0.12, dtype=np.float32)
+    expected, _ = pytorch_reference(
+        "dmcircuit_noise_gradient", {"probability": probability_numpy}
+    )
+    probability = jittorb.convert_to_tensor(probability_numpy)
+
+    def loss(p):
+        circuit = tc.DMCircuit(2)
+        circuit.X(1)
+        circuit.ry(0, theta=0.2)
+        circuit.depolarizing(1, px=p, py=0.5 * p, pz=0.25 * p)
+        return jittorb.real(circuit.expectation_ps(z=[1]))
+
+    value, gradient = jittorb.value_and_grad(loss)(probability)
+    np.testing.assert_allclose(jittorb.numpy(value), expected["value"], atol=2e-5)
+    np.testing.assert_allclose(jittorb.numpy(gradient), expected["gradient"], atol=2e-5)
+
+
+def test_u1_gradient_matches_pytorch_and_analytic(jittorb, pytorch_reference):
+    theta_numpy = np.asarray(0.37, dtype=np.float32)
+    expected, _ = pytorch_reference("u1_gradient", {"theta": theta_numpy})
+    theta = jittorb.convert_to_tensor(theta_numpy)
+
+    def loss(value):
+        circuit = tc.U1Circuit(2, 1, filled=[0])
+        circuit.iswap(0, 1, theta=value)
+        return jittorb.real(circuit.expectation_z(0))
+
+    value, gradient = jittorb.value_and_grad(loss)(theta)
+    circuit = tc.U1Circuit(2, 1, filled=[0])
+    circuit.iswap(0, 1, theta=theta)
+    actual = {"state": circuit.to_dense(), "value": value, "gradient": gradient}
+    for name, result in actual.items():
+        np.testing.assert_allclose(
+            jittorb.numpy(result), expected[name], rtol=2e-5, atol=2e-5
+        )
+
+    np.testing.assert_allclose(
+        jittorb.numpy(value), -np.cos(float(theta_numpy) * np.pi), atol=2e-5
+    )
+    np.testing.assert_allclose(
+        jittorb.numpy(gradient),
+        np.pi * np.sin(float(theta_numpy) * np.pi),
+        atol=2e-5,
+    )
+
+
 def test_native_array_ops_match_pytorch(jittorb, pytorch_reference):
     inputs = {
         "values": np.array([[3.0, 1.0, 4.0], [2.0, 5.0, 0.0]], dtype=np.float32),

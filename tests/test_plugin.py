@@ -44,6 +44,29 @@ class TestPlugin:
             atol=1e-5,
         )
 
+    def test_mps_rank_truncation_state_and_expectation_are_consistent(self, jittorb):
+        params = jittorb.convert_to_tensor(np.array([0.23, -0.41], dtype=np.float32))
+        circuit = tc.MPSCircuit(4, split={"max_singular_values": 1})
+        circuit.ry(0, theta=0.37)
+        circuit.rx(1, theta=params[0])
+        circuit.cnot(0, 2)
+        circuit.ry(3, theta=params[1])
+        circuit.cnot(1, 3)
+        circuit.rxx(1, 2, theta=params[0] - 0.3 * params[1])
+
+        state = np.asarray(jittorb.numpy(circuit.state()))
+        z = np.diag([1.0, -1.0]).astype(np.complex64)
+        observable = np.kron(np.kron(np.kron(z, np.eye(2)), np.eye(2)), z)
+        expected = np.vdot(state, observable @ state)
+        actual = circuit.expectation_ps(z=[0, 3])
+
+        assert all(
+            tensor.shape[0] <= 1 and tensor.shape[-1] <= 1
+            for tensor in circuit._mps.tensors
+        )
+        assert np.isfinite(np.linalg.norm(state)) and np.linalg.norm(state) > 0
+        np.testing.assert_allclose(jittorb.numpy(actual), expected, atol=2e-5)
+
     def test_pytree_grad_has_aux_and_optimizer(self, jittorb):
         backend = jittorb
         params = {

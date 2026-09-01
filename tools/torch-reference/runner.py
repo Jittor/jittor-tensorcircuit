@@ -146,6 +146,76 @@ def _tensorcircuit_workflows(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndar
     return {name: value.detach().cpu().numpy() for name, value in outputs.items()}
 
 
+def _common_gate_circuit(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    params = backend.convert_to_tensor(inputs["params"], dtype="float32")
+
+    def build(values: Any) -> Any:
+        circuit = tc.Circuit(4)
+        circuit.H(0)
+        circuit.x(1)
+        circuit.rx(2, theta=values[0])
+        circuit.ry(3, theta=values[1])
+        circuit.rz(0, theta=values[2])
+        circuit.cnot(0, 1)
+        circuit.cz(1, 2)
+        circuit.swap(2, 3)
+        circuit.rxx(0, 2, theta=values[3])
+        circuit.ryy(1, 3, theta=values[4])
+        circuit.rzz(0, 3, theta=values[0] - values[1])
+        circuit.iswap(1, 2, theta=values[2])
+        return circuit
+
+    def loss(values: Any) -> Any:
+        circuit = build(values)
+        observable = (
+            circuit.expectation_ps(z=[0, 2])
+            + 0.3 * circuit.expectation_ps(x=[1])
+            - 0.2 * circuit.expectation_ps(y=[3])
+        )
+        return backend.real(observable)
+
+    value, gradient = backend.value_and_grad(loss)(params)
+    outputs = {
+        "state": build(params).state(),
+        "value": value,
+        "gradient": gradient,
+    }
+    return {name: result.detach().cpu().numpy() for name, result in outputs.items()}
+
+
+def _dmcircuit_noise_gradient(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    probability = backend.convert_to_tensor(inputs["probability"], dtype="float32")
+
+    def loss(p: Any) -> Any:
+        circuit = tc.DMCircuit(2)
+        circuit.X(1)
+        circuit.ry(0, theta=0.2)
+        circuit.depolarizing(1, px=p, py=0.5 * p, pz=0.25 * p)
+        return backend.real(circuit.expectation_ps(z=[1]))
+
+    value, gradient = backend.value_and_grad(loss)(probability)
+    outputs = {"value": value, "gradient": gradient}
+    return {name: result.detach().cpu().numpy() for name, result in outputs.items()}
+
+
+def _u1_gradient(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    theta = backend.convert_to_tensor(inputs["theta"], dtype="float32")
+
+    def loss(value: Any) -> Any:
+        circuit = tc.U1Circuit(2, 1, filled=[0])
+        circuit.iswap(0, 1, theta=value)
+        return backend.real(circuit.expectation_z(0))
+
+    value, gradient = backend.value_and_grad(loss)(theta)
+    circuit = tc.U1Circuit(2, 1, filled=[0])
+    circuit.iswap(0, 1, theta=theta)
+    outputs = {"state": circuit.to_dense(), "value": value, "gradient": gradient}
+    return {name: result.detach().cpu().numpy() for name, result in outputs.items()}
+
+
 def _native_array_ops(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     backend = tc.set_backend("pytorch")
     values = backend.convert_to_tensor(inputs["values"])
@@ -221,10 +291,13 @@ CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
     "advanced_backend_ops": _advanced_backend_ops,
     "broadcast": _broadcast,
     "circuit_value_and_grad": _circuit_value_and_grad,
+    "common_gate_circuit": _common_gate_circuit,
     "complex_solve_gradient": _complex_solve_gradient,
     "complex_spectral_values": _complex_spectral_values,
+    "dmcircuit_noise_gradient": _dmcircuit_noise_gradient,
     "native_array_ops": _native_array_ops,
     "tensorcircuit_workflows": _tensorcircuit_workflows,
+    "u1_gradient": _u1_gradient,
 }
 
 

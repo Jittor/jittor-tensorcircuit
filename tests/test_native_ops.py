@@ -9,6 +9,49 @@ def _numpy(backend, value):
     return np.asarray(backend.numpy(value))
 
 
+def test_tensornetwork_outer_product_preserves_all_axes(jittorb):
+    left_numpy = np.arange(6, dtype=np.float32).reshape(2, 3)
+    right_numpy = np.arange(8, dtype=np.float32).reshape(2, 2, 2)
+    left = jittorb.convert_to_tensor(left_numpy)
+    right = jittorb.convert_to_tensor(right_numpy)
+
+    actual = jittorb.outer_product(left, right)
+
+    assert jittorb.shape_tuple(actual) == (2, 3, 2, 2, 2)
+    np.testing.assert_allclose(
+        _numpy(jittorb, actual), np.tensordot(left_numpy, right_numpy, axes=0)
+    )
+
+
+def test_complex_svd_rank_truncation_matches_numpy(jittorb):
+    matrix_numpy = np.array(
+        [
+            [1.0 + 0.3j, 0.2 - 0.1j, -0.4j, 0.7],
+            [0.1 + 0.2j, -0.6 + 0.4j, 0.3, -0.2j],
+            [0.5, 0.1j, 0.8 - 0.2j, -0.3],
+            [-0.2j, 0.4, 0.1 + 0.5j, 0.9],
+        ],
+        dtype=np.complex64,
+    )
+    matrix = jittorb.convert_to_tensor(matrix_numpy)
+
+    u, singular_values, vh, discarded = jittorb.svd(
+        matrix, pivot_axis=1, max_singular_values=2
+    )
+    actual = (
+        _numpy(jittorb, u)
+        @ np.diag(_numpy(jittorb, singular_values))
+        @ _numpy(jittorb, vh)
+    )
+    expected_u, expected_s, expected_vh = np.linalg.svd(matrix_numpy)
+    expected = expected_u[:, :2] @ np.diag(expected_s[:2]) @ expected_vh[:2]
+
+    np.testing.assert_allclose(actual, expected, rtol=2e-5, atol=2e-5)
+    np.testing.assert_allclose(
+        _numpy(jittorb, discarded).real, expected_s[2:], rtol=2e-5, atol=2e-5
+    )
+
+
 def test_real_unary_math(jittorb):
     unit_domain = np.array([-0.75, -0.2, 0.3, 0.8], dtype=np.float32)
     positive = np.array([1.1, 1.5, 2.0, 3.0], dtype=np.float32)

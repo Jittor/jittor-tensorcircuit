@@ -111,7 +111,7 @@
 | backend.ones | concrete | concrete | unverified |  |
 | backend.ones_like | concrete | concrete | unverified |  |
 | backend.optimizer | concrete | concrete | partial | P1 |
-| backend.outer_product | concrete | concrete | unverified |  |
+| backend.outer_product | concrete | concrete | verified-pass | P0 |
 | backend.pivot | generic_fallback | generic_fallback | unverified |  |
 | backend.popc | concrete | concrete | partial | P2 |
 | backend.power | concrete | abstract_stub | unverified |  |
