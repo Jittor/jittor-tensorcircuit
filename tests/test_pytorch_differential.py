@@ -86,6 +86,37 @@ def test_complex_solve_gradient_matches_pytorch(jittorb, pytorch_reference):
         )
 
 
+def test_complex_spectral_value_dtypes_match_pytorch(jittorb, pytorch_reference):
+    matrix = np.array(
+        [[1.0 + 2.0j, -0.5 + 0.25j], [0.3 - 0.7j, 2.0 + 0.1j], [1.5j, -1.0]],
+        dtype=np.complex64,
+    )
+    hermitian = np.array([[2.0, 0.5 + 0.25j], [0.5 - 0.25j, -1.0]], dtype=np.complex64)
+    inputs = {"matrix": matrix, "hermitian": hermitian}
+    expected, _ = pytorch_reference("complex_spectral_values", inputs)
+
+    tensor = jittorb.convert_to_tensor(matrix)
+    hermitian_tensor = jittorb.convert_to_tensor(hermitian)
+    _, singular_values, _, discarded = jittorb.svd(tensor, pivot_axis=1)
+    eigenvalues, _ = jittorb.eigh(hermitian_tensor)
+    actual = {
+        "singular_values": singular_values,
+        "discarded_singular_values": discarded,
+        "eigenvalues": eigenvalues,
+        "eigenvalues_only": jittorb.eigvalsh(hermitian_tensor),
+    }
+    for name, result in actual.items():
+        result_numpy = jittorb.numpy(result)
+        np.testing.assert_allclose(result_numpy, expected[name], rtol=1e-5, atol=1e-5)
+        expected_dtype = (
+            np.dtype("complex64")
+            if name in ("singular_values", "discarded_singular_values")
+            else np.dtype("float32")
+        )
+        assert result_numpy.dtype == expected[name].dtype == expected_dtype
+        assert result_numpy.shape == expected[name].shape
+
+
 def test_native_array_ops_match_pytorch(jittorb, pytorch_reference):
     inputs = {
         "values": np.array([[3.0, 1.0, 4.0], [2.0, 5.0, 0.0]], dtype=np.float32),

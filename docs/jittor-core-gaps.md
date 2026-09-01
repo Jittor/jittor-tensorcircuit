@@ -282,9 +282,8 @@ complex QR 的 forward/backward 都只支持 reduced QR 的 `M >= N`。实数 QR
 - 多 GPU per-tensor migration
 - SVD truncation policy
 - `optimizer` adapter 的更多 optimizer/state 边界与 PyTorch pytree 细节
-- complex SVD/eigh 的数学实值输出 dtype 归一化
 
-其中 optimizer/pytree 项属于插件层：插件现已实现基础 pytree 求导、PyTorch `has_aux` 返回结构和显式 gradient optimizer adapter，并正确推进 Jittor optimizer step counter；其他 optimizer 类型、state 和容器边界仍需插件测试。complex SVD/eigh 的数学实值输出也可在 adapter 边界取 real。它们不应作为 Jittor core issue 反馈。
+其中 optimizer/pytree 项属于插件层：插件现已实现基础 pytree 求导、PyTorch `has_aux` 返回结构和显式 gradient optimizer adapter，并正确推进 Jittor optimizer step counter；其他 optimizer 类型、state 和容器边界仍需插件测试。complex `eigh/eigvalsh` 的数学实值输出也已在 adapter 边界取 real；TensorNetwork PyTorchBackend 的 SVD 则有意把 singular values 转回输入 dtype，插件已保持这一公开合同。它们不应作为 Jittor core issue 反馈。
 
 处理流程：先增加 PyTorch 隔离进程差分；确认最小失败；读取对应 Jittor 源码；能在插件修复则留在插件，只有涉及核心模型或 kernel 才提交 Jittor issue。
 

@@ -73,6 +73,20 @@ def _complex_solve_gradient(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarr
     }
 
 
+def _complex_spectral_values(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    matrix = backend.convert_to_tensor(inputs["matrix"], dtype="complex64")
+    hermitian = backend.convert_to_tensor(inputs["hermitian"], dtype="complex64")
+    _, singular_values, _, discarded = backend.svd(matrix, pivot_axis=1)
+    eigenvalues, _ = backend.eigh(hermitian)
+    return {
+        "singular_values": singular_values.detach().cpu().numpy(),
+        "discarded_singular_values": discarded.detach().cpu().numpy(),
+        "eigenvalues": eigenvalues.detach().cpu().numpy(),
+        "eigenvalues_only": backend.eigvalsh(hermitian).detach().cpu().numpy(),
+    }
+
+
 def _native_array_ops(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     backend = tc.set_backend("pytorch")
     values = backend.convert_to_tensor(inputs["values"])
@@ -149,6 +163,7 @@ CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
     "broadcast": _broadcast,
     "circuit_value_and_grad": _circuit_value_and_grad,
     "complex_solve_gradient": _complex_solve_gradient,
+    "complex_spectral_values": _complex_spectral_values,
     "native_array_ops": _native_array_ops,
 }
 

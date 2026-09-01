@@ -55,7 +55,7 @@
 | backend.diagonal | concrete | concrete | unverified |  |
 | backend.divide | concrete | concrete | unverified |  |
 | backend.dtype | concrete | concrete | unverified |  |
-| backend.eigh | concrete | concrete | unverified |  |
+| backend.eigh | concrete | concrete | partial | P1 |
 | backend.eigs | abstract_stub | abstract_stub | missing |  |
 | backend.eigsh | abstract_stub | abstract_stub | missing |  |
 | backend.eigsh_lanczos | concrete | concrete | functional-fallback | P2 |

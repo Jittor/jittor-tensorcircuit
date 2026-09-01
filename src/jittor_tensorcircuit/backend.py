@@ -335,7 +335,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.conj(tensor)
 
     def eigh(self, matrix: Tensor) -> Tuple[Tensor, Tensor]:
-        return jt.linalg.eigh(matrix)
+        eigenvalues, eigenvectors = jt.linalg.eigh(matrix)
+        if "complex" in self.dtype(matrix):
+            eigenvalues = self.real(eigenvalues)
+        return eigenvalues, eigenvectors
 
     def eigsh_lanczos(
         self,
@@ -693,7 +696,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.linalg.det(a)
 
     def eigvalsh(self, a: Tensor) -> Tensor:
-        return jt.linalg.eigvalsh(a)
+        eigenvalues = jt.linalg.eigvalsh(a)
+        return self.real(eigenvalues) if "complex" in self.dtype(a) else eigenvalues
 
     def kron(self, a: Tensor, b: Tensor) -> Tensor:
         return jt.nn.kron(a, b)

@@ -1904,13 +1904,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -1921,6 +1921,8 @@
         }
       ],
       "id": "backend.eigh",
+      "note": "Complex Hermitian eigenvalues are normalized to the real PyTorch dtype; complex/batched backward remains incomplete.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -1934,7 +1936,10 @@
           "owner": "PyTorchBackend",
           "target": "_patched_eigh"
         }
-      }
+      },
+      "tests": [
+        "tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch"
+      ]
     },
     {
       "assessment": {
@@ -6297,7 +6302,7 @@
         }
       ],
       "id": "backend.svd",
-      "note": "Maximum-rank truncation exists; error-based truncation is not implemented.",
+      "note": "Complex singular-value dtype matches TensorNetwork's PyTorchBackend recast contract and maximum-rank truncation exists; error-based truncation is not implemented.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -6311,7 +6316,10 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch"
+      ]
     },
     {
       "assessment": {
@@ -6972,7 +6980,7 @@
         }
       ],
       "id": "backend.vjp",
-      "note": "Single/multiple tensor inputs and complex64 values pass, but pytree parity is incomplete and the adapter retains the graph unlike the PyTorch default.",
+      "note": "Single/multiple tensor inputs and complex64 values pass, but pytree parity is incomplete. The adapter retains the graph so inherited Hessian composition works; PyTorch's default VJP detaches, while its inherited Hessian path currently errors under vmap.",
       "priority": "P3",
       "pytorch_gap": false,
       "resolution": {
@@ -7237,8 +7245,8 @@
         "blocked-upstream": 0,
         "functional-fallback": 10,
         "missing": 6,
-        "partial": 38,
-        "unverified": 83,
+        "partial": 39,
+        "unverified": 82,
         "verified-pass": 43
       },
       "cuda-complex128-eager": {
@@ -7253,8 +7261,8 @@
         "blocked-upstream": 0,
         "functional-fallback": 10,
         "missing": 6,
-        "partial": 38,
-        "unverified": 83,
+        "partial": 39,
+        "unverified": 82,
         "verified-pass": 43
       }
     },

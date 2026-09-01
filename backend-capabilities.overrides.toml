@@ -61,7 +61,8 @@ id = "backend.svd"
 priority = "P0"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Maximum-rank truncation exists; error-based truncation is not implemented."
+note = "Complex singular-value dtype matches TensorNetwork's PyTorchBackend recast contract and maximum-rank truncation exists; error-based truncation is not implemented."
+tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch"]
 
 [[capability]]
 id = "backend.value_and_grad"
@@ -84,7 +85,7 @@ id = "backend.vjp"
 priority = "P3"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Single/multiple tensor inputs and complex64 values pass, but pytree parity is incomplete and the adapter retains the graph unlike the PyTorch default."
+note = "Single/multiple tensor inputs and complex64 values pass, but pytree parity is incomplete. The adapter retains the graph so inherited Hessian composition works; PyTorch's default VJP detaches, while its inherited Hessian path currently errors under vmap."
 tests = ["tests/test_native_ops.py::test_vjp_real_multi_output_and_complex"]
 
 [[capability]]
@@ -236,6 +237,14 @@ status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; complex solve uses a differentiable inverse/matmul fallback with an isolated-process PyTorch gradient differential."
 tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch"]
+
+[[capability]]
+id = "backend.eigh"
+priority = "P1"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Complex Hermitian eigenvalues are normalized to the real PyTorch dtype; complex/batched backward remains incomplete."
+tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch"]
 
 [[capability_group]]
 ids = ["backend.kron"]

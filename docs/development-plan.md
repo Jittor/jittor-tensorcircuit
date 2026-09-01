@@ -87,10 +87,11 @@ TensorNetwork-NG 是直接依赖。插件需要同时注册 TensorCircuit 和 Te
 ### 3.3 已知 partial 能力
 
 - `value_and_grad`：基础线路及基本多 `argnums`、pytree、`has_aux` 通过；复杂容器/aliasing 组合覆盖不足。
+- `vjp`：数值和 complex64 基础路径通过；当前保留计算图以支持抽象层 Hessian，而 PyTorchBackend 默认 detach 且其继承 Hessian 在 `vmap` 组合中报错，需由 TensorCircuit 明确统一合同。
 - `jacfwd`、Hessian：实数基础路径通过；复杂 pytree 与复数差分不足。
 - QR/RQ：complex QR 支持 square/tall，RQ 支持 square/wide；反方向的 complex forward 和 real/complex backward 由 Jittor 核心 fail-fast。
 - SVD：支持按最大 rank 截断；基于 truncation error 的合同未完成。
-- `eigvalsh`：前向已接入，复数 backward 和 batched parity 仍需系统验证。
+- `eigh/eigvalsh`：complex eigenvalue dtype 已在插件边界归一化为 PyTorch 的实 dtype；复数 backward 和 batched parity 仍需系统验证。
 - `solve`：实数走原生实现；complex 暂用可微 `inv + matmul` 绕过原生 backward 的共轭错误，已通过隔离进程 PyTorch 梯度差分，batched/退化矩阵仍待覆盖。
 - complex inverse trigonometric/hyperbolic：实数路径可用；复数 branch cut 与梯度尚未对齐 PyTorch。
 - DLPack：连续 CPU/CUDA round-trip 可用；非连续 tensor、`__dlpack__(copy=True)` 导出和外部 stream 覆盖不完整。
