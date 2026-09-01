@@ -4,7 +4,7 @@
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
 - 合同方法数：177
-- PyTorch 有具体路径、Jittor 仍为 stub 的差距：2
+- PyTorch 有具体路径、Jittor 仍为 stub 的差距：0
 
 | 能力 | Jittor resolution | PyTorch resolution | CPU complex64 | 优先级 |
 | --- | --- | --- | --- | --- |
@@ -41,7 +41,7 @@
 | backend.cond | concrete | concrete | unverified |  |
 | backend.conj | concrete | concrete | unverified |  |
 | backend.convert_to_tensor | concrete | concrete | unverified |  |
-| backend.coo_sparse_matrix | concrete | concrete | functional-fallback | P2 |
+| backend.coo_sparse_matrix | concrete | concrete | partial | P2 |
 | backend.coo_sparse_matrix_from_numpy | generic_fallback | generic_fallback | unverified |  |
 | backend.copy | concrete | concrete | unverified |  |
 | backend.cos | concrete | concrete | unverified |  |
@@ -68,12 +68,12 @@
 | backend.eye | concrete | concrete | unverified |  |
 | backend.floor | concrete | concrete | verified-pass | P2 |
 | backend.floor_divide | concrete | concrete | verified-pass | P2 |
-| backend.from_dlpack | abstract_stub | concrete | blocked-upstream | P2 |
+| backend.from_dlpack | concrete | concrete | partial | P2 |
 | backend.gather1d | generic_fallback | generic_fallback | unverified |  |
 | backend.get_random_state | generic_fallback | generic_fallback | unverified |  |
 | backend.gmres | generic_fallback | generic_fallback | unverified |  |
 | backend.grad | concrete | concrete | unverified |  |
-| backend.hessian | generic_fallback | generic_fallback | blocked-upstream | P3 |
+| backend.hessian | generic_fallback | generic_fallback | partial | P3 |
 | backend.i | concrete | concrete | unverified |  |
 | backend.imag | concrete | concrete | unverified |  |
 | backend.implicit_randc | generic_fallback | generic_fallback | unverified |  |
@@ -81,14 +81,14 @@
 | backend.implicit_randu | generic_fallback | generic_fallback | unverified |  |
 | backend.index_update | concrete | concrete | unverified |  |
 | backend.inv | concrete | concrete | unverified |  |
-| backend.is_sparse | concrete | concrete | functional-fallback | P2 |
+| backend.is_sparse | concrete | concrete | partial | P2 |
 | backend.is_tensor | concrete | concrete | unverified |  |
 | backend.item | concrete | concrete | unverified |  |
 | backend.jacfwd | generic_fallback | generic_fallback | partial | P3 |
 | backend.jacrev | generic_fallback | generic_fallback | unverified |  |
 | backend.jaxy_scan | generic_fallback | generic_fallback | unverified |  |
 | backend.jit | concrete | concrete | functional-fallback | P1 |
-| backend.jvp | concrete | concrete | partial | P3 |
+| backend.jvp | concrete | concrete | verified-pass | P3 |
 | backend.kron | concrete | concrete | verified-pass | P2 |
 | backend.left_shift | concrete | concrete | verified-pass | P2 |
 | backend.lexsort | concrete | concrete | functional-fallback | P2 |
@@ -149,8 +149,8 @@
 | backend.softmax | concrete | concrete | verified-pass | P2 |
 | backend.solve | concrete | concrete | partial | P2 |
 | backend.sort | concrete | concrete | verified-pass | P2 |
-| backend.sparse_csr_from_coo | generic_fallback | concrete | unverified |  |
-| backend.sparse_dense_matmul | concrete | concrete | functional-fallback | P2 |
+| backend.sparse_csr_from_coo | concrete | concrete | partial | P2 |
+| backend.sparse_dense_matmul | concrete | concrete | partial | P2 |
 | backend.sparse_shape | concrete | concrete | unverified |  |
 | backend.special_jv | abstract_stub | abstract_stub | missing |  |
 | backend.sqrt | concrete | concrete | unverified |  |
@@ -169,8 +169,8 @@
 | backend.tanh | concrete | concrete | verified-pass | P2 |
 | backend.tensordot | concrete | concrete | unverified |  |
 | backend.tile | concrete | concrete | unverified |  |
-| backend.to_dense | concrete | concrete | functional-fallback | P2 |
-| backend.to_dlpack | abstract_stub | concrete | blocked-upstream | P2 |
+| backend.to_dense | concrete | concrete | partial | P2 |
+| backend.to_dlpack | concrete | concrete | partial | P2 |
 | backend.top_k | concrete | concrete | verified-pass | P2 |
 | backend.trace | concrete | concrete | unverified |  |
 | backend.transpose | concrete | concrete | unverified |  |

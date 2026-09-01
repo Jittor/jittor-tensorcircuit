@@ -1,11 +1,19 @@
 # TensorCircuit 后端所需的 Jittor 核心能力
 
-状态：可反馈版本
+状态：历史清单，已按新基线补充勘误
 
-日期：2026-08-22
+日期：2026-09-01
 
 面向：Jittor 核心维护者
-验证基线：Jittor 1.3.11.1a1、TensorCircuit-NG 1.8.0、TensorNetwork-NG 0.5.1、PyTorch 2.5.1+cpu
+验证基线：`514flowey/jittor@cc63603b`、TensorCircuit-NG 1.8.0、TensorNetwork-NG 0.5.1、PyTorch 2.5.1+cpu
+
+## 0. 2026-09-01 基线更新
+
+本文主体记录的是上一轮核心缺口分析。`514flowey/jittor` 合入相关改动后，以下能力已经解除原先的硬阻塞：真实 0-D `Var`、原生 `complex128`、复数 JVP/二阶自动微分、复数线性代数的主要前向与反向路径、原生 DLPack、per-tensor device migration、非 densify 的 rank-2 COO 稀疏乘，以及第一版原生 `vmap`。插件已开始接入这些能力。
+
+当前最明确的新核心阻塞是变换组合：`jittor/python/jittor/gradfunctional/functional.py` 的 `_as_tuple` 不接受 `BatchedVar`，而后续 `detach/start_grad/stop_grad` 与 seed 构造也没有定义 batching 规则。因此 `vmap(jvp)`、`vmap(vjp)` 以及依赖它们的原生 `jacfwd/jacrev` 组合尚不能安全启用。插件目前保留 pytree-aware Python 循环作为正确性 fallback；这不是性能型 `vmap`。
+
+仍需单独处理或扩大验证的边界包括：wide complex QR / tall complex RQ、函数级 `jit_compile=True`、DLPack 非连续 tensor 与外部 CUDA stream、完整 sparse API/高阶 sparse、复杂 pytree AD 组合，以及 `schur/special_jv/eigs/gmres` 等高级接口。下文凡写作“当前未支持”的 `complex128`、DLPack、per-tensor device、复数 JVP 等结论，均应视为旧基线历史记录，由本节取代。
 
 ## 1. 目的与判定标准
 

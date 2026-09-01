@@ -9,7 +9,7 @@ import jittor as jt
 import numpy as np
 from jittor.gradfunctional import jvp as jittor_jvp
 from jittor.gradfunctional import vjp as jittor_vjp
-from jittor.sparse import SparseVar, sparse_array, spmm
+from jittor.sparse import SparseCSR, SparseVar, sparse_array, spmm
 from scipy.sparse import coo_matrix
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
@@ -32,11 +32,6 @@ def _dtype_name(dtype: Any, default: str) -> str:
         name = name.split("numpy.", 1)[1].split("'", 1)[0]
     if name.startswith("jittor.") or name.startswith("numpy."):
         name = name.split(".")[-1]
-    if name == "complex128":
-        raise NotImplementedError(
-            "JittorBackend does not support complex128 because Jittor has no "
-            "native complex128 dtype. Use complex64 explicitly."
-        )
     return name
 
 
@@ -144,10 +139,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        if "complex" in self.dtype(matrix) and matrix.shape[0] != matrix.shape[1]:
+        if "complex" in self.dtype(matrix) and matrix.shape[0] < matrix.shape[1]:
             raise NotImplementedError(
-                "JittorBackend complex QR currently requires a square matrix; "
-                "rectangular complex QR is not supported by Jittor."
+                "JittorBackend complex QR supports square and tall matrices; "
+                "wide complex QR is not supported by Jittor."
             )
         q, r = jt.linalg.qr(matrix)
         if non_negative_diagonal:
@@ -166,10 +161,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        if "complex" in self.dtype(matrix) and matrix.shape[0] != matrix.shape[1]:
+        if "complex" in self.dtype(matrix) and matrix.shape[0] > matrix.shape[1]:
             raise NotImplementedError(
-                "JittorBackend complex RQ currently requires a square matrix; "
-                "rectangular complex QR is not supported by Jittor."
+                "JittorBackend complex RQ supports square and wide matrices; "
+                "tall complex RQ is not supported by Jittor."
             )
         qh, rh = jt.linalg.qr(jt.conj(matrix).transpose((1, 0)))
         if non_negative_diagonal:
@@ -204,15 +199,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.sqrt(tensor)
 
     def convert_to_tensor(self, tensor: Tensor, dtype: Optional[str] = None) -> Tensor:
-        if (
-            not self.is_tensor(tensor)
-            and str(getattr(tensor, "dtype", "")) == "complex128"
-        ):
-            raise NotImplementedError(
-                "JittorBackend cannot convert a NumPy complex128 value because "
-                "Jittor has no native complex128 dtype. Convert it to complex64 "
-                "explicitly before calling the backend."
-            )
         result = tensor if self.is_tensor(tensor) else jt.array(tensor)
         if dtype is not None:
             result = self.cast(result, dtype)
@@ -252,7 +238,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             jt.set_global_seed(seed)
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
         if dtype_name.startswith("complex"):
-            real_dtype = "float" + dtype_name[-2:]
+            real_dtype = "float64" if dtype_name == "complex128" else "float32"
             return jt.complex(
                 jt.randn(*shape, dtype=real_dtype),
                 jt.randn(*shape, dtype=real_dtype),
@@ -567,6 +553,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return str(a.dtype)
 
     def numpy(self, a: Tensor) -> Any:
+        if isinstance(a, SparseCSR):
+            a = a.to_coo()
         if isinstance(a, SparseVar):
             indices = a.indices.numpy()
             values = a.values.numpy()
@@ -874,25 +862,25 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             return spmm(sp_a, b.reshape((-1, 1))).reshape((-1,))
         return spmm(sp_a, b)
 
+    def sparse_csr_from_coo(self, coo: Tensor, strict: bool = False) -> Tensor:
+        del strict
+        if not isinstance(coo, SparseVar):
+            raise TypeError("`coo` must be a Jittor SparseVar")
+        return coo.to_csr()
+
     def to_dense(self, sp_a: Tensor) -> Tensor:
         if not self.is_sparse(sp_a):
             raise TypeError("`sp_a` must be a Jittor SparseVar")
         return sp_a.to_dense()
 
     def is_sparse(self, a: Tensor) -> bool:
-        return isinstance(a, SparseVar)
+        return isinstance(a, (SparseVar, SparseCSR))
 
     def to_dlpack(self, a: Tensor) -> Any:
-        raise NotImplementedError(
-            "JittorBackend `to_dlpack` requires DLPack ownership and stream "
-            "support in Jittor core."
-        )
+        return jt.to_dlpack(a)
 
     def from_dlpack(self, a: Any) -> Tensor:
-        raise NotImplementedError(
-            "JittorBackend `from_dlpack` requires DLPack ownership and stream "
-            "support in Jittor core."
-        )
+        return jt.from_dlpack(a)
 
     def meshgrid(self, *args: Any, **kwargs: Any) -> Any:
         return jt.meshgrid(*args, **kwargs)
@@ -987,7 +975,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     ) -> Tuple[Union[Tensor, Sequence[Tensor]], Union[Tensor, Sequence[Tensor]]]:
         normalized_inputs = tuple(inputs) if isinstance(inputs, list) else inputs
         normalized_v = tuple(v) if isinstance(v, list) else v
-        return jittor_vjp(f, normalized_inputs, normalized_v)
+        return jittor_vjp(f, normalized_inputs, normalized_v, create_graph=True)
 
     def jvp(
         self,
@@ -1025,11 +1013,17 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         )
 
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            size = args[indices[0]].shape[0]
+            flat, _ = self.tree_flatten(args[indices[0]])
+            size = int(flat[0].shape[0])
             outputs = []
-            for i in range(size):
+            for batch_index in range(size):
                 sliced = tuple(
-                    arg[i] if j in indices else arg for j, arg in enumerate(args)
+                    (
+                        self.tree_map(lambda leaf: leaf[batch_index], arg)
+                        if argument_index in indices
+                        else arg
+                    )
+                    for argument_index, arg in enumerate(args)
                 )
                 outputs.append(f(*sliced, **kwargs))
             return self.tree_map(lambda *xs: self.stack(xs), *outputs)
@@ -1051,25 +1045,14 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         )
 
         def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
-            batched = self.vmap(
-                self.value_and_grad(f, argnums=argnums, has_aux=has_aux),
-                vectorized_argnums=vectorized,
+            result = self.vmap(f, vectorized_argnums=vectorized)(*args, **kwargs)
+            values = result[0] if has_aux else result
+            targets = [args[index] for index in differentiated]
+            gradients = jt.grad(self.sum(values), targets)
+            normalized_gradients: Any = (
+                gradients[0] if isinstance(argnums, int) else tuple(gradients)
             )
-            values, gradients = batched(*args, **kwargs)
-            gradient_list = [gradients] if isinstance(argnums, int) else list(gradients)
-            for index, (argument, gradient) in enumerate(
-                zip(differentiated, gradient_list)
-            ):
-                if argument not in vectorized:
-                    gradient_list[index] = self.tree_map(
-                        lambda leaf: self.sum(leaf, axis=(0,)), gradient
-                    )
-            normalized_gradients: Any
-            if isinstance(argnums, int):
-                normalized_gradients = gradient_list[0]
-            else:
-                normalized_gradients = tuple(gradient_list)
-            return values, normalized_gradients
+            return result, normalized_gradients
 
         return wrapper
 
@@ -1095,12 +1078,12 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
     def device(self, a: Tensor) -> str:
         location = a.location()
-        device_id = max(int(jt.flags.device_id), 0)
         if location == "device":
-            return f"gpu:{device_id}"
+            return f"gpu:{int(a.device_id())}"
         if location == "cpu":
             return "cpu"
         if location == "none":
+            device_id = max(int(jt.flags.device_id), 0)
             return f"gpu:{device_id}" if jt.flags.use_cuda else "cpu"
         if location == "disk":
             raise NotImplementedError(
@@ -1113,10 +1096,12 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         target = self._dev2str(dev)
         if target == self.device(a):
             return a
-        raise NotImplementedError(
-            "JittorBackend cannot move an individual tensor across devices; "
-            "Jittor execution uses process-wide device flags."
-        )
+        device_id = -1 if target == "cpu" else int(target.split(":", 1)[1])
+        if device_id >= 0 and not jt.compiler.has_cuda:
+            raise RuntimeError("Cannot move a tensor to GPU in a CPU-only Jittor build")
+        if device_id >= int(jt.get_device_count()) and device_id >= 0:
+            raise IndexError(f"GPU index {device_id} is not visible to Jittor")
+        return a.clone().migrate_to_device(device_id)
 
     def _dev2str(self, dev: Any) -> str:
         if isinstance(dev, str):

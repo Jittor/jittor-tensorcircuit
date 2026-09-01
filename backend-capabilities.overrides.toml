@@ -45,16 +45,16 @@ id = "backend.qr"
 priority = "P0"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Square complex64 QR and phase normalization pass; Jittor complex QR rejects rectangular matrices."
-tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction"]
+note = "Complex64 square and tall QR plus phase normalization pass; wide complex QR fails explicitly in Jittor core."
+tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_supported_or_fail_clearly"]
 
 [[capability]]
 id = "backend.rq"
 priority = "P0"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Square complex64 RQ and phase normalization pass; Jittor complex QR rejects rectangular matrices."
-tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction"]
+note = "Complex64 square and wide RQ plus phase normalization pass; tall complex RQ fails explicitly in Jittor core."
+tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_supported_or_fail_clearly"]
 
 [[capability]]
 id = "backend.svd"
@@ -77,37 +77,38 @@ priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "Returns the original callable for eager use and fails explicitly when jit_compile=True is requested."
-tests = ["tests/test_plugin.py::TestPlugin::test_unsupported_jit_and_device_move_fail_fast"]
+tests = ["tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract"]
 
 [[capability]]
 id = "backend.vmap"
 priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Uses a Python loop and stack rather than a native vectorization transform."
+note = "Uses a pytree-aware Python loop and stack. Jittor's native vmap is not enabled here because BatchedVar does not yet compose with gradfunctional.jvp/vjp."
 
 [[capability]]
 id = "backend.device_move"
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Same-device moves are accepted; cross-device moves fail explicitly because Jittor uses process-wide device flags."
-tests = ["tests/test_plugin.py::TestPlugin::test_unsupported_jit_and_device_move_fail_fast"]
+note = "Same-device identity and independent CPU/GPU tensor migration are supported; invalid or unavailable GPU targets fail explicitly. Multi-GPU behavior is not yet tested by the plugin suite."
+tests = ["tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract"]
 
 [[capability]]
 id = "backend.jvp"
 priority = "P3"
-status = "partial"
-profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Real-valued JVP is connected to jt.gradfunctional.jvp; native complex64 inputs or outputs fail explicitly because second-order autograd is unavailable."
-tests = ["tests/test_plugin.py::TestPlugin::test_real_jvp_and_complex_fail_fast"]
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager", "cpu-complex128-eager", "cuda-complex128-eager"]
+note = "Real and native complex JVP paths are connected to jt.gradfunctional.jvp and covered by analytic tests."
+tests = ["tests/test_plugin.py::TestPlugin::test_real_and_complex_jvp"]
 
 [[capability]]
 id = "backend.jacfwd"
 priority = "P3"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The inherited implementation can use the real JVP subset; native complex64 remains blocked upstream."
+note = "The inherited implementation passes a real-valued Jacobian test. Complex and pytree parity remain to be expanded; it uses the functional vmap fallback."
+tests = ["tests/test_plugin.py::TestPlugin::test_jacfwd_and_hessian"]
 
 [[capability_group]]
 ids = ["backend.vectorized_value_and_grad"]
@@ -122,15 +123,16 @@ ids = ["backend.device", "backend._dev2str", "backend._str2dev"]
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "CPU/current-GPU residency and canonical device strings are supported; independent per-tensor or multi-GPU placement is not."
-tests = ["tests/test_plugin.py::TestPlugin::test_unsupported_jit_and_device_move_fail_fast"]
+note = "Physical CPU/GPU residency, canonical device strings and per-tensor migration are supported; multi-GPU placement is not yet tested by the plugin suite."
+tests = ["tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract"]
 
 [[capability]]
 id = "backend.hessian"
 priority = "P3"
-status = "blocked-upstream"
+status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-blocker = "Jittor native complex64 second-order autograd is unavailable."
+note = "The inherited reverse-over-reverse implementation passes a real-valued Hessian test after retaining the VJP graph. Complex and pytree parity remain unverified."
+tests = ["tests/test_plugin.py::TestPlugin::test_jacfwd_and_hessian"]
 
 [[capability_group]]
 ids = ["backend.acos", "backend.acosh", "backend.asin", "backend.asinh", "backend.atan", "backend.atan2", "backend.atanh"]
@@ -218,15 +220,15 @@ priority = "P2"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "N-D, sub-tensor, update/add/sub and repeated-index accumulation semantics pass targeted tests."
-tests = ["tests/test_native_ops.py::test_scatter_and_sparse_functional_fallbacks"]
+tests = ["tests/test_native_ops.py::test_scatter_and_sparse_ops"]
 
 [[capability_group]]
-ids = ["backend.coo_sparse_matrix", "backend.sparse_dense_matmul", "backend.to_dense", "backend.is_sparse"]
+ids = ["backend.coo_sparse_matrix", "backend.sparse_csr_from_coo", "backend.sparse_dense_matmul", "backend.to_dense", "backend.is_sparse"]
 priority = "P2"
-status = "functional-fallback"
+status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Rank-2 COO creation, conversion, NumPy export and differentiable multiplication work, but Jittor spmm currently densifies internally."
-tests = ["tests/test_native_ops.py::test_scatter_and_sparse_functional_fallbacks"]
+note = "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. Higher-rank sparse tensors and the full sparse API remain unsupported."
+tests = ["tests/test_native_ops.py::test_scatter_and_sparse_ops"]
 
 [[capability_group]]
 ids = ["backend.expm"]
@@ -234,7 +236,7 @@ priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "A differentiable eager scaling-and-squaring Taylor implementation supports square matrices and batches; it is not a native optimized matrix exponential."
-tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop", "tests/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"]
+tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop", "tests/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"]
 
 [[capability_group]]
 ids = ["backend.lobpcg_standard"]
@@ -242,7 +244,7 @@ priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "Dense and SparseVar inputs use an exact dense eigh fallback; callable operators and iterative sparse complexity are unsupported."
-tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop"]
+tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"]
 
 [[capability_group]]
 ids = ["backend.lexsort"]
@@ -250,7 +252,7 @@ priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "Correct eager semantics use a NumPy host round-trip because Jittor has no stable lexsort primitive."
-tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop"]
+tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"]
 
 [[capability_group]]
 ids = ["backend.popc"]
@@ -258,15 +260,15 @@ priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "Non-negative integer population count uses a bit loop; negative inputs fail explicitly until signed-width semantics and large scalar conversion are fixed."
-tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop"]
+tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"]
 
 [[capability_group]]
 ids = ["backend.to_dlpack", "backend.from_dlpack"]
 priority = "P2"
-status = "blocked-upstream"
+status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-blocker = "Jittor core has no DLPack capsule ownership, device, or stream adapter."
-tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop"]
+note = "Contiguous CPU/CUDA tensors round-trip through Jittor DLPack capsules. Non-contiguous export, copy=True import and external stream interoperability remain unsupported or unverified."
+tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"]
 
 [[capability_group]]
 ids = ["backend.eigsh_lanczos"]
@@ -274,4 +276,4 @@ priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "An eager Jittor Lanczos loop supports callable operators, complex inner products, multiple eigenpairs and reorthogonalization; it is not a compiled transform."
-tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_blocked_interop", "tests/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"]
+tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop", "tests/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"]

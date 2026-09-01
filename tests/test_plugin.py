@@ -87,18 +87,31 @@ class TestPlugin:
         np.testing.assert_allclose(backend.numpy(value), 8.0)
         np.testing.assert_allclose(backend.numpy(gradient), 12.0)
 
-    def test_complex128_fails_before_jittor_dispatch(self, jittorb):
+    def test_complex128_dtype_and_circuit_gradient(self, jittorb):
         backend = jittorb
-        message = "no native complex128 dtype"
+        tc.set_dtype("complex128")
 
-        with pytest.raises(NotImplementedError, match=message):
-            backend.ones([2], dtype="complex128")
-        with pytest.raises(NotImplementedError, match=message):
-            backend.cast(backend.ones([2]), "complex128")
-        with pytest.raises(NotImplementedError, match=message):
-            backend.convert_to_tensor(np.ones(2, dtype=np.complex128))
+        complex_values = backend.convert_to_tensor(
+            np.array([1.0 + 2.0j, 3.0 - 4.0j], dtype=np.complex128)
+        )
+        assert backend.dtype(complex_values) == "complex128"
+        assert backend.dtype(backend.ones([2], dtype="complex128")) == "complex128"
+        assert backend.dtype(backend.cast(complex_values, "complex64")) == "complex64"
+        assert backend.dtype(backend.randn((2,), dtype="complex128")) == "complex128"
+        np.testing.assert_array_equal(backend.numpy(complex_values), [1 + 2j, 3 - 4j])
 
-    def test_real_jvp_and_complex_fail_fast(self, jittorb):
+        parameter = backend.convert_to_tensor(np.asarray(0.2, dtype=np.float64))
+
+        def loss(theta):
+            circuit = tc.Circuit(1)
+            circuit.rx(0, theta=theta)
+            return backend.real(circuit.expectation((tc.gates.z(), [0])))
+
+        value, gradient = backend.value_and_grad(loss)(parameter)
+        np.testing.assert_allclose(backend.numpy(value), np.cos(0.2), rtol=1e-9)
+        np.testing.assert_allclose(backend.numpy(gradient), -np.sin(0.2), rtol=1e-8)
+
+    def test_real_and_complex_jvp(self, jittorb):
         backend = jittorb
         inputs = backend.convert_to_tensor(np.array([1.0, 2.0], dtype=np.float32))
         tangents = backend.convert_to_tensor(np.array([3.0, 4.0], dtype=np.float32))
@@ -117,9 +130,30 @@ class TestPlugin:
         np.testing.assert_allclose(backend.numpy(tangents[0]), [9.0, 12.0])
         np.testing.assert_allclose(backend.numpy(tangents[1]), [-3.0, -4.0])
 
-        complex_inputs = backend.cast(inputs, "complex64")
-        with pytest.raises(NotImplementedError, match="second-order autograd"):
-            backend.jvp(lambda x: x**2, complex_inputs, complex_inputs)
+        for dtype, tolerance in ((np.complex64, 1e-5), (np.complex128, 1e-10)):
+            complex_inputs = backend.convert_to_tensor(
+                np.array([1.0 + 2.0j, -0.5 + 0.25j], dtype=dtype)
+            )
+            complex_tangents = backend.convert_to_tensor(
+                np.array([3.0 - 1.0j, 2.0 + 0.5j], dtype=dtype)
+            )
+            _, complex_jvp = backend.jvp(
+                lambda x: x**2, complex_inputs, complex_tangents
+            )
+            np.testing.assert_allclose(
+                backend.numpy(complex_jvp),
+                2 * backend.numpy(complex_inputs) * backend.numpy(complex_tangents),
+                atol=tolerance,
+            )
+
+    def test_jacfwd_and_hessian(self, jittorb):
+        backend = jittorb
+        inputs = backend.convert_to_tensor(np.array([1.0, 2.0], dtype=np.float32))
+        jacobian = backend.jacfwd(lambda x: x**2)(inputs)
+        hessian = backend.hessian(lambda x: backend.sum(x**3))(inputs)
+
+        np.testing.assert_allclose(backend.numpy(jacobian), np.diag([2.0, 4.0]))
+        np.testing.assert_allclose(backend.numpy(hessian), np.diag([6.0, 12.0]))
 
     def test_vectorized_value_and_grad(self, jittorb):
         backend = jittorb
@@ -219,16 +253,25 @@ class TestPlugin:
         np.testing.assert_allclose(np.imag(np.diag(rn)), 0.0, atol=1e-5)
         assert np.all(np.real(np.diag(rn)) >= 0.0)
 
-    def test_rectangular_complex_qr_fails_clearly(self, jittorb):
+    def test_rectangular_complex_qr_and_rq_supported_or_fail_clearly(self, jittorb):
         backend = jittorb
-        matrix = backend.convert_to_tensor(np.ones((2, 3), dtype=np.complex64))
+        wide_numpy = np.arange(6, dtype=np.float32).reshape(2, 3).astype(np.complex64)
+        wide_numpy += 0.25j
+        wide = backend.convert_to_tensor(wide_numpy)
 
-        with pytest.raises(NotImplementedError, match="rectangular complex QR"):
-            backend.qr(matrix, pivot_axis=1)
-        with pytest.raises(NotImplementedError, match="rectangular complex QR"):
-            backend.rq(matrix, pivot_axis=1)
+        with pytest.raises(NotImplementedError, match="wide complex QR"):
+            backend.qr(wide, pivot_axis=1)
+        r, q = backend.rq(wide, pivot_axis=1)
+        np.testing.assert_allclose(backend.numpy(r @ q), wide_numpy, atol=1e-5)
 
-    def test_unsupported_jit_and_device_move_fail_fast(self, jittorb):
+        tall_numpy = wide_numpy.T
+        tall = backend.convert_to_tensor(tall_numpy)
+        q, r = backend.qr(tall, pivot_axis=1)
+        np.testing.assert_allclose(backend.numpy(q @ r), tall_numpy, atol=1e-5)
+        with pytest.raises(NotImplementedError, match="tall complex RQ"):
+            backend.rq(tall, pivot_axis=1)
+
+    def test_jit_and_device_move_contract(self, jittorb):
         backend = jittorb
         tensor = backend.ones([2], dtype="float32")
         current_device = "gpu:0" if jt.flags.use_cuda else "cpu"
@@ -237,8 +280,15 @@ class TestPlugin:
         assert backend.device(tensor) == current_device
         assert backend.device_move(tensor, current_device) is tensor
         assert backend._str2dev("cuda:1") == "gpu:1"
-        with pytest.raises(NotImplementedError, match="process-wide device flags"):
-            backend.device_move(tensor, other_device)
+        if jt.compiler.has_cuda:
+            tensor.sync()
+            moved = backend.device_move(tensor, other_device)
+            moved.sync()
+            assert backend.device(moved) == other_device
+            assert backend.device(tensor) == current_device
+        else:
+            with pytest.raises((IndexError, RuntimeError)):
+                backend.device_move(tensor, other_device)
         with pytest.raises(NotImplementedError, match="jit_compile=True"):
             backend.jit(lambda x: x, jit_compile=True)
 

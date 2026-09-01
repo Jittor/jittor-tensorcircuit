@@ -1,13 +1,13 @@
 # Jittor TensorCircuit 完整后端开发规划
 
-状态：P0 已完成，P1 首批接口已完成
+状态：P0 已完成，P1/P2 接口持续补齐
 
-日期：2026-08-08
-目标基线：TensorCircuit-NG 1.8.0、TensorNetwork-NG 0.5.1、Jittor 1.3.11.1a1
+日期：2026-09-01
+目标基线：TensorCircuit-NG 1.8.0、TensorNetwork-NG 0.5.1、`514flowey/jittor@cc63603b`
 
 ## 1. 结论摘要
 
-当前实现已经能在 CPU 和 GPU 的 `complex64`、eager 模式下运行基础线路、期望值和一阶梯度，但还不是完整 TensorCircuit 后端。正式 GPU 开发基线已固定为 Jittor 官方 CUDA 12.2 + cuDNN 8 隔离包。
+当前实现已经能在 CPU 和 GPU 的 `complex64`、eager 模式下运行基础线路、期望值和一阶梯度，并已接入原生 `complex128`、DLPack、复数 JVP、真实设备迁移及 COO/CSR 稀疏路径，但还不是完整 TensorCircuit 后端。正式 GPU 运行环境仍使用 Jittor CUDA 12.2 + cuDNN 8 隔离包，源码临时固定到 `514flowey/jittor` 的上述提交。
 
 长期目标需要同时推进两条线：
 
@@ -31,7 +31,7 @@
 - 对 PyTorchBackend 已支持的行为，JittorBackend 通过相同的 TensorCircuit 测试或等价差分测试。
 - 不支持的能力必须 fail-fast，并给出稳定、可测试的错误类型和说明。
 - CPU 和 GPU 的数值、shape、dtype 与梯度结果在声明的容差内一致。
-- `complex64` 是第一阶段强保证 dtype；`complex128` 未完成前不得静默降精度。
+- `complex64` 是完整回归的第一阶段强保证 dtype；`complex128` 已接入，仍需逐组扩展 CPU/CUDA 差分覆盖。
 
 ### 2.2 原生能力对标
 
@@ -65,12 +65,12 @@ TensorCircuit 文档强调的核心变换是 AD、JIT 和 VMAP；PyTorchBackend 
 
 - TensorNetwork 与 TensorCircuit 两层合同合并后有 177 个唯一方法。
 - Jittor 的实际 MRO 有 8 个方法落到抽象 stub；另有 30 个路径使用上游 generic fallback。
-- PyTorch 有具体实现路径、Jittor 仍为抽象 stub 的 Level A 差距已从 60 项降到 2 项，均为 DLPack 核心阻塞。
+- PyTorch 有具体实现路径、Jittor 仍为抽象 stub 的 Level A 差距已经清零；这只表示接口存在，不表示所有路径都达到原生性能或完整语义。
 - 上述数字由 `tools/backend_capabilities.py` 自动生成，不在规划文档中手工维护清单。
 - TensorCircuit 当前有 48 个包含 `torchb` 的 backend 测试，可作为 Level A 的初始验收集合。
 - `jit` 默认是 eager no-op，显式 `jit_compile=True` 会 fail-fast。
-- `vmap` 当前是 Python 循环。
-- `device_move` 接受 same-device 请求，跨设备请求在完整语义实现前 fail-fast。
+- `vmap` 当前仍采用支持 pytree 的 Python 循环；Jittor 原生 `vmap` 尚不能与 `gradfunctional.jvp/vjp` 的 `BatchedVar` 组合。
+- `device_move` 已使用 per-tensor migration；多 GPU 场景仍需专项验证。
 
 ## 4. 本机开发环境审计
 

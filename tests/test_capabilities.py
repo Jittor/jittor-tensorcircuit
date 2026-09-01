@@ -24,4 +24,6 @@ def test_capability_matrix_is_complete_and_current():
     assert len(capabilities) == matrix["summary"]["contract_methods"]
     assert len({item["id"] for item in capabilities}) == len(capabilities)
     assert all(item["contracts"] for item in capabilities)
-    assert matrix["summary"]["pytorch_parity_gaps"] > 0
+    assert matrix["summary"]["pytorch_parity_gaps"] == sum(
+        matrix["summary"]["pytorch_gap_priorities"].values()
+    )

@@ -14,8 +14,11 @@ uv pip install --python .venv/bin/python \
   -e './jittor-tensorcircuit[dev,gpu]'
 ```
 
-本项目固定使用专用 Jittor `1.3.11.1a1`，以支持原生复数类型。不要让
-`pip` 从 PyPI 替换本地 Jittor 或 TensorCircuit-NG。
+当前临时基线固定为 [`514flowey/jittor`](https://github.com/514flowey/jittor)
+的 `xiazhuo/tensorcircuit-backend-followup` 分支、提交 `cc63603b`。该基线的
+包版本仍显示为 `1.3.11.1a1`，因此不能仅靠版本号确认源码；安装后应核对
+本地 Jittor 仓库提交。不要让 `pip` 从 PyPI 替换本地 Jittor 或
+TensorCircuit-NG。
 
 CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程第一次
 `import jittor` 之前选择 profile，并且切换 profile 后启动新进程：

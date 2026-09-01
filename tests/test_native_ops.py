@@ -345,7 +345,7 @@ def test_vjp_real_multi_output_and_complex(jittorb):
     )
 
 
-def test_scatter_and_sparse_functional_fallbacks(jittorb):
+def test_scatter_and_sparse_ops(jittorb):
     operand = jittorb.zeros([3, 2, 2], dtype="float32")
     indices = jittorb.convert_to_tensor([[0], [2]], dtype="int32")
     updates = jittorb.convert_to_tensor(
@@ -383,6 +383,21 @@ def test_scatter_and_sparse_functional_fallbacks(jittorb):
     )
     np.testing.assert_allclose(jittorb.numpy(sparse).toarray(), dense_expected)
 
+    duplicate_indices = jittorb.convert_to_tensor([[0, 1], [0, 1]], dtype="int32")
+    duplicate_values = jittorb.convert_to_tensor([2.0, 3.0])
+    duplicate_sparse = jittorb.coo_sparse_matrix(
+        duplicate_indices, duplicate_values, (2, 2)
+    )
+    np.testing.assert_allclose(
+        _numpy(jittorb, jittorb.to_dense(duplicate_sparse)),
+        [[0.0, 5.0], [0.0, 0.0]],
+    )
+
+    csr = jittorb.sparse_csr_from_coo(sparse, strict=True)
+    assert jittorb.is_sparse(csr)
+    np.testing.assert_allclose(_numpy(jittorb, jittorb.to_dense(csr)), dense_expected)
+    np.testing.assert_allclose(jittorb.numpy(csr).toarray(), dense_expected)
+
     rhs = jittorb.convert_to_tensor([[2.0], [5.0]])
     product = jittorb.sparse_dense_matmul(sparse, rhs)
     np.testing.assert_allclose(_numpy(jittorb, product), [[2.0], [10.0], [6.0]])
@@ -396,7 +411,7 @@ def test_scatter_and_sparse_functional_fallbacks(jittorb):
     np.testing.assert_allclose(_numpy(jittorb, gradient), [2.0, 5.0, 2.0])
 
 
-def test_expm_lobpcg_lexsort_popc_and_blocked_interop(jittorb):
+def test_expm_lobpcg_lexsort_popc_and_interop(jittorb):
     matrices = np.array(
         [
             [[0.0, 1.0], [-1.0, 0.0]],
@@ -440,10 +455,8 @@ def test_expm_lobpcg_lexsort_popc_and_blocked_interop(jittorb):
     integers = jittorb.convert_to_tensor([1, 3, 7, 15], dtype="int32")
     np.testing.assert_array_equal(_numpy(jittorb, jittorb.popc(integers)), [1, 2, 3, 4])
 
-    with pytest.raises(NotImplementedError, match="DLPack ownership"):
-        jittorb.to_dlpack(integers)
-    with pytest.raises(NotImplementedError, match="DLPack ownership"):
-        jittorb.from_dlpack(object())
+    restored = jittorb.from_dlpack(jittorb.to_dlpack(integers))
+    np.testing.assert_array_equal(_numpy(jittorb, restored), [1, 3, 7, 15])
 
     lanczos_initial = jittorb.convert_to_tensor([1.0, 0.5, -0.25, 0.75])
     lowest, states = jittorb.eigsh_lanczos(
