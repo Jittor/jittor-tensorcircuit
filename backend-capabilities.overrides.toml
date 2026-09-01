@@ -68,15 +68,16 @@ id = "backend.value_and_grad"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The current one-argument first-order circuit gradient matches PyTorch; broader argnums and pytree parity remain unverified."
-tests = ["tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient", "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch"]
+note = "Circuit gradients plus basic multi-argnum and pytree reconstruction pass; nested edge cases and broader PyTorch differential coverage remain incomplete."
+tests = ["tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer", "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch"]
 
 [[capability]]
 id = "backend.grad"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Basic tensor gradients work. Pytree arguments are not supported and has_aux currently returns only result[1] instead of the PyTorch result[1:] tuple."
+note = "Basic pytree gradients and the PyTorch has_aux result[1:] structure pass; broader container and aliasing edge cases remain incomplete."
+tests = ["tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
 
 [[capability]]
 id = "backend.vjp"
@@ -145,15 +146,24 @@ ids = ["backend.stateful_randn", "backend.stateful_randu", "backend.stateful_ran
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'."
-tests = ["tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"]
+note = "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests."
+tests = ["tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences", "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"]
 
 [[capability_group]]
 ids = ["backend.randn", "backend.random_uniform"]
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Jittor's native random API currently ignores the requested dtype and only has process-global seed state; high-precision and independent-seed parity are incomplete."
+note = "Seeded and high-precision calls use an explicit-dtype NumPy fallback to avoid Jittor's native dtype/global-seed limitations; low-precision unseeded calls stay native. Distribution and device-resident parity remain incomplete."
+tests = ["tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"]
+
+[[capability]]
+id = "backend.optimizer"
+priority = "P1"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "An explicit-gradient adapter supports pytree parameters and Jittor Adam with correct external n_step advancement; more optimizer classes and state edge cases remain to be tested."
+tests = ["tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
 
 [[capability_group]]
 ids = ["backend.device", "backend._dev2str", "backend._str2dev"]
@@ -224,8 +234,8 @@ ids = ["backend.eigvalsh", "backend.solve"]
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; Jittor solve complex backward is known to omit conjugate transposes and must be replaced or fail fast."
-tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"]
+note = "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; complex solve uses a differentiable inverse/matmul fallback with an isolated-process PyTorch gradient differential."
+tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch"]
 
 [[capability_group]]
 ids = ["backend.kron"]

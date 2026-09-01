@@ -56,6 +56,36 @@ def test_broadcast_matches_pytorch(jittorb, pytorch_reference):
     )
 
 
+def test_complex_solve_gradient_matches_pytorch(jittorb, pytorch_reference):
+    inputs = {
+        "matrix": np.array(
+            [[2.0 + 1.0j, 0.2 - 0.1j], [0.3 + 0.4j, 1.5 - 0.2j]],
+            dtype=np.complex64,
+        ),
+        "rhs": np.array([1.0 - 0.3j, 0.2 + 0.7j], dtype=np.complex64),
+    }
+    expected, _ = pytorch_reference("complex_solve_gradient", inputs)
+    matrix = jittorb.convert_to_tensor(inputs["matrix"])
+    rhs = jittorb.convert_to_tensor(inputs["rhs"])
+
+    def loss(a, b):
+        solution = jittorb.solve(a, b)
+        return jittorb.sum(jittorb.abs(solution) ** 2)
+
+    value, (gradient_matrix, gradient_rhs) = jittorb.value_and_grad(
+        loss, argnums=(0, 1)
+    )(matrix, rhs)
+    actual = {
+        "value": value,
+        "gradient_matrix": gradient_matrix,
+        "gradient_rhs": gradient_rhs,
+    }
+    for name, result in actual.items():
+        np.testing.assert_allclose(
+            jittorb.numpy(result), expected[name], rtol=1e-4, atol=1e-4
+        )
+
+
 def test_native_array_ops_match_pytorch(jittorb, pytorch_reference):
     inputs = {
         "values": np.array([[3.0, 1.0, 4.0], [2.0, 5.0, 0.0]], dtype=np.float32),

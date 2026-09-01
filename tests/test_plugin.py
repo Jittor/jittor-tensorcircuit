@@ -1,3 +1,4 @@
+from functools import partial
 from unittest.mock import patch
 
 import jittor as jt
@@ -42,6 +43,72 @@ class TestPlugin:
             np.array([[-0.19866933, 0.38941833], [0.0, 0.0]], dtype=np.float32),
             atol=1e-5,
         )
+
+    def test_pytree_grad_has_aux_and_optimizer(self, jittorb):
+        backend = jittorb
+        params = {
+            "a": backend.convert_to_tensor(np.array([2.0, -1.0], np.float32)),
+            "b": [backend.convert_to_tensor(np.array([0.5], np.float32))],
+        }
+
+        def objective(tree, scale):
+            value = scale * (
+                backend.sum(tree["a"] ** 2) + backend.sum(tree["b"][0] ** 2)
+            )
+            return value, backend.sum(tree["a"]), backend.sum(tree["b"][0])
+
+        scale = backend.convert_to_tensor(np.asarray(3.0, np.float32))
+        result, (tree_gradient, scale_gradient) = backend.value_and_grad(
+            objective, argnums=(0, 1), has_aux=True
+        )(params, scale)
+        np.testing.assert_allclose(backend.numpy(result[0]), 15.75)
+        np.testing.assert_allclose(backend.numpy(tree_gradient["a"]), [12.0, -6.0])
+        np.testing.assert_allclose(backend.numpy(tree_gradient["b"][0]), [3.0])
+        np.testing.assert_allclose(backend.numpy(scale_gradient), 5.25)
+
+        gradient, auxiliary = backend.grad(objective, has_aux=True)(params, scale)
+        assert isinstance(auxiliary, tuple) and len(auxiliary) == 2
+        np.testing.assert_allclose(backend.numpy(gradient["a"]), [12.0, -6.0])
+        np.testing.assert_allclose(backend.numpy(auxiliary[0]), 1.0)
+        np.testing.assert_allclose(backend.numpy(auxiliary[1]), 0.5)
+
+        trainable = {
+            "a": backend.convert_to_tensor(np.array([2.0, -1.0], np.float32)),
+            "b": [backend.convert_to_tensor(np.array([0.5], np.float32))],
+        }
+        optimizer = backend.optimizer(partial(jt.optim.Adam, lr=0.1))
+        value_and_grad = backend.value_and_grad(
+            lambda tree: backend.sum(tree["a"] ** 2) + backend.sum(tree["b"][0] ** 2)
+        )
+        initial, _ = value_and_grad(trainable)
+        initial_value = float(backend.numpy(initial))
+        for _ in range(8):
+            _, gradients = value_and_grad(trainable)
+            trainable = optimizer.update(gradients, trainable)
+        final, _ = value_and_grad(trainable)
+        assert float(backend.numpy(final)) < initial_value
+
+    def test_random_dtype_aliases_and_seeded_high_precision(self, jittorb):
+        backend = jittorb
+        generator = backend.set_random_state(9, get_only=True)
+        stateful_normal = backend.stateful_randn(generator, (4,), dtype="64")
+        stateful_uniform = backend.stateful_randu(generator, (4,), dtype="32")
+        assert backend.dtype(stateful_normal) == "float64"
+        assert backend.dtype(stateful_uniform) == "float32"
+
+        for dtype in ("float64", "complex64", "complex128"):
+            first = backend.randn((8,), dtype=dtype, seed=17)
+            second = backend.randn((8,), dtype=dtype, seed=17)
+            assert backend.dtype(first) == dtype
+            np.testing.assert_array_equal(backend.numpy(first), backend.numpy(second))
+
+        uniform = backend.random_uniform(
+            (8,), boundaries=(1.0, 2.0), dtype="complex128", seed=23
+        )
+        assert backend.dtype(uniform) == "complex128"
+        values = backend.numpy(uniform)
+        assert np.all((values.real >= 1.0) & (values.real < 2.0))
+        assert np.all((values.imag >= 1.0) & (values.imag < 2.0))
 
     def test_shape_distinguishes_scalar_from_length_one_vector(self, jittorb):
         backend = jittorb

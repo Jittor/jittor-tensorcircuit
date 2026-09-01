@@ -25,7 +25,7 @@
 
 ## 2. 当前结论
 
-能力矩阵已同时覆盖两个抽象合同和 PyTorchBackend 额外公开的类 API。当前 `pytorch_parity_gaps = 1`，唯一同名实现缺口是 `optimizer` adapter；这是插件层缺口，不是 Jittor 核心阻塞。
+能力矩阵已同时覆盖两个抽象合同和 PyTorchBackend 额外公开的类 API。当前 `pytorch_parity_gaps = 0`；这只表示同名实现路径齐备，不表示 partial/unverified 语义已经完成。
 
 在抽象合同范围内，0-D、complex128、复数 JVP/VJP、部分原生算子的高阶 AD、主要复数线性代数、rank-2 sparse、DLPack 和 per-tensor device 已经具备可接入的核心基础。
 
@@ -281,10 +281,10 @@ complex QR 的 forward/backward 都只支持 reduced QR 的 `M >= N`。实数 QR
 - random state、cond/switch 的 eager 边界
 - 多 GPU per-tensor migration
 - SVD truncation policy
-- `optimizer` adapter、PyTorch pytree 细节和 `grad(has_aux=True)` 返回结构
+- `optimizer` adapter 的更多 optimizer/state 边界与 PyTorch pytree 细节
 - complex SVD/eigh 的数学实值输出 dtype 归一化
 
-其中 `optimizer`/pytree/`has_aux` 项已从源码确认属于插件层：PyTorchBackend 的 `optimizer` 是抽象合同之外的类级 alias；Jittor optimizer 已有参数组和显式 `grads` 存储，可先在插件中编写 adapter，但需正确处理 optimizer state 和 step counter。当前 JittorBackend 的 `grad(has_aux=True)` 只返回单个 `value[1]`，而 PyTorchBackend 返回 `value[1:]`，也应由插件修复。complex SVD/eigh 的数学实值输出可在 adapter 边界取 real。它们不应作为 Jittor core issue 反馈。
+其中 optimizer/pytree 项属于插件层：插件现已实现基础 pytree 求导、PyTorch `has_aux` 返回结构和显式 gradient optimizer adapter，并正确推进 Jittor optimizer step counter；其他 optimizer 类型、state 和容器边界仍需插件测试。complex SVD/eigh 的数学实值输出也可在 adapter 边界取 real。它们不应作为 Jittor core issue 反馈。
 
 处理流程：先增加 PyTorch 隔离进程差分；确认最小失败；读取对应 Jittor 源码；能在插件修复则留在插件，只有涉及核心模型或 kernel 才提交 Jittor issue。
 

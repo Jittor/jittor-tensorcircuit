@@ -54,6 +54,25 @@ def _broadcast(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     }
 
 
+def _complex_solve_gradient(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    matrix = backend.convert_to_tensor(inputs["matrix"], dtype="complex64")
+    rhs = backend.convert_to_tensor(inputs["rhs"], dtype="complex64")
+
+    def loss(a: Any, b: Any) -> Any:
+        solution = backend.solve(a, b)
+        return backend.sum(backend.abs(solution) ** 2)
+
+    value, (gradient_matrix, gradient_rhs) = backend.value_and_grad(
+        loss, argnums=(0, 1)
+    )(matrix, rhs)
+    return {
+        "value": value.detach().cpu().numpy(),
+        "gradient_matrix": gradient_matrix.detach().cpu().numpy(),
+        "gradient_rhs": gradient_rhs.detach().cpu().numpy(),
+    }
+
+
 def _native_array_ops(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     backend = tc.set_backend("pytorch")
     values = backend.convert_to_tensor(inputs["values"])
@@ -129,6 +148,7 @@ CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
     "advanced_backend_ops": _advanced_backend_ops,
     "broadcast": _broadcast,
     "circuit_value_and_grad": _circuit_value_and_grad,
+    "complex_solve_gradient": _complex_solve_gradient,
     "native_array_ops": _native_array_ops,
 }
 

@@ -4,7 +4,7 @@
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
 - 合同方法数：180
-- PyTorch 有具体路径、Jittor 仍为 stub 的差距：1
+- PyTorch 有具体路径、Jittor 仍为 stub 的差距：0
 
 | 能力 | Jittor resolution | PyTorch resolution | CPU complex64 | 优先级 |
 | --- | --- | --- | --- | --- |
@@ -110,7 +110,7 @@
 | backend.onehot | concrete | concrete | verified-pass | P2 |
 | backend.ones | concrete | concrete | unverified |  |
 | backend.ones_like | concrete | concrete | unverified |  |
-| backend.optimizer | abstract_stub | concrete | missing | P3 |
+| backend.optimizer | concrete | concrete | partial | P1 |
 | backend.outer_product | concrete | concrete | unverified |  |
 | backend.pivot | generic_fallback | generic_fallback | unverified |  |
 | backend.popc | concrete | concrete | partial | P2 |

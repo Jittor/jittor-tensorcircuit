@@ -32,6 +32,8 @@ def _dtype_name(dtype: Any, default: str) -> str:
         name = name.split("numpy.", 1)[1].split("'", 1)[0]
     if name.startswith("jittor.") or name.startswith("numpy."):
         name = name.split(".")[-1]
+    if name in ("32", "64"):
+        name = f"float{name}"
     return name
 
 
@@ -65,6 +67,59 @@ def _division_output_dtype(x: Tensor, y: Tensor) -> str:
         return f"float{max(widths)}"
     prefix = "int" if any(dtype.startswith("int") for dtype in dtypes) else "uint"
     return f"{prefix}{max(widths)}"
+
+
+class jittor_optimizer:
+    """Adapt a Jittor optimizer factory to TensorCircuit's explicit-grad API."""
+
+    def __init__(self, optimizer: Any) -> None:
+        self.optimizer = optimizer
+        self.is_init = False
+
+    def update(self, grads: Any, params: Any) -> Any:
+        try:
+            ExtendedBackend.tree_map(None, lambda _p, _g: None, params, grads)
+        except (TypeError, ValueError) as error:
+            raise ValueError(
+                "optimizer gradients and parameters must share a pytree"
+            ) from error
+        flat_params, treedef = ExtendedBackend.tree_flatten(None, params)
+        flat_grads, _ = ExtendedBackend.tree_flatten(None, grads)
+        if not flat_params:
+            raise ValueError("optimizer parameters must not be empty")
+        if not self.is_init:
+            self.optimizer = self.optimizer(flat_params)
+            self.is_init = True
+        if not hasattr(self.optimizer, "param_groups") or not hasattr(
+            self.optimizer, "step"
+        ):
+            raise TypeError("optimizer must be a Jittor optimizer factory")
+
+        offset = 0
+        for group in self.optimizer.param_groups:
+            group_params = list(group["params"])
+            group_grads = flat_grads[offset : offset + len(group_params)]
+            if len(group_grads) != len(group_params):
+                raise ValueError("optimizer gradient and parameter counts differ")
+            for parameter, gradient in zip(group_params, group_grads):
+                if not isinstance(parameter, jt.Var) or not isinstance(
+                    gradient, jt.Var
+                ):
+                    raise TypeError("optimizer leaves must be Jittor Vars")
+                if tuple(parameter.shape) != tuple(gradient.shape):
+                    raise ValueError("optimizer gradient and parameter shapes differ")
+            group["grads"] = [gradient.stop_grad() for gradient in group_grads]
+            offset += len(group_params)
+        if offset != len(flat_grads):
+            raise ValueError("optimizer gradient and parameter counts differ")
+
+        # Jittor normally advances n_step in Optimizer.backward(loss). The
+        # TensorCircuit contract supplies external gradients and calls step(None),
+        # so the adapter must advance it explicitly (Adam's bias correction uses it).
+        if hasattr(self.optimizer, "n_step"):
+            self.optimizer.n_step += 1
+        self.optimizer.step()
+        return ExtendedBackend.tree_unflatten(None, treedef, flat_params)
 
 
 class JittorBackend(AbstractBackend, ExtendedBackend):
@@ -234,14 +289,23 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         dtype: Optional[Any] = None,
         seed: Optional[int] = None,
     ) -> Tensor:
-        if seed is not None:
-            jt.set_global_seed(seed)
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
+        if seed is not None or dtype_name in ("float64", "complex128"):
+            generator = np.random.default_rng(seed)
+            if dtype_name.startswith("complex"):
+                scale = 1.0 / np.sqrt(2.0)
+                data = scale * (
+                    generator.standard_normal(shape)
+                    + 1j * generator.standard_normal(shape)
+                )
+            else:
+                data = generator.standard_normal(shape)
+            return jt.array(np.asarray(data, dtype=dtype_name), dtype=dtype_name)
         if dtype_name.startswith("complex"):
-            real_dtype = "float64" if dtype_name == "complex128" else "float32"
+            scale = 1.0 / np.sqrt(2.0)
             return jt.complex(
-                jt.randn(*shape, dtype=real_dtype),
-                jt.randn(*shape, dtype=real_dtype),
+                jt.randn(*shape, dtype="float32") * scale,
+                jt.randn(*shape, dtype="float32") * scale,
             )
         return jt.randn(*shape, dtype=dtype_name)
 
@@ -252,10 +316,19 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         dtype: Optional[Any] = None,
         seed: Optional[int] = None,
     ) -> Tensor:
-        if seed is not None:
-            jt.set_global_seed(seed)
         low, high = boundaries or (0.0, 1.0)
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
+        if seed is not None or dtype_name in ("float64", "complex128"):
+            generator = np.random.default_rng(seed)
+            data = generator.uniform(low, high, size=shape)
+            if dtype_name.startswith("complex"):
+                data = data + 1j * generator.uniform(low, high, size=shape)
+            return jt.array(np.asarray(data, dtype=dtype_name), dtype=dtype_name)
+        if dtype_name == "complex64":
+            return jt.complex(
+                jt.rand(*shape, dtype="float32") * (high - low) + low,
+                jt.rand(*shape, dtype="float32") * (high - low) + low,
+            )
         return jt.rand(*shape, dtype=dtype_name) * (high - low) + low
 
     def conj(self, tensor: Tensor) -> Tensor:
@@ -792,6 +865,11 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
     def solve(self, A: Tensor, b: Tensor, **kws: Any) -> Tensor:
         del kws
+        if "complex" in str(A.dtype) or "complex" in str(b.dtype):
+            inverse = jt.linalg.inv(A)
+            if len(b.shape) == len(A.shape) - 1:
+                return self.matmul(inverse, self.expand_dims(b, -1))[..., 0]
+            return self.matmul(inverse, b)
         return jt.linalg.solve(A, b)
 
     def searchsorted(self, a: Tensor, v: Tensor, side: str = "left") -> Tensor:
@@ -903,7 +981,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     ) -> Tensor:
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
         data = g.normal(mean, stddev, size=_shape(shape)).astype(dtype_name)
-        return jt.array(data)
+        return jt.array(data, dtype=dtype_name)
 
     def stateful_randu(
         self,
@@ -915,7 +993,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     ) -> Tensor:
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
         data = g.uniform(low, high, size=_shape(shape)).astype(dtype_name)
-        return jt.array(data)
+        return jt.array(data, dtype=dtype_name)
 
     def stateful_randc(
         self,
@@ -941,13 +1019,38 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def stop_gradient(self, a: Tensor) -> Tensor:
         return a.detach()
 
+    def _gradients_for_args(
+        self, value: Tensor, args: Sequence[Any], argnums: ArgNums
+    ) -> Any:
+        indices = (argnums,) if isinstance(argnums, int) else tuple(argnums)
+        flat_targets: List[Tensor] = []
+        target_specs = []
+        target_sizes = []
+        for index in indices:
+            leaves, spec = self.tree_flatten(args[index])
+            if not leaves or not all(isinstance(leaf, jt.Var) for leaf in leaves):
+                raise TypeError("differentiated pytree leaves must be Jittor Vars")
+            flat_targets.extend(leaves)
+            target_specs.append(spec)
+            target_sizes.append(len(leaves))
+
+        flat_gradients = list(jt.grad(value, flat_targets))
+        gradients = []
+        offset = 0
+        for spec, size in zip(target_specs, target_sizes):
+            gradients.append(
+                self.tree_unflatten(spec, flat_gradients[offset : offset + size])
+            )
+            offset += size
+        return gradients[0] if isinstance(argnums, int) else tuple(gradients)
+
     def grad(
         self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
     ) -> Callable[..., Any]:
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             value, gradients = self.value_and_grad(f, argnums, has_aux)(*args, **kwargs)
             if has_aux:
-                return gradients, value[1]
+                return gradients, value[1:]
             return gradients
 
         return wrapper
@@ -958,11 +1061,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
             result = f(*args, **kwargs)
             value = result[0] if has_aux else result
-            indices = (argnums,) if isinstance(argnums, int) else tuple(argnums)
-            targets = [args[i] for i in indices]
-            gradients = jt.grad(value, targets)
-            if isinstance(argnums, int):
-                gradients = gradients[0]
+            gradients = self._gradients_for_args(value, args, argnums)
             return result, gradients
 
         return wrapper
@@ -1047,16 +1146,15 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
             result = self.vmap(f, vectorized_argnums=vectorized)(*args, **kwargs)
             values = result[0] if has_aux else result
-            targets = [args[index] for index in differentiated]
-            gradients = jt.grad(self.sum(values), targets)
-            normalized_gradients: Any = (
-                gradients[0] if isinstance(argnums, int) else tuple(gradients)
-            )
-            return result, normalized_gradients
+            gradients = self._gradients_for_args(self.sum(values), args, differentiated)
+            if isinstance(argnums, int):
+                gradients = gradients[0]
+            return result, gradients
 
         return wrapper
 
     vvag = vectorized_value_and_grad
+    optimizer = jittor_optimizer
 
     def expand_dims(self, a: Tensor, axis: int) -> Tensor:
         shape = list(a.shape)

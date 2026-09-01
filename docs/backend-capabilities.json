@@ -2076,7 +2076,7 @@
         }
       ],
       "id": "backend.eigvalsh",
-      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; Jittor solve complex backward is known to omit conjugate transposes and must be replaced or fail fast.",
+      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; complex solve uses a differentiable inverse/matmul fallback with an isolated-process PyTorch gradient differential.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2092,7 +2092,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch"
       ]
     },
     {
@@ -2597,7 +2598,7 @@
         }
       ],
       "id": "backend.grad",
-      "note": "Basic tensor gradients work. Pytree arguments are not supported and has_aux currently returns only result[1] instead of the PyTorch result[1:] tuple.",
+      "note": "Basic pytree gradients and the PyTorch has_aux result[1:] structure pass; broader container and aliasing edge cases remain incomplete.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2611,7 +2612,10 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"
+      ]
     },
     {
       "assessment": {
@@ -2752,7 +2756,7 @@
         }
       ],
       "id": "backend.implicit_randc",
-      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2768,7 +2772,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
     },
     {
@@ -2794,7 +2799,7 @@
         }
       ],
       "id": "backend.implicit_randn",
-      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2810,7 +2815,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
     },
     {
@@ -2836,7 +2842,7 @@
         }
       ],
       "id": "backend.implicit_randu",
-      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2852,7 +2858,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
     },
     {
@@ -4082,16 +4089,16 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "missing"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
-          "status": "missing"
+          "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "missing"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -4102,13 +4109,15 @@
         }
       ],
       "id": "backend.optimizer",
-      "priority": "P3",
-      "pytorch_gap": true,
+      "note": "An explicit-gradient adapter supports pytree parameters and Jittor Adam with correct external n_step advancement; more optimizer classes and state edge cases remain to be tested.",
+      "priority": "P1",
+      "pytorch_gap": false,
       "resolution": {
         "jittor": {
-          "implementation": "abstract_stub",
-          "kind": "missing",
-          "owner": "JittorBackend"
+          "implementation": "concrete",
+          "kind": "alias",
+          "owner": "JittorBackend",
+          "target": "jittor_optimizer"
         },
         "pytorch": {
           "implementation": "concrete",
@@ -4116,7 +4125,10 @@
           "owner": "PyTorchBackend",
           "target": "torch_optimizer"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"
+      ]
     },
     {
       "assessment": {
@@ -4413,7 +4425,7 @@
         }
       ],
       "id": "backend.randn",
-      "note": "Jittor's native random API currently ignores the requested dtype and only has process-global seed state; high-precision and independent-seed parity are incomplete.",
+      "note": "Seeded and high-precision calls use an explicit-dtype NumPy fallback to avoid Jittor's native dtype/global-seed limitations; low-precision unseeded calls stay native. Distribution and device-resident parity remain incomplete.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -4427,7 +4439,10 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
+      ]
     },
     {
       "assessment": {
@@ -4489,7 +4504,7 @@
         }
       ],
       "id": "backend.random_uniform",
-      "note": "Jittor's native random API currently ignores the requested dtype and only has process-global seed state; high-precision and independent-seed parity are incomplete.",
+      "note": "Seeded and high-precision calls use an explicit-dtype NumPy fallback to avoid Jittor's native dtype/global-seed limitations; low-precision unseeded calls stay native. Distribution and device-resident parity remain incomplete.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -4503,7 +4518,10 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
+      ]
     },
     {
       "assessment": {
@@ -5646,7 +5664,7 @@
         }
       ],
       "id": "backend.solve",
-      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; Jittor solve complex backward is known to omit conjugate transposes and must be replaced or fail fast.",
+      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; complex solve uses a differentiable inverse/matmul fallback with an isolated-process PyTorch gradient differential.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -5662,7 +5680,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch"
       ]
     },
     {
@@ -6000,7 +6019,7 @@
         }
       ],
       "id": "backend.stateful_randc",
-      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6016,7 +6035,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
     },
     {
@@ -6042,7 +6062,7 @@
         }
       ],
       "id": "backend.stateful_randn",
-      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6058,7 +6078,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
     },
     {
@@ -6084,7 +6105,7 @@
         }
       ],
       "id": "backend.stateful_randu",
-      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6100,7 +6121,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
     },
     {
@@ -6864,7 +6886,7 @@
         }
       ],
       "id": "backend.value_and_grad",
-      "note": "The current one-argument first-order circuit gradient matches PyTorch; broader argnums and pytree parity remain unverified.",
+      "note": "Circuit gradients plus basic multi-argnum and pytree reconstruction pass; nested edge cases and broader PyTorch differential coverage remain incomplete.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6881,6 +6903,7 @@
       },
       "tests": [
         "tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient",
+        "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer",
         "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch"
       ]
     },
@@ -7197,40 +7220,40 @@
   "summary": {
     "contract_methods": 180,
     "jittor_resolution": {
-      "abstract_stub": 7,
-      "concrete": 144,
+      "abstract_stub": 6,
+      "concrete": 145,
       "generic_fallback": 29
     },
     "profile_status": {
       "cpu-complex128-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 0,
-        "missing": 7,
+        "missing": 6,
         "partial": 0,
-        "unverified": 172,
+        "unverified": 173,
         "verified-pass": 1
       },
       "cpu-complex64-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 10,
-        "missing": 7,
-        "partial": 37,
+        "missing": 6,
+        "partial": 38,
         "unverified": 83,
         "verified-pass": 43
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 0,
-        "missing": 7,
+        "missing": 6,
         "partial": 0,
-        "unverified": 172,
+        "unverified": 173,
         "verified-pass": 1
       },
       "cuda-complex64-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 10,
-        "missing": 7,
-        "partial": 37,
+        "missing": 6,
+        "partial": 38,
         "unverified": 83,
         "verified-pass": 43
       }
@@ -7239,9 +7262,9 @@
       "P0": 0,
       "P1": 0,
       "P2": 0,
-      "P3": 1
+      "P3": 0
     },
-    "pytorch_parity_gaps": 1,
+    "pytorch_parity_gaps": 0,
     "pytorch_resolution": {
       "abstract_stub": 9,
       "concrete": 146,
