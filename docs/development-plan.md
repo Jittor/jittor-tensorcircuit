@@ -43,16 +43,16 @@ TensorNetwork-NG 是直接依赖。插件需要同时注册 TensorCircuit 和 Te
 
 ## 3. 当前状态
 
-自动生成的 capability matrix 合并两层抽象后包含 177 个合同方法。当前源码解析结果为：
+自动生成的 capability matrix 合并两层抽象、公开 alias 和 PyTorchBackend 额外公开 API 后包含 180 个能力。当前源码解析结果为：
 
-- Jittor concrete path：142
+- Jittor concrete path：144
 - 上游 generic fallback：29
-- abstract stub：6
-- PyTorch parity stub gap：0
+- abstract stub/missing：7
+- PyTorch parity stub gap：1
 
-六个 abstract stub 正是第 1 节暂缓的接口。因此从“是否有实现路径”看，PyTorchBackend 当前已有的接口均有 Jittor 对应路径。
+其中六个 abstract stub 正是第 1 节暂缓的接口；另一个缺口是 PyTorchBackend 在抽象合同外提供的 `optimizer` adapter。Jittor 已有 optimizer 和显式 gradient 存储，该项先作为插件适配工作，不归因于 Jittor 核心。
 
-这不代表 parity 已完成。当前 CPU complex64 profile 中只有 44 项标记为 targeted verified-pass；其余大量接口仍是 unverified、partial 或 functional fallback。后续工作重点从“补同名方法”转为“验证和收紧可观察语义”。
+这不代表 parity 已完成。当前 CPU complex64 profile 中只有 43 项标记为 targeted verified-pass；其余大量接口仍是 unverified、partial 或 functional fallback。后续工作重点从“补同名方法”转为“验证和收紧可观察语义”。
 
 ### 3.1 已建立的能力
 
@@ -87,11 +87,12 @@ TensorNetwork-NG 是直接依赖。插件需要同时注册 TensorCircuit 和 Te
 
 - `value_and_grad`：基础线路通过；多 `argnums`、pytree、`has_aux` 组合覆盖不足。
 - `jacfwd`、Hessian：实数基础路径通过；复杂 pytree 与复数差分不足。
-- QR/RQ：complex QR 支持 square/tall，RQ 支持 square/wide；反方向由 Jittor 核心 fail-fast。
+- QR/RQ：complex QR 支持 square/tall，RQ 支持 square/wide；反方向的 complex forward 和 real/complex backward 由 Jittor 核心 fail-fast。
 - SVD：支持按最大 rank 截断；基于 truncation error 的合同未完成。
-- `eigvalsh`、`solve`：前向已接入，复数 backward 和 batched parity 仍需系统验证。
+- `eigvalsh`：前向已接入，复数 backward 和 batched parity 仍需系统验证。
+- `solve`：前向已接入；Jittor 原生 complex backward 已确认缺少共轭转置，插件需要正确 fallback 或 fail-fast。
 - complex inverse trigonometric/hyperbolic：实数路径可用；复数 branch cut 与梯度尚未对齐 PyTorch。
-- DLPack：连续 CPU/CUDA round-trip 可用；非连续输入、`copy=True` 和外部 stream 覆盖不完整。
+- DLPack：连续 CPU/CUDA round-trip 可用；非连续 tensor、`__dlpack__(copy=True)` 导出和外部 stream 覆盖不完整。
 - sparse：rank-2 COO/CSR 主路径可用；batched/higher-rank sparse 和完整格式互转不支持。
 - device：CPU/GPU0 已验证；多 GPU tensor 独立迁移和外部互操作尚未验证。
 
@@ -147,9 +148,9 @@ functional fallback 可以作为阶段性结果，但不能标记为原生性能
 
 ### 阶段 B：解除 Jittor 核心阻塞
 
-当前首要核心问题是 native `vmap` 与 `gradfunctional.jvp/vjp` 的 `BatchedVar` 组合。插件继续使用循环 fallback 保证正确性，同时由 Jittor 核心定义 batching 下的 detach、grad seed 和 graph retention。
+当前首要核心问题是 native `vmap` 与 `gradfunctional.jvp/vjp` 的 `BatchedVar` 组合，以及 native vmap 的算子 batching rule 覆盖。插件继续使用循环 fallback 保证正确性，同时由 Jittor 核心定义 batching 下的 detach、grad seed 和 graph retention。
 
-其次处理 complex wide QR、DLPack 完整协议和 `jit_compile=True`。具体证据与验收条件见 `jittor-core-gaps.md`。
+其次处理 real/complex 矩形 QR/RQ、complex solve backward、random dtype、DLPack 完整协议和 `numpy_code` 高阶 AD 安全性。`jit_compile=True`、独立 device RNG 和 stable lexsort 可与性能阶段并行推进。具体证据与验收条件见 `jittor-core-gaps.md`。
 
 ### 阶段 C：替换性能 fallback
 
@@ -186,4 +187,4 @@ python -m pytest -q -m reference --jittor-device=cpu
 - 能在插件中用 Jittor 原语正确表达的功能，优先在插件实现和测试。
 - 只有涉及 Var/dtype、autograd graph、batch transform、kernel、allocator、device 或 DLPack 生命周期时才修改 Jittor 核心。
 - 遇到大面积核心改动时先形成最小复现、源码定位和验收测试，再反馈维护者。
-- capability matrix 的 `pytorch_parity_gaps = 0` 只代表没有同名实现缺口，不代表项目完成。
+- capability matrix 当前的 `pytorch_parity_gaps = 1` 是插件缺少 `optimizer` adapter，不代表还有同等数量的 Jittor 核心阻塞；矩阵同样不代表未验证语义已经完成。

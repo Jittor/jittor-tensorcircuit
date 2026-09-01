@@ -25,9 +25,11 @@
 
 ## 2. 当前结论
 
-当前 PyTorch parity 的同名实现缺口为 0。0-D、complex128、复数 JVP/高阶 AD、主要复数线性代数、rank-2 sparse、DLPack 和 per-tensor device 已经具备可接入的核心基础。
+能力矩阵已同时覆盖两个抽象合同和 PyTorchBackend 额外公开的类 API。当前 `pytorch_parity_gaps = 1`，唯一同名实现缺口是 `optimizer` adapter；这是插件层缺口，不是 Jittor 核心阻塞。
 
-当前最明确的正确性/组合阻塞是 native `vmap` 与 `gradfunctional` 不兼容。complex wide QR、DLPack 完整协议和函数级 compile 属于边界或性能能力缺口。其他 partial 项应先完成插件差分；只有出现可复现的核心失败后再升级为 Jittor issue。
+在抽象合同范围内，0-D、complex128、复数 JVP/VJP、部分原生算子的高阶 AD、主要复数线性代数、rank-2 sparse、DLPack 和 per-tensor device 已经具备可接入的核心基础。
+
+当前最明确的正确性/组合阻塞是 native `vmap` 与 `gradfunctional` 不兼容。wide QR/tall RQ、complex `solve` backward 和 `numpy_code` 二阶求导崩溃属于已从源码与最小复现确认的正确性/安全性缺口；DLPack 完整协议、函数级 compile、独立设备内 RNG 和设备内稳定排序属于互操作或性能能力缺口。其他 partial 项应先完成插件差分；只有出现可复现的核心失败后再升级为 Jittor issue。
 
 ## 3. 需要 Jittor 核心处理的问题
 
@@ -41,6 +43,7 @@
 - `vectorized_value_and_grad`
 - `jacfwd`、`jacrev`、Hessian 的 batched/组合路径
 - TensorCircuit batched circuit evaluation
+- 任何尚无 batching rule 的 Jittor op
 
 源码位置：
 
@@ -50,6 +53,8 @@
 当前机制：
 
 `vmap` 把 mapped 输入包装为 `BatchedVar`。`gradfunctional._as_tuple` 只接受 `jt.Var` 和 legacy `ComplexNumber`，会直接拒绝 `BatchedVar`。即使只放宽类型检查，后续 `detach()`、`start_grad()`、`stop_grad()`、reshape copy、requires-grad 和 grad-output seed 仍没有 batching 语义，因此不是增加一个 `isinstance` 就能正确解决。
+
+此外，native vmap 依赖逐算子 batching rule。当前只覆盖 elementwise、reduction、reshape/transpose/broadcast、matmul/einsum、基础索引和 random 等核心集合；未覆盖的 linalg、sparse、自定义 `numpy_code` 和部分 NN op 会 fail-fast。`randomness="same"` 也未实现。这是 PyTorch `torch.vmap` 常用组合面的第二类差距，不能只用“已经有 native vmap”概括。
 
 插件当前处理：
 
@@ -63,28 +68,51 @@
 4. 支持单/多输入、单/多输出、pytree 和 `in_dims=None` 的共享参数。
 5. complex64、complex128 的 Wirtinger 语义正确。
 6. nested vmap 和 graph retention 不产生 silent detach、重复求和或 seed shape 错误。
+7. TensorCircuit 实际进入 vmapped 函数的 linalg、sparse 和自定义 op 有 batching rule，未支持路径稳定 fail-fast。
+8. 明确定义并测试 `randomness="same"` 与 `randomness="different"`。
 
-### 3.2 complex QR 的 shape 覆盖不完整
+### 3.2 QR/RQ 的矩形 shape 与 backward 覆盖不完整
 
 优先级：P1
 
-影响接口：`qr`、`rq`，以及使用矩形分解的 TensorNetwork contraction。
+影响接口：`qr`、`rq`，以及使用矩形分解的 TensorNetwork contraction 和梯度。
 
-源码位置：`jittor/python/jittor/linalg.py::complex_qr`
+源码位置：`jittor/python/jittor/linalg.py::{qr, complex_qr}`
 
 当前机制：
 
-complex QR 只支持 reduced QR 的 `M >= N`。因此插件可以支持 square/tall QR；RQ 通过对伴随矩阵做 QR，可支持 square/wide RQ。wide QR 和 tall RQ 会 fail-fast。PyTorch `torch.linalg.qr(mode="reduced")` 支持两种矩形方向。
+complex QR 的 forward/backward 都只支持 reduced QR 的 `M >= N`。实数 QR forward 支持任意 `M,N`，但 backward 同样只支持 `M >= N`。因此插件可以完整支持 square/tall QR；RQ 通过对伴随矩阵做 QR，可完整支持 square/wide RQ。wide QR 和 tall RQ 在复数 forward 或实数/复数 backward 路径会 fail-fast。PyTorch `torch.linalg.qr(mode="reduced")` 支持两种矩形方向及其 backward。
 
 核心验收：
 
-1. complex64/complex128 的 square、tall、wide reduced QR。
+1. float32/64、complex64/128 的 square、tall、wide reduced QR。
 2. `Q @ R == A`，Q 满足对应正交/酉约束。
 3. phase-normalized diagonal 的重构方向正确。
 4. batched matrix、0-size 合法 shape 和退化矩阵行为与 PyTorch 对齐。
 5. 一阶 backward 通过 PyTorch 差分和有限差分。
 
-### 3.3 DLPack 协议仍是受限子集
+### 3.3 complex `solve` backward 缺少共轭转置
+
+优先级：P1
+
+影响接口：`solve`，以及通过线性求解构建的 complex value-and-grad、Jacobian 和优化流程。
+
+源码位置：`jittor/python/jittor/linalg.py::solve` 的 `backward_code1`、`backward_code2`
+
+当前机制：
+
+对 `x = solve(A, b)`，复数反向需要先计算 `g_b = solve(Aᴴ, dout)`，再计算 `g_A = -g_b xᴴ`。当前两条 backward 都只使用 `np.swapaxes` 形成普通转置，没有取共轭；因此实数梯度成立，但 complex64/complex128 的 `A` 和 `b` 梯度不符合 PyTorch 的 Wirtinger 语义。
+
+插件可暂时用已有可微原语组合出正确 fallback，但 Jittor 公共 `jt.linalg.solve` 本身仍应修复，不能由后端 silent 接受错误梯度。
+
+核心验收：
+
+1. vector RHS 和 matrix RHS 的 `A`、`b` 两条梯度分别通过。
+2. unbatched/batched complex64、complex128 与 PyTorch 对齐，并通过有限差分。
+3. real float32/64 现有语义不回归。
+4. transpose 与 conjugate-transpose 用例能区分，避免纯实测试假通过。
+
+### 3.4 DLPack 协议仍是受限子集
 
 优先级：P1
 
@@ -106,7 +134,7 @@ complex QR 只支持 reduced QR 的 `M >= N`。因此插件可以支持 square/t
 当前限制：
 
 - 非连续外部 tensor 会被拒绝，因为 Jittor Var 没有 stride 模型。
-- `copy=True` 明确不支持。
+- `Var.__dlpack__(copy=True)` 的导出 copy 请求明确不支持。
 - stream 参数通过保守全同步处理，没有细粒度 producer/consumer stream event 语义。
 - DLPack versioned capsule 路径未作为主要协议实现。
 
@@ -117,10 +145,10 @@ complex QR 只支持 reduced QR 的 `M >= N`。因此插件可以支持 square/t
 1. NumPy/CuPy/PyTorch 的 CPU/CUDA 双向 round-trip。
 2. ownership、未消费 capsule、重复消费和源 tensor 提前释放均无泄漏或 use-after-free。
 3. 明确定义非连续输入是支持 stride、显式 copy，还是稳定 fail-fast。
-4. `copy`、`dl_device`、`max_version` 和 stream 参数符合选定 DLPack 版本。
+4. 导出端 `copy`、`dl_device`、`max_version` 和 stream 参数符合选定 DLPack 版本。
 5. 多 GPU device id 和跨 stream 读写无全局设备误判。
 
-### 3.4 函数级 compile
+### 3.5 函数级 compile
 
 优先级：P2
 
@@ -139,7 +167,7 @@ complex QR 只支持 reduced QR 的 `M >= N`。因此插件可以支持 square/t
 3. 与 grad、vmap、random 和控制流组合时结果不变。
 4. `jit_compile=True` 有可观测的 trace/compile cache，而不是 no-op。
 
-### 3.5 sparse 的范围与批处理
+### 3.6 sparse 的范围与批处理
 
 优先级：P2
 
@@ -169,17 +197,94 @@ complex QR 只支持 reduced QR 的 `M >= N`。因此插件可以支持 square/t
 3. 明确定义 batch sparse 的 shape/layout 合同。
 4. COO/CSR 转换保持 device、dtype、gradient 和 duplicate 语义。
 
+### 3.7 独立、设备内的随机数生成器
+
+优先级：P1（dtype）/P2（独立 generator 与性能）
+
+影响接口：`set_random_state`、`stateful_randn`、`stateful_randu`、`stateful_randc`、implicit random API，以及 random 与 vmap/compile 的组合。
+
+源码位置：
+
+- `jittor/python/jittor/__init__.py`：`jt.random`、`jt.rand`、`jt.randn`
+- `jittor/python/jittor/misc.py::set_global_seed` 与 `src/init.*`：全局 RNG seed/state
+- `jittor/python/jittor/batch_transform.py`：vmapped random 的 ambient batch context
+- `jittor/python/jittor/torch_compat.py`：轻量 `Generator` 兼容层
+
+当前机制：
+
+`jt.random(shape, dtype=...)` 当前把底层输出 dtype 硬编码为 `float32`，传入 `float64` 等 dtype 会被静默忽略。Jittor 原生 random 主要使用全局 seed。torch compatibility 中的轻量 `Generator` 只保存 `_seed`，`set_state` 没有恢复真实 RNG 状态；兼容 sampler 收到 generator 后会用这个 seed 重设 Jittor 全局 RNG，而不是推进一个彼此独立的 generator state。插件因此使用 NumPy `Generator` 保存独立状态，再把 host sample 转成 Jittor Var。
+
+该 fallback 能保证基础可复现性和采样功能，但每次采样都有 host 生成/传输，CUDA 上不是 device-native，并且无法自然对齐多个 generator、vmap randomness、函数级 compile 和并发执行。复数正态分布约定还需要插件侧差分，当前不宣称与 PyTorch 分布完全一致。它不阻塞当前 eager Circuit，但原生 dtype 静默错误以及 generator/device 语义属于 PyTorchBackend random parity 的核心缺口。
+
+核心验收：
+
+1. 两个 generator 使用相同 seed 产生相同序列，交错调用时状态彼此独立。
+2. CPU/CUDA 上直接生成请求的 float32/float64、目标 device 和 shape，不经过 NumPy host sample；dtype 参数不得静默失效。
+3. normal、uniform、categorical/multinomial 都可显式接收 generator。
+4. generator state 可保存/恢复；重复运行和进程隔离行为明确。
+5. 与 native vmap 的 `same/different` 策略及未来 function compile 组合时没有全局 seed 污染。
+
+### 3.8 设备内稳定排序与 lexsort
+
+优先级：P2
+
+影响接口：`lexsort`，以及任何依赖稳定多关键字排序的 device-resident 路径。
+
+源码位置：`jittor/python/jittor/misc.py::sort` 与底层 `jt.argsort`
+
+当前机制：
+
+`misc.sort(..., stable=False)` 暴露了 `stable` 参数，但当前实现没有把它传入底层 `jt.argsort`；底层接口也没有公开可验证的稳定排序合同。插件为了得到正确 lexicographic 顺序只能调用 NumPy `lexsort`，产生 device→host→device round-trip，并切断 function transform/compile 的性能语义。
+
+这不是 eager correctness 阻塞；如果只需要小规模索引，插件 fallback 可以继续使用。若要求对齐 PyTorchBackend 使用的 repeated stable `argsort` 路径，则需要 Jittor 核心提供稳定、设备内的 argsort 或 lexsort。
+
+核心验收：
+
+1. CPU/CUDA 上相同 key 的相对次序稳定。
+2. 支持 axis、升降序、空维、重复 key 和整数/浮点 key。
+3. 多关键字结果与 `numpy.lexsort` 一致，且输出保持在输入 device。
+4. 不通过 `.numpy()` 或隐式 host synchronization 实现。
+
+### 3.9 `numpy_code` 高阶 AD 的可微性与安全性
+
+优先级：P1
+
+影响接口：所有带自定义 backward 的 `numpy_code` 算子；TensorCircuit 直接相关的包括 `inv`、`det`、`solve`、`qr`、`svd`、`eigh`、`cumsum` 与 `jacrev`/Hessian/嵌套 VJP 的组合。
+
+源码位置：
+
+- `jittor/python/jittor/linalg.py`、`misc.py`：基于 `jt.numpy_code` 的 forward 和解析 backward
+- `jittor/python/jittor/src/ops/numpy_code_op.cc::NumpyCodeOp::grad`
+- `jittor/python/jittor/test/_internal/opinfo/definitions/linalg.py` 与 `reductions_extra.py`
+
+当前机制：
+
+这些算子在 CPU 上由 NumPy、CUDA 上由 CuPy 执行，因此 CUDA 主路径不一定是 host round-trip；但其解析 backward 本身由 `NumpyCodeOp::grad` 创建为另一个没有继续注册 backward 的 `numpy_code`。再次求导会重新进入 `NumpyCodeOp::grad`，当前可能访问空 callback 并导致进程崩溃，而不只是返回“不支持”。Jittor 的 linalg OpInfo 已把相关算子标记为 `supports_gradgrad=False`，reductions OpInfo 也记录了同类 cumsum 二阶崩溃。
+
+最小复现 `y = jt.linalg.inv(x).sum(); g1 = jt.grad(y, x); jt.grad(g1.sum(), x)` 已确认在第二次求导时 segfault。第一阶段至少必须安全 fail-fast；要对标 PyTorch 高阶 AD，则还需用可微 Jittor 原语或继续定义 backward-of-backward。
+
+核心验收：
+
+1. 所有不支持二阶 AD 的 `numpy_code` 路径稳定 fail-fast，不能 silent zero 或崩溃。
+2. 对每个宣称支持高阶 AD 的算子分别通过 gradgradcheck。
+3. real/complex、batched/unbatched 和多输出 factorization 都覆盖。
+4. 与 `jvp/vjp/vmap` 的组合具有明确、可测试的支持矩阵。
+
 ## 4. 尚未判定为核心问题的验证项
 
 以下能力已有核心实现或可在插件组合，当前缺的是系统 parity 证据。发生失败前不应直接归因于 Jittor：
 
-- `eigvalsh`、`solve` 的 complex/batched backward
+- `eigvalsh` 的 complex/batched backward
 - complex inverse trigonometric/hyperbolic 的 branch cut 和梯度
 - 多 `argnums`、pytree、`has_aux` 的 grad/value-and-grad/VJP
 - complex jacfwd/jacrev/Hessian
 - random state、cond/switch 的 eager 边界
 - 多 GPU per-tensor migration
 - SVD truncation policy
+- `optimizer` adapter、PyTorch pytree 细节和 `grad(has_aux=True)` 返回结构
+- complex SVD/eigh 的数学实值输出 dtype 归一化
+
+其中 `optimizer`/pytree/`has_aux` 项已从源码确认属于插件层：PyTorchBackend 的 `optimizer` 是抽象合同之外的类级 alias；Jittor optimizer 已有参数组和显式 `grads` 存储，可先在插件中编写 adapter，但需正确处理 optimizer state 和 step counter。当前 JittorBackend 的 `grad(has_aux=True)` 只返回单个 `value[1]`，而 PyTorchBackend 返回 `value[1:]`，也应由插件修复。complex SVD/eigh 的数学实值输出可在 adapter 边界取 real。它们不应作为 Jittor core issue 反馈。
 
 处理流程：先增加 PyTorch 隔离进程差分；确认最小失败；读取对应 Jittor 源码；能在插件修复则留在插件，只有涉及核心模型或 kernel 才提交 Jittor issue。
 
@@ -188,12 +293,16 @@ complex QR 只支持 reduced QR 的 `M >= N`。因此插件可以支持 square/t
 建议按以下顺序反馈或推进：
 
 1. `BatchedVar` 与 `gradfunctional` 的组合语义。
-2. complex wide reduced QR 及 backward。
-3. DLPack 非连续/copy/stream 协议边界。
-4. 函数级 compile。
-5. 由实际 TensorCircuit workload 驱动的 batched sparse 扩展。
+2. real/complex wide reduced QR、tall RQ 及 backward。
+3. complex `solve` backward 的共轭语义。
+4. `numpy_code` 高阶 AD 的安全 fail-fast 与可微合同。
+5. random dtype 静默失效，以及独立、设备内的 stateful RNG。
+6. DLPack 非连续/copy/stream 协议边界。
+7. 函数级 compile。
+8. 设备内 stable argsort/lexsort。
+9. 由实际 TensorCircuit workload 驱动的 batched sparse 扩展。
 
-其中第 1 项是当前唯一会直接阻止插件启用原生 PyTorch 风格 transform composition 的核心问题。其余能力都有正确性 fallback、受限子集或明确 fail-fast，可以与插件的 PyTorch 语义差分并行推进。
+其中第 1 项会直接阻止插件启用原生 PyTorch 风格 transform composition；第 2 项会阻止部分矩形 TensorNetwork 分解；第 3 项若直接调用 Jittor solve 会产生错误的复数梯度。插件应对已知错误路径提供正确 fallback 或 fail-fast。其余能力都有正确性 fallback、受限子集或明确 fail-fast，可以与插件的 PyTorch 语义差分并行推进。
 
 ## 6. 反馈模板要求
 

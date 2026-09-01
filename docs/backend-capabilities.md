@@ -3,8 +3,8 @@
 本文件由 `python tools/backend_capabilities.py generate` 自动生成。
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
-- 合同方法数：177
-- PyTorch 有具体路径、Jittor 仍为 stub 的差距：0
+- 合同方法数：180
+- PyTorch 有具体路径、Jittor 仍为 stub 的差距：1
 
 | 能力 | Jittor resolution | PyTorch resolution | CPU complex64 | 优先级 |
 | --- | --- | --- | --- | --- |
@@ -59,7 +59,7 @@
 | backend.eigs | abstract_stub | abstract_stub | missing |  |
 | backend.eigsh | abstract_stub | abstract_stub | missing |  |
 | backend.eigsh_lanczos | concrete | concrete | functional-fallback | P2 |
-| backend.eigvalsh | concrete | concrete | partial | P2 |
+| backend.eigvalsh | concrete | concrete | partial | P1 |
 | backend.einsum | concrete | concrete | unverified |  |
 | backend.eps | concrete | concrete | verified-pass | P1 |
 | backend.exp | concrete | concrete | unverified |  |
@@ -70,20 +70,21 @@
 | backend.floor_divide | concrete | concrete | verified-pass | P2 |
 | backend.from_dlpack | concrete | concrete | partial | P2 |
 | backend.gather1d | generic_fallback | generic_fallback | unverified |  |
-| backend.get_random_state | generic_fallback | generic_fallback | unverified |  |
+| backend.get_random_state | generic_fallback | generic_fallback | functional-fallback | P2 |
 | backend.gmres | generic_fallback | generic_fallback | unverified |  |
-| backend.grad | concrete | concrete | unverified |  |
+| backend.grad | concrete | concrete | partial | P1 |
 | backend.hessian | generic_fallback | generic_fallback | partial | P3 |
 | backend.i | concrete | concrete | unverified |  |
 | backend.imag | concrete | concrete | unverified |  |
-| backend.implicit_randc | generic_fallback | generic_fallback | unverified |  |
-| backend.implicit_randn | generic_fallback | generic_fallback | unverified |  |
-| backend.implicit_randu | generic_fallback | generic_fallback | unverified |  |
+| backend.implicit_randc | generic_fallback | generic_fallback | partial | P1 |
+| backend.implicit_randn | generic_fallback | generic_fallback | partial | P1 |
+| backend.implicit_randu | generic_fallback | generic_fallback | partial | P1 |
 | backend.index_update | concrete | concrete | unverified |  |
 | backend.inv | concrete | concrete | unverified |  |
 | backend.is_sparse | concrete | concrete | partial | P2 |
 | backend.is_tensor | concrete | concrete | unverified |  |
 | backend.item | concrete | concrete | unverified |  |
+| backend.jacbwd | concrete | concrete | unverified |  |
 | backend.jacfwd | generic_fallback | generic_fallback | partial | P3 |
 | backend.jacrev | generic_fallback | generic_fallback | unverified |  |
 | backend.jaxy_scan | generic_fallback | generic_fallback | unverified |  |
@@ -109,6 +110,7 @@
 | backend.onehot | concrete | concrete | verified-pass | P2 |
 | backend.ones | concrete | concrete | unverified |  |
 | backend.ones_like | concrete | concrete | unverified |  |
+| backend.optimizer | abstract_stub | concrete | missing | P3 |
 | backend.outer_product | concrete | concrete | unverified |  |
 | backend.pivot | generic_fallback | generic_fallback | unverified |  |
 | backend.popc | concrete | concrete | partial | P2 |
@@ -116,9 +118,9 @@
 | backend.probability_sample | generic_fallback | generic_fallback | unverified |  |
 | backend.prod | concrete | concrete | unverified |  |
 | backend.qr | concrete | concrete | partial | P0 |
-| backend.randn | concrete | concrete | unverified |  |
+| backend.randn | concrete | concrete | partial | P1 |
 | backend.random_split | generic_fallback | generic_fallback | unverified |  |
-| backend.random_uniform | concrete | concrete | unverified |  |
+| backend.random_uniform | concrete | concrete | partial | P1 |
 | backend.real | concrete | concrete | unverified |  |
 | backend.relu | concrete | concrete | verified-pass | P2 |
 | backend.repeat | concrete | concrete | verified-pass | P2 |
@@ -134,7 +136,7 @@
 | backend.schur | abstract_stub | abstract_stub | missing |  |
 | backend.searchsorted | concrete | concrete | verified-pass | P2 |
 | backend.serialize_tensor | concrete | abstract_stub | verified-pass | P1 |
-| backend.set_random_state | concrete | concrete | unverified |  |
+| backend.set_random_state | concrete | concrete | functional-fallback | P2 |
 | backend.shape_concat | concrete | concrete | unverified |  |
 | backend.shape_prod | concrete | concrete | unverified |  |
 | backend.shape_tensor | concrete | concrete | verified-pass | P0 |
@@ -147,7 +149,7 @@
 | backend.sizen | generic_fallback | generic_fallback | unverified |  |
 | backend.slice | concrete | concrete | unverified |  |
 | backend.softmax | concrete | concrete | verified-pass | P2 |
-| backend.solve | concrete | concrete | partial | P2 |
+| backend.solve | concrete | concrete | partial | P1 |
 | backend.sort | concrete | concrete | verified-pass | P2 |
 | backend.sparse_csr_from_coo | concrete | concrete | partial | P2 |
 | backend.sparse_dense_matmul | concrete | concrete | partial | P2 |
@@ -156,9 +158,9 @@
 | backend.sqrt | concrete | concrete | unverified |  |
 | backend.sqrtmh | generic_fallback | generic_fallback | unverified |  |
 | backend.stack | concrete | concrete | unverified |  |
-| backend.stateful_randc | concrete | concrete | unverified |  |
-| backend.stateful_randn | concrete | concrete | unverified |  |
-| backend.stateful_randu | concrete | concrete | unverified |  |
+| backend.stateful_randc | concrete | concrete | partial | P1 |
+| backend.stateful_randn | concrete | concrete | partial | P1 |
+| backend.stateful_randu | concrete | concrete | partial | P1 |
 | backend.std | concrete | concrete | unverified |  |
 | backend.stop_gradient | concrete | concrete | unverified |  |
 | backend.subtraction | concrete | concrete | unverified |  |
@@ -180,8 +182,9 @@
 | backend.unique_with_counts | concrete | concrete | verified-pass | P2 |
 | backend.value_and_grad | concrete | concrete | partial | P1 |
 | backend.vectorized_value_and_grad | concrete | concrete | functional-fallback | P2 |
-| backend.vjp | concrete | concrete | verified-pass | P3 |
+| backend.vjp | concrete | concrete | partial | P3 |
 | backend.vmap | concrete | concrete | functional-fallback | P1 |
+| backend.vvag | concrete | concrete | functional-fallback | P2 |
 | backend.where | concrete | concrete | verified-pass | P2 |
 | backend.zeros | concrete | concrete | unverified |  |
 | backend.zeros_like | concrete | concrete | unverified |  |

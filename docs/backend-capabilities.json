@@ -2076,8 +2076,8 @@
         }
       ],
       "id": "backend.eigvalsh",
-      "note": "Real and complex64 forward paths pass; complex backward parity is unavailable or not yet established.",
-      "priority": "P2",
+      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; Jittor solve complex backward is known to omit conjugate transposes and must be replaced or fail fast.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -2442,7 +2442,7 @@
         }
       ],
       "id": "backend.from_dlpack",
-      "note": "Contiguous CPU/CUDA tensors round-trip through Jittor DLPack capsules. Non-contiguous export, copy=True import and external stream interoperability remain unsupported or unverified.",
+      "note": "Contiguous CPU/CUDA tensors round-trip through Jittor DLPack capsules. Non-contiguous tensors, __dlpack__(copy=True) export and external stream interoperability remain unsupported or unverified.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -2504,13 +2504,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -2521,6 +2521,8 @@
         }
       ],
       "id": "backend.get_random_state",
+      "note": "Uses an independent NumPy Generator because Jittor has no generator-scoped native RNG; sampling therefore cannot remain device-native.",
+      "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -2578,13 +2580,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -2595,6 +2597,8 @@
         }
       ],
       "id": "backend.grad",
+      "note": "Basic tensor gradients work. Pytree arguments are not supported and has_aux currently returns only result[1] instead of the PyTorch result[1:] tuple.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -2731,13 +2735,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -2748,6 +2752,8 @@
         }
       ],
       "id": "backend.implicit_randc",
+      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -2760,7 +2766,10 @@
           "kind": "inherited",
           "owner": "ExtendedBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+      ]
     },
     {
       "assessment": {
@@ -2768,13 +2777,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -2785,6 +2794,8 @@
         }
       ],
       "id": "backend.implicit_randn",
+      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -2797,7 +2808,10 @@
           "kind": "inherited",
           "owner": "ExtendedBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+      ]
     },
     {
       "assessment": {
@@ -2805,13 +2819,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -2822,6 +2836,8 @@
         }
       ],
       "id": "backend.implicit_randu",
+      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -2834,7 +2850,10 @@
           "kind": "inherited",
           "owner": "ExtendedBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+      ]
     },
     {
       "assessment": {
@@ -3023,6 +3042,45 @@
           "implementation": "concrete",
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "alias_target": "jacrev",
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend"
+        }
+      ],
+      "id": "backend.jacbwd",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "inherited_alias",
+          "owner": "ExtendedBackend",
+          "target": "jacrev"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "inherited_alias",
+          "owner": "ExtendedBackend",
+          "target": "jacrev"
         }
       }
     },
@@ -4024,6 +4082,45 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "alias_target": "torch_optimizer",
+          "layer": "pytorch-reference",
+          "owner": "PyTorchBackend"
+        }
+      ],
+      "id": "backend.optimizer",
+      "priority": "P3",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "missing",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "alias",
+          "owner": "PyTorchBackend",
+          "target": "torch_optimizer"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
           "status": "unverified"
         },
         "cpu-complex64-eager": {
@@ -4299,13 +4396,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -4316,6 +4413,8 @@
         }
       ],
       "id": "backend.randn",
+      "note": "Jittor's native random API currently ignores the requested dtype and only has process-global seed state; high-precision and independent-seed parity are incomplete.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -4373,13 +4472,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -4390,6 +4489,8 @@
         }
       ],
       "id": "backend.random_uniform",
+      "note": "Jittor's native random API currently ignores the requested dtype and only has process-global seed state; high-precision and independent-seed parity are incomplete.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -5011,13 +5112,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -5028,6 +5129,8 @@
         }
       ],
       "id": "backend.set_random_state",
+      "note": "Uses an independent NumPy Generator because Jittor has no generator-scoped native RNG; sampling therefore cannot remain device-native.",
+      "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -5543,8 +5646,8 @@
         }
       ],
       "id": "backend.solve",
-      "note": "Real and complex64 forward paths pass; complex backward parity is unavailable or not yet established.",
-      "priority": "P2",
+      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; Jittor solve complex backward is known to omit conjugate transposes and must be replaced or fail fast.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -5880,13 +5983,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -5897,6 +6000,8 @@
         }
       ],
       "id": "backend.stateful_randc",
+      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -5909,7 +6014,10 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+      ]
     },
     {
       "assessment": {
@@ -5917,13 +6025,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -5934,6 +6042,8 @@
         }
       ],
       "id": "backend.stateful_randn",
+      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -5946,7 +6056,10 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+      ]
     },
     {
       "assessment": {
@@ -5954,13 +6067,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -5971,6 +6084,8 @@
         }
       ],
       "id": "backend.stateful_randu",
+      "note": "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -5983,7 +6098,10 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"
+      ]
     },
     {
       "assessment": {
@@ -6433,7 +6551,7 @@
         }
       ],
       "id": "backend.to_dlpack",
-      "note": "Contiguous CPU/CUDA tensors round-trip through Jittor DLPack capsules. Non-contiguous export, copy=True import and external stream interoperability remain unsupported or unverified.",
+      "note": "Contiguous CPU/CUDA tensors round-trip through Jittor DLPack capsules. Non-contiguous tensors, __dlpack__(copy=True) export and external stream interoperability remain unsupported or unverified.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -6814,13 +6932,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "verified-pass"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "verified-pass"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -6831,7 +6949,7 @@
         }
       ],
       "id": "backend.vjp",
-      "note": "Single and multiple inputs/outputs plus complex64 Wirtinger cases pass the PyTorch-compatible subset.",
+      "note": "Single/multiple tensor inputs and complex64 values pass, but pytree parity is incomplete and the adapter retains the graph unlike the PyTorch default.",
       "priority": "P3",
       "pytorch_gap": false,
       "resolution": {
@@ -6888,6 +7006,50 @@
           "owner": "PyTorchBackend"
         }
       }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "functional-fallback"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "functional-fallback"
+        }
+      },
+      "contracts": [
+        {
+          "alias_target": "vectorized_value_and_grad",
+          "layer": "pytorch-reference",
+          "owner": "PyTorchBackend"
+        }
+      ],
+      "id": "backend.vvag",
+      "note": "Value and gradient semantics are implemented using the existing Python-loop vmap fallback, including summation for differentiated non-vectorized arguments.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "alias",
+          "owner": "JittorBackend",
+          "target": "vectorized_value_and_grad"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "alias",
+          "owner": "PyTorchBackend",
+          "target": "vectorized_value_and_grad"
+        }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad"
+      ]
     },
     {
       "assessment": {
@@ -7007,8 +7169,8 @@
     }
   ],
   "profile_constraints": {
-    "cpu-complex128-eager": "Not a supported full-backend profile: the Jittor branch lacks a complete native complex128 path. Per-method entries remain unverified unless an override records stronger evidence.",
-    "cuda-complex128-eager": "Not a supported full-backend profile: the Jittor branch lacks a complete native complex128 path. Per-method entries remain unverified unless an override records stronger evidence."
+    "cpu-complex128-eager": "The pinned Jittor branch has a native complex128 core path. This is not yet a supported full-backend profile because per-method parity coverage remains incomplete.",
+    "cuda-complex128-eager": "The pinned Jittor branch has a native complex128 core path. This is not yet a supported full-backend profile because per-method parity coverage remains incomplete."
   },
   "profiles": [
     "cpu-complex64-eager",
@@ -7033,56 +7195,56 @@
     "verified-pass": "Targeted tests pass for this profile."
   },
   "summary": {
-    "contract_methods": 177,
+    "contract_methods": 180,
     "jittor_resolution": {
-      "abstract_stub": 6,
-      "concrete": 142,
+      "abstract_stub": 7,
+      "concrete": 144,
       "generic_fallback": 29
     },
     "profile_status": {
       "cpu-complex128-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 0,
-        "missing": 6,
+        "missing": 7,
         "partial": 0,
-        "unverified": 170,
+        "unverified": 172,
         "verified-pass": 1
       },
       "cpu-complex64-eager": {
         "blocked-upstream": 0,
-        "functional-fallback": 7,
-        "missing": 6,
-        "partial": 27,
-        "unverified": 93,
-        "verified-pass": 44
+        "functional-fallback": 10,
+        "missing": 7,
+        "partial": 37,
+        "unverified": 83,
+        "verified-pass": 43
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 0,
-        "missing": 6,
+        "missing": 7,
         "partial": 0,
-        "unverified": 170,
+        "unverified": 172,
         "verified-pass": 1
       },
       "cuda-complex64-eager": {
         "blocked-upstream": 0,
-        "functional-fallback": 7,
-        "missing": 6,
-        "partial": 27,
-        "unverified": 93,
-        "verified-pass": 44
+        "functional-fallback": 10,
+        "missing": 7,
+        "partial": 37,
+        "unverified": 83,
+        "verified-pass": 43
       }
     },
     "pytorch_gap_priorities": {
       "P0": 0,
       "P1": 0,
       "P2": 0,
-      "P3": 0
+      "P3": 1
     },
-    "pytorch_parity_gaps": 0,
+    "pytorch_parity_gaps": 1,
     "pytorch_resolution": {
       "abstract_stub": 9,
-      "concrete": 143,
+      "concrete": 146,
       "generic_fallback": 25
     }
   }

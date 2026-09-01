@@ -122,6 +122,7 @@ def _resolution(
     patches: Mapping[str, str],
     tn_abstract: Mapping[str, ast.FunctionDef | ast.AsyncFunctionDef],
     extended: Mapping[str, ast.FunctionDef | ast.AsyncFunctionDef],
+    extended_aliases: Mapping[str, str],
     owner: str,
 ) -> Dict[str, str]:
     if name in direct:
@@ -166,6 +167,13 @@ def _resolution(
                 "abstract_stub" if _stub(extended[name]) else "generic_fallback"
             ),
         }
+    if name in extended_aliases:
+        return {
+            "kind": "inherited_alias",
+            "owner": "ExtendedBackend",
+            "implementation": "concrete",
+            "target": extended_aliases[name],
+        }
     return {"kind": "missing", "owner": owner, "implementation": "abstract_stub"}
 
 
@@ -199,6 +207,7 @@ def build_matrix() -> Dict[str, Any]:
     tn_torch = _methods(_class_node(SOURCES["tensornetwork_pytorch"], "PyTorchBackend"))
     extended_node = _class_node(SOURCES["tensorcircuit_extended"], "ExtendedBackend")
     extended = _methods(extended_node)
+    extended_aliases = _aliases(extended_node)
     torch_node = _class_node(SOURCES["tensorcircuit_pytorch"], "PyTorchBackend")
     torch_direct = _methods(torch_node)
     torch_aliases = _aliases(torch_node)
@@ -208,7 +217,17 @@ def build_matrix() -> Dict[str, Any]:
     jittor_aliases = _aliases(jittor_node)
     overrides = _overrides()
 
-    names = sorted(set(tn_base) | set(extended))
+    # PyTorchBackend also exposes backend-specific public API (currently the
+    # optimizer adapter) outside the two abstract contracts. Include those
+    # names so ``pytorch_parity_gaps`` describes the reference class rather
+    # than only the AbstractBackend/ExtendedBackend intersection.
+    names = sorted(
+        set(tn_base)
+        | set(extended)
+        | {name for name in extended_aliases if not name.startswith("_")}
+        | {name for name in torch_direct if not name.startswith("_")}
+        | {name for name in torch_aliases if not name.startswith("_")}
+    )
     capabilities: List[Dict[str, Any]] = []
     for name in names:
         contracts = []
@@ -228,6 +247,30 @@ def build_matrix() -> Dict[str, Any]:
                     "signature": _signature(extended[name]),
                 }
             )
+        elif name in extended_aliases:
+            contracts.append(
+                {
+                    "layer": "tensorcircuit",
+                    "owner": "ExtendedBackend",
+                    "alias_target": extended_aliases[name],
+                }
+            )
+        if not contracts and name in torch_direct:
+            contracts.append(
+                {
+                    "layer": "pytorch-reference",
+                    "owner": "PyTorchBackend",
+                    "signature": _signature(torch_direct[name]),
+                }
+            )
+        elif not contracts and name in torch_aliases:
+            contracts.append(
+                {
+                    "layer": "pytorch-reference",
+                    "owner": "PyTorchBackend",
+                    "alias_target": torch_aliases[name],
+                }
+            )
 
         jittor = _resolution(
             name,
@@ -237,6 +280,7 @@ def build_matrix() -> Dict[str, Any]:
             {},
             tn_base,
             extended,
+            extended_aliases,
             "JittorBackend",
         )
         pytorch = _resolution(
@@ -247,6 +291,7 @@ def build_matrix() -> Dict[str, Any]:
             torch_patches,
             tn_base,
             extended,
+            extended_aliases,
             "PyTorchBackend",
         )
         default_status = (
@@ -321,14 +366,14 @@ def build_matrix() -> Dict[str, Any]:
         "profiles": list(PROFILES),
         "profile_constraints": {
             "cpu-complex128-eager": (
-                "Not a supported full-backend profile: the Jittor branch lacks a "
-                "complete native complex128 path. Per-method entries remain unverified "
-                "unless an override records stronger evidence."
+                "The pinned Jittor branch has a native complex128 core path. This is "
+                "not yet a supported full-backend profile because per-method parity "
+                "coverage remains incomplete."
             ),
             "cuda-complex128-eager": (
-                "Not a supported full-backend profile: the Jittor branch lacks a "
-                "complete native complex128 path. Per-method entries remain unverified "
-                "unless an override records stronger evidence."
+                "The pinned Jittor branch has a native complex128 core path. This is "
+                "not yet a supported full-backend profile because per-method parity "
+                "coverage remains incomplete."
             ),
         },
         "status_definitions": STATUS_DEFINITIONS,

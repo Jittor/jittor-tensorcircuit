@@ -72,6 +72,21 @@ note = "The current one-argument first-order circuit gradient matches PyTorch; b
 tests = ["tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient", "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch"]
 
 [[capability]]
+id = "backend.grad"
+priority = "P1"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Basic tensor gradients work. Pytree arguments are not supported and has_aux currently returns only result[1] instead of the PyTorch result[1:] tuple."
+
+[[capability]]
+id = "backend.vjp"
+priority = "P3"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Single/multiple tensor inputs and complex64 values pass, but pytree parity is incomplete and the adapter retains the graph unlike the PyTorch default."
+tests = ["tests/test_native_ops.py::test_vjp_real_multi_output_and_complex"]
+
+[[capability]]
 id = "backend.jit"
 priority = "P1"
 status = "functional-fallback"
@@ -111,12 +126,34 @@ note = "The inherited implementation passes a real-valued Jacobian test. Complex
 tests = ["tests/test_plugin.py::TestPlugin::test_jacfwd_and_hessian"]
 
 [[capability_group]]
-ids = ["backend.vectorized_value_and_grad"]
+ids = ["backend.vectorized_value_and_grad", "backend.vvag"]
 priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "Value and gradient semantics are implemented using the existing Python-loop vmap fallback, including summation for differentiated non-vectorized arguments."
 tests = ["tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad"]
+
+[[capability_group]]
+ids = ["backend.set_random_state", "backend.get_random_state"]
+priority = "P2"
+status = "functional-fallback"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Uses an independent NumPy Generator because Jittor has no generator-scoped native RNG; sampling therefore cannot remain device-native."
+
+[[capability_group]]
+ids = ["backend.stateful_randn", "backend.stateful_randu", "backend.stateful_randc", "backend.implicit_randn", "backend.implicit_randu", "backend.implicit_randc"]
+priority = "P1"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "NumPy-backed eager sampling works for canonical dtype names, but uses host round-trips and does not yet accept every TensorCircuit dtype alias such as '32'/'64'."
+tests = ["tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences"]
+
+[[capability_group]]
+ids = ["backend.randn", "backend.random_uniform"]
+priority = "P1"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Jittor's native random API currently ignores the requested dtype and only has process-global seed state; high-precision and independent-seed parity are incomplete."
 
 [[capability_group]]
 ids = ["backend.device", "backend._dev2str", "backend._str2dev"]
@@ -184,10 +221,10 @@ tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"]
 
 [[capability_group]]
 ids = ["backend.eigvalsh", "backend.solve"]
-priority = "P2"
+priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Real and complex64 forward paths pass; complex backward parity is unavailable or not yet established."
+note = "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; Jittor solve complex backward is known to omit conjugate transposes and must be replaced or fail fast."
 tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"]
 
 [[capability_group]]
@@ -205,14 +242,6 @@ status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "Machine epsilon and safe complex64 NumPy-format serialization round trips pass."
 tests = ["tests/test_native_ops.py::test_machine_epsilon_and_serialization"]
-
-[[capability_group]]
-ids = ["backend.vjp"]
-priority = "P3"
-status = "verified-pass"
-profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Single and multiple inputs/outputs plus complex64 Wirtinger cases pass the PyTorch-compatible subset."
-tests = ["tests/test_native_ops.py::test_vjp_real_multi_output_and_complex"]
 
 [[capability_group]]
 ids = ["backend.scatter"]
@@ -267,7 +296,7 @@ ids = ["backend.to_dlpack", "backend.from_dlpack"]
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Contiguous CPU/CUDA tensors round-trip through Jittor DLPack capsules. Non-contiguous export, copy=True import and external stream interoperability remain unsupported or unverified."
+note = "Contiguous CPU/CUDA tensors round-trip through Jittor DLPack capsules. Non-contiguous tensors, __dlpack__(copy=True) export and external stream interoperability remain unsupported or unverified."
 tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"]
 
 [[capability_group]]
