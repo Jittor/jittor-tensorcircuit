@@ -2,7 +2,7 @@
 
 状态：当前问题清单
 
-更新日期：2026-09-01
+更新日期：2026-09-02
 
 验证基线：`514flowey/jittor` 的 `xiazhuo/scalar-newaxis-getitem@66d896a6`；该分支基于 `xiazhuo/tensorcircuit-backend-followup@cc63603b`
 
@@ -287,9 +287,11 @@
 
 当前机制：
 
-`GetitemOp`/`SetitemOp` 把动态索引保存在 `VarSlices` 的 raw `Var*` 中，JIT 同时从 `Op::inputs()` 读取被索引张量。TensorCircuit MPSCircuit 的 CUDA 测量会构造 `ps[outcome]`、`basis[outcome]` 和后续矩阵分解组成的 lazy graph；物化最终 outcome 时，已确认有 `GetitemOp::jit_prepare` 在 `_inputs.size() == 0` 的状态下被再次调用，原行为是进程级 segfault。临时在每个 outcome 后执行同步可以避开崩溃，但会破坏 lazy/JIT 语义，不能作为插件修复提交。
+`GetitemOp`/`SetitemOp` 把动态索引保存在 `VarSlices` 的 raw `Var*` 中，却没有把它登记为普通 op input；`FusedOp::update_ops()` 则只通过每个 op 的 `inputs()` 收集融合图依赖。TensorCircuit MPSCircuit 的 CUDA 测量会构造 `ps[outcome]`、`basis[outcome]` 和后续矩阵分解组成的 lazy graph；物化最终 outcome 时，已确认有 `GetitemOp::jit_prepare` 在 `_inputs.size() == 0` 的状态下被再次调用，原行为是进程级 segfault。
 
-`66d896a6` 已修复两个独立的小问题：0-D tensor index 的 `VD-1` 模板展开，以及 `jit_prepare` 在 `iv < 0` 时提前引用 `vs.slices[iv]`。它们通过 CPU/CUDA 单算子回归，但没有解决上述整图生命周期问题。正确修复需要让动态 slice 元数据参与 fusion/relay 的 Var 重写，或保证相关算子在输入边释放前完成 JIT 准备，不能只延长 Python holder 生命周期。
+`66d896a6` 已修复两个独立的小问题：0-D tensor index 的 `VD-1` 模板展开，以及 `jit_prepare` 在 `iv < 0` 时提前引用 `vs.slices[iv]`。它们通过 CPU/CUDA 单算子回归，但没有解决上述整图生命周期问题。实验中，逐 outcome 调用 `.numpy()` 强制物化只能通过 host round-trip 绕开问题；把索引改写为 one-hot/einsum，或给 0-D getitem 输出设置 `_stop_fuse`，在更完整的融合或多结果同步图中仍会失败，因此都不是可靠的插件或核心修复。
+
+正确修复需要把每个 tensor-valued slice 注册为真正的 op input，并保存 slice 位置到 input 编号的稳定映射；fusion、relay、反向构图和 JIT codegen 都应读取重映射后的输入，而不是未跟踪的 raw `Var*`。同时应在 `jit_prepare` 对非法空输入图 fail-fast，避免进程级 segfault。
 
 核心验收：
 
