@@ -54,6 +54,44 @@ def test_complex_svd_rank_truncation_matches_numpy(jittorb):
     )
 
 
+def test_svd_error_truncation_matches_tensornetwork_contract(jittorb):
+    matrix_numpy = np.diag(np.asarray([5.0, 4.0, 3.0, 2.0], dtype=np.complex64))
+    matrix = jittorb.convert_to_tensor(matrix_numpy)
+
+    cases = (
+        ({"max_truncation_error": 3.7}, 2),
+        ({"max_truncation_error": 0.5, "relative": True}, 3),
+        ({"max_truncation_error": 0.1, "max_singular_values": 1}, 1),
+    )
+    for options, expected_rank in cases:
+        u, singular_values, vh, discarded = jittorb.svd(matrix, pivot_axis=1, **options)
+        expected_singular_values = np.asarray([5.0, 4.0, 3.0, 2.0], dtype=np.float32)
+
+        assert tuple(singular_values.shape) == (expected_rank,)
+        np.testing.assert_allclose(
+            _numpy(jittorb, singular_values).real,
+            expected_singular_values[:expected_rank],
+            atol=1e-5,
+        )
+        np.testing.assert_allclose(
+            _numpy(jittorb, discarded).real,
+            expected_singular_values[expected_rank:],
+            atol=1e-5,
+        )
+        reconstructed = (
+            _numpy(jittorb, u)
+            @ np.diag(_numpy(jittorb, singular_values))
+            @ _numpy(jittorb, vh)
+        )
+        expected = np.diag(
+            np.pad(
+                expected_singular_values[:expected_rank],
+                (0, len(expected_singular_values) - expected_rank),
+            )
+        )
+        np.testing.assert_allclose(reconstructed, expected, atol=1e-5)
+
+
 def test_real_unary_math(jittorb):
     unit_domain = np.array([-0.75, -0.2, 0.3, 0.8], dtype=np.float32)
     positive = np.array([1.1, 1.5, 2.0, 3.0], dtype=np.float32)

@@ -299,16 +299,14 @@
 
 以下能力已有核心实现或可在插件组合，当前缺的是系统 parity 证据。发生失败前不应直接归因于 Jittor：
 
-- `eigvalsh` 的 complex/batched backward
 - complex inverse trigonometric/hyperbolic 的 branch cut 和梯度
 - 多 `argnums`、pytree、`has_aux` 的 grad/value-and-grad/VJP
 - complex jacfwd/jacrev/Hessian
 - random state、cond/switch 的 eager 边界
 - 多 GPU per-tensor migration
-- SVD truncation policy
 - `optimizer` adapter 的更多 optimizer/state 边界与 PyTorch pytree 细节
 
-其中 optimizer/pytree 项属于插件层：插件现已实现基础 pytree 求导、PyTorch `has_aux` 返回结构和显式 gradient optimizer adapter，并正确推进 Jittor optimizer step counter；其他 optimizer 类型、state 和容器边界仍需插件测试。complex `eigh/eigvalsh` 的数学实值输出也已在 adapter 边界取 real；TensorNetwork PyTorchBackend 的 SVD 则有意把 singular values 转回输入 dtype，插件已保持这一公开合同。TensorNetwork-NG 0.5.1 的 PyTorch complex SVD 还存在 `torch.svd` 返回 `V` 后只转置、不共轭的问题，complex MPS 截断不能以该结果为真值，应改用 NumPy reconstruction oracle。以上都不应作为 Jittor core issue 反馈。
+其中 optimizer/pytree 项属于插件层：插件现已实现基础 pytree 求导、PyTorch `has_aux` 返回结构和显式 gradient optimizer adapter，并正确推进 Jittor optimizer step counter；其他 optimizer 类型、state 和容器边界仍需插件测试。complex `eigh/eigvalsh` 的数学实值输出已在 adapter 边界取 real，并通过 Hermitian 投影把 Jittor 下三角折叠 backward 适配为 PyTorch 的完整 Hermitian 梯度；batched complex64 差分已通过，不再列为 core-gap。TensorNetwork PyTorchBackend 的 SVD 则有意把 singular values 转回输入 dtype，插件已保持这一公开合同。TensorNetwork-NG 0.5.1 的 PyTorch complex SVD 还存在 `torch.svd` 返回 `V` 后只转置、不共轭的问题，complex MPS 截断不能以该结果为真值，应改用 NumPy reconstruction oracle。以上都不应作为 Jittor core issue 反馈。
 
 处理流程：先增加 PyTorch 隔离进程差分；确认最小失败；读取对应 Jittor 源码；能在插件修复则留在插件，只有涉及核心模型或 kernel 才提交 Jittor issue。
 

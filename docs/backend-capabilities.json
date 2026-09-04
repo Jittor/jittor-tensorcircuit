@@ -1905,13 +1905,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -1922,7 +1922,7 @@
         }
       ],
       "id": "backend.eigh",
-      "note": "Complex Hermitian eigenvalues are normalized to the real PyTorch dtype; complex/batched backward remains incomplete.",
+      "note": "Complex Hermitian eigenvalue dtype plus batched eigenvalue/eigenvector-dependent phase-invariant gradients match PyTorch on CPU/CUDA; the adapter projects inputs onto the Hermitian subspace to align gradient semantics.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -1939,7 +1939,8 @@
         }
       },
       "tests": [
-        "tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch"
+        "tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch",
+        "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch"
       ]
     },
     {
@@ -2065,13 +2066,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -2082,7 +2083,7 @@
         }
       ],
       "id": "backend.eigvalsh",
-      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; native complex solve passes CPU/CUDA isolated-process PyTorch gradient differentials for vector and batched matrix RHS.",
+      "note": "Real/complex forward paths pass; batched complex eigvalsh gradients and native complex solve gradients for vector and batched matrix RHS match PyTorch on CPU/CUDA.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2099,6 +2100,7 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch",
         "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch"
       ]
     },
@@ -5667,13 +5669,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -5684,7 +5686,7 @@
         }
       ],
       "id": "backend.solve",
-      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; native complex solve passes CPU/CUDA isolated-process PyTorch gradient differentials for vector and batched matrix RHS.",
+      "note": "Real/complex forward paths pass; batched complex eigvalsh gradients and native complex solve gradients for vector and batched matrix RHS match PyTorch on CPU/CUDA.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -5701,6 +5703,7 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch",
         "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch"
       ]
     },
@@ -6300,13 +6303,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -6317,7 +6320,7 @@
         }
       ],
       "id": "backend.svd",
-      "note": "Complex singular-value dtype matches TensorNetwork's PyTorchBackend recast contract; maximum-rank truncation matches a NumPy reconstruction oracle, while error-based truncation is not implemented.",
+      "note": "Complex singular-value dtype, maximum-rank truncation, absolute/relative error truncation, combined limits and stable-rank MPSCircuit gradients pass on CPU/CUDA complex64.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -6335,7 +6338,9 @@
       "tests": [
         "tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch",
         "tests/test_native_ops.py::test_complex_svd_rank_truncation_matches_numpy",
-        "tests/test_plugin.py::TestPlugin::test_mps_rank_truncation_state_and_expectation_are_consistent"
+        "tests/test_native_ops.py::test_svd_error_truncation_matches_tensornetwork_contract",
+        "tests/test_plugin.py::TestPlugin::test_mps_rank_truncation_state_and_expectation_are_consistent",
+        "tests/test_plugin.py::TestPlugin::test_mps_error_truncation_applies_requested_bound"
       ]
     },
     {
@@ -7271,9 +7276,9 @@
         "blocked-upstream": 0,
         "functional-fallback": 9,
         "missing": 6,
-        "partial": 38,
+        "partial": 34,
         "unverified": 81,
-        "verified-pass": 46
+        "verified-pass": 50
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
@@ -7287,9 +7292,9 @@
         "blocked-upstream": 0,
         "functional-fallback": 9,
         "missing": 6,
-        "partial": 38,
+        "partial": 34,
         "unverified": 81,
-        "verified-pass": 46
+        "verified-pass": 50
       }
     },
     "pytorch_gap_priorities": {

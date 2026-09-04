@@ -67,10 +67,10 @@ tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_di
 [[capability]]
 id = "backend.svd"
 priority = "P0"
-status = "partial"
+status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Complex singular-value dtype matches TensorNetwork's PyTorchBackend recast contract; maximum-rank truncation matches a NumPy reconstruction oracle, while error-based truncation is not implemented."
-tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch", "tests/test_native_ops.py::test_complex_svd_rank_truncation_matches_numpy", "tests/test_plugin.py::TestPlugin::test_mps_rank_truncation_state_and_expectation_are_consistent"]
+note = "Complex singular-value dtype, maximum-rank truncation, absolute/relative error truncation, combined limits and stable-rank MPSCircuit gradients pass on CPU/CUDA complex64."
+tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch", "tests/test_native_ops.py::test_complex_svd_rank_truncation_matches_numpy", "tests/test_native_ops.py::test_svd_error_truncation_matches_tensornetwork_contract", "tests/test_plugin.py::TestPlugin::test_mps_rank_truncation_state_and_expectation_are_consistent", "tests/test_plugin.py::TestPlugin::test_mps_error_truncation_applies_requested_bound"]
 
 [[capability]]
 id = "backend.value_and_grad"
@@ -242,18 +242,18 @@ tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", 
 [[capability_group]]
 ids = ["backend.eigvalsh", "backend.solve"]
 priority = "P1"
-status = "partial"
+status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; native complex solve passes CPU/CUDA isolated-process PyTorch gradient differentials for vector and batched matrix RHS."
-tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch"]
+note = "Real/complex forward paths pass; batched complex eigvalsh gradients and native complex solve gradients for vector and batched matrix RHS match PyTorch on CPU/CUDA."
+tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch", "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch"]
 
 [[capability]]
 id = "backend.eigh"
 priority = "P1"
-status = "partial"
+status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Complex Hermitian eigenvalues are normalized to the real PyTorch dtype; complex/batched backward remains incomplete."
-tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch"]
+note = "Complex Hermitian eigenvalue dtype plus batched eigenvalue/eigenvector-dependent phase-invariant gradients match PyTorch on CPU/CUDA; the adapter projects inputs onto the Hermitian subspace to align gradient semantics."
+tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch", "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch"]
 
 [[capability_group]]
 ids = ["backend.kron"]

@@ -143,6 +143,55 @@ def test_complex_spectral_value_dtypes_match_pytorch(jittorb, pytorch_reference)
         assert result_numpy.shape == expected[name].shape
 
 
+def test_batched_complex_eigh_gradients_match_pytorch(jittorb, pytorch_reference):
+    inputs = {
+        "hermitian": np.asarray(
+            [
+                [[2.0, 0.5 + 0.2j], [0.5 - 0.2j, -1.0]],
+                [[1.2, -0.3 + 0.4j], [-0.3 - 0.4j, 2.5]],
+            ],
+            dtype=np.complex64,
+        ),
+        "eigenvalue_weights": np.asarray([[0.7, -0.2], [0.3, 0.9]], np.float32),
+        "eigenvector_weights": np.asarray(
+            [
+                [[0.1, 0.4], [0.8, -0.3]],
+                [[-0.2, 0.6], [0.5, 0.9]],
+            ],
+            dtype=np.float32,
+        ),
+    }
+    expected, _ = pytorch_reference("complex_eigh_gradients", inputs)
+    hermitian = jittorb.convert_to_tensor(inputs["hermitian"])
+    eigenvalue_weights = jittorb.convert_to_tensor(inputs["eigenvalue_weights"])
+    eigenvector_weights = jittorb.convert_to_tensor(inputs["eigenvector_weights"])
+
+    def combined_loss(matrix):
+        eigenvalues, eigenvectors = jittorb.eigh(matrix)
+        vector_probabilities = jittorb.real(eigenvectors * jittorb.conj(eigenvectors))
+        return jittorb.sum(eigenvalues * eigenvalue_weights) + jittorb.sum(
+            vector_probabilities * eigenvector_weights
+        )
+
+    def eigenvalue_loss(matrix):
+        return jittorb.sum(jittorb.eigvalsh(matrix) * eigenvalue_weights)
+
+    combined_value, combined_gradient = jittorb.value_and_grad(combined_loss)(hermitian)
+    eigenvalue_value, eigenvalue_gradient = jittorb.value_and_grad(eigenvalue_loss)(
+        hermitian
+    )
+    actual = {
+        "combined_value": combined_value,
+        "combined_gradient": combined_gradient,
+        "eigenvalue_value": eigenvalue_value,
+        "eigenvalue_gradient": eigenvalue_gradient,
+    }
+    for name, result in actual.items():
+        np.testing.assert_allclose(
+            jittorb.numpy(result), expected[name], rtol=2e-4, atol=2e-4
+        )
+
+
 def test_tensorcircuit_workflows_match_pytorch(jittorb, pytorch_reference):
     params_numpy = np.array([0.2, -0.3], dtype=np.float32)
     expected, _ = pytorch_reference("tensorcircuit_workflows", {"params": params_numpy})

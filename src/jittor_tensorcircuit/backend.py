@@ -176,17 +176,25 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         max_truncation_error: Optional[float] = None,
         relative: Optional[bool] = False,
     ) -> Tuple[Tensor, Tensor, Tensor, Tensor]:
-        if max_truncation_error is not None:
-            raise NotImplementedError(
-                "JittorBackend does not yet support error-based SVD truncation."
-            )
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
         u, s, vh = jt.linalg.svd(matrix, full_matrices=False)
-        keep = (
+        singular_value_limit = (
             len(s) if max_singular_values is None else min(max_singular_values, len(s))
         )
+        if max_truncation_error is None:
+            error_limit = singular_value_limit
+        else:
+            magnitudes = jt.abs(s)
+            truncation_errors = jt.sqrt(
+                jt.cumsum((magnitudes * magnitudes)[::-1], dim=0)
+            )
+            threshold: Any = max_truncation_error
+            if relative:
+                threshold = threshold * magnitudes[0]
+            error_limit = int(jt.sum(truncation_errors > threshold).item())
+        keep = min(singular_value_limit, error_limit)
         s_rest = s[keep:]
         u = u[:, :keep].reshape(left_dims + (keep,))
         s = s[:keep]
@@ -333,6 +341,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.conj(tensor)
 
     def eigh(self, matrix: Tensor) -> Tuple[Tensor, Tensor]:
+        # Jittor folds the backward into the lower triangle. Projecting onto
+        # the promised Hermitian input space preserves the forward value and
+        # maps that cotangent to PyTorch's full Hermitian gradient convention.
+        matrix = (matrix + jt.conj(matrix).transpose(-1, -2)) * 0.5
         eigenvalues, eigenvectors = jt.linalg.eigh(matrix)
         if "complex" in self.dtype(matrix):
             eigenvalues = self.real(eigenvalues)
@@ -694,8 +706,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.linalg.det(a)
 
     def eigvalsh(self, a: Tensor) -> Tensor:
-        eigenvalues = jt.linalg.eigvalsh(a)
-        return self.real(eigenvalues) if "complex" in self.dtype(a) else eigenvalues
+        eigenvalues, _ = self.eigh(a)
+        return eigenvalues
 
     def kron(self, a: Tensor, b: Tensor) -> Tensor:
         return jt.nn.kron(a, b)

@@ -55,11 +55,11 @@
 | backend.diagonal | concrete | concrete | unverified |  |
 | backend.divide | concrete | concrete | unverified |  |
 | backend.dtype | concrete | concrete | unverified |  |
-| backend.eigh | concrete | concrete | partial | P1 |
+| backend.eigh | concrete | concrete | verified-pass | P1 |
 | backend.eigs | abstract_stub | abstract_stub | missing |  |
 | backend.eigsh | abstract_stub | abstract_stub | missing |  |
 | backend.eigsh_lanczos | concrete | concrete | functional-fallback | P2 |
-| backend.eigvalsh | concrete | concrete | partial | P1 |
+| backend.eigvalsh | concrete | concrete | verified-pass | P1 |
 | backend.einsum | concrete | concrete | unverified |  |
 | backend.eps | concrete | concrete | verified-pass | P1 |
 | backend.exp | concrete | concrete | unverified |  |
@@ -149,7 +149,7 @@
 | backend.sizen | generic_fallback | generic_fallback | unverified |  |
 | backend.slice | concrete | concrete | unverified |  |
 | backend.softmax | concrete | concrete | verified-pass | P2 |
-| backend.solve | concrete | concrete | partial | P1 |
+| backend.solve | concrete | concrete | verified-pass | P1 |
 | backend.sort | concrete | concrete | verified-pass | P2 |
 | backend.sparse_csr_from_coo | concrete | concrete | partial | P2 |
 | backend.sparse_dense_matmul | concrete | concrete | partial | P2 |
@@ -165,7 +165,7 @@
 | backend.stop_gradient | concrete | concrete | unverified |  |
 | backend.subtraction | concrete | concrete | unverified |  |
 | backend.sum | concrete | concrete | unverified |  |
-| backend.svd | concrete | concrete | partial | P0 |
+| backend.svd | concrete | concrete | verified-pass | P0 |
 | backend.switch | concrete | concrete | unverified |  |
 | backend.tan | concrete | concrete | verified-pass | P2 |
 | backend.tanh | concrete | concrete | verified-pass | P2 |

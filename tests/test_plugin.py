@@ -67,6 +67,42 @@ class TestPlugin:
         assert np.isfinite(np.linalg.norm(state)) and np.linalg.norm(state) > 0
         np.testing.assert_allclose(jittorb.numpy(actual), expected, atol=2e-5)
 
+    def test_mps_error_truncation_applies_requested_bound(self, jittorb):
+        theta = 0.6
+
+        def build_circuit(angle):
+            result = tc.MPSCircuit(2, split={"max_truncation_err": 0.3})
+            result.ry(0, theta=angle)
+            result.cnot(0, 1)
+            return result
+
+        circuit = build_circuit(theta)
+
+        state = np.asarray(jittorb.numpy(circuit.state()))
+        expected = np.asarray([np.cos(theta / 2), 0.0, 0.0, 0.0], dtype=np.complex64)
+
+        assert all(
+            tensor.shape[0] <= 1 and tensor.shape[-1] <= 1
+            for tensor in circuit._mps.tensors
+        )
+        np.testing.assert_allclose(state, expected, atol=2e-5)
+
+        parameter = jittorb.convert_to_tensor(np.asarray([theta], dtype=np.float32))
+
+        def retained_norm(values):
+            truncated_state = build_circuit(values[0]).state()
+            return jittorb.real(
+                jittorb.sum(truncated_state * jittorb.conj(truncated_state))
+            )
+
+        value, gradient = jittorb.value_and_grad(retained_norm)(parameter)
+        np.testing.assert_allclose(
+            jittorb.numpy(value), np.cos(theta / 2) ** 2, atol=2e-5
+        )
+        np.testing.assert_allclose(
+            jittorb.numpy(gradient), [-0.5 * np.sin(theta)], atol=2e-4
+        )
+
     def test_pytree_grad_has_aux_and_optimizer(self, jittorb):
         backend = jittorb
         params = {

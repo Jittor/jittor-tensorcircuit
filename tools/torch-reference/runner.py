@@ -87,6 +87,38 @@ def _complex_spectral_values(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndar
     }
 
 
+def _complex_eigh_gradients(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    hermitian = backend.convert_to_tensor(inputs["hermitian"], dtype="complex64")
+    eigenvalue_weights = backend.convert_to_tensor(
+        inputs["eigenvalue_weights"], dtype="float32"
+    )
+    eigenvector_weights = backend.convert_to_tensor(
+        inputs["eigenvector_weights"], dtype="float32"
+    )
+
+    def combined_loss(matrix: Any) -> Any:
+        eigenvalues, eigenvectors = backend.eigh(matrix)
+        vector_probabilities = backend.real(eigenvectors * backend.conj(eigenvectors))
+        return backend.sum(eigenvalues * eigenvalue_weights) + backend.sum(
+            vector_probabilities * eigenvector_weights
+        )
+
+    def eigenvalue_loss(matrix: Any) -> Any:
+        return backend.sum(backend.eigvalsh(matrix) * eigenvalue_weights)
+
+    combined_value, combined_gradient = backend.value_and_grad(combined_loss)(hermitian)
+    eigenvalue_value, eigenvalue_gradient = backend.value_and_grad(eigenvalue_loss)(
+        hermitian
+    )
+    return {
+        "combined_value": combined_value.detach().cpu().numpy(),
+        "combined_gradient": combined_gradient.detach().cpu().numpy(),
+        "eigenvalue_value": eigenvalue_value.detach().cpu().numpy(),
+        "eigenvalue_gradient": eigenvalue_gradient.detach().cpu().numpy(),
+    }
+
+
 def _tensorcircuit_workflows(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     backend = tc.set_backend("pytorch")
     params = backend.convert_to_tensor(inputs["params"], dtype="float32")
@@ -292,6 +324,7 @@ CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
     "broadcast": _broadcast,
     "circuit_value_and_grad": _circuit_value_and_grad,
     "common_gate_circuit": _common_gate_circuit,
+    "complex_eigh_gradients": _complex_eigh_gradients,
     "complex_solve_gradient": _complex_solve_gradient,
     "complex_spectral_values": _complex_spectral_values,
     "dmcircuit_noise_gradient": _dmcircuit_noise_gradient,
