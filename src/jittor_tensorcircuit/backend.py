@@ -7,6 +7,14 @@ from typing import Any, Callable, List, Optional, Sequence, Tuple, Type, Union
 
 import jittor as jt
 import numpy as np
+
+_JITTOR_TENSOR_TYPES: Tuple[Any, ...]
+try:
+    from jittor.batch_transform import BatchedVar
+except ImportError:
+    _JITTOR_TENSOR_TYPES = (jt.Var,)
+else:
+    _JITTOR_TENSOR_TYPES = (jt.Var, BatchedVar)
 from jittor.gradfunctional import jvp as jittor_jvp
 from jittor.gradfunctional import vjp as jittor_vjp
 from jittor.sparse import SparseCSR, SparseVar, sparse_array, spmm
@@ -747,7 +755,17 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def lexsort(self, keys: Any, axis: int = -1) -> Tensor:
         if not keys:
             raise ValueError("`lexsort` requires at least one key")
-        arrays = tuple(self.numpy(self.convert_to_tensor(key)) for key in keys)
+        tensors = tuple(self.convert_to_tensor(key) for key in keys)
+        ndim = len(tensors[0].shape)
+        normalized_axis = axis if axis >= 0 else axis + ndim
+        if (
+            hasattr(jt, "lexsort")
+            and ndim == 1
+            and normalized_axis == 0
+            and all(tuple(key.shape) == tuple(tensors[0].shape) for key in tensors)
+        ):
+            return jt.lexsort(tensors).int64()
+        arrays = tuple(self.numpy(key) for key in tensors)
         return self.convert_to_tensor(np.lexsort(arrays, axis=axis), dtype="int64")
 
     def unique_with_counts(self, a: Tensor, **kws: Any) -> Tuple[Tensor, Tensor]:
@@ -786,7 +804,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return reduce(mul, a.shape, 1)
 
     def is_tensor(self, a: Any) -> bool:
-        return isinstance(a, jt.Var)
+        return isinstance(a, _JITTOR_TENSOR_TYPES)
 
     def cast(self, a: Tensor, dtype: Union[str, Any]) -> Tensor:
         dtype_name = _dtype_name(dtype, _global_dtype())
@@ -866,11 +884,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
     def solve(self, A: Tensor, b: Tensor, **kws: Any) -> Tensor:
         del kws
-        if "complex" in str(A.dtype) or "complex" in str(b.dtype):
-            inverse = jt.linalg.inv(A)
-            if len(b.shape) == len(A.shape) - 1:
-                return self.matmul(inverse, self.expand_dims(b, -1))[..., 0]
-            return self.matmul(inverse, b)
         return jt.linalg.solve(A, b)
 
     def searchsorted(self, a: Tensor, v: Tensor, side: str = "left") -> Tensor:
@@ -1201,6 +1214,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def device_move(self, a: Tensor, dev: Any) -> Tensor:
         target = self._dev2str(dev)
         if target == self.device(a):
+            if a.location() == "none":
+                device_id = -1 if target == "cpu" else int(target.split(":", 1)[1])
+                return a.migrate_to_device(device_id)
             return a
         device_id = -1 if target == "cpu" else int(target.split(":", 1)[1])
         if device_id >= 0 and not jt.compiler.has_cuda:

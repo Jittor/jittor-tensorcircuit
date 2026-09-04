@@ -1,5 +1,7 @@
 """Parity tests for TensorCircuit methods backed by native Jittor ops."""
 
+from unittest.mock import patch
+
 import numpy as np
 import pytest
 from scipy.linalg import expm as scipy_expm
@@ -526,3 +528,29 @@ def test_expm_lobpcg_lexsort_popc_and_interop(jittorb):
     for eigenvalue, state in zip(_numpy(jittorb, lowest), states):
         residual = diagonal @ state - state * float(eigenvalue)
         np.testing.assert_allclose(_numpy(jittorb, residual), np.zeros(4), atol=1e-5)
+
+
+def test_lexsort_uses_native_device_resident_path(jittorb):
+    keys = (
+        jittorb.convert_to_tensor([1, 2, 1, 2]),
+        jittorb.convert_to_tensor([2, 2, 1, 1]),
+    )
+
+    with patch.object(jittorb, "numpy", side_effect=AssertionError("host fallback")):
+        indices = jittorb.lexsort(keys)
+
+    assert jittorb.dtype(indices) == "int64"
+    np.testing.assert_array_equal(_numpy(jittorb, indices), [2, 3, 0, 1])
+
+
+def test_dlpack_protocol_roundtrip(jittorb, jittor_device):
+    tensor = jittorb.convert_to_tensor(np.asarray([1.0, 2.0, 3.0], dtype=np.float32))
+    if jittor_device == "cuda":
+        tensor = jittorb.device_move(tensor, "gpu:0")
+    tensor.sync()
+
+    restored = jittorb.from_dlpack(jittorb.to_dlpack(tensor))
+
+    expected_device = (2, 0) if jittor_device == "cuda" else (1, 0)
+    assert restored.__dlpack_device__() == expected_device
+    np.testing.assert_array_equal(_numpy(jittorb, restored), [1.0, 2.0, 3.0])

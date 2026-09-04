@@ -15,11 +15,11 @@ uv pip install --python .venv/bin/python \
 ```
 
 当前临时基线固定为 [`514flowey/jittor`](https://github.com/514flowey/jittor)
-的 `xiazhuo/scalar-newaxis-getitem` 分支、提交 `66d896a6`。该分支基于
-`xiazhuo/tensorcircuit-backend-followup`，并包含 TensorCircuit 所需的
-complex scalar promotion、0-D indexing、0-D tensor getitem/setitem 和
-complex wide QR 前向修复。其
-包版本仍显示为 `1.3.11.1a1`，因此不能仅靠版本号确认源码；安装后应核对
+的 `master@487baf2f`。该基线包含 TensorCircuit 所需的 complex scalar
+promotion、0-D indexing、矩形 QR/RQ backward、complex solve backward、
+原生 vmap、稳定 lexsort 和 DLPack 协议增强。TensorCircuit 参数化门进入原生
+vmap 还依赖本地 `xiazhuo/vmap-cast-batching` 分支的 cast/astype batching
+修复。其包版本仍显示为 `1.3.11.1a1`，因此不能仅靠版本号确认源码；安装后应核对
 本地 Jittor 仓库提交。不要让 `pip` 从 PyPI 替换本地 Jittor 或
 TensorCircuit-NG。
 
@@ -53,9 +53,11 @@ python -m pytest -q tests/test_plugin.py --jittor-device=cuda
 python scripts/gpu_smoke.py
 ```
 
-基础 `measure/sample` 已覆盖 Circuit、DMCircuit、MPSCircuit 和 U1Circuit。
-当前 MPSCircuit 的该路径在 CPU 通过；CUDA 会因 Jittor lazy getitem 的 JIT
-生命周期问题明确跳过，其余三类 CUDA 路径通过。
+基础 `measure/sample` 已覆盖 Circuit、DMCircuit、MPSCircuit 和 U1Circuit，
+CPU 四类工作流均通过；CUDA 的 Circuit、DMCircuit 和 U1Circuit 通过，
+MPSCircuit 因 Jittor lazy tensor-index 在融合图中的依赖未登记而暂时跳过。
+该路径会在 `GetitemOp::jit_prepare` 中触发原生崩溃，属于待核心修复的 beta
+阻塞项。
 
 PyTorch 差分使用独立的 CPU-only uv lock 和进程，不能把 PyTorch 安装到
 Jittor 主环境：

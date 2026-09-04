@@ -142,9 +142,10 @@ def test_mpscircuit_measure_and_sample_preserve_bell_correlations(
 ):
     if jittor_device == "cuda":
         pytest.skip(
-            "Jittor CUDA can relay a lazy getitem with no remaining input edges; "
-            "MPSCircuit sampling is CPU-only until the core JIT lifetime bug is fixed"
+            "Jittor GetitemOp::jit_prepare can crash while materializing the lazy "
+            "tensor-index graph used by MPSCircuit measurement"
         )
+
     circuit = _bell_circuit(tc.MPSCircuit)
     status = jittorb.convert_to_tensor(
         np.asarray([[0.1, 0.3], [0.2, 0.8], [0.6, 0.2], [0.9, 0.6]], dtype=np.float32)

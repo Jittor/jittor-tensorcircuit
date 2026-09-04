@@ -92,7 +92,7 @@
 | backend.jvp | concrete | concrete | verified-pass | P3 |
 | backend.kron | concrete | concrete | verified-pass | P2 |
 | backend.left_shift | concrete | concrete | verified-pass | P2 |
-| backend.lexsort | concrete | concrete | functional-fallback | P2 |
+| backend.lexsort | concrete | concrete | partial | P2 |
 | backend.lobpcg | generic_fallback | generic_fallback | unverified |  |
 | backend.lobpcg_standard | concrete | concrete | functional-fallback | P2 |
 | backend.log | concrete | concrete | unverified |  |
@@ -117,7 +117,7 @@
 | backend.power | concrete | abstract_stub | unverified |  |
 | backend.probability_sample | generic_fallback | generic_fallback | unverified |  |
 | backend.prod | concrete | concrete | unverified |  |
-| backend.qr | concrete | concrete | partial | P0 |
+| backend.qr | concrete | concrete | verified-pass | P0 |
 | backend.randn | concrete | concrete | partial | P1 |
 | backend.random_split | generic_fallback | generic_fallback | unverified |  |
 | backend.random_uniform | concrete | concrete | partial | P1 |
@@ -130,7 +130,7 @@
 | backend.reshapem | generic_fallback | generic_fallback | unverified |  |
 | backend.reverse | generic_fallback | concrete | unverified |  |
 | backend.right_shift | concrete | concrete | verified-pass | P2 |
-| backend.rq | concrete | concrete | partial | P0 |
+| backend.rq | concrete | concrete | verified-pass | P0 |
 | backend.scan | generic_fallback | generic_fallback | unverified |  |
 | backend.scatter | concrete | concrete | verified-pass | P2 |
 | backend.schur | abstract_stub | abstract_stub | missing |  |

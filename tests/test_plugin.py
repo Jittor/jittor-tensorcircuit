@@ -236,6 +236,26 @@ class TestPlugin:
                 atol=tolerance,
             )
 
+    def test_native_vmap_builds_parameterized_gate(self, jittorb):
+        angles_numpy = np.asarray([0.0, 0.3, -0.7], dtype=np.float32)
+        angles = jittorb.convert_to_tensor(angles_numpy)
+
+        matrices = jt.vmap(lambda theta: tc.gates.rx_gate(theta).tensor)(angles)
+        expected = np.stack(
+            [
+                np.asarray(
+                    [
+                        [np.cos(theta / 2), -1.0j * np.sin(theta / 2)],
+                        [-1.0j * np.sin(theta / 2), np.cos(theta / 2)],
+                    ],
+                    dtype=np.complex64,
+                )
+                for theta in angles_numpy
+            ]
+        )
+
+        np.testing.assert_allclose(jittorb.numpy(matrices), expected, atol=1e-6)
+
     def test_jacfwd_and_hessian(self, jittorb):
         backend = jittorb
         inputs = backend.convert_to_tensor(np.array([1.0, 2.0], dtype=np.float32))
@@ -343,7 +363,7 @@ class TestPlugin:
         np.testing.assert_allclose(np.imag(np.diag(rn)), 0.0, atol=1e-5)
         assert np.all(np.real(np.diag(rn)) >= 0.0)
 
-    def test_rectangular_complex_qr_and_rq_forward_and_backward_boundary(self, jittorb):
+    def test_rectangular_complex_qr_and_rq_forward_and_backward(self, jittorb):
         backend = jittorb
         wide_numpy = np.arange(6, dtype=np.float32).reshape(2, 3).astype(np.complex64)
         wide_numpy += 0.25j
@@ -361,19 +381,37 @@ class TestPlugin:
         r, q = backend.rq(tall, pivot_axis=1)
         np.testing.assert_allclose(backend.numpy(r @ q), tall_numpy, atol=1e-5)
 
+        wide_weight_numpy = np.asarray(
+            [
+                [0.5 + 0.2j, -0.3 + 0.1j, 0.7 - 0.4j],
+                [0.2 - 0.6j, 0.9 + 0.3j, -0.1 + 0.8j],
+            ],
+            dtype=np.complex64,
+        )
+        wide_weight = backend.convert_to_tensor(wide_weight_numpy)
         wide.start_grad()
-        with pytest.raises(NotImplementedError, match="tall/square"):
-            q, r = backend.qr(wide, pivot_axis=1)
-            jt.grad(
-                backend.sum(backend.abs(q)) + backend.sum(backend.abs(r)), wide
-            ).sync()
+        q, r = backend.qr(wide, pivot_axis=1)
+        wide_gradient = jt.grad(
+            backend.sum(backend.real((q @ r) * backend.conj(wide_weight))), wide
+        )
+        wide_gradient.sync()
+        assert tuple(wide_gradient.shape) == tuple(wide.shape)
+        np.testing.assert_allclose(
+            backend.numpy(wide_gradient), wide_weight_numpy, atol=2e-4
+        )
 
+        tall_weight_numpy = wide_weight_numpy.T.copy()
+        tall_weight = backend.convert_to_tensor(tall_weight_numpy)
         tall.start_grad()
-        with pytest.raises(NotImplementedError, match="tall/square"):
-            r, q = backend.rq(tall, pivot_axis=1)
-            jt.grad(
-                backend.sum(backend.abs(r)) + backend.sum(backend.abs(q)), tall
-            ).sync()
+        r, q = backend.rq(tall, pivot_axis=1)
+        tall_gradient = jt.grad(
+            backend.sum(backend.real((r @ q) * backend.conj(tall_weight))), tall
+        )
+        tall_gradient.sync()
+        assert tuple(tall_gradient.shape) == tuple(tall.shape)
+        np.testing.assert_allclose(
+            backend.numpy(tall_gradient), tall_weight_numpy, atol=2e-4
+        )
 
     def test_jit_and_device_move_contract(self, jittorb):
         backend = jittorb
@@ -383,6 +421,10 @@ class TestPlugin:
 
         assert backend.device(tensor) == current_device
         assert backend.device_move(tensor, current_device) is tensor
+        lazy_array = backend.convert_to_tensor(np.asarray([1.0, 2.0], dtype=np.float32))
+        assert backend.device_move(lazy_array, current_device) is lazy_array
+        lazy_array.sync()
+        assert backend.device(lazy_array) == current_device
         assert backend._str2dev("cuda:1") == "gpu:1"
         if jt.compiler.has_cuda:
             tensor.sync()

@@ -2082,7 +2082,7 @@
         }
       ],
       "id": "backend.eigvalsh",
-      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; complex solve uses a differentiable inverse/matmul fallback with an isolated-process PyTorch gradient differential.",
+      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; native complex solve passes CPU/CUDA isolated-process PyTorch gradient differentials for vector and batched matrix RHS.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2449,7 +2449,7 @@
         }
       ],
       "id": "backend.from_dlpack",
-      "note": "Contiguous CPU/CUDA tensors round-trip through Jittor DLPack capsules. Non-contiguous tensors, __dlpack__(copy=True) export and external stream interoperability remain unsupported or unverified.",
+      "note": "Contiguous CPU/CUDA tensors round-trip through classic or versioned capsules with device id and copy=True support. Non-contiguous tensors are rejected and stream correctness currently uses conservative synchronization.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -2465,7 +2465,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"
+        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
+        "tests/test_native_ops.py::test_dlpack_protocol_roundtrip"
       ]
     },
     {
@@ -3393,13 +3394,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "functional-fallback"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "functional-fallback"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -3410,7 +3411,7 @@
         }
       ],
       "id": "backend.lexsort",
-      "note": "Correct eager semantics use a NumPy host round-trip because Jittor has no stable lexsort primitive.",
+      "note": "The common 1-D path uses Jittor's stable device-resident lexsort on CPU/CUDA; higher-rank axis handling retains a NumPy fallback.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -3426,7 +3427,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"
+        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
+        "tests/test_native_ops.py::test_lexsort_uses_native_device_resident_path"
       ]
     },
     {
@@ -4376,13 +4378,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -4393,7 +4395,7 @@
         }
       ],
       "id": "backend.qr",
-      "note": "Complex64 square and tall QR plus phase normalization pass; wide complex QR fails explicitly in Jittor core.",
+      "note": "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA; CUDA complex128 rectangular backward remains outside this verified profile.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -4412,7 +4414,7 @@
       "tests": [
         "tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal",
         "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction",
-        "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_supported_or_fail_clearly"
+        "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward"
       ]
     },
     {
@@ -4900,13 +4902,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -4917,7 +4919,7 @@
         }
       ],
       "id": "backend.rq",
-      "note": "Complex64 square and wide RQ plus phase normalization pass; tall complex RQ fails explicitly in Jittor core.",
+      "note": "Complex64 square, tall and wide RQ forward/backward plus phase normalization pass on CPU and CUDA; CUDA complex128 rectangular backward remains outside this verified profile.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -4936,7 +4938,7 @@
       "tests": [
         "tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal",
         "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction",
-        "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_supported_or_fail_clearly"
+        "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward"
       ]
     },
     {
@@ -5682,7 +5684,7 @@
         }
       ],
       "id": "backend.solve",
-      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; complex solve uses a differentiable inverse/matmul fallback with an isolated-process PyTorch gradient differential.",
+      "note": "Real and complex64 forward paths pass. Eigvalsh complex backward needs broader parity tests; native complex solve passes CPU/CUDA isolated-process PyTorch gradient differentials for vector and batched matrix RHS.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6596,7 +6598,7 @@
         }
       ],
       "id": "backend.to_dlpack",
-      "note": "Contiguous CPU/CUDA tensors round-trip through Jittor DLPack capsules. Non-contiguous tensors, __dlpack__(copy=True) export and external stream interoperability remain unsupported or unverified.",
+      "note": "Contiguous CPU/CUDA tensors round-trip through classic or versioned capsules with device id and copy=True support. Non-contiguous tensors are rejected and stream correctness currently uses conservative synchronization.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -6612,7 +6614,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"
+        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
+        "tests/test_native_ops.py::test_dlpack_protocol_roundtrip"
       ]
     },
     {
@@ -7041,7 +7044,7 @@
         }
       ],
       "id": "backend.vmap",
-      "note": "Uses a pytree-aware Python loop and stack. Jittor's native vmap is not enabled here because BatchedVar does not yet compose with gradfunctional.jvp/vjp.",
+      "note": "The backend default remains a pytree-aware Python loop because native Jittor vmap has a bounded batching-rule set. Native vmap now composes with jvp/vjp, and the local cast/astype batching fix lets TensorCircuit parameterized gates enter the transform.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -7055,7 +7058,10 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"
+      ]
     },
     {
       "assessment": {
@@ -7263,11 +7269,11 @@
       },
       "cpu-complex64-eager": {
         "blocked-upstream": 0,
-        "functional-fallback": 10,
+        "functional-fallback": 9,
         "missing": 6,
-        "partial": 39,
+        "partial": 38,
         "unverified": 81,
-        "verified-pass": 44
+        "verified-pass": 46
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
@@ -7279,11 +7285,11 @@
       },
       "cuda-complex64-eager": {
         "blocked-upstream": 0,
-        "functional-fallback": 10,
+        "functional-fallback": 9,
         "missing": 6,
-        "partial": 39,
+        "partial": 38,
         "unverified": 81,
-        "verified-pass": 44
+        "verified-pass": 46
       }
     },
     "pytorch_gap_priorities": {
