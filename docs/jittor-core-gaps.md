@@ -31,7 +31,38 @@ CUDA MPSCircuit measure/sample 被 lazy tensor-index 的未登记依赖阻塞，
 
 ## 3. 需要 Jittor 核心处理的问题
 
-### 3.1 native `vmap` 的 TensorCircuit 算子覆盖不完整
+排序规则：P0 为直接阻塞当前 beta 的崩溃/正确性问题；P1 为核心变换与互操作能力缺口；P2 为增强精度、原生性能和扩展功能。同级按当前 TensorCircuit 工作流影响排序。
+
+### 3.1 CUDA MPSCircuit measure/sample：lazy 索引依赖生命周期
+
+优先级：P0；直接阻塞 complex64 CPU/CUDA beta
+
+影响接口：带 tensor index 的 `getitem`/`setitem`，以及 MPSCircuit 在 CUDA 上的逐位 `measure` 与 `sample`。
+
+源码位置：
+
+- `jittor/python/jittor/src/ops/getitem_op.{h,cc}`
+- `jittor/python/jittor/src/ops/setitem_op.{h,cc}`
+- `jittor/python/jittor/src/var_slices.h`
+- `jittor/python/jittor/src/fused_op.cc` 与 `opt/var_relay.cc`
+
+当前机制：
+
+`GetitemOp`/`SetitemOp` 把动态索引保存在 `VarSlices` 的 raw `Var*` 中，却没有把它登记为普通 op input；`FusedOp::update_ops()` 则只通过每个 op 的 `inputs()` 收集融合图依赖。TensorCircuit MPSCircuit 的 CUDA 测量会构造 `ps[outcome]`、`basis[outcome]` 和后续矩阵分解组成的 lazy graph；物化最终 outcome 时，已确认有 `GetitemOp::jit_prepare` 在 `_inputs.size() == 0` 的状态下被再次调用，原行为是进程级 segfault。
+
+隔离 pytest 已稳定复现：第一次物化 `circuit.measure` 的 outcome 时，Python 栈进入 `backend.numpy`，原生栈在 `jittor::GetitemOp::jit_prepare(jittor::JitKey&)` 崩溃，随后进程以 SIGABRT/exit 134 退出。因此该路径继续跳过，不能作为可用能力宣称。
+
+正确修复需要把每个 tensor-valued slice 注册为真正的 op input，并保存 slice 位置到 input 编号的稳定映射；fusion、relay、反向构图和 JIT codegen 都应读取重映射后的输入，而不是未跟踪的 raw `Var*`。同时应在 `jit_prepare` 对非法空输入图 fail-fast，避免进程级 segfault。
+
+核心验收：
+
+1. 不插入 `.sync()`/`.numpy()`，MPSCircuit Bell state 的 CUDA `measure(..., with_prob=True)` 返回 `[0,0]` 或 `[1,1]` 及概率 0.5。
+2. 同一线路批量 `sample(format="sample_bin")` 保持 Bell correlation，且结果驻留 CUDA。
+3. 0-D、rank-1 和 broadcast tensor index 的 getitem/setitem 在 CPU/CUDA lazy graph 中均不崩溃。
+4. 与 matmul/QR、stack、cast 和反向图组合后输入边与 slice Var 生命周期有效。
+5. 不通过强制 host round-trip 或每次索引全局同步实现。
+
+### 3.2 native `vmap` 的 TensorCircuit 算子覆盖不完整
 
 优先级：P1
 
@@ -62,23 +93,27 @@ CUDA MPSCircuit measure/sample 被 lazy tensor-index 的未登记依赖阻塞，
 2. 新增 batching rule 的 `vmap(jvp(f))`、`vmap(vjp(f))`、`vmap(grad(f))` 和 `grad(sum(vmap(f)))` 与逐样本/PyTorch 参考一致。
 3. 新增规则覆盖多输入/输出、pytree、共享参数、complex64/128 和 nested vmap，不产生 silent detach、重复求和或 seed shape 错误。
 
-### 3.2 CUDA complex128 的矩形 QR/RQ backward 仍不正确
+### 3.3 `numpy_code` 高阶 AD 的可微性
 
-优先级：P2；不阻塞 complex64 beta
+优先级：P1
 
-影响接口：`qr`、`rq`，以及使用矩形分解的 TensorNetwork contraction 和梯度。
+影响接口：所有带自定义 backward 的 `numpy_code` 算子；TensorCircuit 直接相关的包括 `inv`、`det`、`solve`、`qr`、`svd`、`eigh`、`cumsum` 与 `jacrev`/Hessian/嵌套 VJP 的组合。
 
-源码位置：`jittor/python/jittor/linalg.py::{qr, complex_qr, rq}`
+源码位置：
+
+- `jittor/python/jittor/linalg.py`、`misc.py`：基于 `jt.numpy_code` 的 forward 和解析 backward
+- `jittor/python/jittor/src/ops/numpy_code_op.cc::NumpyCodeOp::grad`
+- `jittor/python/jittor/test/_internal/opinfo/definitions/linalg.py` 与 `reductions_extra.py`
 
 当前机制：
 
-CUDA complex128 的 wide QR backward、部分 tall/wide/batched RQ backward 与有限差分不一致。该错误只在同步梯度时显现，不能用“前向重构通过”替代验证。
+这些算子在 CPU 上由 NumPy、CUDA 上由 CuPy 执行，因此 CUDA 主路径不一定是 host round-trip；其解析 backward 本身仍通常没有继续注册 backward，二阶求导会抛出 RuntimeError。要对标 PyTorch 高阶 AD，仍需用可微 Jittor 原语或继续定义 backward-of-backward。
 
 核心验收：
 
-1. CUDA complex128 的 wide QR 及 tall/wide/batched RQ 一阶 backward 通过 PyTorch 差分和有限差分。
-2. 对应分解满足重构、正交/酉约束及 phase-normalized diagonal 约定。
-3. 同时覆盖 batched matrix、0-size 合法 shape 和退化矩阵边界。
+1. 对每个宣称支持高阶 AD 的算子分别通过 gradgradcheck。
+2. real/complex、batched/unbatched 和多输出 factorization 都覆盖。
+3. 与 `jvp/vjp/vmap` 的组合具有明确、可测试的支持矩阵，未支持路径继续稳定 fail-fast。
 
 ### 3.4 DLPack 协议仍是受限子集
 
@@ -105,48 +140,25 @@ CUDA complex128 的 wide QR backward、部分 tall/wide/batched RQ backward 与�
 2. producer/consumer stream 通过细粒度同步保证读写正确性，不依赖全设备同步。
 3. 非连续输入和跨 stream 路径的 ownership、源 tensor 提前释放及多 GPU device id 行为正确。
 
-### 3.5 函数级 compile
+### 3.5 CUDA complex128 的矩形 QR/RQ backward 仍不正确
 
-优先级：P2
+优先级：P2；不阻塞 complex64 beta
 
-影响接口：`jit(..., jit_compile=True)`，以及 AD/vmap/control-flow 的整函数优化。
+影响接口：`qr`、`rq`，以及使用矩形分解的 TensorNetwork contraction 和梯度。
+
+源码位置：`jittor/python/jittor/linalg.py::{qr, complex_qr, rq}`
 
 当前机制：
 
-插件 `jit_compile=False` 返回原函数，与 PyTorchBackend 默认行为一致；显式 `jit_compile=True` 会 fail-fast。Jittor 有 op-level JIT，但当前没有可直接对齐 `torch.compile` 的 backend 函数变换合同。
-
-这不是当前 eager correctness 的阻塞，但属于完整 PyTorchBackend 行为和性能对标的一部分。
+CUDA complex128 的 wide QR backward、部分 tall/wide/batched RQ backward 与有限差分不一致。该错误只在同步梯度时显现，不能用“前向重构通过”替代验证。
 
 核心验收：
 
-1. 可编译 TensorCircuit expectation 和 value-and-grad 函数。
-2. 定义 static arguments、cache key、动态 shape 和重编译规则。
-3. 与 grad、vmap、random 和控制流组合时结果不变。
-4. `jit_compile=True` 有可观测的 trace/compile cache，而不是 no-op。
+1. CUDA complex128 的 wide QR 及 tall/wide/batched RQ 一阶 backward 通过 PyTorch 差分和有限差分。
+2. 对应分解满足重构、正交/酉约束及 phase-normalized diagonal 约定。
+3. 同时覆盖 batched matrix、0-size 合法 shape 和退化矩阵边界。
 
-### 3.6 sparse 的范围与批处理
-
-优先级：P2
-
-影响接口：COO/CSR、sparse-dense matmul、较大 Hamiltonian 与稀疏模拟。
-
-当前限制：
-
-- SparseCSR 仅二维。
-- batched/higher-rank sparse 未定义。
-- 动态 nnz 的 coalesce 需要 Python/host 参与 shape 决定。
-- 与 PyTorch sparse 的 layout、coalesced flag 和完整异常语义尚未系统差分。
-
-这些限制应先由 TensorCircuit 实际 workload 决定优先级，不要求为了完整 ExtendedBackend 提前扩展。
-
-核心验收：
-
-1. zero-nnz、重复索引、空行、非方阵和大 shape 不 densify。
-2. float32/64、complex64/128 CPU/CUDA 前向和 backward。
-3. 明确定义 batch sparse 的 shape/layout 合同。
-4. COO/CSR 转换保持 device、dtype、gradient 和 duplicate 语义。
-
-### 3.7 独立、设备内的随机数生成器
+### 3.6 独立、设备内的随机数生成器
 
 优先级：P2（独立 generator 与性能）
 
@@ -173,7 +185,48 @@ Jittor 原生 random 仍主要使用全局 seed；torch compatibility 中的轻�
 4. generator state 可保存/恢复；重复运行和进程隔离行为明确。
 5. 与 native vmap 的 `same/different` 策略及未来 function compile 组合时没有全局 seed 污染。
 
-### 3.8 高维 `lexsort` 的设备内执行
+### 3.7 函数级 compile
+
+优先级：P2
+
+影响接口：`jit(..., jit_compile=True)`，以及 AD/vmap/control-flow 的整函数优化。
+
+当前机制：
+
+插件 `jit_compile=False` 返回原函数，与 PyTorchBackend 默认行为一致；显式 `jit_compile=True` 会 fail-fast。Jittor 有 op-level JIT，但当前没有可直接对齐 `torch.compile` 的 backend 函数变换合同。
+
+这不是当前 eager correctness 的阻塞，但属于完整 PyTorchBackend 行为和性能对标的一部分。
+
+核心验收：
+
+1. 可编译 TensorCircuit expectation 和 value-and-grad 函数。
+2. 定义 static arguments、cache key、动态 shape 和重编译规则。
+3. 与 grad、vmap、random 和控制流组合时结果不变。
+4. `jit_compile=True` 有可观测的 trace/compile cache，而不是 no-op。
+
+### 3.8 sparse 的范围与批处理
+
+优先级：P2
+
+影响接口：COO/CSR、sparse-dense matmul、较大 Hamiltonian 与稀疏模拟。
+
+当前限制：
+
+- SparseCSR 仅二维。
+- batched/higher-rank sparse 未定义。
+- 动态 nnz 的 coalesce 需要 Python/host 参与 shape 决定。
+- 与 PyTorch sparse 的 layout、coalesced flag 和完整异常语义尚未系统差分。
+
+这些限制应先由 TensorCircuit 实际 workload 决定优先级，不要求为了完整 ExtendedBackend 提前扩展。
+
+核心验收：
+
+1. zero-nnz、重复索引、空行、非方阵和大 shape 不 densify。
+2. float32/64、complex64/128 CPU/CUDA 前向和 backward。
+3. 明确定义 batch sparse 的 shape/layout 合同。
+4. COO/CSR 转换保持 device、dtype、gradient 和 duplicate 语义。
+
+### 3.9 高维 `lexsort` 的设备内执行
 
 优先级：P2
 
@@ -192,57 +245,6 @@ Jittor `jt.lexsort` 当前只接受一维同长 key；TensorCircuit 抽象接口
 3. 高维多关键字结果与 `numpy.lexsort` 一致，且输出保持在输入 device。
 4. 不通过 `.numpy()` 或隐式 host synchronization 实现。
 
-### 3.9 `numpy_code` 高阶 AD 的可微性
-
-优先级：P1
-
-影响接口：所有带自定义 backward 的 `numpy_code` 算子；TensorCircuit 直接相关的包括 `inv`、`det`、`solve`、`qr`、`svd`、`eigh`、`cumsum` 与 `jacrev`/Hessian/嵌套 VJP 的组合。
-
-源码位置：
-
-- `jittor/python/jittor/linalg.py`、`misc.py`：基于 `jt.numpy_code` 的 forward 和解析 backward
-- `jittor/python/jittor/src/ops/numpy_code_op.cc::NumpyCodeOp::grad`
-- `jittor/python/jittor/test/_internal/opinfo/definitions/linalg.py` 与 `reductions_extra.py`
-
-当前机制：
-
-这些算子在 CPU 上由 NumPy、CUDA 上由 CuPy 执行，因此 CUDA 主路径不一定是 host round-trip；其解析 backward 本身仍通常没有继续注册 backward，二阶求导会抛出 RuntimeError。要对标 PyTorch 高阶 AD，仍需用可微 Jittor 原语或继续定义 backward-of-backward。
-
-核心验收：
-
-1. 对每个宣称支持高阶 AD 的算子分别通过 gradgradcheck。
-2. real/complex、batched/unbatched 和多输出 factorization 都覆盖。
-3. 与 `jvp/vjp/vmap` 的组合具有明确、可测试的支持矩阵，未支持路径继续稳定 fail-fast。
-
-### 3.10 lazy getitem/setitem 的 JIT 元数据生命周期
-
-优先级：P1
-
-影响接口：带 tensor index 的 `getitem`/`setitem`，以及 MPSCircuit 在 CUDA 上的逐位 `measure` 与 `sample`。
-
-源码位置：
-
-- `jittor/python/jittor/src/ops/getitem_op.{h,cc}`
-- `jittor/python/jittor/src/ops/setitem_op.{h,cc}`
-- `jittor/python/jittor/src/var_slices.h`
-- `jittor/python/jittor/src/fused_op.cc` 与 `opt/var_relay.cc`
-
-当前机制：
-
-`GetitemOp`/`SetitemOp` 把动态索引保存在 `VarSlices` 的 raw `Var*` 中，却没有把它登记为普通 op input；`FusedOp::update_ops()` 则只通过每个 op 的 `inputs()` 收集融合图依赖。TensorCircuit MPSCircuit 的 CUDA 测量会构造 `ps[outcome]`、`basis[outcome]` 和后续矩阵分解组成的 lazy graph；物化最终 outcome 时，已确认有 `GetitemOp::jit_prepare` 在 `_inputs.size() == 0` 的状态下被再次调用，原行为是进程级 segfault。
-
-隔离 pytest 已稳定复现：第一次物化 `circuit.measure` 的 outcome 时，Python 栈进入 `backend.numpy`，原生栈在 `jittor::GetitemOp::jit_prepare(jittor::JitKey&)` 崩溃，随后进程以 SIGABRT/exit 134 退出。因此该路径继续跳过，不能作为可用能力宣称。
-
-正确修复需要把每个 tensor-valued slice 注册为真正的 op input，并保存 slice 位置到 input 编号的稳定映射；fusion、relay、反向构图和 JIT codegen 都应读取重映射后的输入，而不是未跟踪的 raw `Var*`。同时应在 `jit_prepare` 对非法空输入图 fail-fast，避免进程级 segfault。
-
-核心验收：
-
-1. 不插入 `.sync()`/`.numpy()`，MPSCircuit Bell state 的 CUDA `measure(..., with_prob=True)` 返回 `[0,0]` 或 `[1,1]` 及概率 0.5。
-2. 同一线路批量 `sample(format="sample_bin")` 保持 Bell correlation，且结果驻留 CUDA。
-3. 0-D、rank-1 和 broadcast tensor index 的 getitem/setitem 在 CPU/CUDA lazy graph 中均不崩溃。
-4. 与 matmul/QR、stack、cast 和反向图组合后输入边与 slice Var 生命周期有效。
-5. 不通过强制 host round-trip 或每次索引全局同步实现。
-
 ## 4. 尚未判定为核心问题的验证项
 
 以下能力已有核心实现或可在插件组合，当前缺的是系统 parity 证据。发生失败前不应直接归因于 Jittor：
@@ -258,19 +260,17 @@ Jittor `jt.lexsort` 当前只接受一维同长 key；TensorCircuit 抽象接口
 
 ## 5. 给维护者的问题优先级
 
-建议按以下顺序反馈或推进：
+以下顺序与正文 §3 一致：
 
-1. lazy getitem/setitem 的 JIT 元数据生命周期与压力回归。
-2. native vmap 缺失的 TensorCircuit 常用 batching rule。
-3. CUDA complex128 wide QR 与 tall/wide/batched RQ backward。
-4. 独立、设备内的 stateful RNG。
-5. `numpy_code` 真正的高阶 AD 合同。
-6. DLPack 非连续/stream 性能边界。
-7. 函数级 compile。
-8. 由实际 TensorCircuit workload 驱动的 batched sparse 扩展。
-9. 高维 lexsort 的设备内执行。
-
-其中第 1 项直接阻塞 CUDA MPSCircuit 的 beta 测量验收；第 2 项限制原生 transform 覆盖；第 3 项不阻塞 complex64 beta。
+1. P0：CUDA MPSCircuit measure/sample 的 lazy 索引依赖生命周期（§3.1），直接阻塞 beta。
+2. P1：native vmap 缺失的 TensorCircuit 常用 batching rule（§3.2）。
+3. P1：`numpy_code` 真正的高阶 AD 合同（§3.3）。
+4. P1：DLPack 非连续输入与 stream 性能边界（§3.4）。
+5. P2：CUDA complex128 wide QR 与 tall/wide/batched RQ backward（§3.5）。
+6. P2：独立、设备内的 stateful RNG（§3.6）。
+7. P2：函数级 compile（§3.7）。
+8. P2：由实际 TensorCircuit workload 驱动的 batched sparse 扩展（§3.8）。
+9. P2：高维 lexsort 的设备内执行（§3.9）。
 
 ## 6. 反馈模板要求
 
