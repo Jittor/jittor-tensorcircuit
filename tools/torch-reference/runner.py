@@ -319,7 +319,78 @@ def _advanced_backend_ops(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray
     return {name: value.detach().cpu().numpy() for name, value in outputs.items()}
 
 
+def _gradient_aliases(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    x = backend.convert_to_tensor(inputs["x"])
+
+    def norm(a: Any) -> Any:
+        return backend.sum(backend.real(a * backend.conj(a)))
+
+    def loss(a: Any, b: Any) -> Any:
+        return norm(a) + 3 * norm(b)
+
+    outputs = {}
+    outputs["value"], gradients = backend.value_and_grad(loss, (0, 1))(x, x)
+    outputs["first"], outputs["second"] = gradients
+    outputs["selected"] = backend.grad(loss)(x, x)
+    outputs["closure"] = backend.grad(lambda a: loss(a, x))(x)
+    outputs["related"] = backend.grad(loss)(x, 2 * x)
+    tree_gradient = backend.grad(lambda t: loss(t["a"], t["b"][0]))({"a": x, "b": [x]})
+    outputs["tree_first"] = tree_gradient["a"]
+    outputs["tree_second"] = tree_gradient["b"][0]
+    return {name: value.detach().cpu().numpy() for name, value in outputs.items()}
+
+
+def _random_contract(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    backend = tc.set_backend("pytorch")
+    generator = backend.get_random_state(41)
+    outputs = {}
+    for dtype in ("float32", "float64"):
+        normal = backend.stateful_randn(
+            generator, (65536,), mean=1.5, stddev=0.75, dtype=dtype
+        ).numpy()
+        uniform = backend.stateful_randu(
+            generator, (65536,), low=-2, high=4, dtype=dtype
+        ).numpy()
+        outputs[dtype + "_moments"] = np.array(
+            [normal.mean(), normal.var(), uniform.mean(), uniform.var()]
+        )
+    normal = backend.randn((65536,), dtype=torch.complex64, seed=37).numpy()
+    uniform = backend.random_uniform(
+        (65536,), (-2, 4), dtype=torch.complex64, seed=37
+    ).numpy()
+    outputs["complex_moments"] = np.array(
+        [
+            normal.real.mean(),
+            normal.imag.mean(),
+            normal.real.var(),
+            normal.imag.var(),
+            uniform.real.mean(),
+            uniform.imag.mean(),
+            uniform.real.var(),
+            uniform.imag.var(),
+        ]
+    )
+    candidates = backend.convert_to_tensor(inputs["candidates"])
+    weights = backend.convert_to_tensor(np.array([0, 4], dtype=np.float32))
+    outputs["choices"] = backend.stateful_randc(
+        generator, candidates, (2, 3), p=weights
+    ).numpy()
+    outputs["integers"] = backend.stateful_randc(
+        generator, inputs["integers"], (2, 3), p=weights
+    ).numpy()
+    parameters = backend.convert_to_tensor(np.array([0.25, 0.75], dtype=np.float32))
+    outputs["gradient"] = backend.grad(
+        lambda values: backend.sum(
+            backend.stateful_randc(generator, values, (4,), p=weights)
+        )
+    )(parameters).numpy()
+    return outputs
+
+
 CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
+    "random_contract": _random_contract,
+    "gradient_aliases": _gradient_aliases,
     "advanced_backend_ops": _advanced_backend_ops,
     "broadcast": _broadcast,
     "circuit_value_and_grad": _circuit_value_and_grad,

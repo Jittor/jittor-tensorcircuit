@@ -75,18 +75,26 @@ tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes
 [[capability]]
 id = "backend.value_and_grad"
 priority = "P1"
-status = "partial"
+status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Dense Circuit, SVD-based MPSCircuit, parameterized noise and U1Circuit gradients plus basic multi-argnum and pytree reconstruction pass; nested edge cases remain incomplete."
-tests = ["tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer", "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch", "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch", "tests/test_pytorch_differential.py::test_common_gate_circuit_matches_pytorch", "tests/test_pytorch_differential.py::test_dmcircuit_noise_gradient_matches_pytorch", "tests/test_pytorch_differential.py::test_u1_gradient_matches_pytorch_and_analytic"]
+note = "Circuit workflows, positional alias isolation, closure/related inputs, nested containers, unused/stopped leaves, negative argnums, scalar validation and nested differentiation are covered. Generic pytree None semantics and multiple auxiliary outputs intentionally remain broader than PyTorch."
+tests = ["tests/test_autodiff.py", "tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer", "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch", "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch", "tests/test_pytorch_differential.py::test_common_gate_circuit_matches_pytorch", "tests/test_pytorch_differential.py::test_dmcircuit_noise_gradient_matches_pytorch", "tests/test_pytorch_differential.py::test_u1_gradient_matches_pytorch_and_analytic"]
 
 [[capability]]
 id = "backend.grad"
 priority = "P1"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Per-position aliases match the isolated PyTorch oracle; nested containers, auxiliary structure, stopped/unused inputs and nested differentiation are covered. Invalid argnums and non-real-scalar outputs fail explicitly."
+tests = ["tests/test_autodiff.py", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
+
+[[capability]]
+id = "backend.convert_to_tensor"
+priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Basic pytree gradients and the PyTorch has_aux result[1:] structure pass; broader container and aliasing edge cases remain incomplete."
-tests = ["tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
+note = "NumPy arrays/scalars preserve their dtype; explicit dtype is applied at creation to avoid irreversible float64/int64 narrowing before cast. Python scalar/list default dtype parity remains outside these targeted checks."
+tests = ["tests/test_autodiff.py::test_convert_to_tensor_preserves_numpy_precision", "tests/test_autodiff.py::test_gradient_aliases_match_pytorch"]
 
 [[capability]]
 id = "backend.vjp"
@@ -141,8 +149,8 @@ ids = ["backend.vectorized_value_and_grad", "backend.vvag"]
 priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Value and gradient semantics are implemented using the existing Python-loop vmap fallback, including summation for differentiated non-vectorized arguments."
-tests = ["tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad"]
+note = "Python-loop vmap fallback preserves positional alias isolation, higher-order graph connections and batch-summed shared gradients; each sample must return a real scalar."
+tests = ["tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad", "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition", "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"]
 
 [[capability_group]]
 ids = ["backend.set_random_state", "backend.get_random_state"]
@@ -150,22 +158,23 @@ priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "Uses an independent NumPy Generator because Jittor has no generator-scoped native RNG; sampling therefore cannot remain device-native."
+tests = ["tests/test_random.py::test_generator_state_identity_replay_and_isolation", "tests/test_random.py::test_implicit_random_stream_reseeds_and_advances"]
 
 [[capability_group]]
 ids = ["backend.stateful_randn", "backend.stateful_randu", "backend.stateful_randc", "backend.implicit_randn", "backend.implicit_randu", "backend.implicit_randc"]
 priority = "P1"
-status = "partial"
+status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests."
-tests = ["tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences", "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"]
+note = "Independent generator replay/advancement, real distributions, dtype aliases, scalar/empty shapes and weighted choice match eager contracts. Choice preserves candidate dtype and gradients and accepts unnormalized weights. State remains NumPy-backed with host sampling and no native transform guarantee."
+tests = ["tests/test_random.py", "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences", "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"]
 
 [[capability_group]]
 ids = ["backend.randn", "backend.random_uniform"]
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Seeded and high-precision calls use an explicit-dtype NumPy fallback to avoid Jittor's native dtype/global-seed limitations; low-precision unseeded calls stay native. Distribution and device-resident parity remain incomplete."
-tests = ["tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"]
+note = "Scalar/empty shapes, seed-zero replay and real/complex distribution moments are covered against PyTorch. Seeded and high-precision calls still use NumPy, while low-precision unseeded calls use native global RNG; generator/device-native and transform parity remain incomplete."
+tests = ["tests/test_random.py", "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"]
 
 [[capability]]
 id = "backend.optimizer"

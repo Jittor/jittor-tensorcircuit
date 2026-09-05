@@ -1308,13 +1308,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -1330,6 +1330,8 @@
         }
       ],
       "id": "backend.convert_to_tensor",
+      "note": "NumPy arrays/scalars preserve their dtype; explicit dtype is applied at creation to avoid irreversible float64/int64 narrowing before cast. Python scalar/list default dtype parity remains outside these targeted checks.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -1342,7 +1344,11 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_autodiff.py::test_convert_to_tensor_preserves_numpy_precision",
+        "tests/test_autodiff.py::test_gradient_aliases_match_pytorch"
+      ]
     },
     {
       "assessment": {
@@ -2545,7 +2551,11 @@
           "kind": "inherited",
           "owner": "ExtendedBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_random.py::test_generator_state_identity_replay_and_isolation",
+        "tests/test_random.py::test_implicit_random_stream_reseeds_and_advances"
+      ]
     },
     {
       "assessment": {
@@ -2590,13 +2600,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -2607,7 +2617,7 @@
         }
       ],
       "id": "backend.grad",
-      "note": "Basic pytree gradients and the PyTorch has_aux result[1:] structure pass; broader container and aliasing edge cases remain incomplete.",
+      "note": "Per-position aliases match the isolated PyTorch oracle; nested containers, auxiliary structure, stopped/unused inputs and nested differentiation are covered. Invalid argnums and non-real-scalar outputs fail explicitly.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2623,6 +2633,7 @@
         }
       },
       "tests": [
+        "tests/test_autodiff.py",
         "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"
       ]
     },
@@ -2748,13 +2759,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -2765,7 +2776,7 @@
         }
       ],
       "id": "backend.implicit_randc",
-      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
+      "note": "Independent generator replay/advancement, real distributions, dtype aliases, scalar/empty shapes and weighted choice match eager contracts. Choice preserves candidate dtype and gradients and accepts unnormalized weights. State remains NumPy-backed with host sampling and no native transform guarantee.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2781,6 +2792,7 @@
         }
       },
       "tests": [
+        "tests/test_random.py",
         "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
         "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
@@ -2791,13 +2803,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -2808,7 +2820,7 @@
         }
       ],
       "id": "backend.implicit_randn",
-      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
+      "note": "Independent generator replay/advancement, real distributions, dtype aliases, scalar/empty shapes and weighted choice match eager contracts. Choice preserves candidate dtype and gradients and accepts unnormalized weights. State remains NumPy-backed with host sampling and no native transform guarantee.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2824,6 +2836,7 @@
         }
       },
       "tests": [
+        "tests/test_random.py",
         "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
         "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
@@ -2834,13 +2847,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -2851,7 +2864,7 @@
         }
       ],
       "id": "backend.implicit_randu",
-      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
+      "note": "Independent generator replay/advancement, real distributions, dtype aliases, scalar/empty shapes and weighted choice match eager contracts. Choice preserves candidate dtype and gradients and accepts unnormalized weights. State remains NumPy-backed with host sampling and no native transform guarantee.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2867,6 +2880,7 @@
         }
       },
       "tests": [
+        "tests/test_random.py",
         "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
         "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
@@ -4442,7 +4456,7 @@
         }
       ],
       "id": "backend.randn",
-      "note": "Seeded and high-precision calls use an explicit-dtype NumPy fallback to avoid Jittor's native dtype/global-seed limitations; low-precision unseeded calls stay native. Distribution and device-resident parity remain incomplete.",
+      "note": "Scalar/empty shapes, seed-zero replay and real/complex distribution moments are covered against PyTorch. Seeded and high-precision calls still use NumPy, while low-precision unseeded calls use native global RNG; generator/device-native and transform parity remain incomplete.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -4458,6 +4472,7 @@
         }
       },
       "tests": [
+        "tests/test_random.py",
         "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
     },
@@ -4521,7 +4536,7 @@
         }
       ],
       "id": "backend.random_uniform",
-      "note": "Seeded and high-precision calls use an explicit-dtype NumPy fallback to avoid Jittor's native dtype/global-seed limitations; low-precision unseeded calls stay native. Distribution and device-resident parity remain incomplete.",
+      "note": "Scalar/empty shapes, seed-zero replay and real/complex distribution moments are covered against PyTorch. Seeded and high-precision calls still use NumPy, while low-precision unseeded calls use native global RNG; generator/device-native and transform parity remain incomplete.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -4537,6 +4552,7 @@
         }
       },
       "tests": [
+        "tests/test_random.py",
         "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
     },
@@ -5181,7 +5197,11 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_random.py::test_generator_state_identity_replay_and_isolation",
+        "tests/test_random.py::test_implicit_random_stream_reseeds_and_advances"
+      ]
     },
     {
       "assessment": {
@@ -6025,13 +6045,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -6042,7 +6062,7 @@
         }
       ],
       "id": "backend.stateful_randc",
-      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
+      "note": "Independent generator replay/advancement, real distributions, dtype aliases, scalar/empty shapes and weighted choice match eager contracts. Choice preserves candidate dtype and gradients and accepts unnormalized weights. State remains NumPy-backed with host sampling and no native transform guarantee.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6058,6 +6078,7 @@
         }
       },
       "tests": [
+        "tests/test_random.py",
         "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
         "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
@@ -6068,13 +6089,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -6085,7 +6106,7 @@
         }
       ],
       "id": "backend.stateful_randn",
-      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
+      "note": "Independent generator replay/advancement, real distributions, dtype aliases, scalar/empty shapes and weighted choice match eager contracts. Choice preserves candidate dtype and gradients and accepts unnormalized weights. State remains NumPy-backed with host sampling and no native transform guarantee.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6101,6 +6122,7 @@
         }
       },
       "tests": [
+        "tests/test_random.py",
         "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
         "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
@@ -6111,13 +6133,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -6128,7 +6150,7 @@
         }
       ],
       "id": "backend.stateful_randu",
-      "note": "NumPy-backed eager sampling accepts TensorCircuit's '32'/'64' dtype aliases and preserves an independent generator, but uses host round-trips and still needs distribution and transform parity tests.",
+      "note": "Independent generator replay/advancement, real distributions, dtype aliases, scalar/empty shapes and weighted choice match eager contracts. Choice preserves candidate dtype and gradients and accepts unnormalized weights. State remains NumPy-backed with host sampling and no native transform guarantee.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6144,6 +6166,7 @@
         }
       },
       "tests": [
+        "tests/test_random.py",
         "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
         "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"
       ]
@@ -6900,13 +6923,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -6917,7 +6940,7 @@
         }
       ],
       "id": "backend.value_and_grad",
-      "note": "Dense Circuit, SVD-based MPSCircuit, parameterized noise and U1Circuit gradients plus basic multi-argnum and pytree reconstruction pass; nested edge cases remain incomplete.",
+      "note": "Circuit workflows, positional alias isolation, closure/related inputs, nested containers, unused/stopped leaves, negative argnums, scalar validation and nested differentiation are covered. Generic pytree None semantics and multiple auxiliary outputs intentionally remain broader than PyTorch.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6933,6 +6956,7 @@
         }
       },
       "tests": [
+        "tests/test_autodiff.py",
         "tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient",
         "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer",
         "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch",
@@ -6965,7 +6989,7 @@
         }
       ],
       "id": "backend.vectorized_value_and_grad",
-      "note": "Value and gradient semantics are implemented using the existing Python-loop vmap fallback, including summation for differentiated non-vectorized arguments.",
+      "note": "Python-loop vmap fallback preserves positional alias isolation, higher-order graph connections and batch-summed shared gradients; each sample must return a real scalar.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -6981,7 +7005,9 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad"
+        "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad",
+        "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition",
+        "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"
       ]
     },
     {
@@ -7091,7 +7117,7 @@
         }
       ],
       "id": "backend.vvag",
-      "note": "Value and gradient semantics are implemented using the existing Python-loop vmap fallback, including summation for differentiated non-vectorized arguments.",
+      "note": "Python-loop vmap fallback preserves positional alias isolation, higher-order graph connections and batch-summed shared gradients; each sample must return a real scalar.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -7109,7 +7135,9 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad"
+        "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad",
+        "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition",
+        "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"
       ]
     },
     {
@@ -7274,11 +7302,11 @@
       },
       "cpu-complex64-eager": {
         "blocked-upstream": 0,
-        "functional-fallback": 9,
+        "functional-fallback": 15,
         "missing": 6,
-        "partial": 34,
-        "unverified": 81,
-        "verified-pass": 50
+        "partial": 27,
+        "unverified": 80,
+        "verified-pass": 52
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
@@ -7290,11 +7318,11 @@
       },
       "cuda-complex64-eager": {
         "blocked-upstream": 0,
-        "functional-fallback": 9,
+        "functional-fallback": 15,
         "missing": 6,
-        "partial": 34,
-        "unverified": 81,
-        "verified-pass": 50
+        "partial": 27,
+        "unverified": 80,
+        "verified-pass": 52
       }
     },
     "pytorch_gap_priorities": {

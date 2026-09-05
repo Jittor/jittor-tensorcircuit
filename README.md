@@ -15,11 +15,11 @@ uv pip install --python .venv/bin/python \
 ```
 
 当前临时基线固定为 [`514flowey/jittor`](https://github.com/514flowey/jittor)
-的 `master@487baf2f`。该基线包含 TensorCircuit 所需的 complex scalar
+的 `xiazhuo/scalar-array-jit-key@aecc9eed`。该基线包含 TensorCircuit 所需的 complex scalar
 promotion、0-D indexing、矩形 QR/RQ backward、complex solve backward、
-原生 vmap、稳定 lexsort 和 DLPack 协议增强。TensorCircuit 参数化门进入原生
-vmap 还依赖本地 `xiazhuo/vmap-cast-batching` 分支的 cast/astype batching
-修复。其包版本仍显示为 `1.3.11.1a1`，因此不能仅靠版本号确认源码；安装后应核对
+原生 vmap、稳定 lexsort 和 DLPack 协议增强，以及参数化门所需的 cast/astype
+batching 与多目标求导所需的 scalar ArrayOp JIT key 修复。
+其包版本仍显示为 `1.3.11.1a1`，因此不能仅靠版本号确认源码；安装后应核对
 本地 Jittor 仓库提交。不要让 `pip` 从 PyPI 替换本地 Jittor 或
 TensorCircuit-NG。
 
@@ -58,6 +58,12 @@ CPU 四类工作流均通过；CUDA 的 Circuit、DMCircuit 和 U1Circuit 通过
 MPSCircuit 因 Jittor lazy tensor-index 在融合图中的依赖未登记而暂时跳过。
 该路径会在 `GetitemOp::jit_prepare` 中触发原生崩溃，属于待核心修复的 beta
 阻塞项。
+
+`grad/value_and_grad` 按参数位置隔离重复 Var 和 pytree 叶子，要求目标输出为
+实标量；`vvag` 同样要求每个样本返回实标量。float64/complex128 的多目标梯度
+依赖 scalar ArrayOp JIT key 的核心修复，以避免跨 dtype 内核缓存冲突，见
+[开发记录](docs/development-plan.md#34-多目标梯度核心修复记录)。
+独立随机状态仍使用 NumPy Generator；状态推进与分布已验证，但不是原生设备 RNG。
 
 PyTorch 差分使用独立的 CPU-only uv lock 和进程，不能把 PyTorch 安装到
 Jittor 主环境：

@@ -40,7 +40,7 @@
 | backend.concat | concrete | concrete | unverified |  |
 | backend.cond | concrete | concrete | unverified |  |
 | backend.conj | concrete | concrete | unverified |  |
-| backend.convert_to_tensor | concrete | concrete | unverified |  |
+| backend.convert_to_tensor | concrete | concrete | partial | P1 |
 | backend.coo_sparse_matrix | concrete | concrete | partial | P2 |
 | backend.coo_sparse_matrix_from_numpy | generic_fallback | generic_fallback | unverified |  |
 | backend.copy | concrete | concrete | unverified |  |
@@ -72,13 +72,13 @@
 | backend.gather1d | generic_fallback | generic_fallback | unverified |  |
 | backend.get_random_state | generic_fallback | generic_fallback | functional-fallback | P2 |
 | backend.gmres | generic_fallback | generic_fallback | unverified |  |
-| backend.grad | concrete | concrete | partial | P1 |
+| backend.grad | concrete | concrete | verified-pass | P1 |
 | backend.hessian | generic_fallback | generic_fallback | partial | P3 |
 | backend.i | concrete | concrete | unverified |  |
 | backend.imag | concrete | concrete | unverified |  |
-| backend.implicit_randc | generic_fallback | generic_fallback | partial | P1 |
-| backend.implicit_randn | generic_fallback | generic_fallback | partial | P1 |
-| backend.implicit_randu | generic_fallback | generic_fallback | partial | P1 |
+| backend.implicit_randc | generic_fallback | generic_fallback | functional-fallback | P1 |
+| backend.implicit_randn | generic_fallback | generic_fallback | functional-fallback | P1 |
+| backend.implicit_randu | generic_fallback | generic_fallback | functional-fallback | P1 |
 | backend.index_update | concrete | concrete | unverified |  |
 | backend.inv | concrete | concrete | unverified |  |
 | backend.is_sparse | concrete | concrete | partial | P2 |
@@ -158,9 +158,9 @@
 | backend.sqrt | concrete | concrete | unverified |  |
 | backend.sqrtmh | generic_fallback | generic_fallback | unverified |  |
 | backend.stack | concrete | concrete | unverified |  |
-| backend.stateful_randc | concrete | concrete | partial | P1 |
-| backend.stateful_randn | concrete | concrete | partial | P1 |
-| backend.stateful_randu | concrete | concrete | partial | P1 |
+| backend.stateful_randc | concrete | concrete | functional-fallback | P1 |
+| backend.stateful_randn | concrete | concrete | functional-fallback | P1 |
+| backend.stateful_randu | concrete | concrete | functional-fallback | P1 |
 | backend.std | concrete | concrete | unverified |  |
 | backend.stop_gradient | concrete | concrete | unverified |  |
 | backend.subtraction | concrete | concrete | unverified |  |
@@ -180,7 +180,7 @@
 | backend.tree_map | generic_fallback | concrete | unverified |  |
 | backend.tree_unflatten | generic_fallback | concrete | unverified |  |
 | backend.unique_with_counts | concrete | concrete | verified-pass | P2 |
-| backend.value_and_grad | concrete | concrete | partial | P1 |
+| backend.value_and_grad | concrete | concrete | verified-pass | P1 |
 | backend.vectorized_value_and_grad | concrete | concrete | functional-fallback | P2 |
 | backend.vjp | concrete | concrete | partial | P3 |
 | backend.vmap | concrete | concrete | functional-fallback | P1 |
