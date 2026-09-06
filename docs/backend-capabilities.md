@@ -46,7 +46,7 @@
 | backend.copy | concrete | concrete | unverified |  |
 | backend.cos | concrete | concrete | unverified |  |
 | backend.cosh | concrete | concrete | verified-pass | P2 |
-| backend.cumsum | concrete | concrete | verified-pass | P2 |
+| backend.cumsum | concrete | concrete | functional-fallback | P1 |
 | backend.deserialize_tensor | concrete | abstract_stub | verified-pass | P1 |
 | backend.det | concrete | concrete | unverified |  |
 | backend.device | concrete | concrete | partial | P2 |
@@ -60,7 +60,7 @@
 | backend.eigsh | abstract_stub | abstract_stub | missing |  |
 | backend.eigsh_lanczos | concrete | concrete | functional-fallback | P2 |
 | backend.eigvalsh | concrete | concrete | verified-pass | P1 |
-| backend.einsum | concrete | concrete | unverified |  |
+| backend.einsum | concrete | concrete | partial | P1 |
 | backend.eps | concrete | concrete | verified-pass | P1 |
 | backend.exp | concrete | concrete | unverified |  |
 | backend.expand_dims | concrete | concrete | unverified |  |
@@ -92,11 +92,11 @@
 | backend.jvp | concrete | concrete | verified-pass | P3 |
 | backend.kron | concrete | concrete | verified-pass | P2 |
 | backend.left_shift | concrete | concrete | verified-pass | P2 |
-| backend.lexsort | concrete | concrete | partial | P2 |
+| backend.lexsort | concrete | concrete | verified-pass | P2 |
 | backend.lobpcg | generic_fallback | generic_fallback | unverified |  |
 | backend.lobpcg_standard | concrete | concrete | functional-fallback | P2 |
 | backend.log | concrete | concrete | unverified |  |
-| backend.matmul | concrete | concrete | unverified |  |
+| backend.matmul | concrete | concrete | partial | P1 |
 | backend.matvec | generic_fallback | generic_fallback | unverified |  |
 | backend.max | concrete | concrete | verified-pass | P2 |
 | backend.mean | concrete | concrete | verified-pass | P1 |
@@ -169,7 +169,7 @@
 | backend.switch | concrete | concrete | unverified |  |
 | backend.tan | concrete | concrete | verified-pass | P2 |
 | backend.tanh | concrete | concrete | verified-pass | P2 |
-| backend.tensordot | concrete | concrete | unverified |  |
+| backend.tensordot | concrete | concrete | verified-pass | P1 |
 | backend.tile | concrete | concrete | unverified |  |
 | backend.to_dense | concrete | concrete | partial | P2 |
 | backend.to_dlpack | concrete | concrete | partial | P2 |

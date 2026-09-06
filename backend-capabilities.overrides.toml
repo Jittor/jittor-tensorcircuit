@@ -53,7 +53,7 @@ id = "backend.qr"
 priority = "P0"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA; CUDA complex128 rectangular backward remains outside this verified profile."
+note = "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile."
 tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward"]
 
 [[capability]]
@@ -61,7 +61,7 @@ id = "backend.rq"
 priority = "P0"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Complex64 square, tall and wide RQ forward/backward plus phase normalization pass on CPU and CUDA; CUDA complex128 rectangular backward remains outside this verified profile."
+note = "Complex64 square, tall and wide RQ forward/backward plus phase normalization pass on CPU and CUDA. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile."
 tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward"]
 
 [[capability]]
@@ -109,8 +109,8 @@ id = "backend.std"
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Population std uses conjugate magnitudes for complex inputs, preserves rank-0 outputs, returns NaN for empty reductions and zero gradients for constant inputs. Ordinary-scale float32/complex64 values and gradients pass; extreme dynamic range remains unverified. The PyTorch 2.5.1 empty-axis backward bug is excluded using explicit all-axis and analytic gradient oracles."
-tests = ["tests/test_tensor_semantics.py::test_reductions_values_and_gradients", "tests/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries", "tests/test_tensor_semantics.py::test_reduction_rejects_invalid_axes", "tests/test_tensor_semantics.py::test_statistical_reduction_rejects_integer_inputs"]
+note = "Population std uses device-resident float64 scaling and shifted centering, preserving output precision. Float32/complex64 extreme scales, large offsets, ordinary-scale second derivatives, rank-0/empty outputs and constant zero gradients are covered. Wide-precision and analytic oracles avoid PyTorch 2.5.1 complex under/overflow and empty-axis backward bugs. The cost of FP64 intermediates and unverified extreme float64 inputs keep this partial."
+tests = ["tests/test_std_stability.py", "tests/test_tensor_semantics.py::test_reductions_values_and_gradients", "tests/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries", "tests/test_tensor_semantics.py::test_reduction_rejects_invalid_axes", "tests/test_tensor_semantics.py::test_statistical_reduction_rejects_integer_inputs"]
 
 [[capability]]
 id = "backend.vjp"
@@ -133,7 +133,7 @@ id = "backend.vmap"
 priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The backend default remains a pytree-aware Python loop because native Jittor vmap has a bounded batching-rule set. Native vmap now composes with jvp/vjp, and the local cast/astype batching fix lets TensorCircuit parameterized gates enter the transform."
+note = "The backend default remains a pytree-aware Python loop because native Jittor vmap has a bounded batching-rule set. Native CPU probes cover cast, complex arithmetic, JVP/VJP and nested gradients; QR/inv/CPU cumsum still reject BatchedVar at numpy_code boundaries. The local cast/astype batching fix lets TensorCircuit parameterized gates enter the transform."
 tests = ["tests/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"]
 
 [[capability]]
@@ -197,7 +197,7 @@ id = "backend.optimizer"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Six-step SGD/Adam trajectories match PyTorch for float32/64 quadratic and float32 circuit objectives; n_step advances once with installed core wrappers. Stable parameter identities, non-mutating gradient detach, atomic input validation, multiple groups and factory-based native state replay are tested. Nonzero SGD dampening retains native first-step semantics; complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope."
+note = "Six-step SGD/Adam trajectories match PyTorch for float32/64 quadratic and float32 circuit objectives; n_step advances once with installed core wrappers. Stable parameter identities, non-mutating gradient detach, atomic input validation, multiple groups and factory-based native state replay are tested. Nonzero SGD dampening exposes native differences both at the first momentum step and every step with momentum=0; explicit regression tests document this core gap. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope."
 tests = ["tests/test_optimizer.py", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
 
 [[capability_group]]
@@ -241,12 +241,36 @@ note = "Reduction values, sort direction, index dtype, top-k ordering and counts
 tests = ["tests/test_native_ops.py::test_reductions_sorting_and_counts", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
 
 [[capability_group]]
-ids = ["backend.sigmoid", "backend.relu", "backend.softmax", "backend.onehot", "backend.cumsum"]
+ids = ["backend.sigmoid", "backend.relu", "backend.softmax", "backend.onehot"]
 priority = "P2"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests."
+note = "Activation and scalar/tensor one-hot shape and dtype semantics pass targeted tests."
 tests = ["tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch", "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"]
+
+[[capability]]
+id = "backend.cumsum"
+priority = "P1"
+status = "functional-fallback"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "A device-resident differentiable doubling scan avoids native CPU numpy_code higher-order limitations and CUDA float64 row-kernel launch failures. Float32/64 and complex64 forward/first/second derivatives, axis handling, long rows, scalar/empty inputs and integer promotion are covered. O(log N) separate scan rounds are a correctness fallback, not a native scan performance claim."
+tests = ["tests/test_cumsum.py", "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
+
+[[capability]]
+id = "backend.tensordot"
+priority = "P1"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Native nn.tensordot with normalized axes matches TensorCircuit/PyTorch float32/complex64 values and two-input gradients across explicit/negative/multiple axes, singleton contraction broadcasting and empty products. Invalid dimensions, duplicate/out-of-range axes and mixed dtypes are rejected; empty CUDA products avoid invalid zero-leading-dimension GEMM."
+tests = ["tests/test_contractions.py"]
+
+[[capability_group]]
+ids = ["backend.matmul", "backend.einsum"]
+priority = "P1"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Same-dtype float32/complex64 matrix/batch/broadcast, ellipsis, trace, multi-input, implicit transpose and empty-product values and gradients are covered. Matmul follows TensorNetwork's rank>=2 einsum contract, not torch.matmul vector promotion. Mixed real/complex contraction dtype acceptance still differs from PyTorch and remains partial."
+tests = ["tests/test_contractions.py"]
 
 [[capability_group]]
 ids = ["backend.mod", "backend.floor_divide", "backend.floor", "backend.clip", "backend.right_shift", "backend.left_shift", "backend.bitwise_and", "backend.bitwise_xor", "backend.bitwise_or", "backend.any", "backend.all"]
@@ -309,7 +333,7 @@ ids = ["backend.coo_sparse_matrix", "backend.sparse_csr_from_coo", "backend.spar
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. Higher-rank sparse tensors and the full sparse API remain unsupported."
+note = "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps."
 tests = ["tests/test_native_ops.py::test_scatter_and_sparse_ops"]
 
 [[capability_group]]
@@ -331,10 +355,10 @@ tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"]
 [[capability_group]]
 ids = ["backend.lexsort"]
 priority = "P2"
-status = "partial"
+status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The common 1-D path uses Jittor's stable device-resident lexsort on CPU/CUDA; higher-rank axis handling retains a NumPy fallback."
-tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop", "tests/test_native_ops.py::test_lexsort_uses_native_device_resident_path"]
+note = "Stable native argsort plus explicit-input reindex supports high-rank positive/negative axes entirely on CPU/CUDA without NumPy or host synchronization. Scalar/empty, repeated keys, large integers, bool and real/complex NaN/Inf ordering match NumPy; shape and axis errors are validated."
+tests = ["tests/test_lexsort.py", "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop", "tests/test_native_ops.py::test_lexsort_uses_native_device_resident_path"]
 
 [[capability_group]]
 ids = ["backend.popc"]

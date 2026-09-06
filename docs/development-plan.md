@@ -2,7 +2,7 @@
 
 状态：按 TensorCircuit PyTorchBackend 对标
 
-更新日期：2026-09-05
+更新日期：2026-09-06
 
 ## 1. 目标与范围
 
@@ -62,7 +62,7 @@ TensorNetwork-NG 是直接依赖。插件需要同时注册 TensorCircuit 和 Te
 
 六个 abstract stub 正是第 1 节暂缓的接口。PyTorchBackend 在抽象合同外提供的 `optimizer` adapter 已在插件实现基础 pytree/Adam 路径，因此同名实现缺口重新归零。
 
-这不代表 parity 已完成。当前 CPU complex64 profile 中有 54 项标记为 targeted verified-pass；其余接口仍有 77 项 unverified、28 项 partial、15 项 functional fallback 和 6 项 missing。后续工作重点从“补同名方法”转为“验证和收紧可观察语义”。
+这不代表 parity 已完成。当前 CPU complex64 profile 中有 55 项标记为 targeted verified-pass；其余接口仍有 74 项 unverified、29 项 partial、16 项 functional fallback 和 6 项 missing。后续工作重点从“补同名方法”转为“验证和收紧可观察语义”。
 
 当前成熟度定位为 experimental alpha：常见 eager Circuit/VQE 路径已经可用于开发验证，但尚不能宣称覆盖任意 TensorCircuit 模型或具备 PyTorch 原生性能。发布 beta 前至少要让主要线路工作流、核心一阶 AD、CPU/CUDA device residency 和常用 linalg/sparse 路径形成稳定回归集合。
 
@@ -94,7 +94,7 @@ beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 nati
 - complex64、complex128 基础张量、线路前向和一阶梯度。
 - 实数及复数 JVP、VJP，实数 jacfwd 和 Hessian 基础路径。
 - 常用数组、排序、激活、编码、索引、scatter 和基础线性代数接口。
-- complex64 QR/RQ 的完整矩形前向、backward 及相位规范化；CUDA complex128 矩形 backward 保留为增强 profile core-gap。
+- complex64 QR/RQ 的矩形前向、backward 及相位规范化；当前核心的 CPU/CUDA complex128 非退化 tall/wide/batched QR/RQ 也已通过逐元素有限差分复查，完整高精度 profile 仍待扩展。
 - rank-2 COO/CSR、duplicate accumulation、sparse-dense matmul。
 - CPU/CUDA DLPack 连续张量 round-trip。
 - per-tensor CPU/GPU migration 和物理 device id。
@@ -113,25 +113,25 @@ beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 nati
 | `expm` | eager scaling-and-squaring/Taylor | 非原生优化实现 |
 | `lobpcg_standard` | dense `eigh` fallback | 不具备迭代稀疏复杂度 |
 | `eigsh_lanczos` | Python eager Lanczos | 非编译变换 |
-| `lexsort` 高维 axis | NumPy host round-trip | 一维常用路径已改用设备内 `jt.lexsort` |
+| `cumsum` | 设备内可微 doubling scan | O(log N) 轮，绕过原生 CUDA float64 多行 kernel 资源超限和 CPU numpy_code 高阶 AD 限制 |
 | stateful/implicit random | NumPy Generator 采样；choice 索引原候选 Var | eager 状态与分布已验证，仍有 host 生成/传输，不能宣称原生设备 RNG 或 compile/vmap random 合同 |
 
 ### 3.3 语义边界与待验证项
 
 - `grad/value_and_grad` 的 complex64 eager 合同已通过定向验证。pytree 沿用 generic 语义：None 是空节点、普通 dict 按排序 key 遍历，不复制 PyTorch 的 None 叶子语义；`has_aux` 继续兼容既有多个辅助输出，并保留 `grad` 的 `result[1:]` 结构。单样本非实标量输出必须显式归约，否则 fail-fast。
 - `convert_to_tensor`：Python scalar/list 的默认 dtype、大整数、复数、空容器及 NumPy scalar/list 已有差分；负 stride 数组单独按 NumPy 检查值，不宣称与 PyTorch 的布局接受/异常合同一致。更广泛混合容器和布局边界仍为 partial。
-- `sum/mean/std`：归约轴、0-D、空维度和普通幅值的 real/complex64 前向及梯度已有定向测试；整数 sum 提升为 int64，mean/std 拒绝整数。std 改为总体标准差，复数输出为实数、常量输入梯度为零；输入 dtype 内平方仍有极端幅值的上溢/下溢风险，保持 partial。
-- `optimizer`：SGD/Adam 多步 quadratic 与量子线路训练、稳定参数身份、状态恢复及失败调用不污染状态已有定向测试。原生 SGD 非零 dampening 的首步行为仍不对齐 PyTorch；复杂参数、其他 optimizer/scheduler、跨设备或跨框架 checkpoint 未验证，保持 partial。
+- `sum/mean/std`：归约轴、0-D、空维度和 real/complex64 前向及梯度已有定向测试；整数 sum 提升为 int64，mean/std 拒绝整数。std 使用 FP64 实/虚分量的缩放和平移实现总体标准差，覆盖 float32/complex64 极端幅值和小 spread；输出保留原实 dtype，但有 FP64 运算成本，不宣称 float64 任意极端输入已稳定，保持 partial。
+- `optimizer`：SGD/Adam 多步 quadratic 与量子线路训练、稳定参数身份、状态恢复及失败调用不污染状态已有定向测试。原生 SGD 非零 dampening 既会错误缩小首次 momentum buffer，也会在 momentum=0 时生效，已列入 core-gaps；复数参数、其他 optimizer/scheduler、跨设备或跨框架 checkpoint 未验证，保持 partial。
 - 高精度多目标梯度：已定位并修复 Jittor scalar ArrayOp 的 JIT key 缺少 dtype 问题，移除 float64/complex128 alias 差分的严格 xfail。该路径需要修复后的 Jittor fork，根因、复现与验收见 §3.4；不据此宣称完整 complex128 parity。
 - `vjp`：数值和 complex64 基础路径通过；当前保留计算图以支持抽象层 Hessian，而 PyTorchBackend 默认 detach 且其继承 Hessian 在 `vmap` 组合中报错，需由 TensorCircuit 明确统一合同。
 - `jacfwd`、Hessian：实数基础路径通过；复杂 pytree 与复数差分不足。
-- QR/RQ：CPU 的 real/complex64/128 与 CUDA complex64 矩形前向/backward 可用；CUDA complex128 wide QR 和部分 RQ backward 仍不正确。
+- QR/RQ：CPU 的 real/complex64/128 与 CUDA complex64 矩形前向/backward 可用；2026-09-06 当前核心的 CUDA complex128 tall/wide/batched 复查也通过，已撤下旧的错误条目，但不据此宣称退化矩阵或完整高精度 parity。
 - SVD：按最大 rank、绝对/相对 truncation error 以及两者组合的截断合同均通过 CPU/CUDA complex64 oracle；MPSCircuit 的误差截断 state 和稳定 rank 区间梯度也已验证。动态保留 rank 需要同步一个标量，尚不属于函数级 compile 路径。TensorNetwork-NG 0.5.1 PyTorch 路径对 complex `torch.svd` 返回的 `V` 只转置而未共轭，不能作为 complex MPS 截断真值，Jittor 不对齐该已确认缺陷。
 - `eigh/eigvalsh`：complex eigenvalue dtype 已在插件边界归一化为 PyTorch 的实 dtype；batched complex eigenvalue 和相位不变 eigenvector loss 的 backward 已通过 CPU/CUDA PyTorch 差分。Jittor core 返回下三角折叠梯度，插件先投影到 Hermitian 子空间，使合法 Hermitian 输入的梯度对齐 PyTorch 的完整 Hermitian 语义。
 - `solve`：real/complex 已走原生实现；complex64 的向量 RHS 和 batched matrix RHS 已通过 CPU/CUDA 隔离进程 PyTorch 前向及两路梯度差分。complex128 batched matrix RHS 和退化矩阵异常属于增强 profile 后续验证。
 - complex inverse trigonometric/hyperbolic：实数路径可用；复数 branch cut 与梯度尚未对齐 PyTorch。
 - DLPack：连续 CPU/CUDA、classic/versioned capsule、copy、device id 和 ownership 已具备核心测试；非连续 tensor 被明确拒绝，外部 stream 仍采用保守同步。
-- sparse：rank-2 COO/CSR 主路径可用；batched/higher-rank sparse 和完整格式互转不支持。
+- sparse：插件公开 rank-2 COO/CSR；核心 rank-3 COO 的 `to_dense` 及 values 梯度已在 CPU 验证，但 `coalesce`、CSR 和 `spmm` 仍限二维，完整格式互转尚未验证。
 - device：CPU/GPU0 已验证；多 GPU tensor 独立迁移和外部互操作尚未验证。
 
 ### 3.4 多目标梯度核心修复记录
@@ -180,6 +180,39 @@ python tools/reproduce_grad_dtype_order.py
 本轮 CPU 全量 **145 passed in 1434.68s**；CUDA 新增张量语义与 optimizer 定向 **63 passed in 1819.38s**。本批包含新分支 profile 的首次内核编译，耗时不作为性能基准。Black、mypy、capability drift 和 `git diff --check` 均通过。
 
 能力矩阵更新为 **54 verified-pass、28 partial、15 functional fallback、77 unverified、6 missing**：sum/mean 从 unverified 提升为 verified-pass；std 从 unverified 提升为 partial；convert_to_tensor 与 optimizer 扩展验证范围但仍为 partial。CUDA MPSCircuit measure/sample 的 P0 核心阻塞未解除。
+
+### 3.6 收缩、稳定归约与核心增强审计
+
+2026-09-06：继续在 Jittor `aecc9eed` 上实现插件，不修改核心，不解除 CUDA MPSCircuit measure/sample 的 skip。
+
+- `tensordot`：使用现有 `jt.nn.tensordot`，补充负轴规范化与重复/越界检查。当前顶层 `jt.tensordot` 实际是兼容层简化包装，缺少部分轴校验和单例收缩广播，不能据此断言核心没有相应能力。
+- `matmul`：按 TensorNetwork 公共合同和 TC PyTorchBackend 的 einsum 实现拒绝 rank≤1，覆盖矩阵、batch 和单例收缩。`einsum` 原生已支持 trace、隐式转置、ellipsis 全归约与三输入组合。
+- 空收缩：CUDA cuBLAS 的零 K 路径会因非法 leading dimension 报错；插件保留 native shape/dtype 校验，但不物化这条空 GEMM 图，直接构建设备内恒零输出，并验证空/非空输入的零梯度。
+- `matmul/einsum` 仍为 partial：例如 float32 `(2,3)` 与 complex64 `(3,2)` 收缩，Jittor 会提升为 complex64，而 TC/PyTorch 拒绝；但单例收缩和外积又允许混合 dtype，不能加过宽的全局同 dtype 限制。该对齐边界不列为必须修改核心的问题。
+- `std`：FP64 实/虚分量按切片缩放，再用实际样本平移和中心化，避免平方上下溢、巨大偏移的小 spread 丢失及常量输入的伪方差；输出转回输入对应的实 dtype。测试覆盖 1e-30、1e20、1e37、0-D、常量/空张量和普通幅值二阶导数。PyTorch 2.5.1 complex64 std 自身也有平方上下溢，因此该极端值 oracle 显式升精度并保留 native 输出，另用 NumPy 高精度核验；不是放宽容差接受零。
+- `lexsort`：按轴稳定 argsort 与显式 reindex extras 组合，无 NumPy round-trip；覆盖多维、大整数、复数、NaN/Inf/signed-zero、空形状与标量。复数按实/虚及 NaN 类别排序；不依赖只支持一维的 `jt.lexsort` 包装。测试使用 NumPy 的公共 axis/排序合同，不复制 TC PyTorchBackend 当前忽略 axis 的限制。
+- `cumsum`：使用可微 reindex 零填充与 doubling scan，每轮保留独立 kernel；支持整数/bool 提升、负轴、展平、标量和空张量。不降 dtype、不转到 CPU，但相对原生 prefix scan 有 O(log N) 轮成本，归类为 functional fallback。
+
+增强能力需要区分“核心已具备，可继续接入”和“确有核心缺口”：
+
+| 能力 | 当前已验证的核心基础 | 仍需推进的部分 |
+| --- | --- | --- |
+| native vmap | CPU complex128 cast/乘法/real/归约与 grad；float64 JVP/VJP/nested VJP 二阶；same/different 随机策略 | linalg/numpy_code/sparse batching 与完整 pytree；插件默认 loop 不变，不做可能重复副作用的自动重试 |
+| complex128 QR/RQ | CPU/CUDA 各 8 组非退化 tall/wide/batched 重构、正交性和相位不变加权平方损失的逐元素有限差分 | 退化/空矩阵及更多高精度组合仍需验证；旧“CUDA backward 仍错误”条目已删除 |
+| DLPack | 连续张量、零拷贝与 ownership 基础 | 非连续布局与 stream 细粒度同步 |
+| 随机 | CPU 原生 uniform/normal float32/64 | 真正独立推进与可恢复的 device generator，现有兼容 Generator 不满足 |
+| 函数图缓存 | GPU `vcompiler.build(x*x+x)` 两组同 shape/dtype、不同值的输入正确，Python 仅执行一次 | CPU vcompiler 的 CUDA 头依赖需修；真实线路和变换组合先在插件验证，不把未验证等同于核心缺失 |
+| sparse | CPU 核心 rank-3 COO to_dense、重复累加及 values 梯度 | coalesce/CSR/spmm 的二维限制与 coalesce 全量 host 处理；插件仍只公开 rank-2 matrix |
+
+核心审计工具为 `tools/probe_core_enhancements.py`，每个 case 可独立执行并输出 JSON。QR/RQ 复查的最大逐元素梯度绝对误差小于 1e-9，不仅检查方向导数或前向重构。新增核心问题还包括 SGD dampening、sm90 CUDA float64 多行 CUB cumsum 的寄存器资源超限，以及多 profile 编译对共享 config.json 的非原子读写，详见 core-gaps。
+
+P0 文档的证据边界已纠正：生成代码实际会登记 tensor slice inputs，因此撤销“首次没有登记输入”的根因断言；保留既有 CUDA 崩溃/空输入记录，具体优化失效链仍需定位。测试继续跳过该路径。
+
+本批 CUDA 定向回归 **131 passed**：收缩 **38 passed in 1288.41s**，lexsort/std/optimizer **71 passed in 1662.98s**，cumsum **22 passed in 1303.71s**。其中 std 的两个 NumPy 空切片警告为预期；首次 JIT 编译及同 profile 并发等待计入耗时，不作为性能基准。这是本批定向回归，不代表完整 CUDA 或 complex128 profile 已验收。
+
+所有 CUDA 编译进程结束后，CPU 全量回归 **257 passed in 1502.13s**，同样仅有上述两个预期警告。Black、mypy、capability drift 与 `git diff --check` 均通过；本批未修改 Jittor 核心或 TensorCircuit 仓库。
+
+能力矩阵更新为 **55 verified-pass、29 partial、16 functional fallback、74 unverified、6 missing**：tensordot 与 lexsort 提升为 verified-pass；matmul/einsum 从 unverified 改为 partial，保留 mixed dtype 接受规则差异；cumsum 按实际执行路径改为 functional fallback。std 与 optimizer 扩充证据但维持 partial。
 
 ## 4. 正确性策略
 
@@ -233,9 +266,9 @@ functional fallback 可以作为阶段性结果，但不能标记为原生性能
 
 ### 阶段 B：解除 Jittor 核心阻塞
 
-当前首要核心阻塞是 lazy getitem/setitem 在 fusion/relay 后的元数据生命周期：它会使 CUDA MPSCircuit 的基础 measure/sample 在 `GetitemOp::jit_prepare` 中崩溃，且无法由插件安全 fail-fast。该修复需要 Jittor 核心维护者处理。
+当前首要核心阻塞是 CUDA MPSCircuit 的基础 measure/sample 在物化 outcome 时，`GetitemOp::jit_prepare` 以空输入状态崩溃，且无法由插件安全 fail-fast。哪一次图优化或生命周期转换使输入失效尚未完成因果定位；不能再归因为构造时未登记 tensor slice。该问题需要在 Jittor 核心继续追踪并修复。
 
-native `vmap` 与 `gradfunctional.jvp/vjp` 的组合已经进入可用状态；后续 transform 工作是按实际 TensorCircuit workload 补齐 batching rule。插件继续使用循环 fallback 保证完整函数面的正确性，当前 fork 已包含参数化量子门所需的 cast/astype core 修复。CUDA complex128 矩形 QR/RQ backward 属于增强 profile。complex solve、random dtype、DLPack 基础协议、稳定 lexsort 和 `numpy_code` 二阶崩溃安全性已在 `487baf2f` 解决。`jit_compile=True`、独立 device RNG、完整 sparse 和 DLPack stride/stream 性能可与后续阶段并行推进。具体证据与验收条件见 `jittor-core-gaps.md`。
+native `vmap` 与 `gradfunctional.jvp/vjp` 的基础组合已有验证，后续按实际 TensorCircuit workload 补齐 batching rule；GPU `vcompiler` 图缓存也已有可用基础，插件接入和真实线路支持需单独验证。当前新增核心正确性问题是 SGD dampening 与 CUDA float64 多行 cumsum，后者已在插件提供可微 fallback；CPU/CUDA JIT 编译还必须避开共享配置竞争。独立 device RNG、完整 sparse、CPU compile 可移植性与 DLPack stride/stream 可继续并行规划。具体证据与验收条件见 `jittor-core-gaps.md`。
 
 ### 阶段 C：替换性能 fallback
 
@@ -243,7 +276,7 @@ native `vmap` 与 `gradfunctional.jvp/vjp` 的组合已经进入可用状态；�
 
 - native vmap/VVAG
 - 原生或编译式 matrix exponential、Lanczos/LOBPCG
-- 高维 axis 的 device-resident lexsort
+- prefix scan 等组合式 fallback 的原生替换（高维 lexsort 已移除 host round-trip）
 - 更完整 sparse kernel
 - 函数级 compile
 

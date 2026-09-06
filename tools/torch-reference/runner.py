@@ -11,6 +11,9 @@ from typing import Any, Callable, Dict
 import numpy as np
 import tensorcircuit as tc
 import torch
+from contraction_reference import contraction_contract, contraction_errors
+from cumsum_reference import cumsum_contract
+from std_reference import sgd_dampening, std_stability
 from tensor_reference import tensor_array_contract, tensor_conversion
 
 SCHEMA_VERSION = 1
@@ -454,6 +457,11 @@ def _optimizer_steps(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
 
 
 CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
+    "contraction_contract": contraction_contract,
+    "contraction_errors": contraction_errors,
+    "cumsum_contract": cumsum_contract,
+    "std_stability": std_stability,
+    "sgd_dampening": sgd_dampening,
     "optimizer_steps": _optimizer_steps,
     "tensor_conversion": tensor_conversion,
     "tensor_array_contract": tensor_array_contract,

@@ -284,3 +284,31 @@ def test_optimizer_rejects_factory_reordering(jittorb):
     with pytest.raises(ValueError, match="same parameter"):
         optimizer.update([2 * x for x in params], params)
     assert not optimizer.is_init
+
+
+@pytest.mark.reference
+@pytest.mark.parametrize("momentum", [0.0, 0.8])
+def test_sgd_dampening_documents_native_difference(
+    jittorb, pytorch_reference, momentum
+):
+    """Keep the native mismatch explicit until Jittor's SGD rule is corrected."""
+    expected, _ = pytorch_reference("sgd_dampening", {"momentum": np.asarray(momentum)})
+    parameter = jittorb.convert_to_tensor(np.asarray(1.0, np.float32))
+    gradient = jittorb.convert_to_tensor(np.asarray(2.0, np.float32))
+    optimizer = jittorb.optimizer(
+        partial(jt.optim.SGD, lr=0.1, momentum=momentum, dampening=0.2)
+    )
+    actual = []
+    for _ in range(3):
+        parameter = optimizer.update(gradient, parameter)
+        actual.append(jittorb.numpy(parameter).copy())
+    native_parameters = []
+    value, buffer = 1.0, 0.0
+    for _ in range(3):
+        buffer = momentum * buffer + 2.0 * 0.8
+        value -= 0.1 * buffer
+        native_parameters.append(value)
+    np.testing.assert_allclose(actual, native_parameters, atol=2e-6)
+    np.testing.assert_allclose(actual[0], 0.84, atol=2e-6)
+    np.testing.assert_allclose(expected["parameters"][0], 0.8, atol=2e-6)
+    assert not np.allclose(actual, expected["parameters"])

@@ -224,7 +224,33 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         b: Tensor,
         axes: Union[int, Sequence[Sequence[int]]],
     ) -> Tensor:
-        return jt.tensordot(a, b, dims=axes)
+        if isinstance(axes, (tuple, list)):
+            if len(axes) != 2:
+                raise ValueError("tensordot axes must contain two dimension lists")
+            normalized = []
+            for tensor, dimensions in zip((a, b), axes):
+                ndim = len(tensor.shape)
+                current = []
+                for dimension in dimensions:
+                    dimension = integer_index(dimension)
+                    if not -ndim <= dimension < ndim:
+                        raise ValueError("tensordot axis is out of range")
+                    dimension %= ndim
+                    if dimension in current:
+                        raise ValueError("tensordot axes must not contain duplicates")
+                    current.append(dimension)
+                normalized.append(current)
+            # Jittor's native tensordot forwards these axes to TransposeOp,
+            # which accepts positive permutation axes only.
+            axes = normalized
+        # The top-level torch-compat alias omits contracted-axis broadcasting
+        # and integer-dims validation; nn.tensordot implements both natively.
+        result = jt.nn.tensordot(a, b, dims=axes)
+        if 0 in a.shape or 0 in b.shape:
+            # Preserve native shape/dtype validation without executing a GEMM
+            # with zero leading dimensions. An empty product is identically zero.
+            return jt.zeros(result.shape, dtype=result.dtype)
+        return result
 
     def reshape(self, tensor: Tensor, shape: Sequence[Tensor]) -> Tensor:
         return tensor.reshape(_shape(shape))
@@ -353,7 +379,14 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         self, expression: str, *tensors: Tensor, optimize: bool = True
     ) -> Tensor:
         del optimize
-        return jt.einsum(expression, *tensors)
+        if len(tensors) == 1 and isinstance(tensors[0], (list, tuple)):
+            tensors = tuple(tensors[0])
+        result = jt.einsum(expression, *tensors)
+        if any(0 in tensor.shape for tensor in tensors):
+            # The lazy native graph supplies validation and output metadata;
+            # do not materialize its unsupported zero-K cuBLAS contraction.
+            return jt.zeros(result.shape, dtype=result.dtype)
+        return result
 
     def norm(self, tensor: Tensor) -> Tensor:
         return jt.norm(tensor)
@@ -669,7 +702,12 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return tensor.sum(dim=axes, keepdims=keepdims)
 
     def matmul(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
-        return jt.matmul(tensor1, tensor2)
+        if len(tensor1.shape) < 2 or len(tensor2.shape) < 2:
+            raise ValueError("inputs to matmul must have rank >= 2")
+        # TensorNetwork's contract is matrix-matrix multiplication, and its
+        # PyTorch implementation uses einsum (including singleton contraction
+        # broadcasting), not torch.matmul's vector promotion rules.
+        return self.einsum("...ab,...bc->...ac", tensor1, tensor2)
 
     def diagflat(self, tensor: Tensor, k: int = 0) -> Tensor:
         return jt.diag(tensor.reshape((-1,)), diagonal=k)
@@ -859,10 +897,38 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         if not self.dtype(a).startswith(("float", "complex")):
             raise TypeError("std requires a floating-point or complex tensor")
         axes = _reduction_axes(a, axis)
-        if any(a.shape[dim] == 0 for dim in axes):
+        if any(size == 0 for size in a.shape):
             return self.mean(self.real(a), axes, keepdims)
-        centered = a - self.mean(a, axes, keepdims=True)
-        squared = self.real(centered * self.conj(centered))
+        # Normalize before centering/squaring: a representable standard
+        # deviation can have an unrepresentable squared magnitude. Scaling
+        # real/imaginary components separately also avoids complex division's
+        # squared denominator and abs(complex)'s squared numerator.
+        components: Tuple[Tensor, ...] = (
+            (self.real(a), self.imag(a)) if "complex" in self.dtype(a) else (a,)
+        )
+        output_dtype = self.dtype(components[0])
+        # Widen before normalization, since float32 division can erase a small
+        # spread around a large common offset. Output and gradients keep the
+        # input precision; all intermediate work remains on the input device,
+        # at the cost of float64 arithmetic rather than a float32-only reduction.
+        if output_dtype != "float64":
+            components = tuple(
+                self.cast(component, "float64") for component in components
+            )
+        magnitude = jt.abs(components[0])
+        for component in components[1:]:
+            magnitude = jt.maximum(magnitude, jt.abs(component))
+        scale = jt.max(magnitude, dims=axes, keepdims=True).detach()
+        scale = jt.ternary(scale == 0, jt.ones_like(scale), scale)
+        squared: Any = 0
+        for component in components:
+            normalized = component / scale
+            # Shift by an exact sample before the mean so constant slices become
+            # exact zeros even when the reduction's 1/count is not exact.
+            origin = jt.max(normalized, dims=axes, keepdims=True).detach()
+            shifted = normalized - origin
+            centered = shifted - self.mean(shifted, axes, keepdims=True)
+            squared = squared + centered * centered
         variance = self.mean(squared, axes, keepdims)
         # The population standard deviation has zero gradient on constant
         # inputs. Keep sqrt's singular derivative out of that branch.
@@ -870,7 +936,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         # All operands already have the same shape. Native ternary also keeps
         # rank-0 outputs, unlike the compatibility where wrapper's (1,) fallback.
         safe_variance = jt.ternary(is_zero, jt.ones_like(variance), variance)
-        return jt.ternary(is_zero, jt.zeros_like(variance), jt.sqrt(safe_variance))
+        normalized_std = jt.ternary(
+            is_zero, jt.zeros_like(variance), jt.sqrt(safe_variance)
+        )
+        return self.cast(normalized_std * scale.reshape(variance.shape), output_dtype)
 
     def min(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
         if axis is None:
@@ -900,20 +969,58 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return values, indices.int64()
 
     def lexsort(self, keys: Any, axis: int = -1) -> Tensor:
-        if not keys:
-            raise ValueError("`lexsort` requires at least one key")
         tensors = tuple(self.convert_to_tensor(key) for key in keys)
-        ndim = len(tensors[0].shape)
-        normalized_axis = axis if axis >= 0 else axis + ndim
-        if (
-            hasattr(jt, "lexsort")
-            and ndim == 1
-            and normalized_axis == 0
-            and all(tuple(key.shape) == tuple(tensors[0].shape) for key in tensors)
-        ):
-            return jt.lexsort(tensors).int64()
-        arrays = tuple(self.numpy(key) for key in tensors)
-        return self.convert_to_tensor(np.lexsort(arrays, axis=axis), dtype="int64")
+        if not tensors:
+            raise ValueError("`lexsort` requires at least one key")
+        shape = tuple(tensors[0].shape)
+        if any(tuple(key.shape) != shape for key in tensors):
+            raise ValueError("`lexsort` keys must have identical shapes")
+        ndim = len(shape)
+        axis = integer_index(axis)
+        if not -max(ndim, 1) <= axis < max(ndim, 1):
+            raise ValueError("`lexsort` axis is out of range")
+        if not ndim:
+            return jt.array(0, dtype="int64")
+        axis %= ndim
+        indices = jt.index(shape, axis).int64()
+        if 0 in shape:
+            return indices
+
+        def gather(value: Tensor, order: Tensor) -> Tensor:
+            # Express each gather using explicit reindex extras rather than
+            # tensor-valued VarSlices; extras are registered as op inputs.
+            coordinates = [f"i{dim}" for dim in range(ndim)]
+            coordinates[axis] = "@e0(" + ",".join(coordinates) + ")"
+            return value.reindex(shape, coordinates, extras=[order])
+
+        components: Tuple[Tensor, ...]
+        for key in tensors:
+            if "complex" in self.dtype(key):
+                real, imag = self.real(key), self.imag(key)
+                real_nan, imag_nan = real != real, imag != imag
+                # NumPy orders complex keys by real/imag within each category:
+                # finite, finite+NaNj, NaN+finite*j, NaN+NaNj.
+                components = (
+                    jt.ternary(imag_nan, jt.zeros_like(imag), imag),
+                    jt.ternary(real_nan, jt.zeros_like(real), real),
+                    real_nan.int32() * 2 + imag_nan.int32(),
+                )
+            elif self.dtype(key).startswith("float"):
+                is_nan = key != key
+                # Raw CPU argsort compares with <, which is not a total order
+                # for NaNs. Sort finite replacements, then stable-partition NaNs.
+                components = (
+                    jt.ternary(is_nan, jt.zeros_like(key), key),
+                    is_nan.int32(),
+                )
+            else:
+                components = (key.int32() if self.dtype(key) == "bool" else key,)
+            for component in components:
+                order = jt.argsort(gather(component, indices), dim=axis, stable=True)
+                if isinstance(order, (tuple, list)):
+                    order = order[0]
+                indices = gather(indices, order)
+        return indices
 
     def unique_with_counts(self, a: Tensor, **kws: Any) -> Tuple[Tensor, Tensor]:
         del kws
@@ -943,9 +1050,40 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.nn.one_hot(indices, num)
 
     def cumsum(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
+        if not self.is_tensor(a):
+            raise TypeError("cumsum requires a Jittor tensor")
         if axis is None:
-            return jt.cumsum(a.reshape((-1,)), dim=0)
-        return jt.cumsum(a, dim=axis)
+            a = a.reshape((-1,))
+            dim = 0
+        else:
+            if isinstance(axis, (bool, np.bool_)) or not isinstance(
+                axis, (int, np.integer)
+            ):
+                raise TypeError("cumsum axis must be an integer or None")
+            dim = integer_index(axis)
+            rank = max(len(a.shape), 1)
+            if not -rank <= dim < rank:
+                raise ValueError("cumsum axis is out of range")
+            dim %= rank
+        if self.dtype(a).startswith(("int", "uint", "bool")):
+            a = self.cast(a, "int64")
+        if not a.shape or a.shape[dim] <= 1 or any(size == 0 for size in a.shape):
+            return a
+
+        # Inclusive doubling scan built from device-resident, differentiable
+        # shifts. Native CPU cumsum uses numpy_code (no second derivatives),
+        # while the native CUDA float64 row kernel can exceed launch resources.
+        # O(log N) rounds deliberately remain separate kernels to avoid repeated
+        # reindex expansion across stages; stop_fuse does not synchronize data.
+        result = a
+        offset = 1
+        while offset < a.shape[dim]:
+            coordinates = [f"i{index}" for index in range(len(a.shape))]
+            coordinates[dim] = f"i{dim}-{offset}"
+            shifted = result.reindex(a.shape, coordinates, overflow_value=0)
+            result = (result + shifted).stop_fuse()
+            offset *= 2
+        return result
 
     def size(self, a: Tensor) -> int:
         return reduce(mul, a.shape, 1)
@@ -1093,7 +1231,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             sparse_dims = tuple(int(i) for i in shape)
         if len(sparse_dims) != 2:
             raise NotImplementedError(
-                "Jittor SparseVar currently supports rank-2 COO matrices only."
+                "JittorBackend currently exposes rank-2 COO matrices only."
             )
         if len(indices.shape) != 2 or indices.shape[1] != 2:
             raise ValueError("COO indices must have shape (nonzero_count, 2)")

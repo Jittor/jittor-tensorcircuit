@@ -1375,7 +1375,7 @@
         }
       ],
       "id": "backend.coo_sparse_matrix",
-      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. Higher-rank sparse tensors and the full sparse API remain unsupported.",
+      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -1558,13 +1558,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "verified-pass"
+          "status": "functional-fallback"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "verified-pass"
+          "status": "functional-fallback"
         }
       },
       "contracts": [
@@ -1575,8 +1575,8 @@
         }
       ],
       "id": "backend.cumsum",
-      "note": "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests.",
-      "priority": "P2",
+      "note": "A device-resident differentiable doubling scan avoids native CPU numpy_code higher-order limitations and CUDA float64 row-kernel launch failures. Float32/64 and complex64 forward/first/second derivatives, axis handling, long rows, scalar/empty inputs and integer promotion are covered. O(log N) separate scan rounds are a correctness fallback, not a native scan performance claim.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -1591,9 +1591,9 @@
         }
       },
       "tests": [
+        "tests/test_cumsum.py",
         "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -2118,13 +2118,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -2135,6 +2135,8 @@
         }
       ],
       "id": "backend.einsum",
+      "note": "Same-dtype float32/complex64 matrix/batch/broadcast, ellipsis, trace, multi-input, implicit transpose and empty-product values and gradients are covered. Matmul follows TensorNetwork's rank>=2 einsum contract, not torch.matmul vector promotion. Mixed real/complex contraction dtype acceptance still differs from PyTorch and remains partial.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -2147,7 +2149,10 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_contractions.py"
+      ]
     },
     {
       "assessment": {
@@ -2984,7 +2989,7 @@
         }
       ],
       "id": "backend.is_sparse",
-      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. Higher-rank sparse tensors and the full sparse API remain unsupported.",
+      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -3412,13 +3417,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -3429,7 +3434,7 @@
         }
       ],
       "id": "backend.lexsort",
-      "note": "The common 1-D path uses Jittor's stable device-resident lexsort on CPU/CUDA; higher-rank axis handling retains a NumPy fallback.",
+      "note": "Stable native argsort plus explicit-input reindex supports high-rank positive/negative axes entirely on CPU/CUDA without NumPy or host synchronization. Scalar/empty, repeated keys, large integers, bool and real/complex NaN/Inf ordering match NumPy; shape and axis errors are validated.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -3445,6 +3450,7 @@
         }
       },
       "tests": [
+        "tests/test_lexsort.py",
         "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
         "tests/test_native_ops.py::test_lexsort_uses_native_device_resident_path"
       ]
@@ -3571,13 +3577,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -3588,6 +3594,8 @@
         }
       ],
       "id": "backend.matmul",
+      "note": "Same-dtype float32/complex64 matrix/batch/broadcast, ellipsis, trace, multi-input, implicit transpose and empty-product values and gradients are covered. Matmul follows TensorNetwork's rank>=2 einsum contract, not torch.matmul vector promotion. Mixed real/complex contraction dtype acceptance still differs from PyTorch and remains partial.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -3600,7 +3608,10 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_contractions.py"
+      ]
     },
     {
       "assessment": {
@@ -4027,7 +4038,7 @@
         }
       ],
       "id": "backend.onehot",
-      "note": "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests.",
+      "note": "Activation and scalar/tensor one-hot shape and dtype semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -4145,7 +4156,7 @@
         }
       ],
       "id": "backend.optimizer",
-      "note": "Six-step SGD/Adam trajectories match PyTorch for float32/64 quadratic and float32 circuit objectives; n_step advances once with installed core wrappers. Stable parameter identities, non-mutating gradient detach, atomic input validation, multiple groups and factory-based native state replay are tested. Nonzero SGD dampening retains native first-step semantics; complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope.",
+      "note": "Six-step SGD/Adam trajectories match PyTorch for float32/64 quadratic and float32 circuit objectives; n_step advances once with installed core wrappers. Stable parameter identities, non-mutating gradient detach, atomic input validation, multiple groups and factory-based native state replay are tested. Nonzero SGD dampening exposes native differences both at the first momentum step and every step with momentum=0; explicit regression tests document this core gap. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -4422,7 +4433,7 @@
         }
       ],
       "id": "backend.qr",
-      "note": "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA; CUDA complex128 rectangular backward remains outside this verified profile.",
+      "note": "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -4627,7 +4638,7 @@
         }
       ],
       "id": "backend.relu",
-      "note": "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests.",
+      "note": "Activation and scalar/tensor one-hot shape and dtype semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -4948,7 +4959,7 @@
         }
       ],
       "id": "backend.rq",
-      "note": "Complex64 square, tall and wide RQ forward/backward plus phase normalization pass on CPU and CUDA; CUDA complex128 rectangular backward remains outside this verified profile.",
+      "note": "Complex64 square, tall and wide RQ forward/backward plus phase normalization pass on CPU and CUDA. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -5397,7 +5408,7 @@
         }
       ],
       "id": "backend.sigmoid",
-      "note": "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests.",
+      "note": "Activation and scalar/tensor one-hot shape and dtype semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5673,7 +5684,7 @@
         }
       ],
       "id": "backend.softmax",
-      "note": "Activation, flatten-on-axis-None, scalar/tensor one-hot shape and dtype, and cumulative semantics pass targeted tests.",
+      "note": "Activation and scalar/tensor one-hot shape and dtype semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5804,7 +5815,7 @@
         }
       ],
       "id": "backend.sparse_csr_from_coo",
-      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. Higher-rank sparse tensors and the full sparse API remain unsupported.",
+      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5846,7 +5857,7 @@
         }
       ],
       "id": "backend.sparse_dense_matmul",
-      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. Higher-rank sparse tensors and the full sparse API remain unsupported.",
+      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -6205,7 +6216,7 @@
         }
       ],
       "id": "backend.std",
-      "note": "Population std uses conjugate magnitudes for complex inputs, preserves rank-0 outputs, returns NaN for empty reductions and zero gradients for constant inputs. Ordinary-scale float32/complex64 values and gradients pass; extreme dynamic range remains unverified. The PyTorch 2.5.1 empty-axis backward bug is excluded using explicit all-axis and analytic gradient oracles.",
+      "note": "Population std uses device-resident float64 scaling and shifted centering, preserving output precision. Float32/complex64 extreme scales, large offsets, ordinary-scale second derivatives, rank-0/empty outputs and constant zero gradients are covered. Wide-precision and analytic oracles avoid PyTorch 2.5.1 complex under/overflow and empty-axis backward bugs. The cost of FP64 intermediates and unverified extreme float64 inputs keep this partial.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -6221,6 +6232,7 @@
         }
       },
       "tests": [
+        "tests/test_std_stability.py",
         "tests/test_tensor_semantics.py::test_reductions_values_and_gradients",
         "tests/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries",
         "tests/test_tensor_semantics.py::test_reduction_rejects_invalid_axes",
@@ -6520,13 +6532,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -6537,6 +6549,8 @@
         }
       ],
       "id": "backend.tensordot",
+      "note": "Native nn.tensordot with normalized axes matches TensorCircuit/PyTorch float32/complex64 values and two-input gradients across explicit/negative/multiple axes, singleton contraction broadcasting and empty products. Invalid dimensions, duplicate/out-of-range axes and mixed dtypes are rejected; empty CUDA products avoid invalid zero-leading-dimension GEMM.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -6549,7 +6563,10 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_contractions.py"
+      ]
     },
     {
       "assessment": {
@@ -6611,7 +6628,7 @@
         }
       ],
       "id": "backend.to_dense",
-      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. Higher-rank sparse tensors and the full sparse API remain unsupported.",
+      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -7102,7 +7119,7 @@
         }
       ],
       "id": "backend.vmap",
-      "note": "The backend default remains a pytree-aware Python loop because native Jittor vmap has a bounded batching-rule set. Native vmap now composes with jvp/vjp, and the local cast/astype batching fix lets TensorCircuit parameterized gates enter the transform.",
+      "note": "The backend default remains a pytree-aware Python loop because native Jittor vmap has a bounded batching-rule set. Native CPU probes cover cast, complex arithmetic, JVP/VJP and nested gradients; QR/inv/CPU cumsum still reject BatchedVar at numpy_code boundaries. The local cast/astype batching fix lets TensorCircuit parameterized gates enter the transform.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -7329,11 +7346,11 @@
       },
       "cpu-complex64-eager": {
         "blocked-upstream": 0,
-        "functional-fallback": 15,
+        "functional-fallback": 16,
         "missing": 6,
-        "partial": 28,
-        "unverified": 77,
-        "verified-pass": 54
+        "partial": 29,
+        "unverified": 74,
+        "verified-pass": 55
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
@@ -7345,11 +7362,11 @@
       },
       "cuda-complex64-eager": {
         "blocked-upstream": 0,
-        "functional-fallback": 15,
+        "functional-fallback": 16,
         "missing": 6,
-        "partial": 28,
-        "unverified": 77,
-        "verified-pass": 54
+        "partial": 29,
+        "unverified": 74,
+        "verified-pass": 55
       }
     },
     "pytorch_gap_priorities": {

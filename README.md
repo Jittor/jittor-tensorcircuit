@@ -24,7 +24,10 @@ batching 与多目标求导所需的 scalar ArrayOp JIT key 修复。
 TensorCircuit-NG。
 
 CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程第一次
-`import jittor` 之前选择 profile，并且切换 profile 后启动新进程：
+`import jittor` 之前选择 profile，并且切换 profile 后启动新进程。CPU/GPU
+不同 profile 的整个 JIT 编译阶段也应串行：编译子进程仍会读写共享的
+`~/.cache/jittor/config.json`，当前非原子更新可能引发 JSONDecodeError。
+仅串行首次 import 不足以避免该竞争。
 
 ```bash
 cd jittor-tensorcircuit
@@ -55,7 +58,7 @@ python scripts/gpu_smoke.py
 
 基础 `measure/sample` 已覆盖 Circuit、DMCircuit、MPSCircuit 和 U1Circuit，
 CPU 四类工作流均通过；CUDA 的 Circuit、DMCircuit 和 U1Circuit 通过，
-MPSCircuit 因 Jittor lazy tensor-index 在融合图中的依赖未登记而暂时跳过。
+MPSCircuit 因 Jittor lazy tensor-index 在优化图中的输入生命周期异常而暂时跳过。
 该路径会在 `GetitemOp::jit_prepare` 中触发原生崩溃，属于待核心修复的 beta
 阻塞项。
 
@@ -65,11 +68,18 @@ MPSCircuit 因 Jittor lazy tensor-index 在融合图中的依赖未登记而暂�
 [开发记录](docs/development-plan.md#34-多目标梯度核心修复记录)。
 独立随机状态仍使用 NumPy Generator；状态推进与分布已验证，但不是原生设备 RNG。
 
-Python 数值创建及 sum/mean 的 dtype、标量和空维度语义已补充差分；std 按总体
-标准差处理，极端幅值稳定性仍待验证。optimizer 更新要求参数 Var 身份和顺序稳定，
-支持 SGD/Adam 常用配置的多步训练及 factory 恢复原生状态；非零 SGD dampening、
-复数参数和跨设备 checkpoint 仍不属于已验证范围。详情见
+Python 数值创建及 sum/mean 的 dtype、标量和空维度语义已补充差分；std 使用
+设备内 FP64 缩放和中心化，改善 float32/complex64 极端幅值的稳定性。
+optimizer 更新要求参数 Var 身份和顺序稳定，支持 SGD/Adam 常用配置的多步训练及
+factory 恢复原生状态；非零 SGD dampening 已确认存在核心更新规则差异，
+复数参数和跨设备 checkpoint 尚未验证。详情见
 [开发记录](docs/development-plan.md#35-基础张量与多步训练验证记录)。
+
+本批补充张量收缩前向与梯度差分，修复轴规范化、矩阵 rank 合同和 CUDA 空收缩；
+高维 lexsort 已改为设备内排序，cumsum 使用可微扫描 fallback，避免原生 CPU
+高阶求导限制和 CUDA float64 多行 kernel 错误。增强能力的现有支持与上游缺口见
+[本批记录](docs/development-plan.md#36-收缩稳定归约与核心增强审计)和
+[core-gaps](docs/jittor-core-gaps.md)。
 
 PyTorch 差分使用独立的 CPU-only uv lock 和进程，不能把 PyTorch 安装到
 Jittor 主环境：
