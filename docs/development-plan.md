@@ -62,7 +62,7 @@ TensorNetwork-NG 是直接依赖。插件需要同时注册 TensorCircuit 和 Te
 
 六个 abstract stub 正是第 1 节暂缓的接口。PyTorchBackend 在抽象合同外提供的 `optimizer` adapter 已在插件实现基础 pytree/Adam 路径，因此同名实现缺口重新归零。
 
-这不代表 parity 已完成。当前 CPU complex64 profile 中有 52 项标记为 targeted verified-pass；其余接口仍有 80 项 unverified、27 项 partial、15 项 functional fallback 和 6 项 missing。后续工作重点从“补同名方法”转为“验证和收紧可观察语义”。
+这不代表 parity 已完成。当前 CPU complex64 profile 中有 54 项标记为 targeted verified-pass；其余接口仍有 77 项 unverified、28 项 partial、15 项 functional fallback 和 6 项 missing。后续工作重点从“补同名方法”转为“验证和收紧可观察语义”。
 
 当前成熟度定位为 experimental alpha：常见 eager Circuit/VQE 路径已经可用于开发验证，但尚不能宣称覆盖任意 TensorCircuit 模型或具备 PyTorch 原生性能。发布 beta 前至少要让主要线路工作流、核心一阶 AD、CPU/CUDA device residency 和常用 linalg/sparse 路径形成稳定回归集合。
 
@@ -119,6 +119,9 @@ beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 nati
 ### 3.3 语义边界与待验证项
 
 - `grad/value_and_grad` 的 complex64 eager 合同已通过定向验证。pytree 沿用 generic 语义：None 是空节点、普通 dict 按排序 key 遍历，不复制 PyTorch 的 None 叶子语义；`has_aux` 继续兼容既有多个辅助输出，并保留 `grad` 的 `result[1:]` 结构。单样本非实标量输出必须显式归约，否则 fail-fast。
+- `convert_to_tensor`：Python scalar/list 的默认 dtype、大整数、复数、空容器及 NumPy scalar/list 已有差分；负 stride 数组单独按 NumPy 检查值，不宣称与 PyTorch 的布局接受/异常合同一致。更广泛混合容器和布局边界仍为 partial。
+- `sum/mean/std`：归约轴、0-D、空维度和普通幅值的 real/complex64 前向及梯度已有定向测试；整数 sum 提升为 int64，mean/std 拒绝整数。std 改为总体标准差，复数输出为实数、常量输入梯度为零；输入 dtype 内平方仍有极端幅值的上溢/下溢风险，保持 partial。
+- `optimizer`：SGD/Adam 多步 quadratic 与量子线路训练、稳定参数身份、状态恢复及失败调用不污染状态已有定向测试。原生 SGD 非零 dampening 的首步行为仍不对齐 PyTorch；复杂参数、其他 optimizer/scheduler、跨设备或跨框架 checkpoint 未验证，保持 partial。
 - 高精度多目标梯度：已定位并修复 Jittor scalar ArrayOp 的 JIT key 缺少 dtype 问题，移除 float64/complex128 alias 差分的严格 xfail。该路径需要修复后的 Jittor fork，根因、复现与验收见 §3.4；不据此宣称完整 complex128 parity。
 - `vjp`：数值和 complex64 基础路径通过；当前保留计算图以支持抽象层 Hessian，而 PyTorchBackend 默认 detach 且其继承 Hessian 在 `vmap` 组合中报错，需由 TensorCircuit 明确统一合同。
 - `jacfwd`、Hessian：实数基础路径通过；复杂 pytree 与复数差分不足。
@@ -154,9 +157,29 @@ python tools/reproduce_grad_dtype_order.py
 
 修复只把条件改为稳定的 `type() == OpType::element`，始终为标量 JIT 编入 dtype；非标量仍走原来的非 JIT 路径。不增加同步、拷贝或关闭融合。新增核心测试 `python/jittor/test/test_scalar_array_jit_key.py` 在修复前稳定失败，修复后 CPU/CUDA 均通过，覆盖四 dtype 切换、两路梯度及重复执行。
 
-本轮插件 CPU 全量 **82 passed**；CUDA 求导定向 **17 passed**；原始纯核心复现通过。两个高精度 alias xfail 已移除。能力矩阵维持 complex64 主验收范围：52 verified-pass、27 partial、15 functional fallback、80 unverified、6 missing；其他 partial/unverified 并未全部完成。
+该批插件 CPU 全量 **82 passed**；CUDA 求导定向 **17 passed**；原始纯核心复现通过。两个高精度 alias xfail 已移除。该批能力矩阵维持 complex64 主验收范围：52 verified-pass、27 partial、15 functional fallback、80 unverified、6 missing；其他 partial/unverified 并未全部完成。
 
 扩展执行 Jittor `test_grad` 与 `test_array` 共 29 项：22 通过、4 跳过、3 失败。三项失败（`test_int_enable_grad`、`test_int_grad` 的 `jt.int` 不可调用，以及 `test_scalar_fuse_unary` 的 profiler 条目数断言）在撤去本次核心补丁的 `67c6f7b5` 基线上同样复现，因此未在本次修复中扩大处理范围。
+
+### 3.5 基础张量与多步训练验证记录
+
+2026-09-05：在核心 `aecc9eed` 基线上继续完善插件，不修改 Jittor 核心，也不解除 CUDA MPSCircuit measure/sample 的跳过。
+
+- Python 整数及整数列表显式创建为 int64，避免核心默认 int32 截断；Python float/complex 分别按 float32/complex64 推断，NumPy 标量和数组保留 dtype。显式 dtype 仍在创建时应用。
+- sum 对整数和 bool 使用 int64 累加；sum/mean/std 统一校验重复、越界及负轴，支持标量的 0/-1 轴和空轴全归约。空复数 mean 的实部、虚部均为 NaN。
+- std 使用 `mean(real((x-mean(x))*conj(x-mean(x))))` 的平方根实现总体标准差，零方差分支避免 sqrt 的奇异梯度。选择分支使用同形状原生 ternary，避开兼容 where 把 `()` 扩成 `(1,)` 的行为；空归约直接返回相应 dtype/shape 的 NaN。
+- optimizer 先完整校验参数、梯度、pytree 和工厂参数顺序，再初始化或改变状态；后续调用必须使用同一组 Var。detach 创建新梯度视图，避免原地污染调用方。当前核心会安装 torch-style step wrapper，adapter 使用其已有标记避免 `n_step` 被推进两次。
+- 原生 optimizer 状态可经 factory 恢复，已覆盖 clone 的 Var buffers 和同 dtype/结构参数；SGD checkpoint 不保存全局 `n_step`，需要额外保存恢复该计数。本轮未增加通用 checkpoint API。
+
+测试位于 `tests/test_tensor_semantics.py`、`tests/test_optimizer.py`；PyTorch 参考在独立进程执行。optimizer 对 SGD/Adam 分别比较六步的 loss、gradient、parameter 和计数，覆盖 float32/float64 quadratic 与 float32 两比特量子线路。
+
+参考框架例外：PyTorch 2.5.1 的 `std(dim=(), correction=0)` 前向全归约，但 backward 没有除以元素数。对 12 元素用例，首项梯度为 `-1.59325501`；显式 `dim=(0,1,2)`、默认 dim 和解析公式均为 `-0.13277125`。测试保留空轴前向 oracle，梯度使用显式全轴 oracle，并独立验证 `(x-mean(x))/(N*std(x))`，不复制参考框架的这一错误。
+
+原生 SGD 边界：`p=1, g=2, lr=0.1, momentum=0.8, dampening=0.2` 的首步，当前 Jittor 得到 `0.84`，PyTorch 的初始 momentum buffer 规则应得到 `0.8`。本轮保留原生算法语义，不把该参数组合标记为已对齐。
+
+本轮 CPU 全量 **145 passed in 1434.68s**；CUDA 新增张量语义与 optimizer 定向 **63 passed in 1819.38s**。本批包含新分支 profile 的首次内核编译，耗时不作为性能基准。Black、mypy、capability drift 和 `git diff --check` 均通过。
+
+能力矩阵更新为 **54 verified-pass、28 partial、15 functional fallback、77 unverified、6 missing**：sum/mean 从 unverified 提升为 verified-pass；std 从 unverified 提升为 partial；convert_to_tensor 与 optimizer 扩展验证范围但仍为 partial。CUDA MPSCircuit measure/sample 的 P0 核心阻塞未解除。
 
 ## 4. 正确性策略
 

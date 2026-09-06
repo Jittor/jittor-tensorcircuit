@@ -99,7 +99,7 @@
 | backend.matmul | concrete | concrete | unverified |  |
 | backend.matvec | generic_fallback | generic_fallback | unverified |  |
 | backend.max | concrete | concrete | verified-pass | P2 |
-| backend.mean | concrete | concrete | unverified |  |
+| backend.mean | concrete | concrete | verified-pass | P1 |
 | backend.meshgrid | concrete | concrete | verified-pass | P2 |
 | backend.min | concrete | concrete | verified-pass | P2 |
 | backend.mod | concrete | concrete | verified-pass | P2 |
@@ -161,10 +161,10 @@
 | backend.stateful_randc | concrete | concrete | functional-fallback | P1 |
 | backend.stateful_randn | concrete | concrete | functional-fallback | P1 |
 | backend.stateful_randu | concrete | concrete | functional-fallback | P1 |
-| backend.std | concrete | concrete | unverified |  |
+| backend.std | concrete | concrete | partial | P2 |
 | backend.stop_gradient | concrete | concrete | unverified |  |
 | backend.subtraction | concrete | concrete | unverified |  |
-| backend.sum | concrete | concrete | unverified |  |
+| backend.sum | concrete | concrete | verified-pass | P1 |
 | backend.svd | concrete | concrete | verified-pass | P0 |
 | backend.switch | concrete | concrete | unverified |  |
 | backend.tan | concrete | concrete | verified-pass | P2 |

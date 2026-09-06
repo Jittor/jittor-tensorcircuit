@@ -65,6 +65,12 @@ MPSCircuit 因 Jittor lazy tensor-index 在融合图中的依赖未登记而暂�
 [开发记录](docs/development-plan.md#34-多目标梯度核心修复记录)。
 独立随机状态仍使用 NumPy Generator；状态推进与分布已验证，但不是原生设备 RNG。
 
+Python 数值创建及 sum/mean 的 dtype、标量和空维度语义已补充差分；std 按总体
+标准差处理，极端幅值稳定性仍待验证。optimizer 更新要求参数 Var 身份和顺序稳定，
+支持 SGD/Adam 常用配置的多步训练及 factory 恢复原生状态；非零 SGD dampening、
+复数参数和跨设备 checkpoint 仍不属于已验证范围。详情见
+[开发记录](docs/development-plan.md#35-基础张量与多步训练验证记录)。
+
 PyTorch 差分使用独立的 CPU-only uv lock 和进程，不能把 PyTorch 安装到
 Jittor 主环境：
 

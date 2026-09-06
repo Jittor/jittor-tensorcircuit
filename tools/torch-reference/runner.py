@@ -11,6 +11,7 @@ from typing import Any, Callable, Dict
 import numpy as np
 import tensorcircuit as tc
 import torch
+from tensor_reference import tensor_array_contract, tensor_conversion
 
 SCHEMA_VERSION = 1
 
@@ -388,7 +389,74 @@ def _random_contract(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     return outputs
 
 
+def _optimizer_steps(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    """Reference explicit-gradient updates, including stateful momentum/bias terms."""
+    from functools import partial
+
+    backend = tc.set_backend("pytorch")
+    params = {
+        "weights": (
+            backend.convert_to_tensor(inputs["left"]),
+            backend.convert_to_tensor(inputs["right"]),
+        ),
+        "bias": [backend.convert_to_tensor(inputs["bias"])],
+    }
+    kind = str(inputs["optimizer"])
+    if kind == "sgd":
+        factory = partial(
+            torch.optim.SGD, lr=0.06, momentum=0.8, nesterov=True, weight_decay=0.03
+        )
+    else:
+        factory = partial(
+            torch.optim.Adam, lr=0.045, betas=(0.7, 0.91), weight_decay=0.03
+        )
+    optimizer = backend.optimizer(factory)
+
+    def loss(tree: Any) -> Any:
+        left, right = tree["weights"]
+        bias = tree["bias"][0]
+        if str(inputs["objective"]) == "circuit":
+            circuit = tc.Circuit(2)
+            circuit.rx(0, theta=left[0])
+            circuit.ry(1, theta=left[1])
+            circuit.cnot(0, 1)
+            circuit.rz(1, theta=bias)
+            circuit.rx(1, theta=right[0, 0])
+            return backend.real(
+                0.7 * circuit.expectation_ps(z=[0, 1])
+                + 0.2 * circuit.expectation_ps(x=[1])
+                + 0.1 * circuit.expectation_ps(y=[0])
+            )
+        return (
+            backend.sum((left - 0.2) ** 2)
+            + 0.5 * backend.sum((right + 0.3) ** 2)
+            + 0.7 * (bias - 0.1) ** 2
+            + 0.1 * backend.sum(left) * backend.sum(right)
+        )
+
+    def array(value: Any) -> np.ndarray:
+        return value.detach().cpu().numpy().copy()
+
+    outputs: Dict[str, np.ndarray] = {}
+    for step in range(6):
+        value, grads = backend.value_and_grad(loss)(params)
+        outputs[f"{step}_value"] = array(value)
+        for name, leaf in zip(
+            ("left", "right", "bias"), (*grads["weights"], grads["bias"][0])
+        ):
+            outputs[f"{step}_gradient_{name}"] = array(leaf)
+        params = optimizer.update(grads, params)
+        for name, leaf in zip(
+            ("left", "right", "bias"), (*params["weights"], params["bias"][0])
+        ):
+            outputs[f"{step}_parameter_{name}"] = array(leaf)
+    return outputs
+
+
 CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
+    "optimizer_steps": _optimizer_steps,
+    "tensor_conversion": tensor_conversion,
+    "tensor_array_contract": tensor_array_contract,
     "random_contract": _random_contract,
     "gradient_aliases": _gradient_aliases,
     "advanced_backend_ops": _advanced_backend_ops,

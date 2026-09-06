@@ -2,7 +2,7 @@
 
 from functools import reduce
 import io
-from operator import mul
+from operator import index as integer_index, mul
 from typing import Any, Callable, List, Optional, Sequence, Tuple, Type, Union
 
 import jittor as jt
@@ -51,6 +51,52 @@ def _global_dtype(real: bool = False) -> str:
     return cons.rdtypestr if real else cons.dtypestr
 
 
+def _tensor_input_dtype(value: Any) -> Optional[str]:
+    """Infer host input dtypes without narrowing integers or NumPy scalars."""
+    if isinstance(value, (np.ndarray, np.generic)):
+        return str(value.dtype)
+    defaults = {bool: "bool", int: "int64", float: "float32", complex: "complex64"}
+    if type(value) in defaults:
+        return defaults[type(value)]
+    if isinstance(value, (list, tuple, range)):
+        if not value:
+            return "float32"
+        names = [_tensor_input_dtype(item) for item in value]
+        if any(name is None for name in names):
+            return None
+        dtypes = [np.dtype(name) for name in names]
+        # Unlike NumPy result_type, integer widths do not widen float/complex
+        # values in PyTorch's sequence inference.
+        if any(dtype.kind == "c" for dtype in dtypes):
+            return (
+                "complex128"
+                if any(dtype.name in ("float64", "complex128") for dtype in dtypes)
+                else "complex64"
+            )
+        floats = [dtype for dtype in dtypes if dtype.kind == "f"]
+        return str(np.result_type(*(floats or dtypes)))
+    return None
+
+
+def _reduction_axes(tensor: Tensor, axis: Any) -> Tuple[int, ...]:
+    ndim = len(tensor.shape)
+    if axis is None:
+        return tuple(range(ndim))
+    axes = tuple(axis) if isinstance(axis, (list, tuple)) else (axis,)
+    if not axes:
+        return tuple(range(ndim))
+    normalized = []
+    for item in axes:
+        dim = integer_index(item)
+        if not -max(ndim, 1) <= dim < max(ndim, 1):
+            raise ValueError("reduction axis is out of range")
+        dim %= max(ndim, 1)
+        if dim in normalized:
+            raise ValueError("reduction axes must not contain duplicates")
+        normalized.append(dim)
+    return tuple(normalized) if ndim else ()
+
+
 def _unit_phase(values: Tensor) -> Tensor:
     """Return z / |z|, using one as the phase of an exact zero."""
     magnitude = jt.abs(values)
@@ -89,7 +135,12 @@ def _gradient_value(result: Any, has_aux: bool) -> Tensor:
 
 
 class jittor_optimizer:
-    """Adapt a Jittor optimizer factory to TensorCircuit's explicit-grad API."""
+    """Adapt a factory to explicit gradients over stable parameter identities.
+
+    The factory may restore a native optimizer state before returning it. Native
+    optimizer hyperparameter semantics are retained; this is not a cross-backend
+    checkpoint format or a differentiable optimizer transform.
+    """
 
     def __init__(self, optimizer: Any) -> None:
         self.optimizer = optimizer
@@ -106,37 +157,55 @@ class jittor_optimizer:
         flat_grads, _ = ExtendedBackend.tree_flatten(None, grads)
         if not flat_params:
             raise ValueError("optimizer parameters must not be empty")
-        if not self.is_init:
-            self.optimizer = self.optimizer(flat_params)
-            self.is_init = True
-        if not hasattr(self.optimizer, "param_groups") or not hasattr(
-            self.optimizer, "step"
-        ):
-            raise TypeError("optimizer must be a Jittor optimizer factory")
+        for parameter, gradient in zip(flat_params, flat_grads):
+            if not isinstance(parameter, jt.Var) or not isinstance(gradient, jt.Var):
+                raise TypeError("optimizer leaves must be Jittor Vars")
+            if tuple(parameter.shape) != tuple(gradient.shape):
+                raise ValueError("optimizer gradient and parameter shapes differ")
+            if parameter.dtype != gradient.dtype:
+                raise ValueError("optimizer gradient and parameter dtypes differ")
+            if parameter.is_stop_grad():
+                raise ValueError("optimizer parameters must have gradients enabled")
+        if len({id(parameter) for parameter in flat_params}) != len(flat_params):
+            raise ValueError("optimizer parameters must not contain aliased leaves")
 
+        optimizer = self.optimizer if self.is_init else self.optimizer(flat_params)
+        if not hasattr(optimizer, "param_groups") or not hasattr(optimizer, "step"):
+            raise TypeError("optimizer must be a Jittor optimizer factory")
+        managed_params = [
+            parameter
+            for group in optimizer.param_groups
+            for parameter in group["params"]
+        ]
+        if len(managed_params) != len(flat_params) or any(
+            managed is not supplied
+            for managed, supplied in zip(managed_params, flat_params)
+        ):
+            raise ValueError(
+                "optimizer updates must use the same parameter Vars in the same order"
+            )
+
+        # Validate the entire update before initializing the adapter or replacing
+        # any group gradients. Detach a new view, not the caller's gradient Var.
+        self.optimizer = optimizer
+        self.is_init = True
         offset = 0
         for group in self.optimizer.param_groups:
-            group_params = list(group["params"])
-            group_grads = flat_grads[offset : offset + len(group_params)]
-            if len(group_grads) != len(group_params):
-                raise ValueError("optimizer gradient and parameter counts differ")
-            for parameter, gradient in zip(group_params, group_grads):
-                if not isinstance(parameter, jt.Var) or not isinstance(
-                    gradient, jt.Var
-                ):
-                    raise TypeError("optimizer leaves must be Jittor Vars")
-                if tuple(parameter.shape) != tuple(gradient.shape):
-                    raise ValueError("optimizer gradient and parameter shapes differ")
-            group["grads"] = [gradient.stop_grad() for gradient in group_grads]
-            offset += len(group_params)
-        if offset != len(flat_grads):
-            raise ValueError("optimizer gradient and parameter counts differ")
+            count = len(group["params"])
+            group["grads"] = [
+                gradient.detach() for gradient in flat_grads[offset : offset + count]
+            ]
+            offset += count
 
         # Jittor normally advances n_step in Optimizer.backward(loss). The
         # TensorCircuit contract supplies external gradients and calls step(None),
         # so the adapter must advance it explicitly (Adam's bias correction uses it).
         if hasattr(self.optimizer, "n_step"):
             self.optimizer.n_step += 1
+            # Newer Jittor installs torch-style step wrappers, which also advance
+            # n_step. Use their native-backward marker to avoid a second advance.
+            if getattr(self.optimizer, "_torch_backward_step_marker", False):
+                self.optimizer._torch_backward_advanced_n_step = True
         self.optimizer.step()
         return ExtendedBackend.tree_unflatten(None, treedef, flat_params)
 
@@ -273,8 +342,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def convert_to_tensor(self, tensor: Tensor, dtype: Optional[str] = None) -> Tensor:
         if self.is_tensor(tensor):
             return tensor if dtype is None else self.cast(tensor, dtype)
-        if dtype is None and isinstance(tensor, (np.ndarray, np.generic)):
-            dtype = str(tensor.dtype)
+        if dtype is None:
+            dtype = _tensor_input_dtype(tensor)
         return jt.array(tensor, dtype=None if dtype is None else _dtype_name(dtype, ""))
 
     def outer_product(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
@@ -594,7 +663,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         axis: Optional[Sequence[int]] = None,
         keepdims: bool = False,
     ) -> Tensor:
-        return tensor.sum(dim=axis, keepdims=keepdims)
+        axes = _reduction_axes(tensor, axis)
+        if self.dtype(tensor).startswith(("int", "uint", "bool")):
+            tensor = self.cast(tensor, "int64")
+        return tensor.sum(dim=axes, keepdims=keepdims)
 
     def matmul(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
         return jt.matmul(tensor1, tensor2)
@@ -763,7 +835,20 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         axis: Optional[Sequence[int]] = None,
         keepdims: bool = False,
     ) -> Tensor:
-        return a.mean(dim=axis, keepdims=keepdims)
+        if not self.dtype(a).startswith(("float", "complex")):
+            raise TypeError("mean requires a floating-point or complex tensor")
+        axes = _reduction_axes(a, axis)
+        count = reduce(mul, (a.shape[dim] for dim in axes), 1)
+        if count == 0:
+            output_shape = tuple(
+                1 if dim in axes else size
+                for dim, size in enumerate(a.shape)
+                if keepdims or dim not in axes
+            )
+            nan = float("nan")
+            empty_value = complex(nan, nan) if "complex" in self.dtype(a) else nan
+            return jt.array(empty_value, dtype=self.dtype(a)).broadcast(output_shape)
+        return a.mean(dim=axes, keepdims=keepdims)
 
     def std(
         self,
@@ -771,7 +856,21 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         axis: Optional[Sequence[int]] = None,
         keepdims: bool = False,
     ) -> Tensor:
-        return a.std(dim=axis, keepdims=keepdims)
+        if not self.dtype(a).startswith(("float", "complex")):
+            raise TypeError("std requires a floating-point or complex tensor")
+        axes = _reduction_axes(a, axis)
+        if any(a.shape[dim] == 0 for dim in axes):
+            return self.mean(self.real(a), axes, keepdims)
+        centered = a - self.mean(a, axes, keepdims=True)
+        squared = self.real(centered * self.conj(centered))
+        variance = self.mean(squared, axes, keepdims)
+        # The population standard deviation has zero gradient on constant
+        # inputs. Keep sqrt's singular derivative out of that branch.
+        is_zero = variance == 0
+        # All operands already have the same shape. Native ternary also keeps
+        # rank-0 outputs, unlike the compatibility where wrapper's (1,) fallback.
+        safe_variance = jt.ternary(is_zero, jt.ones_like(variance), variance)
+        return jt.ternary(is_zero, jt.zeros_like(variance), jt.sqrt(safe_variance))
 
     def min(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
         if axis is None:

@@ -93,8 +93,24 @@ id = "backend.convert_to_tensor"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "NumPy arrays/scalars preserve their dtype; explicit dtype is applied at creation to avoid irreversible float64/int64 narrowing before cast. Python scalar/list default dtype parity remains outside these targeted checks."
-tests = ["tests/test_autodiff.py::test_convert_to_tensor_preserves_numpy_precision", "tests/test_autodiff.py::test_gradient_aliases_match_pytorch"]
+note = "NumPy dtypes and explicit creation precision are preserved; Python scalar/list defaults, large integers, complex inputs and empty containers match the isolated oracle. Negative-stride host arrays have a separate NumPy value check, not PyTorch layout-acceptance parity. Broader mixed-container and layout/error semantics remain partial."
+tests = ["tests/test_tensor_semantics.py::test_tensor_conversion_defaults", "tests/test_tensor_semantics.py::test_tensor_conversion_negative_stride_values", "tests/test_autodiff.py::test_convert_to_tensor_preserves_numpy_precision", "tests/test_autodiff.py::test_gradient_aliases_match_pytorch"]
+
+[[capability_group]]
+ids = ["backend.sum", "backend.mean"]
+priority = "P1"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Float32/complex64 values and gradients match PyTorch across all/multiple/negative axes, scalar and empty reductions. Sum promotes integer/bool inputs to int64; mean rejects integer inputs and preserves both NaN components for empty complex means. Duplicate/out-of-range axes fail explicitly."
+tests = ["tests/test_tensor_semantics.py::test_reductions_values_and_gradients", "tests/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries", "tests/test_tensor_semantics.py::test_reduction_rejects_invalid_axes", "tests/test_tensor_semantics.py::test_statistical_reduction_rejects_integer_inputs"]
+
+[[capability]]
+id = "backend.std"
+priority = "P2"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Population std uses conjugate magnitudes for complex inputs, preserves rank-0 outputs, returns NaN for empty reductions and zero gradients for constant inputs. Ordinary-scale float32/complex64 values and gradients pass; extreme dynamic range remains unverified. The PyTorch 2.5.1 empty-axis backward bug is excluded using explicit all-axis and analytic gradient oracles."
+tests = ["tests/test_tensor_semantics.py::test_reductions_values_and_gradients", "tests/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries", "tests/test_tensor_semantics.py::test_reduction_rejects_invalid_axes", "tests/test_tensor_semantics.py::test_statistical_reduction_rejects_integer_inputs"]
 
 [[capability]]
 id = "backend.vjp"
@@ -181,8 +197,8 @@ id = "backend.optimizer"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "An explicit-gradient adapter supports pytree parameters and Jittor Adam with correct external n_step advancement; more optimizer classes and state edge cases remain to be tested."
-tests = ["tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
+note = "Six-step SGD/Adam trajectories match PyTorch for float32/64 quadratic and float32 circuit objectives; n_step advances once with installed core wrappers. Stable parameter identities, non-mutating gradient detach, atomic input validation, multiple groups and factory-based native state replay are tested. Nonzero SGD dampening retains native first-step semantics; complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope."
+tests = ["tests/test_optimizer.py", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
 
 [[capability_group]]
 ids = ["backend.device", "backend._dev2str", "backend._str2dev"]
