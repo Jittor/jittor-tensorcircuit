@@ -137,29 +137,40 @@ def test_dmcircuit_measure_and_sample_mixed_state(jittorb):
         assert int(np.sum(samples_numpy)) == 4
 
 
+@pytest.mark.parametrize("nqubits", [2, 3, 5])
 def test_mpscircuit_measure_and_sample_preserve_bell_correlations(
-    jittorb, jittor_device
+    jittorb, jittor_device, nqubits
 ):
-    if jittor_device == "cuda":
-        pytest.skip(
-            "Jittor GetitemOp::jit_prepare can crash while materializing the lazy "
-            "tensor-index graph used by MPSCircuit measurement"
+    # c8cc3c26 includes the live-consumer lifetime fix in the default build.
+    # Keep all measurement graphs lazy until the final output checks: an
+    # index-by-index sync would hide the original use-after-free regression.
+    expected_device = "gpu:0" if jittor_device == "cuda" else "cpu"
+
+    def materialize(value):
+        value.sync()
+        assert jittorb.device(value) == expected_device
+        return _numpy(jittorb, value)
+
+    for _ in range(2):
+        circuit = tc.MPSCircuit(nqubits)
+        circuit.h(0)
+        for site in range(1, nqubits):
+            circuit.cnot(site - 1, site)
+        statuses = np.full((4, nqubits), 0.3, dtype=np.float32)
+        statuses[:, 0] = [0.1, 0.2, 0.6, 0.9]
+        status = jittorb.convert_to_tensor(statuses)
+        first = circuit.measure(*range(nqubits), with_prob=True, status=status[0])
+        second = circuit.measure(*range(nqubits), with_prob=True, status=status[2])
+        samples = circuit.sample(batch=4, format="sample_bin", status=status)
+
+        for (outcome, probability), bit in ((first, 0), (second, 1)):
+            np.testing.assert_array_equal(materialize(outcome), [bit] * nqubits)
+            np.testing.assert_allclose(materialize(probability), 0.5, atol=1e-6)
+        samples_numpy = materialize(samples)
+        np.testing.assert_array_equal(
+            samples_numpy,
+            np.repeat(np.asarray([[0], [0], [1], [1]]), nqubits, axis=1),
         )
-
-    circuit = _bell_circuit(tc.MPSCircuit)
-    status = jittorb.convert_to_tensor(
-        np.asarray([[0.1, 0.3], [0.2, 0.8], [0.6, 0.2], [0.9, 0.6]], dtype=np.float32)
-    )
-
-    outcome, probability = circuit.measure(0, 1, with_prob=True, status=status[0])
-    np.testing.assert_array_equal(_numpy(jittorb, outcome), [0, 0])
-    np.testing.assert_allclose(_numpy(jittorb, probability), 0.5, atol=1e-6)
-
-    samples = circuit.sample(batch=4, format="sample_bin", status=status)
-    samples_numpy = _numpy(jittorb, samples)
-    assert samples_numpy.shape == (4, 2)
-    np.testing.assert_array_equal(samples_numpy[:, 0], samples_numpy[:, 1])
-    np.testing.assert_array_equal(np.sum(samples_numpy, axis=0), [2, 2])
 
 
 def test_u1circuit_measure_and_sample_preserve_particle_number(jittorb):

@@ -56,6 +56,8 @@ def jittorb(jittor_device: str) -> Iterator[Any]:
         old_generator = getattr(backend, "g", _MISSING)
         if isinstance(old_generator, np.random.Generator):
             old_generator_state = copy.deepcopy(old_generator.bit_generator.state)
+        elif isinstance(old_generator, jt.core.Generator):
+            old_generator_state = old_generator.get_state()
         tc.set_dtype("complex64")
         tc.set_contractor("greedy")
 
@@ -78,7 +80,10 @@ def jittorb(jittor_device: str) -> Iterator[Any]:
             else:
                 backend.g = old_generator
                 if old_generator_state is not _MISSING:
-                    old_generator.bit_generator.state = old_generator_state
+                    if isinstance(old_generator, np.random.Generator):
+                        old_generator.bit_generator.state = old_generator_state
+                    else:
+                        old_generator.set_state(old_generator_state)
         try:
             tc.set_backend(old_backend)
         finally:

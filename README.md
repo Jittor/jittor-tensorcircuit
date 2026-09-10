@@ -15,11 +15,12 @@ uv pip install --python .venv/bin/python \
 ```
 
 当前临时基线固定为 [`514flowey/jittor`](https://github.com/514flowey/jittor)
-的 `xiazhuo/scalar-array-jit-key@aecc9eed`。该基线包含 TensorCircuit 所需的 complex scalar
+的 `xiazhuo/scalar-array-jit-key@063531e5`（已同步 `master@c8cc3c26`）。该基线包含 TensorCircuit 所需的 complex scalar
 promotion、0-D indexing、矩形 QR/RQ backward、complex solve backward、
 原生 vmap、稳定 lexsort 和 DLPack 协议增强，以及参数化门所需的 cast/astype
-batching 与多目标求导所需的 scalar ArrayOp JIT key 修复。
-其包版本仍显示为 `1.3.11.1a1`，因此不能仅靠版本号确认源码；安装后应核对
+batching、多目标求导所需的 scalar ArrayOp JIT key 修复，以及 lazy tensor-index
+生命周期、部分 linalg 高阶 AD、独立设备 Generator 和非连续 DLPack 导入增强。
+源码包版本为 `1.3.11.2`，但版本号不能区分 PR 中的 cast 规则；安装后应核对
 本地 Jittor 仓库提交。不要让 `pip` 从 PyPI 替换本地 Jittor 或
 TensorCircuit-NG。
 
@@ -57,16 +58,17 @@ python scripts/gpu_smoke.py
 ```
 
 基础 `measure/sample` 已覆盖 Circuit、DMCircuit、MPSCircuit 和 U1Circuit，
-CPU 四类工作流均通过；CUDA 的 Circuit、DMCircuit 和 U1Circuit 通过，
-MPSCircuit 因 Jittor lazy tensor-index 在优化图中的输入生命周期异常而暂时跳过。
-该路径会在 `GetitemOp::jit_prepare` 中触发原生崩溃，属于待核心修复的 beta
-阻塞项。
+CPU 四类工作流均已有回归。新核心的 CUDA MPSCircuit 生命周期修复已通过
+2、3、5 比特的重复 lazy 构图、measure/sample、实现概率和设备驻留验收，
+已撤掉该路径的 skip；这解除原来的直接 beta 阻塞，不代表任意模型或完整
+complex128 profile 都已验收。最新回归范围见开发规划。
 
 `grad/value_and_grad` 按参数位置隔离重复 Var 和 pytree 叶子，要求目标输出为
 实标量；`vvag` 同样要求每个样本返回实标量。float64/complex128 的多目标梯度
 依赖 scalar ArrayOp JIT key 的核心修复，以避免跨 dtype 内核缓存冲突，见
 [开发记录](docs/development-plan.md#34-多目标梯度核心修复记录)。
-独立随机状态仍使用 NumPy Generator；状态推进与分布已验证，但不是原生设备 RNG。
+独立随机状态默认仍使用 NumPy Generator；原生设备 Generator 和 native
+vmap/VVAG 以显式可选入口提供，见下方说明。
 
 Python 数值创建及 sum/mean 的 dtype、标量和空维度语义已补充差分；std 使用
 设备内 FP64 缩放和中心化，改善 float32/complex64 极端幅值的稳定性。
@@ -76,9 +78,10 @@ factory 恢复原生状态；非零 SGD dampening 已确认存在核心更新规
 [开发记录](docs/development-plan.md#35-基础张量与多步训练验证记录)。
 
 本批补充张量收缩前向与梯度差分，修复轴规范化、矩阵 rank 合同和 CUDA 空收缩；
-高维 lexsort 已改为设备内排序，cumsum 使用可微扫描 fallback，避免原生 CPU
-高阶求导限制和 CUDA float64 多行 kernel 错误。增强能力的现有支持与上游缺口见
-[本批记录](docs/development-plan.md#36-收缩稳定归约与核心增强审计)和
+高维 lexsort 已改为设备内排序，cumsum 继续使用可微扫描 fallback，以绕过
+尚未修复的 CUDA float64 多行 kernel 错误；原生 CPU cumsum 二阶求导已有修复。
+增强能力的现有支持与上游缺口见
+[新核心验收记录](docs/development-plan.md#37-新核心验收与显式原生路径)和
 [core-gaps](docs/jittor-core-gaps.md)。
 
 PyTorch 差分使用独立的 CPU-only uv lock 和进程，不能把 PyTorch 安装到
@@ -115,6 +118,47 @@ import jittor_tensorcircuit as jtc
 jtc.enable()
 K = tc.set_backend("jittor")
 ```
+
+显式使用已有 batching rule 的确定性子集：
+
+```python
+x = K.ones((4, 3), dtype="float32")
+f = lambda row: K.sum(row * row)
+values = K.vmap(f, native=True)(x)
+values, gradients = K.vvag(f, native=True)(x)
+```
+
+默认仍走 pytree-aware loop。native 模式只执行一次 Python 函数，保留 pytree
+和共享参数梯度合同；不支持的算子直接报错，不会失败后重新执行 loop。
+stateful random 在 native vmap 内提前拒绝；嵌套 transform 直接返回外层 BatchedVar
+的已知错误路径也明确拒绝。核心的标量左侧加、减、乘、除分派仍会报错；
+例如乘法应显式使用等价的 `BatchedVar * 3`。普通共享参数仍可使用，
+不宣称完整随机变换或函数编译能力。
+
+实验性的原生 eager RNG 也需要显式选择：
+
+```python
+g = K.set_random_state(17, get_only=True, native=True)
+state = g.get_state()
+samples = K.stateful_randu(g, (4, 3), dtype="float32")
+g.set_state(state)
+replayed = K.stateful_randu(g, (4, 3), dtype="float32")
+```
+
+不传 `get_only=True` 会将该生成器设置给 `implicit_*`。原生生成器绑定创建时的
+CPU/CUDA 设备，状态仅支持同设备保存/恢复，是核心的字符串协议，不能与 NumPy
+的 `bit_generator.state` 互换，也不支持跨设备移植状态。每个随机原语在返回前
+设备同步以保证状态按调用顺序推进；样本不传回 CPU。
+categorical 的权重校验会同步标量，采样和候选索引仍在设备完成。
+
+已确认核心 CUDA float64 流恢复非零状态后，大批量序列不能正确重放；
+categorical 内部也使用 float64 随机流。原生 CUDA 工厂会给出 RuntimeWarning，
+需要可靠 checkpoint 保存/恢复时应继续使用默认 NumPy 模式。
+重新设置 seed 的重放与状态快照恢复是两个不同合同，不能相互替代。
+
+DLPack 非连续导入提供同设备连续拷贝，不是零拷贝 view。CuPy 13.6.0 的
+原始负 stride 导出有元数据错误，插件不会猜测修正；零元素 CUDA 外部张量
+使用空指针时，Jittor 的同步路径仍报错。这两项保留显式预期失败回归。
 
 ## 开发规划
 

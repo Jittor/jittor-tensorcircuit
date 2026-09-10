@@ -133,8 +133,8 @@ id = "backend.vmap"
 priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The backend default remains a pytree-aware Python loop because native Jittor vmap has a bounded batching-rule set. Native CPU probes cover cast, complex arithmetic, JVP/VJP and nested gradients; QR/inv/CPU cumsum still reject BatchedVar at numpy_code boundaries. The local cast/astype batching fix lets TensorCircuit parameterized gates enter the transform."
-tests = ["tests/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"]
+note = "The default remains a pytree-aware Python loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients and supported AD/linalg combinations have dedicated regressions. Stateful random and nested outer-only batched outputs fail explicitly; scalar-left add/subtract/multiply/divide raise core dispatch errors. Solve/cumsum/sparse/custom batching remain core gaps."
+tests = ["tests/test_native_vmap.py", "tests/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"]
 
 [[capability]]
 id = "backend.device_move"
@@ -157,32 +157,32 @@ id = "backend.jacfwd"
 priority = "P3"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The inherited implementation passes a real-valued Jacobian test. Complex and pytree parity remain to be expanded; it uses the functional vmap fallback."
-tests = ["tests/test_plugin.py::TestPlugin::test_jacfwd_and_hessian"]
+note = "The inherited implementation passes a real-valued Jacobian test. Real circuit and linalg higher derivatives have additional regression coverage; complex and pytree parity remain incomplete and inherited transforms use the default vmap fallback."
+tests = ["tests/test_plugin.py::TestPlugin::test_jacfwd_and_hessian", "tests/test_native_linalg_ad.py::test_entangled_circuit_hessian"]
 
 [[capability_group]]
 ids = ["backend.vectorized_value_and_grad", "backend.vvag"]
 priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Python-loop vmap fallback preserves positional alias isolation, higher-order graph connections and batch-summed shared gradients; each sample must return a real scalar."
-tests = ["tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad", "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition", "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"]
+note = "Default loop and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; unsupported native operators do not trigger loop retries. Native batching remains a bounded deterministic subset, not full transform parity."
+tests = ["tests/test_native_vmap.py", "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad", "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition", "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"]
 
 [[capability_group]]
 ids = ["backend.set_random_state", "backend.get_random_state"]
 priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Uses an independent NumPy Generator because Jittor has no generator-scoped native RNG; sampling therefore cannot remain device-native."
-tests = ["tests/test_random.py::test_generator_state_identity_replay_and_isolation", "tests/test_random.py::test_implicit_random_stream_reseeds_and_advances"]
+note = "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. CUDA native creation warns that float64 nonzero-state restoration is incorrect for large draws, including categorical internal streams. Reliable checkpoint replay requires the default NumPy path; compiled/vmapped RNG is not supported."
+tests = ["tests/test_native_random.py", "tests/test_random.py::test_generator_state_identity_replay_and_isolation", "tests/test_random.py::test_implicit_random_stream_reseeds_and_advances"]
 
 [[capability_group]]
 ids = ["backend.stateful_randn", "backend.stateful_randu", "backend.stateful_randc", "backend.implicit_randn", "backend.implicit_randu", "backend.implicit_randc"]
 priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Independent generator replay/advancement, real distributions, dtype aliases, scalar/empty shapes and weighted choice match eager contracts. Choice preserves candidate dtype and gradients and accepts unnormalized weights. State remains NumPy-backed with host sampling and no native transform guarantee."
-tests = ["tests/test_random.py", "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences", "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"]
+note = "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 nonzero-state restoration remains a documented core error with a strict xfail; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement."
+tests = ["tests/test_native_random.py", "tests/test_random.py", "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences", "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"]
 
 [[capability_group]]
 ids = ["backend.randn", "backend.random_uniform"]
@@ -213,8 +213,16 @@ id = "backend.hessian"
 priority = "P3"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The inherited reverse-over-reverse implementation passes a real-valued Hessian test after retaining the VJP graph. Complex and pytree parity remain unverified."
-tests = ["tests/test_plugin.py::TestPlugin::test_jacfwd_and_hessian"]
+note = "The inherited jacfwd(jacrev(...)) implementation retains the differentiation graph and has a two-parameter entangled-circuit Hessian regression against isolated PyTorch and an analytic formula. Complex and pytree parity remain incomplete."
+tests = ["tests/test_plugin.py::TestPlugin::test_jacfwd_and_hessian", "tests/test_native_linalg_ad.py::test_entangled_circuit_hessian"]
+
+[[capability_group]]
+ids = ["backend.inv", "backend.det"]
+priority = "P1"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Real float64 single/batched matrices have value, gradient and Hessian-vector-product regressions against isolated PyTorch. Complex inverse higher AD, singular/empty inputs and the complete layout/error contract are not certified by these tests."
+tests = ["tests/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product"]
 
 [[capability_group]]
 ids = ["backend.acos", "backend.acosh", "backend.asin", "backend.asinh", "backend.atan", "backend.atan2", "backend.atanh"]
@@ -253,7 +261,7 @@ id = "backend.cumsum"
 priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "A device-resident differentiable doubling scan avoids native CPU numpy_code higher-order limitations and CUDA float64 row-kernel launch failures. Float32/64 and complex64 forward/first/second derivatives, axis handling, long rows, scalar/empty inputs and integer promotion are covered. O(log N) separate scan rounds are a correctness fallback, not a native scan performance claim."
+note = "A device-resident differentiable doubling scan avoids the remaining CUDA float64 row-kernel launch failures; native CPU higher-order AD is no longer the reason for this fallback. Float32/64 and complex64 forward/first/second derivatives, axis handling, long rows, scalar/empty inputs and integer promotion are covered. O(log N) separate scan rounds are a correctness fallback, not a native scan performance claim."
 tests = ["tests/test_cumsum.py", "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
 
 [[capability]]
@@ -288,13 +296,21 @@ profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests."
 tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"]
 
-[[capability_group]]
-ids = ["backend.eigvalsh", "backend.solve"]
+[[capability]]
+id = "backend.eigvalsh"
 priority = "P1"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Real/complex forward paths pass; batched complex eigvalsh gradients and native complex solve gradients for vector and batched matrix RHS match PyTorch on CPU/CUDA."
-tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch", "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch"]
+note = "Real/complex forward paths pass; batched complex eigvalsh first derivatives match PyTorch on CPU/CUDA. Complex eigenvalue higher-order AD is not certified."
+tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch"]
+
+[[capability]]
+id = "backend.solve"
+priority = "P1"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Native real/complex solves have isolated PyTorch forward and two-input gradient coverage. Additional float64/complex64 vector, matrix and batched-matrix RHS regressions check mixed Hessian-vector products; singular/error contracts and complete complex128 parity remain unverified."
+tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch", "tests/test_native_linalg_ad.py::test_solve_two_argument_hessian_vector_product"]
 
 [[capability]]
 id = "backend.eigh"
@@ -373,8 +389,8 @@ ids = ["backend.to_dlpack", "backend.from_dlpack"]
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Contiguous CPU/CUDA tensors round-trip through classic or versioned capsules with device id and copy=True support. Non-contiguous tensors are rejected and stream correctness currently uses conservative synchronization."
-tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop", "tests/test_native_ops.py::test_dlpack_protocol_roundtrip"]
+note = "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Imported zero-size null CUDA buffers also have a strict xfail because core sync rejects them. Scalar/singleton shapes, dtype, source release, versioned copy and capsule single-consumption have regressions. No noncontiguous zero-copy or fine-grained stream contract is claimed."
+tests = ["tests/test_dlpack_layouts.py", "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop", "tests/test_native_ops.py::test_dlpack_protocol_roundtrip"]
 
 [[capability_group]]
 ids = ["backend.eigsh_lanczos"]

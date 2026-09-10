@@ -13,6 +13,11 @@ import tensorcircuit as tc
 import torch
 from contraction_reference import contraction_contract, contraction_errors
 from cumsum_reference import cumsum_contract
+from linalg_ad_reference import (
+    entangled_circuit_hessian,
+    native_linalg_higher_ad,
+    native_solve_higher_ad,
+)
 from std_reference import sgd_dampening, std_stability
 from tensor_reference import tensor_array_contract, tensor_conversion
 
@@ -457,6 +462,9 @@ def _optimizer_steps(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
 
 
 CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
+    "entangled_circuit_hessian": entangled_circuit_hessian,
+    "native_linalg_higher_ad": native_linalg_higher_ad,
+    "native_solve_higher_ad": native_solve_higher_ad,
     "contraction_contract": contraction_contract,
     "contraction_errors": contraction_errors,
     "cumsum_contract": cumsum_contract,

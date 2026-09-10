@@ -48,7 +48,7 @@
 | backend.cosh | concrete | concrete | verified-pass | P2 |
 | backend.cumsum | concrete | concrete | functional-fallback | P1 |
 | backend.deserialize_tensor | concrete | abstract_stub | verified-pass | P1 |
-| backend.det | concrete | concrete | unverified |  |
+| backend.det | concrete | concrete | partial | P1 |
 | backend.device | concrete | concrete | partial | P2 |
 | backend.device_move | concrete | concrete | partial | P2 |
 | backend.diagflat | concrete | concrete | unverified |  |
@@ -80,7 +80,7 @@
 | backend.implicit_randn | generic_fallback | generic_fallback | functional-fallback | P1 |
 | backend.implicit_randu | generic_fallback | generic_fallback | functional-fallback | P1 |
 | backend.index_update | concrete | concrete | unverified |  |
-| backend.inv | concrete | concrete | unverified |  |
+| backend.inv | concrete | concrete | partial | P1 |
 | backend.is_sparse | concrete | concrete | partial | P2 |
 | backend.is_tensor | concrete | concrete | unverified |  |
 | backend.item | concrete | concrete | unverified |  |

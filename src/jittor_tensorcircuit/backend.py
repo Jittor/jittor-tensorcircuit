@@ -22,6 +22,14 @@ from scipy.sparse import coo_matrix
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from ._native_random import (
+    is_native_generator,
+    make_native_generator,
+    native_randc,
+    native_randn,
+    native_randu,
+)
+
 Tensor = Any
 ArgNums = Union[int, Sequence[int]]
 
@@ -127,7 +135,9 @@ def _gradient_value(result: Any, has_aux: bool) -> Tensor:
     if has_aux and (not isinstance(result, (tuple, list)) or len(result) < 2):
         raise ValueError("has_aux=True requires a (value, aux) result")
     value = result[0] if has_aux else result
-    if not isinstance(value, jt.Var) or not str(value.dtype).startswith("float"):
+    if not isinstance(value, _JITTOR_TENSOR_TYPES) or not str(value.dtype).startswith(
+        "float"
+    ):
         raise TypeError("grad requires a real scalar Jittor Var output")
     if tuple(value.shape) != ():
         raise ValueError("grad requires a real scalar output; reduce it explicitly")
@@ -776,10 +786,12 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return result if dtype is None else self.cast(result, dtype)
 
     def real(self, a: Tensor) -> Tensor:
-        return jt.real(a) if "complex" in self.dtype(a) else a
+        # The torch-compat jt.real/imag aliases do not recognize BatchedVar;
+        # its native properties preserve every active batching level.
+        return a.real if "complex" in self.dtype(a) else a
 
     def imag(self, a: Tensor) -> Tensor:
-        return jt.imag(a) if "complex" in self.dtype(a) else jt.zeros_like(a)
+        return a.imag if "complex" in self.dtype(a) else jt.zeros_like(a)
 
     def dtype(self, a: Tensor) -> str:
         return str(a.dtype)
@@ -1095,7 +1107,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         dtype_name = _dtype_name(dtype, _global_dtype())
         a = self.convert_to_tensor(a)
         if "complex" in self.dtype(a) and "complex" not in dtype_name:
-            a = jt.real(a)
+            a = self.real(a)
         return a.astype(dtype_name)
 
     def arange(self, start: int, stop: Optional[int] = None, step: int = 1) -> Tensor:
@@ -1270,50 +1282,93 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.meshgrid(*args, **kwargs)
 
     def set_random_state(
-        self, seed: Optional[int] = None, get_only: bool = False
-    ) -> np.random.Generator:
-        generator = np.random.default_rng(seed)
+        self, seed: Any = None, get_only: bool = False, *, native: bool = False
+    ) -> Any:
+        """Select a stream; NumPy remains the default, native RNG is opt-in.
+
+        Native streams are tied to the current CPU/CUDA device and expose the
+        core Generator's string get_state/set_state API. Stateful native draws
+        eagerly advance device RNG state without fetching samples to CPU.
+        Existing native handles preserve identity, including get_random_state.
+        CUDA mode is experimental: large float64 streams cannot reliably restore
+        nonzero states yet. Use the default NumPy mode for checkpoint replay.
+        """
+        generator = (
+            make_native_generator(seed)
+            if native or is_native_generator(seed)
+            else np.random.default_rng(seed)
+        )
         if not get_only:
             self.g = generator
         return generator
 
     def stateful_randn(
         self,
-        g: np.random.Generator,
+        g: Any,
         shape: Union[int, Sequence[int]] = 1,
         mean: float = 0,
         stddev: float = 1,
         dtype: Optional[str] = None,
     ) -> Tensor:
+        from ._native_vmap import is_native_vmap_active
+
+        if is_native_vmap_active():
+            raise NotImplementedError(
+                "stateful random inside native vmap is not supported"
+            )
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
         if dtype_name not in ("float32", "float64"):
             raise ValueError("stateful_randn requires float32 or float64 dtype")
+        if is_native_generator(g):
+            return native_randn(g, _shape(shape), mean, stddev, dtype_name)
         data = g.normal(mean, stddev, size=_shape(shape)).astype(dtype_name)
         return jt.array(data, dtype=dtype_name)
 
     def stateful_randu(
         self,
-        g: np.random.Generator,
+        g: Any,
         shape: Union[int, Sequence[int]] = 1,
         low: float = 0,
         high: float = 1,
         dtype: Optional[str] = None,
     ) -> Tensor:
+        from ._native_vmap import is_native_vmap_active
+
+        if is_native_vmap_active():
+            raise NotImplementedError(
+                "stateful random inside native vmap is not supported"
+            )
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
         if dtype_name not in ("float32", "float64"):
             raise ValueError("stateful_randu requires float32 or float64 dtype")
+        if is_native_generator(g):
+            return native_randu(g, _shape(shape), low, high, dtype_name)
         data = g.uniform(low, high, size=_shape(shape)).astype(dtype_name)
         return jt.array(data, dtype=dtype_name)
 
     def stateful_randc(
         self,
-        g: np.random.Generator,
+        g: Any,
         a: Union[int, Sequence[int], Tensor],
         shape: Union[int, Sequence[int]],
         p: Optional[Union[Sequence[float], Tensor]] = None,
     ) -> Tensor:
+        from ._native_vmap import is_native_vmap_active
+
+        if is_native_vmap_active():
+            raise NotImplementedError(
+                "stateful random inside native vmap is not supported"
+            )
         if isinstance(a, int):
-            values = jt.array(np.arange(a, dtype=np.int64), dtype="int64")
+            if a <= 0:
+                raise ValueError(
+                    "stateful_randc requires nonempty candidates with an axis"
+                )
+            values = (
+                jt.arange(a, dtype="int64")
+                if is_native_generator(g)
+                else jt.array(np.arange(a, dtype=np.int64), dtype="int64")
+            )
         elif self.is_tensor(a):
             values = a
         else:
@@ -1326,6 +1381,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             values = jt.array(array, dtype=str(array.dtype))
         if len(values.shape) == 0 or values.shape[0] == 0:
             raise ValueError("stateful_randc requires nonempty candidates with an axis")
+        if is_native_generator(g):
+            return native_randc(g, values, _shape(shape), p, self.cumsum)
         if p is None:
             probabilities = None
         elif self.is_tensor(p):
@@ -1483,7 +1540,21 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         self,
         f: Callable[..., Any],
         vectorized_argnums: ArgNums = 0,
+        *,
+        native: bool = False,
     ) -> Callable[..., Any]:
+        """Map leading axes, optionally using Jittor's limited native rules.
+
+        The default remains the pytree-aware Python loop. ``native=True``
+        builds one batched graph and calls ``f`` once; unsupported operations
+        raise without retrying the function through the loop. Native mode is
+        intended for the verified deterministic subset, not full vmap parity.
+        """
+        if native:
+            from ._native_vmap import native_vmap
+
+            return native_vmap(self, f, vectorized_argnums)
+
         indices = (
             (vectorized_argnums,)
             if isinstance(vectorized_argnums, int)
@@ -1514,7 +1585,15 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         argnums: ArgNums = 0,
         vectorized_argnums: ArgNums = 0,
         has_aux: bool = False,
+        *,
+        native: bool = False,
     ) -> Callable[..., Tuple[Any, Any]]:
+        """Differentiate mapped values; shared-argument gradients are summed.
+
+        ``native`` selects the same opt-in batching rules as :meth:`vmap`.
+        Targets are prepared outside the transform so positional aliases
+        remain independent, including shared parameters.
+        """
         differentiated = (argnums,) if isinstance(argnums, int) else tuple(argnums)
         vectorized = (
             (vectorized_argnums,)
@@ -1529,7 +1608,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
         def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
             prepared, indices = self._prepare_gradient_args(args, differentiated)
-            result = self.vmap(checked_f, vectorized_argnums=vectorized)(
+            result = self.vmap(checked_f, vectorized_argnums=vectorized, native=native)(
                 *prepared, **kwargs
             )
             values = result[0] if has_aux else result
