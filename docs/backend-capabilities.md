@@ -3,6 +3,10 @@
 本文件由 `python tools/backend_capabilities.py generate` 自动生成。
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
+评估基线：`063531e5`（重构前历史记录）。表内状态不表示 `refactor-2.0` 已验收。
+新基线定向结果见 [开发记录 §3.9](development-plan.md#39-refactor-20-定向回迁与核心缺口复验)；
+当前原生 complex128 未注册，CPU/CUDA complex128 profile 均受阻。
+
 - 合同方法数：180
 - PyTorch 有具体路径、Jittor 仍为 stub 的差距：0
 

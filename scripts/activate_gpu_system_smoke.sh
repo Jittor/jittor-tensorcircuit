@@ -12,7 +12,7 @@ if [ -z "$JTTC_NVCC_PATH" ]; then
     return 1
 fi
 
-JTTC_CACHE_BASE="${XDG_CACHE_HOME:-$HOME/.cache}/jittor-tensorcircuit"
+JTTC_CACHE_BASE="${JTTC_CACHE_BASE:-${JITTOR_LAB_ROOT:-$(cd .. && pwd)/jittor-lab}/_state/tensorcircuit-refactor-2.0}"
 export JITTOR_HOME="$JTTC_CACHE_BASE/gpu-system-smoke"
 export nvcc_path="$JTTC_NVCC_PATH"
 export conv_opt=1

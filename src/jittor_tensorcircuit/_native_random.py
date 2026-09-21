@@ -43,8 +43,9 @@ def make_native_generator(seed: Any = None) -> Any:
 def _warn_native_cuda(generator: Any) -> None:
     if str(generator.device).startswith("cuda"):
         warnings.warn(
-            "Native CUDA RNG is experimental: float64 streams (including "
-            "categorical draws) have a known core error restoring nonzero state. "
+            "Native CUDA RNG is experimental: float64 uniform streams (including "
+            "categorical draws) and float32/float64 normal streams have a known "
+            "core error restoring nonzero state. "
             "Use the default NumPy mode for reliable checkpoint replay.",
             RuntimeWarning,
             stacklevel=3,
@@ -136,8 +137,8 @@ def native_randc(
     """Sample indices on device, retaining gradients to candidate values.
 
     Weight validation synchronizes two scalars, never the weight vector or
-    samples. A device scan avoids native multinomial's CUDA float64 CUB path;
-    searchsorted avoids allocating a samples-by-candidates comparison matrix.
+    samples. The supplied backend scan keeps the CDF on device; searchsorted
+    avoids allocating a samples-by-candidates comparison matrix.
     The discrete draw is not differentiable with respect to probabilities.
     """
     _check_device(generator)
@@ -158,10 +159,8 @@ def native_randc(
             probabilities = weights.detach().cast("float64")
         if tuple(probabilities.shape) != (count,):
             raise ValueError("probabilities must be a vector matching the candidates")
-        # Self-comparison is not a NaN check under Jittor's CPU -Ofast
-        # fusion. isnan uses a separate -O2 code op, preserving the mask.
-        # Do not use isfinite: its float(x) cast rejects large finite f64
-        # weights on CPU. That cast is harmless for detecting NaNs alone.
+        # Reject NaN and both infinities without narrowing large float64
+        # weights or relying on a self-comparison as the NaN check.
         valid = (
             ~jt.isnan(probabilities)
             & (probabilities.abs() != float("inf"))

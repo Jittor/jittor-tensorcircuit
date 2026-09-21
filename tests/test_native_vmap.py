@@ -340,20 +340,33 @@ def test_native_vmap_unsupported_operator_never_retries(jittorb):
     assert not is_native_vmap_active()
 
 
-def test_native_vmap_scalar_left_multiply_never_retries(jittorb):
+@pytest.mark.parametrize("operation", ["add", "subtract", "multiply", "divide"])
+def test_native_vmap_scalar_left_values_gradients_and_single_trace(jittorb, operation):
     calls = []
+    apply = {
+        "add": lambda value: 3 + value,
+        "subtract": lambda value: 3 - value,
+        "multiply": lambda value: 3 * value,
+        "divide": lambda value: 3 / value,
+    }[operation]
 
-    def unsupported(x):
+    def function(x):
         calls.append(tuple(x.shape))
-        # The core reverse rule calls a Var descriptor with int as self.
-        # Keep this separate from alias tests, which can use Var * scalar.
-        return 3 * jittorb.sum(x)
+        return apply(jittorb.sum(x))
 
-    x = jittorb.convert_to_tensor(np.asarray([[0.2], [0.3]], np.float32))
-    with pytest.raises(TypeError, match="descriptor 'multiply'"):
-        jittorb.vmap(unsupported, native=True)(x)
+    data = np.asarray([[0.2], [0.3]], np.float32)
+    x = jittorb.convert_to_tensor(data)
+    values, gradients = jittorb.vvag(function, native=True)(x)
     assert calls == [(1,)]
     assert not is_native_vmap_active()
+    expected_gradient = {
+        "add": np.ones_like(data),
+        "subtract": -np.ones_like(data),
+        "multiply": np.full_like(data, 3),
+        "divide": -3 / data**2,
+    }[operation]
+    np.testing.assert_allclose(jittorb.numpy(values), apply(data[:, 0]), rtol=2e-6)
+    np.testing.assert_allclose(jittorb.numpy(gradients), expected_gradient, rtol=2e-6)
 
 
 def test_native_vmap_invalid_output_never_retries(jittorb):

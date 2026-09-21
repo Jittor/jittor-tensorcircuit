@@ -21,6 +21,10 @@ def test_capability_matrix_is_complete_and_current():
         (ROOT / "docs/backend-capabilities.json").read_text(encoding="utf-8")
     )
     capabilities = matrix["capabilities"]
+    assert "063531e5" in matrix["assessment_baseline"]
+    assert "historical" in matrix["verification_notes"]
+    for profile in ("cpu-complex128-eager", "cuda-complex128-eager"):
+        assert "unregistered" in matrix["profile_constraints"][profile]
     assert len(capabilities) == matrix["summary"]["contract_methods"]
     assert len({item["id"] for item in capabilities}) == len(capabilities)
     assert all(item["contracts"] for item in capabilities)

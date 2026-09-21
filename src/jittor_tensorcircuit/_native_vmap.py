@@ -17,7 +17,7 @@ def native_vmap(
     vectorized_argnums: Union[int, Sequence[int]],
 ) -> Callable[..., Any]:
     # Use the real batching transform, never the torch-compat loop shim.
-    from jittor.batch_transform import BatchedVar, vmap
+    from jittor.vmap import BatchedVar, vmap
 
     if isinstance(vectorized_argnums, int):
         selected = (vectorized_argnums,)

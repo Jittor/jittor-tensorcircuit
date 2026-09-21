@@ -9,26 +9,38 @@ TensorCircuit-NG 的 Jittor 后端插件。
 ```bash
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python \
-  -e ./jittor \
+  --config-setting editable_mode=compat -e ./jittor
+uv pip install --python .venv/bin/python \
   -e ./tensorcircuit-ng \
   -e './jittor-tensorcircuit[dev,gpu]'
 ```
 
-当前临时基线固定为 [`514flowey/jittor`](https://github.com/514flowey/jittor)
-的 `xiazhuo/scalar-array-jit-key@063531e5`（已同步 `master@c8cc3c26`）。该基线包含 TensorCircuit 所需的 complex scalar
-promotion、0-D indexing、矩形 QR/RQ backward、complex solve backward、
-原生 vmap、稳定 lexsort 和 DLPack 协议增强，以及参数化门所需的 cast/astype
-batching、多目标求导所需的 scalar ArrayOp JIT key 修复，以及 lazy tensor-index
-生命周期、部分 linalg 高阶 AD、独立设备 Generator 和非连续 DLPack 导入增强。
-源码包版本为 `1.3.11.2`，但版本号不能区分 PR 中的 cast 规则；安装后应核对
-本地 Jittor 仓库提交。不要让 `pip` 从 PyPI 替换本地 Jittor 或
-TensorCircuit-NG。
+后续实验统一基于 [`514flowey/jittor`](https://github.com/514flowey/jittor)
+的 `refactor-2.0` 分支；2026-09-21 同步提交为
+[`f3481766`](https://github.com/514flowey/jittor/commit/f34817660f239487d327c189fd4503da5e1c1f5e)。
+每批验证前同步该远端分支并记录实际 SHA，不再以 `master` 或
+`xiazhuo/scalar-array-jit-key` 作为默认实验基线；旧分支保留用于历史对照。
+该分支源码声明的包版本仍为 `1.3.11.0`，分支名称不等于包版本，必须同时核对
+本地提交和 editable 安装来源。核心采用 `editable_mode=compat`，避免与可选的
+compat 包并存时产生空 namespace 遮蔽；不要让 `pip` 从 PyPI 替换本地 Jittor
+或 TensorCircuit-NG，也不要在主环境安装独立 PyTorch。
+
+迁移状态：已在新基线回迁部分必要修复，并执行定向 CPU/CUDA 回归。
+本轮验证使用的本地核心提交为 `617942fe27b77c2396f3fb24ae7b1fe7d57da065`，
+不能将裸上游 `f3481766` 当作同一验证树。
+complex128 原生 dtype（也影响部分 complex64 门常量）和 SVD 联合重构梯度
+仍阻塞完整验收。能力矩阵的状态统计保留旧基线 `063531e5` 的历史证据，
+不自动提升为新分支已验证；本轮结果见
+[定向迁移与复验](docs/development-plan.md#39-refactor-20-定向回迁与核心缺口复验)。
 
 CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程第一次
 `import jittor` 之前选择 profile，并且切换 profile 后启动新进程。CPU/GPU
-不同 profile 的整个 JIT 编译阶段也应串行：编译子进程仍会读写共享的
-`~/.cache/jittor/config.json`，当前非原子更新可能引发 JSONDecodeError。
-仅串行首次 import 不足以避免该竞争。
+首次 JIT 编译按核心仓库要求串行执行。缓存默认位于同级
+`jittor-lab/_state/tensorcircuit-refactor-2.0/`，可通过 `JTTC_CACHE_BASE`
+覆盖；显式 `JITTOR_HOME` 不再改写共享配置，旧配置竞争问题已关闭。
+完整 GPU profile 同时设置 `CUDA_PATH` 并将所选 toolkit 的 `lib64` 放在
+动态库搜索路径前部，确保 Jittor 与 CuPy 的 cuBLAS/cuSOLVER 来自同一版本。
+仅指定 `nvcc_path` 不能避免系统 CUDA 动态库混入。
 
 ```bash
 cd jittor-tensorcircuit
@@ -37,9 +49,8 @@ cd jittor-tensorcircuit
 source scripts/activate_cpu.sh
 
 # 正式 GPU 开发基线；GPU extra 提供 numpy_code 所需的 CuPy
-# 首次使用先安装约 5.6 GB 的 CUDA 12.2 + cuDNN 8
+# 复用已配置的 CUDA 12.2 + cuDNN 8；其他安装位置设置 JTTC_CUDA_ROOT
 source scripts/activate_gpu_jtcuda.sh
-python -m jittor_utils.install_cuda
 
 # 仅验证本机 CUDA 编译器，不启用 cuDNN/cuFFT/cuSPARSE
 source scripts/activate_gpu_system_smoke.sh
@@ -78,8 +89,9 @@ factory 恢复原生状态；非零 SGD dampening 已确认存在核心更新规
 [开发记录](docs/development-plan.md#35-基础张量与多步训练验证记录)。
 
 本批补充张量收缩前向与梯度差分，修复轴规范化、矩阵 rank 合同和 CUDA 空收缩；
-高维 lexsort 已改为设备内排序，cumsum 继续使用可微扫描 fallback，以绕过
-尚未修复的 CUDA float64 多行 kernel 错误；原生 CPU cumsum 二阶求导已有修复。
+高维 lexsort 已改为设备内排序。原生 CUDA cumsum 的旧 float64 多行错误
+本轮已通过前向和一二阶梯度复验；插件暂时保留已有可微扫描 fallback，
+切换原生实现及更多轴/架构验证作为后续独立变更。
 增强能力的现有支持与上游缺口见
 [新核心验收记录](docs/development-plan.md#37-新核心验收与显式原生路径)和
 [core-gaps](docs/jittor-core-gaps.md)。
@@ -131,8 +143,8 @@ values, gradients = K.vvag(f, native=True)(x)
 默认仍走 pytree-aware loop。native 模式只执行一次 Python 函数，保留 pytree
 和共享参数梯度合同；不支持的算子直接报错，不会失败后重新执行 loop。
 stateful random 在 native vmap 内提前拒绝；嵌套 transform 直接返回外层 BatchedVar
-的已知错误路径也明确拒绝。核心的标量左侧加、减、乘、除分派仍会报错；
-例如乘法应显式使用等价的 `BatchedVar * 3`。普通共享参数仍可使用，
+的已知错误路径也明确拒绝。核心的标量左侧加、减、乘、除已有实现，
+不再要求将 `3 * BatchedVar` 改写。普通共享参数仍可使用，
 不宣称完整随机变换或函数编译能力。
 
 实验性的原生 eager RNG 也需要显式选择：
@@ -151,14 +163,17 @@ CPU/CUDA 设备，状态仅支持同设备保存/恢复，是核心的字符串�
 设备同步以保证状态按调用顺序推进；样本不传回 CPU。
 categorical 的权重校验会同步标量，采样和候选索引仍在设备完成。
 
-已确认核心 CUDA float64 流恢复非零状态后，大批量序列不能正确重放；
-categorical 内部也使用 float64 随机流。原生 CUDA 工厂会给出 RuntimeWarning，
+已确认核心 CUDA float64 uniform、float32/float64 normal 流恢复非零状态后，
+大批量序列不能正确重放；categorical 内部也使用 float64 uniform 流。
+原生 CUDA 工厂会给出 RuntimeWarning，
 需要可靠 checkpoint 保存/恢复时应继续使用默认 NumPy 模式。
 重新设置 seed 的重放与状态快照恢复是两个不同合同，不能相互替代。
 
 DLPack 非连续导入提供同设备连续拷贝，不是零拷贝 view。CuPy 13.6.0 的
 原始负 stride 导出有元数据错误，插件不会猜测修正；零元素 CUDA 外部张量
-使用空指针时，Jittor 的同步路径仍报错。这两项保留显式预期失败回归。
+使用空指针时，导入/同步可完成，但 DLPack 导出的设备元数据仍报 `location none`。
+此外，原生非连续 Var 的 DLPack 导出未携带 stride，`copy=True` 也会给出错误值。
+上述缺口详见 core-gaps，不把导入的设备内拷贝当作完整 stride 互操作支持。
 
 ## 开发规划
 

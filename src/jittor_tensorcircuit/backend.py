@@ -10,13 +10,13 @@ import numpy as np
 
 _JITTOR_TENSOR_TYPES: Tuple[Any, ...]
 try:
-    from jittor.batch_transform import BatchedVar
+    from jittor.vmap import BatchedVar
 except ImportError:
     _JITTOR_TENSOR_TYPES = (jt.Var,)
 else:
     _JITTOR_TENSOR_TYPES = (jt.Var, BatchedVar)
-from jittor.gradfunctional import jvp as jittor_jvp
-from jittor.gradfunctional import vjp as jittor_vjp
+from jittor.autograd import jvp as jittor_jvp
+from jittor.autograd import vjp as jittor_vjp
 from jittor.sparse import SparseCSR, SparseVar, sparse_array, spmm
 from scipy.sparse import coo_matrix
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
@@ -709,7 +709,13 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         axes = _reduction_axes(tensor, axis)
         if self.dtype(tensor).startswith(("int", "uint", "bool")):
             tensor = self.cast(tensor, "int64")
-        return tensor.sum(dim=axes, keepdims=keepdims)
+        if not tensor.shape:
+            # A logical scalar has no reduction axes, including under vmap.
+            # Native empty dims would reduce physical batch axes as well.
+            return tensor
+        # Native bindings distinguish int ``dim`` from sequence ``dims``;
+        # the positional overload also works with BatchedVar reductions.
+        return tensor.sum(axes, keepdims=keepdims)
 
     def matmul(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
         if len(tensor1.shape) < 2 or len(tensor2.shape) < 2:
@@ -744,7 +750,16 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.abs(tensor)
 
     def sign(self, tensor: Tensor) -> Tensor:
-        return jt.sign(tensor)
+        dtype = self.dtype(tensor)
+        if "complex" in dtype:
+            raise NotImplementedError("sign does not support complex tensors")
+        # Native nn.sign retains x at zero/NaN and uses float32 constants.
+        # Comparisons preserve Torch's zero derivative and sign(NaN) == 0;
+        # cast back explicitly so integer inputs keep their dtype.
+        positive = (tensor > 0).cast(dtype)
+        if dtype == "bool":
+            return positive
+        return positive - (tensor < 0).cast(dtype)
 
     def power(self, a: Tensor, b: Union[Tensor, float]) -> Tensor:
         return a**b
@@ -888,6 +903,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         if not self.dtype(a).startswith(("float", "complex")):
             raise TypeError("mean requires a floating-point or complex tensor")
         axes = _reduction_axes(a, axis)
+        if not a.shape:
+            return a
         count = reduce(mul, (a.shape[dim] for dim in axes), 1)
         if count == 0:
             output_shape = tuple(
@@ -898,7 +915,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             nan = float("nan")
             empty_value = complex(nan, nan) if "complex" in self.dtype(a) else nan
             return jt.array(empty_value, dtype=self.dtype(a)).broadcast(output_shape)
-        return a.mean(dim=axes, keepdims=keepdims)
+        return a.mean(axes, keepdims=keepdims)
 
     def std(
         self,
@@ -955,22 +972,55 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
     def min(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
         if axis is None:
-            return jt.min(a)
-        return jt.min(a, dim=axis).values
+            return jt.min(a.reshape((1,)) if not a.shape else a)
+        axis = integer_index(axis)
+        if not -max(len(a.shape), 1) <= axis < max(len(a.shape), 1):
+            raise IndexError("min axis is out of range")
+        if not a.shape:
+            a, axis = a.reshape((1,)), 0
+        # An explicit axis follows Torch min(dim): only the first tied
+        # extremum receives the gradient. The values-only reduce splits ties.
+        _, values = jt.argmin(a, dim=axis)
+        return values
 
     def max(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
         if axis is None:
-            return jt.max(a)
-        return jt.max(a, dim=axis).values
+            return jt.max(a.reshape((1,)) if not a.shape else a)
+        axis = integer_index(axis)
+        if not -max(len(a.shape), 1) <= axis < max(len(a.shape), 1):
+            raise IndexError("max axis is out of range")
+        if not a.shape:
+            a, axis = a.reshape((1,)), 0
+        _, values = jt.argmax(a, dim=axis)
+        return values
 
-    def argmax(self, a: Tensor, axis: int = 0) -> Tensor:
-        return jt.argmax(a, dim=axis).int64()
+    def argmax(self, a: Tensor, axis: Optional[int] = 0) -> Tensor:
+        if axis is not None:
+            axis = integer_index(axis)
+            if not -max(len(a.shape), 1) <= axis < max(len(a.shape), 1):
+                raise IndexError("argmax axis is out of range")
+        if not a.shape:
+            axis = None
+        if axis is None:
+            a, axis = a.reshape((-1,)), 0
+        indices, _ = jt.argmax(a, dim=axis)
+        return self.cast(indices, "int64")
 
-    def argmin(self, a: Tensor, axis: int = 0) -> Tensor:
-        return jt.argmin(a, dim=axis).int64()
+    def argmin(self, a: Tensor, axis: Optional[int] = 0) -> Tensor:
+        if axis is not None:
+            axis = integer_index(axis)
+            if not -max(len(a.shape), 1) <= axis < max(len(a.shape), 1):
+                raise IndexError("argmin axis is out of range")
+        if not a.shape:
+            axis = None
+        if axis is None:
+            a, axis = a.reshape((-1,)), 0
+        indices, _ = jt.argmin(a, dim=axis)
+        return self.cast(indices, "int64")
 
     def argsort(self, a: Tensor, axis: int = -1) -> Tensor:
-        return jt.argsort(a, dim=axis).int64()
+        indices, _ = jt.argsort(a, dim=axis)
+        return self.cast(indices, "int64")
 
     def sort(self, a: Tensor, axis: int = -1) -> Tensor:
         values, _ = jt.sort(a, dim=axis)
@@ -1177,7 +1227,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def all(self, a: Tensor, axis: Optional[Sequence[int]] = None) -> Any:
         if axis is None:
             return jt.all(a)
-        return jt.all(a, dim=tuple(axis))
+        return jt.all(a, tuple(axis))
 
     def solve(self, A: Tensor, b: Tensor, **kws: Any) -> Tensor:
         del kws
@@ -1290,8 +1340,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         core Generator's string get_state/set_state API. Stateful native draws
         eagerly advance device RNG state without fetching samples to CPU.
         Existing native handles preserve identity, including get_random_state.
-        CUDA mode is experimental: large float64 streams cannot reliably restore
-        nonzero states yet. Use the default NumPy mode for checkpoint replay.
+        CUDA mode is experimental: large float64 uniform and float32/float64
+        normal streams cannot reliably restore nonzero states yet. Use the
+        default NumPy mode for checkpoint replay.
         """
         generator = (
             make_native_generator(seed)
@@ -1643,12 +1694,13 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def device(self, a: Tensor) -> str:
         location = a.location()
         if location == "device":
-            return f"gpu:{int(a.device_id())}"
+            return f"gpu:{int(a.device_id)}"
         if location == "cpu":
             return "cpu"
         if location == "none":
-            device_id = max(int(jt.flags.device_id), 0)
-            return f"gpu:{device_id}" if jt.flags.use_cuda else "cpu"
+            # Native device preserves a pending host-copy destination and the
+            # tensor's own CUDA index; the ambient flag alone loses both.
+            return self._dev2str(a.device)
         if location == "disk":
             raise NotImplementedError(
                 "JittorBackend cannot determine the execution device of a "
@@ -1658,17 +1710,24 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
     def device_move(self, a: Tensor, dev: Any) -> Tensor:
         target = self._dev2str(dev)
-        if target == self.device(a):
-            if a.location() == "none":
-                device_id = -1 if target == "cpu" else int(target.split(":", 1)[1])
-                return a.migrate_to_device(device_id)
-            return a
         device_id = -1 if target == "cpu" else int(target.split(":", 1)[1])
-        if device_id >= 0 and not jt.compiler.has_cuda:
-            raise RuntimeError("Cannot move a tensor to GPU in a CPU-only Jittor build")
-        if device_id >= int(jt.get_device_count()) and device_id >= 0:
-            raise IndexError(f"GPU index {device_id} is not visible to Jittor")
-        return a.clone().migrate_to_device(device_id)
+        if target != "cpu":
+            if device_id < 0:
+                raise IndexError("GPU index must be non-negative")
+            if not jt.compiler.has_cuda:
+                raise RuntimeError(
+                    "Cannot move a tensor to GPU in a CPU-only Jittor build"
+                )
+            if device_id >= int(jt.get_device_count()):
+                raise IndexError(f"GPU index {device_id} is not visible to Jittor")
+        if target == self.device(a) and a.location() != "none":
+            return a
+        # Both native paths create differentiable device_copy nodes without
+        # moving the source Var. Public to_device accepts CUDA indices only;
+        # cpu() owns the internal -1 target and its pending-host marker.
+        # Even a same-device lazy Var needs the copy to pin its placement:
+        # otherwise pending scalar-derived constants can follow another GPU.
+        return a.cpu() if target == "cpu" else a.to_device(device_id)
 
     def _dev2str(self, dev: Any) -> str:
         if isinstance(dev, str):

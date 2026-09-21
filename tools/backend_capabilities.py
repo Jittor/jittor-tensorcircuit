@@ -363,17 +363,21 @@ def build_matrix() -> Dict[str, Any]:
     return {
         "schema_version": 1,
         "backend": "jittor",
+        "assessment_baseline": "063531e5 (historical; before refactor-2.0 migration)",
+        "verification_notes": (
+            "Per-method assessments are historical, not acceptance of refactor-2.0. "
+            "For f3481766 plus local migration patches, see development-plan.md "
+            "section 3.9 and jittor-core-gaps.md; full parity has not been reverified."
+        ),
         "profiles": list(PROFILES),
         "profile_constraints": {
             "cpu-complex128-eager": (
-                "The pinned Jittor branch has a native complex128 core path. This is "
-                "not yet a supported full-backend profile because per-method parity "
-                "coverage remains incomplete."
+                "Blocked on refactor-2.0: native complex128 is unregistered. "
+                "Historical per-method assessments do not establish support."
             ),
             "cuda-complex128-eager": (
-                "The pinned Jittor branch has a native complex128 core path. This is "
-                "not yet a supported full-backend profile because per-method parity "
-                "coverage remains incomplete."
+                "Blocked on refactor-2.0: native complex128 is unregistered. "
+                "Historical per-method assessments do not establish support."
             ),
         },
         "status_definitions": STATUS_DEFINITIONS,
@@ -394,6 +398,10 @@ def _markdown(matrix: Mapping[str, Any]) -> str:
         "",
         "本文件由 `python tools/backend_capabilities.py generate` 自动生成。",
         "`resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。",
+        "",
+        "评估基线：`063531e5`（重构前历史记录）。表内状态不表示 `refactor-2.0` 已验收。",
+        "新基线定向结果见 [开发记录 §3.9](development-plan.md#39-refactor-20-定向回迁与核心缺口复验)；",
+        "当前原生 complex128 未注册，CPU/CUDA complex128 profile 均受阻。",
         "",
         f"- 合同方法数：{summary['contract_methods']}",
         f"- PyTorch 有具体路径、Jittor 仍为 stub 的差距：{summary['pytorch_parity_gaps']}",

@@ -1,4 +1,4 @@
-"""Isolated PyTorch higher-order references for native Jittor linalg paths."""
+"""Isolated PyTorch references for native linalg and backend RQ composition."""
 
 from typing import Dict
 
@@ -24,18 +24,26 @@ def _qr(matrix: torch.Tensor):
 
 
 def _rq(matrix: torch.Tensor):
-    # Native Jittor RQ is upper-triangular (flip/transpose QR), unlike the
-    # TensorNetwork backend's unflipped, lower-triangular RQ convention.
+    # Legacy native Jittor RQ is upper-triangular (flip/transpose QR), unlike
+    # the backend convention. refactor-2.0 no longer exports this native API.
     q, r = _qr(torch.flip(matrix, (-2, -1)).mT)
     return torch.flip(r.mT, (-2, -1)), torch.flip(q.mT, (-2, -1))
+
+
+def _backend_rq(matrix: torch.Tensor):
+    # TensorNetwork/backend.rq uses QR of the adjoint without axis flips;
+    # these higher-order cases are real, so the adjoint is a plain transpose.
+    q, r = _qr(matrix.mT)
+    return r.mT, q.mT
 
 
 def native_linalg_higher_ad(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     matrix = torch.tensor(inputs["matrix"], requires_grad=True)
     direction = torch.tensor(inputs["direction"])
     operation = str(inputs["operation"].item())
-    if operation in ("qr", "rq"):
-        left, right = (_qr if operation == "qr" else _rq)(matrix)
+    if operation in ("qr", "rq", "backend_rq"):
+        factorize = {"qr": _qr, "rq": _rq, "backend_rq": _backend_rq}[operation]
+        left, right = factorize(matrix)
         wl, wr = torch.tensor(inputs["left_weights"]), torch.tensor(
             inputs["right_weights"]
         )

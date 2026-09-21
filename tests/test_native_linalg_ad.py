@@ -1,8 +1,10 @@
-"""Higher-order regressions for the newly differentiable native linalg paths.
+"""Higher-order regressions for native linalg and the backend's RQ composition.
 
-QR/RQ deliberately exercise Jittor's matrix-batched APIs, not the backend's
-pivot-axis flattening API. Complex inv/QR/SVD/eigh higher derivatives are not
-claimed here: those still use opaque numpy_code backward callbacks.
+QR exercises Jittor's matrix-batched API. Native ``jt.linalg.rq`` is absent on
+refactor-2.0: RQ instead exercises the existing backend's unflipped QR-adjoint
+composition, with backend vmap for batches rather than pivot-axis flattening.
+This is not a native batched-RQ test. Complex inv/QR/SVD/eigh higher derivatives
+are not claimed here: those still use opaque numpy_code backward callbacks.
 """
 
 import jittor as jt
@@ -73,9 +75,9 @@ def test_real_inv_det_hessian_vector_product(
 
 
 @pytest.mark.reference
-@pytest.mark.parametrize("operation", ["qr", "rq"])
+@pytest.mark.parametrize("operation", ["qr", "backend_rq"])
 @pytest.mark.parametrize("shape", [(2, 2), (3, 2), (2, 3), (2, 3, 2), (2, 2, 3)])
-def test_real_native_qr_rq_hessian_vector_product(
+def test_real_native_qr_backend_rq_hessian_vector_product(
     jittorb, jittor_device, pytorch_reference, operation, shape
 ):
     rng = np.random.default_rng(713)
@@ -102,7 +104,14 @@ def test_real_native_qr_rq_hessian_vector_product(
     tangent = jittorb.convert_to_tensor(direction)
     wl = jittorb.convert_to_tensor(left_weights)
     wr = jittorb.convert_to_tensor(right_weights)
-    factorize = getattr(jt.linalg, operation)
+    if operation == "qr":
+        factorize = jt.linalg.qr
+    else:
+        factorize = jittorb.rq
+        if len(shape) > 2:
+            # Backend RQ is a tensor-network pivot-axis factorization, not a
+            # matrix-batched API. Map it over individual matrices explicitly.
+            factorize = jittorb.vmap(factorize)
 
     def loss(argument):
         left, right = factorize(argument)

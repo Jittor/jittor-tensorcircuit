@@ -28,9 +28,7 @@ def main() -> None:
 
     def norm(value):
         product = boundary(value * boundary(jt.conj(value)))
-        real = (
-            boundary(jt.real(product)) if "complex" in str(product.dtype) else product
-        )
+        real = boundary(product.real) if "complex" in str(product.dtype) else product
         return boundary(real.sum())
 
     def loss(first, second):
@@ -52,16 +50,35 @@ def main() -> None:
         first, second = x.clone(), x.clone()
         gradients = jt.grad(loss(first, second), [first, second])
         outputs["tree_first"], outputs["tree_second"] = gradients
+        for output in outputs.values():
+            output.sync()
+        for name, output in outputs.items():
+            expected_location = "device" if args.device == "cuda" else "cpu"
+            if output.location() != expected_location:
+                raise AssertionError(
+                    (dtype, name, output.location(), expected_location)
+                )
         for name, output in outputs.items():
             actual = output.numpy()
+            expected_dtype = (
+                {"complex64": "float32", "complex128": "float64"}.get(dtype, dtype)
+                if name == "value"
+                else dtype
+            )
             expected = (
                 4 * np.sum(np.real(data * np.conj(data)))
                 if name == "value"
                 else (6 if name in ("second", "tree_second") else 2) * data
             )
-            print(dtype, name, actual, "expected", expected, flush=True)
+            print(
+                dtype, name, str(output.dtype), actual, "expected", expected, flush=True
+            )
             try:
-                np.testing.assert_allclose(actual, expected, rtol=2e-6, atol=2e-6)
+                assert str(output.dtype) == expected_dtype
+                tolerance = 2e-12 if dtype in ("float64", "complex128") else 2e-6
+                np.testing.assert_allclose(
+                    actual, expected, rtol=tolerance, atol=tolerance
+                )
             except AssertionError:
                 failures.append((dtype, name))
     if failures:

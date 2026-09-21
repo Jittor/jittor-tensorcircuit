@@ -1,4 +1,5 @@
 {
+  "assessment_baseline": "063531e5 (historical; before refactor-2.0 migration)",
   "backend": "jittor",
   "capabilities": [
     {
@@ -7327,8 +7328,8 @@
     }
   ],
   "profile_constraints": {
-    "cpu-complex128-eager": "The pinned Jittor branch has a native complex128 core path. This is not yet a supported full-backend profile because per-method parity coverage remains incomplete.",
-    "cuda-complex128-eager": "The pinned Jittor branch has a native complex128 core path. This is not yet a supported full-backend profile because per-method parity coverage remains incomplete."
+    "cpu-complex128-eager": "Blocked on refactor-2.0: native complex128 is unregistered. Historical per-method assessments do not establish support.",
+    "cuda-complex128-eager": "Blocked on refactor-2.0: native complex128 is unregistered. Historical per-method assessments do not establish support."
   },
   "profiles": [
     "cpu-complex64-eager",
@@ -7405,5 +7406,6 @@
       "concrete": 146,
       "generic_fallback": 25
     }
-  }
+  },
+  "verification_notes": "Per-method assessments are historical, not acceptance of refactor-2.0. For f3481766 plus local migration patches, see development-plan.md section 3.9 and jittor-core-gaps.md; full parity has not been reverified."
 }

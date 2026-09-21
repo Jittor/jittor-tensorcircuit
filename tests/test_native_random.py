@@ -244,27 +244,36 @@ def test_native_choice_distribution_large_weights_and_replay(jittorb):
         np.testing.assert_allclose(frequencies, expected, atol=0.01, rtol=0)
 
 
-def test_native_large_float64_nonzero_state_restore(jittorb, jittor_device, request):
-    if jittor_device == "cuda":
+@pytest.mark.parametrize("dtype", ["float32", "float64"])
+@pytest.mark.parametrize("distribution", ["uniform", "normal"])
+def test_native_large_nonzero_state_restore(
+    jittorb, jittor_device, request, dtype, distribution
+):
+    if jittor_device == "cuda" and (dtype == "float64" or distribution == "normal"):
         request.node.add_marker(
             pytest.mark.xfail(
                 strict=True,
                 raises=AssertionError,
-                reason="Jittor CUDA float64 large-stream nonzero RNG state restore",
+                reason="Jittor CUDA float64/normal large-stream nonzero RNG state restore",
             )
         )
     generator = _generator(jittorb, 59)
     # Pure core reproduction: adapter scans/indexing/lazy output expressions
     # are not involved. Preserve the CPU counterpart as a normal regression.
-    warm = jt.random((65536,), "float64", "uniform", generator=generator)
+    warm = jt.random((65536,), dtype, distribution, generator=generator)
     warm.sync()
     saved = generator.get_state()
-    first = jt.random((65536,), "float64", "uniform", generator=generator)
+    first = jt.random((65536,), dtype, distribution, generator=generator)
     first.sync()
+    location = "device" if jittor_device == "cuda" else "cpu"
+    if first.location() != location or str(first.dtype) != dtype:
+        raise RuntimeError("RNG checkpoint probe executed on the wrong device/dtype")
     expected = first.numpy().copy()
     generator.set_state(saved)
-    replay = jt.random((65536,), "float64", "uniform", generator=generator)
+    replay = jt.random((65536,), dtype, distribution, generator=generator)
     replay.sync()
+    if replay.location() != location or str(replay.dtype) != dtype:
+        raise RuntimeError("RNG replay executed on the wrong device/dtype")
     np.testing.assert_array_equal(replay.numpy(), expected)
 
 

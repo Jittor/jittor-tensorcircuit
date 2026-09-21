@@ -6,7 +6,7 @@ fi
 
 . ../.venv/bin/activate
 
-JTTC_CACHE_BASE="${XDG_CACHE_HOME:-$HOME/.cache}/jittor-tensorcircuit"
+JTTC_CACHE_BASE="${JTTC_CACHE_BASE:-${JITTOR_LAB_ROOT:-$(cd .. && pwd)/jittor-lab}/_state/tensorcircuit-refactor-2.0}"
 export JITTOR_HOME="$JTTC_CACHE_BASE/cpu"
 export nvcc_path=""
 unset JTCUDA_VERSION

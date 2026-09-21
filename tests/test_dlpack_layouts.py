@@ -144,7 +144,7 @@ def test_dlpack_scalar_empty_and_singleton_shapes(
             pytest.mark.xfail(
                 strict=True,
                 raises=RuntimeError,
-                reason="Jittor executor rejects imported zero-size null CUDA buffers",
+                reason="Jittor DLPack loses device metadata for zero-size null CUDA buffers",
             )
         )
     try:
@@ -153,7 +153,7 @@ def test_dlpack_scalar_empty_and_singleton_shapes(
     except RuntimeError as error:
         if jittor_device == "cuda" and shape == (0, 3):
             # An unrelated runtime error must fail, not inherit this xfail.
-            assert "Check failed: v->mem_ptr ||" in str(error)
+            assert "dlpack: cannot export a Var with location none" in str(error)
         raise
     assert tuple(imported.shape) == shape
     np.testing.assert_array_equal(jittorb.numpy(imported), data)

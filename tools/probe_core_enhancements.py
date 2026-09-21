@@ -41,12 +41,12 @@ def json_value(value):
 def native_vmap(_args):
     source = np.arange(12, dtype=np.float64).reshape(3, 4) / 10 + 0.2
     x = array(source)
-    coefficient = array(1 + 0.2j, "complex128")
+    coefficient = array(1 + 0.2j, _args.dtype)
     calls = []
 
     def transform(value):
         calls.append(1)
-        return (value.cast("complex128") * coefficient).real.sum()
+        return (value.cast(_args.dtype) * coefficient).real.sum()
 
     result = jt.vmap(transform)(x)
     np.testing.assert_allclose(result.numpy(), source.sum(-1))
@@ -217,7 +217,7 @@ def cumsum(_args):
 
 
 def vmap_composition(_args):
-    from jittor.gradfunctional import jvp, vjp
+    from jittor.autograd import jvp, vjp
 
     source = np.arange(12, dtype=np.float64).reshape(3, 4) / 10 + 0.2
     velocity = source * 0.3 - 0.1
@@ -288,10 +288,15 @@ def rng(_args):
             )
 
     def generator_contract():
-        generator = jt.Generator().manual_seed(123)
-        before = generator.get_state().numpy().tolist()
-        first = jt.rand(8, generator=generator).numpy().copy()
-        second = jt.rand(8, generator=generator).numpy().copy()
+        device = "cuda:0" if _args.device == "cuda" else "cpu"
+        generator = jt.core.Generator(device).manual_seed(123)
+        before = generator.get_state()
+        first = (
+            jt.random((8,), "float32", "uniform", generator=generator).numpy().copy()
+        )
+        second = (
+            jt.random((8,), "float32", "uniform", generator=generator).numpy().copy()
+        )
         generator.manual_seed(456)
         saved = generator.get_state()
         generator.manual_seed(789)
@@ -303,6 +308,55 @@ def rng(_args):
         }
 
     checks.append(attempt("generator_state", generator_contract))
+
+    def nonzero_checkpoint(dtype, distribution):
+        device = "cuda:0" if _args.device == "cuda" else "cpu"
+        generator = jt.core.Generator(device).manual_seed(59)
+        initial = generator.get_state()
+
+        def draw():
+            value = jt.random((65536,), dtype, distribution, generator=generator)
+            value.sync()
+            location = value.location()
+            expected = "device" if _args.device == "cuda" else "cpu"
+            if location != expected or str(value.dtype) != dtype:
+                raise RuntimeError((location, str(value.dtype), expected, dtype))
+            return value, location
+
+        warm, _ = draw()
+        saved = generator.get_state()
+        if saved == initial:
+            raise RuntimeError("warm-up did not advance the generator state")
+        first, location = draw()
+        final_state = generator.get_state()
+        expected = first.numpy().copy()
+        generator.set_state(saved)
+        replay, replay_location = draw()
+        replay_state = generator.get_state()
+        actual = replay.numpy()
+        mismatches = int(np.count_nonzero(actual != expected))
+        return {
+            "dtype": dtype,
+            "distribution": distribution,
+            "size": 65536,
+            "location": location,
+            "replay_location": replay_location,
+            "same_final_state": final_state == replay_state,
+            "mismatches": mismatches,
+            "max_absolute_error": float(np.max(np.abs(actual - expected))),
+            "pass": mismatches == 0,
+        }
+
+    for dtype in ("float32", "float64"):
+        for distribution in ("uniform", "normal"):
+            checks.append(
+                attempt(
+                    f"nonzero_checkpoint_{distribution}_{dtype}",
+                    lambda dtype=dtype, distribution=distribution: nonzero_checkpoint(
+                        dtype, distribution
+                    ),
+                )
+            )
     return checks
 
 
@@ -420,7 +474,7 @@ def qr(_args):
                 x = array(data, _args.dtype)
                 factors = getattr(jt.linalg, name)(x)
                 loss = sum(
-                    (jt.real(value * jt.conj(value)) * array(weight)).sum()
+                    ((value * jt.conj(value)).real * array(weight)).sum()
                     for value, weight in zip(factors, weights)
                 )
                 gradient = jt.grad(loss, x)
@@ -495,6 +549,131 @@ def qr(_args):
     return checks
 
 
+def finite_classification(_args):
+    p = array([1, np.nan])
+    mask = ((p == p) & (p.abs() != np.inf) & (p >= 0)).numpy()
+    np.testing.assert_array_equal(mask, [True, False])
+    finite = jt.isfinite(array([2e307, 1.4e308, np.inf, np.nan])).numpy()
+    np.testing.assert_array_equal(finite, [True, True, False, False])
+    return {"fused_mask": mask.tolist(), "float64_isfinite": finite.tolist()}
+
+
+def vmap_edges(_args):
+    from jittor.autograd import jvp, vjp
+
+    x = array(np.ones((2, 3)), "float32")
+
+    def cast():
+        out = jt.vmap(lambda row: row.cast(op="float64"))(x)
+        np.testing.assert_array_equal(out.numpy(), np.ones((2, 3)))
+        assert str(out.dtype) == "float64"
+        return {"shape": list(out.shape), "dtype": str(out.dtype)}
+
+    def scalar_left(operation):
+        out = jt.vmap(lambda row: operation(row.sum()))(x)
+        return {
+            "value": out.numpy().tolist(),
+            "grad": jt.grad(out.sum(), x).numpy().tolist(),
+        }
+
+    def ad(transform):
+        value, derivative = jt.vmap(
+            lambda row: transform(lambda v: v**3, row, jt.ones_like(row))
+        )(x)
+        np.testing.assert_array_equal(value.numpy(), np.ones((2, 3)))
+        np.testing.assert_array_equal(derivative.numpy(), np.full((2, 3), 3))
+        return True
+
+    def outer_shared():
+        rows, weights = jt.ones((2, 3, 4)), jt.ones((2, 4))
+        out = jt.vmap(lambda row, weight: jt.vmap(lambda unused: weight)(row))(
+            rows, weights
+        )
+        return {
+            "shape": list(out.shape),
+            "grad": jt.grad(out.sum(), weights).numpy().tolist(),
+        }
+
+    def scalar_reduction(operation):
+        expected = np.asarray([1.0, 2.0, 3.0], dtype="float32")
+        result = jt.vmap(lambda value: getattr(value, operation)())(
+            array(expected, "float32")
+        )
+        result.sync()
+        location = result.location()
+        actual = result.numpy()
+        return {
+            "shape": list(actual.shape),
+            "location": location,
+            "actual": actual.tolist(),
+            "expected": expected.tolist(),
+            "pass": bool(np.array_equal(actual, expected)),
+        }
+
+    def invalid_arg_axis():
+        values = array([[1.0, 3.0, 2.0], [4.0, 1.0, 2.0]], "float32")
+        # Each logical row has only one axis; -2 must not become batch axis 0.
+        result = jt.vmap(lambda row: jt.argmax(row, dim=-2)[0])(values)
+        return {"pass": False, "unexpected_values": result.numpy().tolist()}
+
+    return [
+        attempt("cast", cast),
+        *[
+            attempt(name, lambda operation=operation: scalar_left(operation))
+            for name, operation in (
+                ("scalar_add", lambda value: 3 + value),
+                ("scalar_subtract", lambda value: 3 - value),
+                ("scalar_multiply", lambda value: 3 * value),
+                ("scalar_divide", lambda value: 3 / value),
+            )
+        ],
+        attempt("jvp", lambda: ad(jvp)),
+        attempt("vjp", lambda: ad(vjp)),
+        attempt("outer_shared", outer_shared),
+        attempt("scalar_sum", lambda: scalar_reduction("sum")),
+        attempt("scalar_mean", lambda: scalar_reduction("mean")),
+        attempt("invalid_arg_axis", invalid_arg_axis),
+    ]
+
+
+def complex_regressions(_args):
+    def scalar_bridge():
+        z = array(1 + 2j, "complex64")
+        result = jt.nn.view_as_complex(jt.nn.view_as_real(z))
+        assert tuple(result.shape) == (), tuple(result.shape)
+        return str(result.item())
+
+    def dtype128():
+        value = array([1 + 2j], "complex128")
+        assert str(value.dtype) == "complex128"
+        np.testing.assert_array_equal(value.numpy(), [1 + 2j])
+        return True
+
+    def spectral_gradient(operation):
+        data = np.array([[2, 0.2 + 0.1j], [0.2 - 0.1j, 1]], np.complex64)
+        matrix = array(data, "complex64")
+        factors = getattr(jt.linalg, operation)(matrix)
+        spectrum = factors[1 if operation == "svd" else 0].real
+        gradient = jt.grad((spectrum * spectrum).sum(), matrix)
+        gradient.sync()
+        location = gradient.location()
+        actual = gradient.numpy()
+        # Native eigh reads only the lower triangle, unlike the plugin's
+        # Hermitian projection. Its gradient folds the off-diagonal pairs.
+        expected = 2 * data
+        if operation == "eigh":
+            expected = np.tril(expected) + np.tril(expected, -1)
+        np.testing.assert_allclose(actual, expected, atol=2e-5)
+        return {"pass": True, "location": location}
+
+    return [
+        attempt("scalar_bridge", scalar_bridge),
+        attempt("complex128", dtype128),
+        attempt("svd_backward", lambda: spectral_gradient("svd")),
+        attempt("eigh_backward", lambda: spectral_gradient("eigh")),
+    ]
+
+
 CASES = {
     "vmap": native_vmap,
     "vmap_composition": vmap_composition,
@@ -507,6 +686,9 @@ CASES = {
     "sparse": sparse,
     "sgd_dampening": sgd_dampening,
     "qr": qr,
+    "finite": finite_classification,
+    "vmap_edges": vmap_edges,
+    "complex_regressions": complex_regressions,
 }
 
 
