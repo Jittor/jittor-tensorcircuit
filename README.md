@@ -26,12 +26,14 @@ compat 包并存时产生空 namespace 遮蔽；不要让 `pip` 从 PyPI 替换�
 或 TensorCircuit-NG，也不要在主环境安装独立 PyTorch。
 
 迁移状态：已在新基线回迁部分必要修复，并执行定向 CPU/CUDA 回归。
-本轮验证使用的本地核心提交为 `617942fe27b77c2396f3fb24ae7b1fe7d57da065`，
+本轮验证使用的本地核心提交为 `7575cf92d0bf7326ed43a2cf5d98686b921bb2ba`，
+包含 `94b3642c` 的回迁及后续 native vmap 边界修补，
 不能将裸上游 `f3481766` 当作同一验证树。
 complex128 原生 dtype（也影响部分 complex64 门常量）和 SVD 联合重构梯度
 仍阻塞完整验收。能力矩阵的状态统计保留旧基线 `063531e5` 的历史证据，
 不自动提升为新分支已验证；本轮结果见
-[定向迁移与复验](docs/development-plan.md#39-refactor-20-定向回迁与核心缺口复验)。
+[定向迁移与复验](docs/development-plan.md#39-refactor-20-定向回迁与核心缺口复验)
+及[差异审计与 vmap 修补](docs/development-plan.md#310-旧分支差异审计与-native-vmap-边界修补)。
 
 CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程第一次
 `import jittor` 之前选择 profile，并且切换 profile 后启动新进程。CPU/GPU
@@ -142,8 +144,9 @@ values, gradients = K.vvag(f, native=True)(x)
 
 默认仍走 pytree-aware loop。native 模式只执行一次 Python 函数，保留 pytree
 和共享参数梯度合同；不支持的算子直接报错，不会失败后重新执行 loop。
-stateful random 在 native vmap 内提前拒绝；嵌套 transform 直接返回外层 BatchedVar
-的已知错误路径也明确拒绝。核心的标量左侧加、减、乘、除已有实现，
+stateful random 在 native vmap 内提前拒绝；采用上述核心修补后，嵌套 transform
+可直接返回外层共享 BatchedVar，并保持批轴与梯度。普通 broadcast 的 batching
+仍有独立缺口，其他算子也需逐项验收。核心的标量左侧加、减、乘、除已有实现，
 不再要求将 `3 * BatchedVar` 改写。普通共享参数仍可使用，
 不宣称完整随机变换或函数编译能力。
 

@@ -17,7 +17,7 @@ def native_vmap(
     vectorized_argnums: Union[int, Sequence[int]],
 ) -> Callable[..., Any]:
     # Use the real batching transform, never the torch-compat loop shim.
-    from jittor.vmap import BatchedVar, vmap
+    from jittor.vmap import vmap
 
     if isinstance(vectorized_argnums, int):
         selected = (vectorized_argnums,)
@@ -62,11 +62,6 @@ def native_vmap(
         output_specs = []
 
         def flattened_function(*leaves: Any) -> Any:
-            current_level = next(
-                leaf.level
-                for leaf, dimension in zip(leaves, dimensions)
-                if dimension is not None
-            )
             restored = backend.tree_unflatten(input_spec, leaves)
             token = _active_native_vmap.set(True)
             try:
@@ -76,16 +71,6 @@ def native_vmap(
             flat_result, output_spec = backend.tree_flatten(result)
             if any(not backend.is_tensor(leaf) for leaf in flat_result):
                 raise TypeError("native vmap output pytrees require tensor leaves")
-            if any(
-                isinstance(leaf, BatchedVar) and leaf.level != current_level
-                for leaf in flat_result
-            ):
-                # Core vmap strips the outer wrapper before broadcasting such
-                # outputs. This duplicates the outer axis and its gradients.
-                raise NotImplementedError(
-                    "native vmap cannot return an outer-level batched tensor "
-                    "without the current batch level; use the default loop"
-                )
             output_specs.append(output_spec)
             return tuple(flat_result)
 

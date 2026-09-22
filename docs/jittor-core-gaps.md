@@ -2,11 +2,11 @@
 
 状态：refactor-2.0 定向复验后的未闭合问题；不代表全量接口审计
 
-更新日期：2026-09-21
+更新日期：2026-09-22
 
-基线：`514flowey/jittor` 的 `refactor-2.0`，同步提交 `f3481766`，加本地回迁提交 `617942fe27b77c2396f3fb24ae7b1fe7d57da065`。裸上游提交不自动具备这些回迁能力；补丁及验证范围见同级核心仓库的 `docs/results/2026-09-21-tensorcircuit-refactor-verification.md`。下文区分源码核对、实测结果和后续验收条件。
+基线：`514flowey/jittor` 的 `refactor-2.0@f3481766`，加回迁提交 `94b3642c` 及本地 native vmap 修补 `7575cf92`。裸上游提交不自动具备修补后的能力；补丁与验证范围见 [development-plan.md §3.9–3.10](development-plan.md)。下文区分源码核对、实测结果和后续验收条件。
 
-核心通用门禁尚未全通过：native 的调度顺序及存活对象计数断言仍有失败，独立进程的 `relu_memopt` 也未通过，完整原因未定位。隔离结果另见上述报告；不将计数超阈值直接断言为内存泄漏，也不将本清单视为完整门禁验收。
+核心通用门禁尚未全通过：native 的调度顺序及存活对象计数断言仍有失败，独立进程的 `relu_memopt` 也未通过，完整原因未定位。隔离结果见 development-plan.md；不将计数超阈值直接断言为内存泄漏，也不将本清单视为完整门禁验收。
 
 本轮设备名为 NVIDIA L20Z；NVML/`nvidia-smi` 报告 compute capability 8.9，但实际加载的 CUDA Driver API 报告 9.0，Jittor 据此生成 sm90 构建。运行时证据与该环境绑定，不仅凭设备名推定物理架构，也不直接替代旧机器的验收。源码路径均相对同级 `jittor/` 仓库；插件路径另行注明。
 
@@ -25,10 +25,11 @@
 | P0 | complex128 未注册，连带阻塞部分 complex64 门构造 | CPU 已复现 `Circuit.ry` 的 complex128 中间常量转换失败 |
 | P0 | complex64 SVD 联合重构损失的一阶梯度错误 | 本轮回迁后原生 CPU/CUDA strict xfail 均确认数值错误 |
 | P1 | SGD 非零 dampening 规则 | 本轮 CPU 已复现 |
-| P1 | native vmap 的外层共享值、逻辑标量归约与轴校验 | 三项错误均在原生 CPU/CUDA 复现 |
+| P1 | native vmap 的普通 broadcast 与剩余变换组合 | CPU 的隐式/显式插轴 broadcast 均失败；部分算子仍缺 batching rule |
 | P1 | DLPack 与原生 stride、空 buffer、输入校验衔接 | CPU/CUDA 非连续 slice 的 copy=False/True 导出均错误；null 空 CUDA buffer 丢失导出设备元数据 |
 | P1 | CUDA float64 uniform、float32/64 normal 非零 RNG checkpoint 重放 | 本轮各 65536 个样本全部不匹配；float32 uniform 对照通过 |
 | P1 | 复数 linalg 与通用 numpy_code 回调链高阶 AD | 不透明 backward 链仍存在 |
+| P1 | sparse COO 元数据接口与构造校验迁移遗漏 | CPU 构造级探针确认三个接口缺失、四类非法输入未拒绝；不执行非法输入的稀疏运算 |
 | P2 | 函数级 compile/图缓存合同 | vcompiler 已退役且无直接替代 |
 | P2 | sparse 设备内 coalesce 与矩阵批处理范围 | host coalesce 和二维矩阵限制仍存在 |
 
@@ -62,9 +63,11 @@ Owner：`python/jittor/linalg/complex.py::complex_svd`、`linalg/decompositions.
 
 优先级：P1；影响显式 dampening 的训练，不阻塞默认 dampening=0 配置。
 
-Owner：`python/jittor/optim/algorithms/sgd.py::{sgd_update,SGD}`。
+Owner：portable 更新及状态初始化在 `python/jittor/optim/algorithms/sgd.py::{sgd_update,SGD}`；CUDA fused 在 `backends/cuda/kernels/optim/fused_sgd_cuda.py`；ACL 入口在 `backends/acl/kernels/ops/fused_sgd_op.py`，算子及执行在 `src/ops/composite/fused_sgd_op.cc`、`backends/acl/kernels/native/fused_sgd_op_acl.cc`；FSDP 分片调用在 `compat/fsdp2/optimizer.py::_sgd_update_for_param`。
 
 本轮 CPU 已复现。当前只在 `momentum==0 and dampening==0` 时走无动量直接更新；其他情况执行 `velocity = momentum*velocity + dp*(1-dampening)`，buffer 又从零初始化。因此无动量时错误缩放梯度，首次有动量更新也错误应用 dampening。
+
+源码确认 CUDA/ACL fused 也实现该带 dampening 的 velocity 公式，FSDP 复用 `sgd_update` 并可从零初始化分片 buffer；这些路径未在本轮独立实测，不能只修 portable 就宣布闭环。
 
 复现：`python tools/probe_core_enhancements.py --case sgd_dampening --device cpu`。初始 `p=1`、固定梯度 2、`lr=0.1,dampening=0.2`：
 
@@ -73,30 +76,24 @@ Owner：`python/jittor/optim/algorithms/sgd.py::{sgd_update,SGD}`。
 | 0 | 0.84, 0.68, 0.52 | 0.8, 0.6, 0.4 |
 | 0.8 | 0.84, 0.552, 0.1616 | 0.8, 0.48, 0.064 |
 
-验收：无动量忽略 dampening；首个有效梯度直接初始化 momentum buffer；后续更新、weight decay、多参数组和 checkpoint 正确；默认 SGD/Nesterov 不回归。插件不通过修改传入梯度猜测核心 buffer 状态。
+验收：无动量忽略 dampening；首个有效梯度直接初始化 momentum buffer；后续更新、weight decay、多参数组和 checkpoint 正确；默认 SGD/Nesterov 不回归。CPU portable、CUDA fused 开/关、ACL 和 FSDP 各自与隔离进程中的真实 PyTorch oracle 对齐，不能以 Jittor Torch 兼容层、fused 对 portable 的自比或直接抄实现公式替代独立参考。插件不通过修改传入梯度猜测核心 buffer 状态。
 
-### 3.4 nested vmap 的外层共享值与剩余变换组合
+### 3.4 native vmap 的普通 broadcast 与剩余变换组合
 
 优先级：P1。
 
 Owner：`python/jittor/vmap.py`、`python/jittor/autograd/functional.py`；可选 Torch 别名由 `compat/torch/installers/numerical/complex.py` 拥有。
 
-本轮 CPU/CUDA 均复现：
+普通 broadcast 的 batching rule 仍有批轴映射错误，CPU 独立探针已复现：
 
 ```python
-x = jt.ones((2, 3, 4))
-w = jt.ones((2, 4))
-out = jt.vmap(lambda rows, shared: jt.vmap(lambda row: shared)(rows))(x, w)
+x = jt.ones((2, 4))
+out = jt.vmap(lambda row: jt.broadcast(row, (3, 4)))(x)
 ```
 
-预期 shape 为 `(2,3,4)`，`grad(out.sum(),w)` 全为 3；实际重复外层批轴为 `(2,3,2,4)`，梯度全为 6。输出包装在 `o.level != level` 时取 `o.value` 再广播，丢掉外层 wrapper。插件对这一精确情况 fail-fast，没有修复核心批轴语义。
+预期 shape 为 `(2,3,4)`；实际在 shape inference 阶段因 2 与 3 不匹配而失败。显式 `jt.broadcast(row, (3,4), [0])` 同样失败。`_apply_broadcast` 把已有的 batch 轴也放入 `bcast_dims`，而原生 BroadcastToOp 的该参数表示新插入轴；现有 batch 轴不应再计为插入轴。旧 `063531e5` 的 helper 同样如此，不属于 refactor-2.0 新引入的问题。
 
-另外两项已在本轮原生 CPU/CUDA 最小复现：
-
-- `jt.vmap(lambda x: x.sum())(jt.array([1.,2.,3.]))` 变成 scalar `6`，mean 变成 scalar `2`，都应保持逐样本 `[1,2,3]`。`_apply_reduce` 将逻辑 0D 的空轴传给原生 reduce，空轴却表示全物理归约，误减了 batch 轴。
-- 对逻辑 shape `(3,)` 指定 `argmax(dim=-2)` 应拒绝；`_shift_dim_by` 未检查逻辑 rank，反而映射到物理 batch 轴，示例 `[[1,3,2],[4,1,2]]` 返回 `[1,0,0]`。需要在轴位移前统一验证边界，而不是让无效逻辑轴进入 batch 维度。
-
-插件的逻辑标量 identity 与入口轴校验可避免这两种调用，但不等于修好了原生 transform；核心仍需覆盖所有归约入口、嵌套层级及梯度。
+复现：`python tools/probe_core_enhancements.py --case vmap_broadcast --device cpu`。该普通算子路径应独立验收，不能由 vmap 输出包装的共享值测试替代。
 
 其他未闭合合同：
 
@@ -105,7 +102,7 @@ out = jt.vmap(lambda rows, shared: jt.vmap(lambda row: shared)(rows))(x, w)
 - 可选 Torch 的 `real/imag` 别名仅识别 ComplexNumber/Var，不识别 BatchedVar；需与原生入口、张量属性分开验收，不能混用兼容模式的失败描述原生模式。
 - 新增规则与 JVP/VJP/grad、嵌套 vmap、pytree/shared parameters 的组合需逐算子验证。
 
-验收先修正上述最小 shape/梯度，再覆盖非默认批轴及输出 pytree。未支持路径稳定 fail-fast；插件默认 loop fallback 与显式 native 路径必须区分，不在执行失败后重跑可能有副作用的函数。
+验收覆盖隐式广播、显式插轴、singleton 扩展、多层 batch、非默认批轴、输出 pytree 及一/二阶梯度。未支持路径稳定 fail-fast；插件默认 loop fallback 与显式 native 路径必须区分，不在执行失败后重跑可能有副作用的函数。
 
 ### 3.5 DLPack 与原生 stride、空 buffer、输入校验的衔接
 
@@ -118,6 +115,7 @@ Owner：`python/jittor/_core/var.py::from_dlpack`、`src/bindings/pyjt/dlpack.cc
 - 原生 Var 已有 `storage_strides`，正步长 getitem 可生成非连续 view；但 `dlpack.cc::fill_dl_tensor` 固定导出 `strides=nullptr`，`resolve_export` 仅同步。显式 `copy=True` 也在 `make_materialized_copy` 按逻辑 `var->size` 连续复制，没有按 stride gather。本轮 CPU/CUDA 的 `export-slice` 在 `copy=False/True` 下均失败：shape 为 `[3,2]`，`storage_strides=[4,2]`、非连续，导出的 `capsule_strides=null`；消费者实际读到 `[[0,1],[2,3],[4,5]]`，预期为 `[[0,2],[4,6],[8,10]]`。CPU `export-transpose` 两种 copy 均通过，但其 `storage_contiguous=true`，不能证明非连续 stride 导出正确。零 stride 广播还可能使逻辑大小大于物理 span；本轮不运行可能越界的放大输入。
 - 合法空 buffer 的执行结果检查已允许 `size==0`。非 null 空 CPU tensor 已通过往返，不代表所有空 tensor 都失败。CuPy `(0,3)` float64 的 null 空 CUDA buffer 本轮导入和同步成功，shape/dtype/device_id 保留；但 `location()` 为 `none`，`__dlpack_device__` 和导出均报 `dlpack: cannot export a Var with location none`。问题已收窄为设备元数据/空存储衔接，不能再写成 executor 拒绝空输入。`free_var` 的普通路径也仅在非空指针时调用 allocator，空外部 buffer 的 deleter 生命周期仍待验收。
 - `from_dlpack_capsule` 在 `PyLong_AsLongLong(flat_len)` 后不检查 Python 异常，随后继续消费 capsule 和做地址偏移。必须在构造 Var、偏移计算及 ownership 转移前拒绝非法 shape/stride/span 和整数溢出。CuPy 13.6.0 的负 stride 导出缺陷属于生产端，不能替代消费者自己的校验责任。
+- 另有两项旧有 deleter 风险，仅源码确认，未执行危险用例：`dlpack.cc` 的版本不兼容分支先调用 producer deleter，再读取 `managed_v->version.major` 生成错误信息，存在释放后读取风险；导入后的 `fire_deleter` 对两个 capsule 版本均无条件调用回调，但同目录 `dlpack.h` 明确允许 deleter 为 NULL。应先保存报错所需字段、调用前判空，并独立验收失败消费语义及恰好一次释放。
 - 非连续导入仍是 flat-span 加设备内 gather，并在 `from_dlpack` 返回前 `sync()`；它是独立复制，不是共享原生 view。问题是 DLPack 尚未接上已有 stride 模型，而不是核心完全没有 stride 模型。
 - 导出接受但不使用消费者 stream；导入通过 `backend_synchronize` 保守同步设备。尚无细粒度 stream-event 合同。
 
@@ -155,7 +153,22 @@ Owner：`python/jittor/linalg/{complex,decompositions,solving,_helpers}.py`、`s
 
 验收是每个宣称支持算子的 gradgradcheck，以及 JVP/VJP/vmap/Hessian 组合；不把实数 inv/solve/QR 的高阶结果外推到复数分支。重根/零奇异值等数学不可微边界需明确，与实现缺失分开。
 
-### 3.8 函数级 compile/图缓存合同
+### 3.8 sparse COO 元数据接口与构造校验的迁移遗漏
+
+优先级：P1；接口正确性与非法输入拒绝，独立于设备内 coalesce 性能。
+
+Owner：`python/jittor/sparse/coo.py::SparseVar`；CSR 对照在 `python/jittor/sparse/csr.py::SparseCSR`。
+
+相对旧 `063531e5` 存在迁移遗漏，CPU 构造级独立探针已确认：
+
+- COO 缺少原有 `.nnz`、`.dtype` 和 `is_sparse()`，CSR 仍保留这些接口。插件 `backend.dtype` 直接读取 `.dtype`，不能用稠密化补偿元数据缺失。
+- 构造器仅检查输入类型，未保留 `indices.ndim==2`、`indices.shape[0]==len(shape)`、values/indices 的 nnz 一致及整数索引 dtype 校验。插件只检查 COO 索引外形，不能替代核心公共构造器的完整校验。
+
+复现：`python tools/probe_core_enhancements.py --case sparse_contract --device cpu`。探针使用 float32 values；合法 COO 的三个元数据入口均报 `AttributeError`，四类非法输入均完成构造而未抛异常。探针不物化非法稀疏对象，不调用其 gather/scatter，不能据此声称 CUDA kernel 已复验。
+
+可先恢复上述接口和消费前校验；验收覆盖合法/zero-nnz COO 的元数据、CPU/CUDA dtype/device 保持和 COO→CSR 往返，以及非法 rank、坐标维数、nnz 和索引 dtype 的即时拒绝。非法输入测试停在构造阶段，不执行可能越界的 gather/scatter。
+
+### 3.9 函数级 compile/图缓存合同
 
 优先级：P2；不阻塞 eager correctness。
 
@@ -165,7 +178,7 @@ Owner：原生图执行及公开 compile API；可选 Torch 门面在 `compat/to
 
 插件 `jit_compile=False` 返回原函数，显式 `jit_compile=True` 仍 fail-fast。后续需要稳定的函数 trace/cache、static arguments、shape/recompile、随机状态和 grad/vmap/control-flow 合同，并以 TensorCircuit expectation/value-and-grad 验收；算子级 JIT 或 no-op wrapper 不等于函数级 compile。
 
-### 3.9 sparse 的设备内 coalesce 与矩阵批处理范围
+### 3.10 sparse 的设备内 coalesce 与矩阵批处理范围
 
 优先级：P2；由实际 Hamiltonian/稀疏模拟 workload 决定扩展顺序。
 

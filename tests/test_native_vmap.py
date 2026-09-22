@@ -187,8 +187,8 @@ def test_native_complex_projection_dtype_values_and_gradients(
 
 
 @pytest.mark.parametrize("shared_argument", [False, True], ids=["closure", "argument"])
-def test_native_nested_outer_only_output_fails_before_core_broadcast(
-    jittorb, shared_argument
+def test_native_nested_outer_only_output_and_gradient(
+    jittorb, jittor_device, shared_argument
 ):
     inputs = jittorb.convert_to_tensor(np.arange(24, dtype=np.float32).reshape(2, 3, 4))
     shared = jittorb.convert_to_tensor(np.arange(8, dtype=np.float32).reshape(2, 4))
@@ -202,10 +202,24 @@ def test_native_nested_outer_only_output_fails_before_core_broadcast(
         arguments = (rows, weight) if shared_argument else (rows,)
         return jittorb.vmap(inner, native=True)(*arguments)
 
-    with pytest.raises(NotImplementedError, match="outer-level batched tensor"):
-        jittorb.vmap(outer, (0, 1), native=True)(inputs, shared)
+    mapped = jittorb.vmap(outer, (0, 1), native=True)
+    result = mapped(inputs, shared)
     assert calls == [(4,)]
     assert not is_native_vmap_active()
+    gradient = jittorb.grad(
+        lambda weight: jittorb.sum(mapped(inputs, weight)["shared"] ** 2)
+    )(shared)
+    for tensor in (result["mapped"], result["shared"], gradient):
+        tensor.sync()
+        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+    expected = np.repeat(np.arange(8, dtype=np.float32).reshape(2, 1, 4), 3, axis=1)
+    np.testing.assert_array_equal(jittorb.numpy(result["shared"]), expected)
+    np.testing.assert_array_equal(
+        jittorb.numpy(result["mapped"]), np.arange(24).reshape(2, 3, 4) + 1
+    )
+    np.testing.assert_allclose(
+        jittorb.numpy(gradient), 6 * np.arange(8).reshape(2, 4), atol=1e-6
+    )
 
 
 def test_native_nested_shared_output_retaining_current_level(jittorb):

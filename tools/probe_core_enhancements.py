@@ -589,9 +589,13 @@ def vmap_edges(_args):
         out = jt.vmap(lambda row, weight: jt.vmap(lambda unused: weight)(row))(
             rows, weights
         )
+        gradient = jt.grad(out.sum(), weights)
+        assert tuple(out.shape) == (2, 3, 4)
+        np.testing.assert_array_equal(gradient.numpy(), np.full((2, 4), 3))
         return {
             "shape": list(out.shape),
-            "grad": jt.grad(out.sum(), weights).numpy().tolist(),
+            "grad": gradient.numpy().tolist(),
+            "pass": True,
         }
 
     def scalar_reduction(operation):
@@ -613,7 +617,12 @@ def vmap_edges(_args):
     def invalid_arg_axis():
         values = array([[1.0, 3.0, 2.0], [4.0, 1.0, 2.0]], "float32")
         # Each logical row has only one axis; -2 must not become batch axis 0.
-        result = jt.vmap(lambda row: jt.argmax(row, dim=-2)[0])(values)
+        try:
+            result = jt.vmap(lambda row: jt.argmax(row, dim=-2)[0])(values)
+        except ValueError as error:
+            if "out of range" not in str(error):
+                raise
+            return {"pass": True, "error": str(error)}
         return {"pass": False, "unexpected_values": result.numpy().tolist()}
 
     return [
@@ -633,6 +642,51 @@ def vmap_edges(_args):
         attempt("scalar_sum", lambda: scalar_reduction("sum")),
         attempt("scalar_mean", lambda: scalar_reduction("mean")),
         attempt("invalid_arg_axis", invalid_arg_axis),
+    ]
+
+
+def sparse_contract(_args):
+    """Inspect constructors only; never execute malformed sparse operations."""
+    from jittor.sparse import SparseVar
+
+    def make(indices, values, dtype="int32"):
+        return SparseVar(
+            array(indices, dtype), array(values, "float32"), jt.NanoVector((2, 2))
+        )
+
+    value = make([[0, 1], [1, 0]], [1, 2])
+    results = [
+        attempt("dtype", lambda: str(value.dtype)),
+        attempt("nnz", lambda: int(value.nnz)),
+        attempt("is_sparse", lambda: bool(value.is_sparse())),
+    ]
+    for name, indices, values, dtype in (
+        ("indices_rank", [0, 1], [1, 2], "int32"),
+        ("coordinate_rank", [[0, 1]], [1, 2], "int32"),
+        ("nnz_mismatch", [[0, 1], [1, 0]], [1], "int32"),
+        ("floating_indices", [[0, 1], [1, 0]], [1, 2], "float32"),
+    ):
+        try:
+            make(indices, values, dtype)
+        except (ValueError, TypeError, AssertionError) as error:
+            results.append({"name": name, "rejected": True, "error": str(error)})
+        else:
+            results.append({"name": name, "rejected": False})
+    return results
+
+
+def vmap_broadcast(_args):
+    def run(dims):
+        x = array(np.arange(8).reshape(2, 4), "float32")
+        result = jt.vmap(lambda row: jt.broadcast(row, (3, 4), dims))(x)
+        expected = np.broadcast_to(np.arange(8).reshape(2, 1, 4), (2, 3, 4))
+        assert tuple(result.shape) == expected.shape
+        np.testing.assert_array_equal(result.numpy(), expected)
+        return {"shape": list(result.shape), "pass": True}
+
+    return [
+        attempt("implicit_axes", lambda: run(None)),
+        attempt("insert_axis", lambda: run([0])),
     ]
 
 
@@ -688,6 +742,8 @@ CASES = {
     "qr": qr,
     "finite": finite_classification,
     "vmap_edges": vmap_edges,
+    "vmap_broadcast": vmap_broadcast,
+    "sparse_contract": sparse_contract,
     "complex_regressions": complex_regressions,
 }
 
