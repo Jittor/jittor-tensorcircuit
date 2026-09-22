@@ -16,7 +16,7 @@ uv pip install --python .venv/bin/python \
 ```
 
 后续实验统一基于 [`514flowey/jittor`](https://github.com/514flowey/jittor)
-的 `refactor-2.0` 分支；2026-09-21 同步提交为
+的 `refactor-2.0` 分支；2026-09-22 核对提交为
 [`f3481766`](https://github.com/514flowey/jittor/commit/f34817660f239487d327c189fd4503da5e1c1f5e)。
 每批验证前同步该远端分支并记录实际 SHA，不再以 `master` 或
 `xiazhuo/scalar-array-jit-key` 作为默认实验基线；旧分支保留用于历史对照。
@@ -26,14 +26,14 @@ compat 包并存时产生空 namespace 遮蔽；不要让 `pip` 从 PyPI 替换�
 或 TensorCircuit-NG，也不要在主环境安装独立 PyTorch。
 
 迁移状态：已在新基线回迁部分必要修复，并执行定向 CPU/CUDA 回归。
-本轮验证使用的本地核心提交为 `7575cf92d0bf7326ed43a2cf5d98686b921bb2ba`，
-包含 `94b3642c` 的回迁及后续 native vmap 边界修补，
+本轮验证使用的配套核心提交为 `38b5b3ca82edd5abdf8e1aba13469754eeb9948d`，
+包含 `94b3642c` 的回迁、后续 native vmap 边界/广播、SparseVar 和 DLPack 局部修补，
 不能将裸上游 `f3481766` 当作同一验证树。
 complex128 原生 dtype（也影响部分 complex64 门常量）和 SVD 联合重构梯度
 仍阻塞完整验收。能力矩阵的状态统计保留旧基线 `063531e5` 的历史证据，
 不自动提升为新分支已验证；本轮结果见
 [定向迁移与复验](docs/development-plan.md#39-refactor-20-定向回迁与核心缺口复验)
-及[差异审计与 vmap 修补](docs/development-plan.md#310-旧分支差异审计与-native-vmap-边界修补)。
+及[局部安全修补与复验](docs/development-plan.md#311-推送前的局部安全修补)。
 
 CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程第一次
 `import jittor` 之前选择 profile，并且切换 profile 后启动新进程。CPU/GPU
@@ -145,8 +145,9 @@ values, gradients = K.vvag(f, native=True)(x)
 默认仍走 pytree-aware loop。native 模式只执行一次 Python 函数，保留 pytree
 和共享参数梯度合同；不支持的算子直接报错，不会失败后重新执行 loop。
 stateful random 在 native vmap 内提前拒绝；采用上述核心修补后，嵌套 transform
-可直接返回外层共享 BatchedVar，并保持批轴与梯度。普通 broadcast 的 batching
-仍有独立缺口，其他算子也需逐项验收。核心的标量左侧加、减、乘、除已有实现，
+可直接返回外层共享 BatchedVar，并保持批轴与梯度。普通 broadcast 已覆盖
+隐式扩维、显式插轴、嵌套 batch、别名入口和梯度；native vmap 对重复插轴
+编号明确报错。其他算子仍需逐项验收。核心的标量左侧加、减、乘、除已有实现，
 不再要求将 `3 * BatchedVar` 改写。普通共享参数仍可使用，
 不宣称完整随机变换或函数编译能力。
 

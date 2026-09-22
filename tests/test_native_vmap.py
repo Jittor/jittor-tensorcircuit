@@ -61,6 +61,30 @@ def test_native_is_opt_in_and_default_keeps_loop(jittorb):
     np.testing.assert_allclose(jittorb.numpy(native), jittorb.numpy(default))
 
 
+@pytest.mark.parametrize("dtype", ["float32", "complex64"])
+def test_native_vvag_broadcast_values_and_gradients(jittorb, jittor_device, dtype):
+    data = np.arange(8, dtype=np.float32).reshape(2, 4).astype(dtype) / 4
+    if dtype == "complex64":
+        data = data + 0.25j * data
+    inputs = jittorb.convert_to_tensor(data)
+    calls = []
+
+    def loss(row):
+        calls.append(tuple(row.shape))
+        expanded = row.broadcast((3, 4))
+        return jittorb.sum(jittorb.real(expanded * jittorb.conj(expanded)))
+
+    values, gradients = jittorb.vvag(loss, native=True)(inputs)
+    assert calls == [(4,)]
+    for tensor in (values, gradients):
+        tensor.sync()
+        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+    np.testing.assert_allclose(
+        jittorb.numpy(values), 3 * np.sum(np.abs(data) ** 2, axis=1), atol=1e-6
+    )
+    np.testing.assert_allclose(jittorb.numpy(gradients), 6 * data, atol=1e-6)
+
+
 def test_native_vmap_preserves_pytrees_multiargs_and_shared_keywords(jittorb):
     Pair = namedtuple("Pair", "left right")
     data = np.arange(6, dtype=np.float32).reshape(3, 2) / 4

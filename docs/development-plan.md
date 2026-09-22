@@ -299,7 +299,7 @@ CUDA 基础 measure/sample 本轮 **7 passed**：包含 Circuit、DMCircuit、MP
 
 ### 3.10 旧分支差异审计与 native vmap 边界修补
 
-2026-09-22：重新 fetch 后，远端 `refactor-2.0` 仍为 `f3481766`，修复分支为 `94b3642c`。本节基于此提交加 native vmap 补丁，已形成本地提交 `7575cf92d0bf7326ed43a2cf5d98686b921bb2ba`，尚未推送；不把原始 `063531e5` 的完整回归统计外推到新分支。
+2026-09-22：重新 fetch 后，远端 `refactor-2.0` 仍为 `f3481766`，修复分支为 `94b3642c`。本节基于此提交加 native vmap 补丁，对应提交 `7575cf92d0bf7326ed43a2cf5d98686b921bb2ba`；不把原始 `063531e5` 的完整回归统计外推到新分支。
 
 | 范围 | 与旧 `063531e5` 的区别 | 当前判断 |
 | --- | --- | --- |
@@ -326,9 +326,29 @@ CUDA 基础 measure/sample 本轮 **7 passed**：包含 Circuit、DMCircuit、MP
 
 按 Torch 进程模式启动完整 `tests/structure`（`-x --capture=sys`），运行约 8 分钟后主动中断。此前只有通过进度，尚无完整 pytest 结束摘要；因此记为**未完成**，不计为结构门禁通过。三个暂缓提交的核心文档仍只保留本地改动，不混入本轮源码提交。
 
-新增 `vmap_broadcast`、`sparse_contract` 只读探针，并将已修 `vmap_edges` 的 shape/梯度/非法轴转成明确通过断言。普通 broadcast batching 仍失败，未随外层共享输出修复关闭。DLPack 两项 deleter 源码风险、sparse 迁移遗漏及 SGD 多后端 owner 已补入 core-gaps。原始日志未版本化，位于同级 lab 的 `_state/tensorcircuit-followup-20260922/`。
+该批新增 `vmap_broadcast`、`sparse_contract` 只读探针，并将已修 `vmap_edges` 的 shape/梯度/非法轴转成明确通过断言。当时普通 broadcast batching 仍失败，未随外层共享输出修复关闭；DLPack 两项 deleter 源码风险、sparse 迁移遗漏及 SGD 多后端 owner 一并记入 core-gaps。前三项的后续修补见 §3.11。原始日志未版本化，位于同级 lab 的 `_state/tensorcircuit-followup-20260922/`。
 
 PR #5 的公开 CI 与数值结论分开：2026-09-22 核对 [PR 检查](https://github.com/514flowey/jittor/actions/runs/35690109033) 和 [f3481766 基线检查](https://github.com/514flowey/jittor/actions/runs/35586703099)，基线的 Structure 八项及英文文档构建已失败。CPU/CUDA workflow 的 job-level `env` 引用了该位置不可用的 `runner.temp`，Python 3.7 任务在 Ubuntu 24.04 的解释器安装阶段失败，均未开始对应数值测试；相关配置不在回迁 diff 中。其余 nox、文档及镜像失败缺少完整日志，不能全部归为环境原因或证明补丁无新增问题。匿名 job-log 下载返回权限错误；后续需要登录后的日志，不要求把 token 发到聊天中。
+
+### 3.11 推送前的局部安全修补
+
+2026-09-22：再次 fetch 确认上游 `refactor-2.0` 仍为 `f3481766`。在 §3.10 的核心提交之上继续修补三处已定位的问题，不扩展为 dtype、存储模型或优化器状态的重构。补丁分别为广播 `f1cc2414`、SparseVar `78c9c92a`、DLPack `38b5b3ca`；最终配套核心提交为 `38b5b3ca82edd5abdf8e1aba13469754eeb9948d`。
+
+- **broadcast batching**：`_apply_broadcast` 将已有物理批轴误作新插入轴，隐式扩维又可能让右对齐跨入批轴。现在先按逻辑 rank 补齐插轴，再平移到批轴之后；补上 BatchedVar 方法及 `jt.broadcast_var` 别名。回归覆盖隐式/显式/负轴、部分插轴、singleton、标量、较短目标 shape、两层 vmap、非默认 in/out axes、四个入口、mapped target/shared source、dtype 和梯度。float32 检查二阶梯度，complex64 检查一阶梯度；重复插轴编号在 vmap 内明确拒绝，不声称与普通 broadcast 的去重行为相同。
+- **SparseVar 迁移遗漏**：恢复 `.nnz`、`.dtype`、`is_sparse()` 及 indices rank/坐标维数、values 的 nnz、整数索引 dtype 校验。保留高维 COO 存储、zero-nnz、values 尾维和输入对象身份，不引入复制或稠密化。非法输入只检查构造时报错；有效 int32/int64 索引的 COO→CSR→COO 与 values 梯度实际执行。complex64/uint8 的元数据测试不等于所有稀疏 kernel 已验收。
+- **DLPack deleter**：版本检查移到读取 `dl_tensor` 之前，报错用版本号在 producer 回调前的副本，正常导入的 classic/versioned 释放回调允许 NULL。安全测试 producer 保留全部内存，回调仅计数并可将 major 改成 777，从而捕获旧实现释放后读取字段的问题，不主动制造悬空地址。只读 peek/公共导入的预检失败保留原 capsule；直接核心导入不兼容版本时消费 capsule 并释放一次。另检查有效 capsule 的别名寿命、未消费 GC、校验失败后重试；NULL deleter 在隔离子进程中执行并检查完成 sentinel。
+
+新增测试修复前：broadcast **20 failed、20 CUDA skipped、76 deselected**；SparseVar **22 failed、40 deselected**；DLPack 三项安全版本探针 **3 failed、8 deselected**，旧报错确实读取到被回调改写的 777。修复后 CPU 合并回归 **157 passed、97 deselected**，95.53 秒；包括核心新旧 vmap、COO/CSR、原有 DLPack 及新增生命周期测试，session sentinel 确认 collected/executed 均为 157。插件 native vmap/VVAG、归约及 DLPack 布局 **215 passed、4 deselected**，45.13 秒；complex128 及其影响的参数化线路仍排除，不计为通过。
+
+同一源码树的 CUDA 核心定向回归 **143 passed、97 deselected**，629.71 秒，session sentinel 确认 collected/executed 均为 143。其中 132 项是 CUDA profile 的 vmap/COO/CSR 测试，11 项是 CUDA 构建下使用 CPU producer 的 DLPack 生命周期测试，后者不冒充 GPU buffer 验收。有效 CUDA 运算在 host fetch 前核对设备；非法稀疏输入仍停在构造阶段。CPU/CUDA 首次 JIT 串行，`use_mkl=0`，使用 §3.10 相同本机缓存及 CUDA 12.2/sm90 环境。CUDA 预检首次因探针把 `location()` 的期望误写为 `cuda` 而失败；改为源码实际的 `device` 并同时核对 `__dlpack_device__()==(2,0)` 后，正确源码路径及完成 sentinel 均通过，未为此修改核心或放宽测试。
+
+插件 CUDA 同组集成回归 **213 passed、4 deselected、2 strict xfailed**，159.04 秒，无非预期失败。两个 xfail 分别为 CuPy 13.6.0 的负 stride 导出及 Jittor null 空 CUDA buffer 的导出设备元数据；真实 GPU DLPack 的连续别名、versioned copy 及非连续导入副本由该组覆盖。广播 VVAG 的新增 float32/complex64 用例同时验证 trace 一次、值、梯度及物理设备。
+
+再次运行 `tools/run_test_suite.py --tier core -- --capture=sys`：native **95 passed、3 failed、41 skipped、1 xfailed**（58.46 秒），独立 Torch 会话 **212 passed、3 skipped**（191.53 秒）；合计 **307 passed、3 failed、44 skipped、1 xfailed**。失败仍为 §3.10 的三个相同测试，没有新增失败，但不能称通用门禁全绿。两种模式均先完成正确源码树的镜像预热并输出 ready sentinel。
+
+新增测试的三项结构检查 **3 passed**（34.08 秒）：无测试模块互相导入、无收集阶段后端副作用、全部测试文件被 CPU 门禁覆盖。此次只执行这三个节点；§3.10 的完整 structure 会话仍记为未完成。核心仓库布局/文档治理、测试文件 Python 3.7 格式检查，以及插件 Black、mypy、能力矩阵漂移和双方 diff check 均通过。
+
+非连续 DLPack 导出、null 空 CUDA buffer 元数据/释放、span 校验和 ownership 转移异常安全不随 deleter 局部修补关闭。SGD 的 portable/CUDA/ACL/FSDP 需统一验收，不在本批只改一条路径。P0 的 complex128 与 SVD 联合重构梯度保持未闭合。原始日志位于同级 lab 的 `_state/tensorcircuit-followup-20260922/safe-fix-*.log`，未纳入版本控制；三个暂缓提交的核心文档不混入源码提交。
 
 ## 4. 正确性策略
 
@@ -382,7 +402,7 @@ functional fallback 可以作为阶段性结果，但不能标记为原生性能
 
 ### 阶段 B：解除 Jittor 核心阻塞
 
-当前优先恢复 complex128 的原生 dtype 链路（包括 complex64 门使用的高精度中间常量），并修正 complex64 SVD 联合重构损失的相位梯度。随后处理 DLPack 原生 stride 导出、SGD dampening、普通 broadcast batching，以及原生 RNG checkpoint 合同。可以独立推进的较小修补是 sparse COO 元数据/构造校验，以及 DLPack deleter 判空与报错字段生命周期。CUDA MPSCircuit 和 CUB cumsum 按 §3.9 的真实设备结果验收，不沿用旧分支结论。
+当前优先恢复 complex128 的原生 dtype 链路（包括 complex64 门使用的高精度中间常量），并修正 complex64 SVD 联合重构损失的相位梯度。随后处理 DLPack 原生 stride 导出、SGD dampening、剩余算子的 batching rule，以及原生 RNG checkpoint 合同。普通 broadcast、sparse COO 元数据/构造校验和 DLPack deleter 的局部修补见 §3.11。CUDA MPSCircuit 和 CUB cumsum 按 §3.9 的真实设备结果验收，不沿用旧分支结论。
 
 native `vmap` 和 device RNG 保留显式入口；默认 loop、NumPy RNG 和设备扫描 fallback 不因源码出现新实现就机械删除。复数 linalg 高阶 AD、稀疏 coalesce/批处理、互操作 stream/lifetime 继续按 workload 扩围。`vcompiler` 在新分支已退役且没有直接替代，后续工作是明确函数级 compile 合同，而不是继续接入旧入口。活动问题只在 `jittor-core-gaps.md` 中维护。
 
