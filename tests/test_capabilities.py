@@ -23,8 +23,27 @@ def test_capability_matrix_is_complete_and_current():
     capabilities = matrix["capabilities"]
     assert "063531e5" in matrix["assessment_baseline"]
     assert "historical" in matrix["verification_notes"]
+    assert "e40cb0db" in matrix["verification_notes"]
+    assert "scoped revisions" in matrix["verification_notes"]
+    by_id = {item["id"]: item for item in capabilities}
+    for profile in ("cpu-complex64-eager", "cuda-complex64-eager"):
+        for method in ("mod", "floor_divide"):
+            assert (
+                by_id[f"backend.{method}"]["assessment"][profile]["status"] == "partial"
+            )
+        for method in ("floor", "clip"):
+            assert (
+                by_id[f"backend.{method}"]["assessment"][profile]["status"]
+                == "verified-pass"
+            )
     for profile in ("cpu-complex128-eager", "cuda-complex128-eager"):
-        assert "unregistered" in matrix["profile_constraints"][profile]
+        constraint = matrix["profile_constraints"][profile]
+        assert "Native complex128 is registered" in constraint
+        assert "unregistered" not in constraint
+        assert "pending" in constraint
+        assert "local operand-cast fix" in constraint
+        assert "development-plan.md" in constraint
+        assert "higher-order AD" in constraint
     assert len(capabilities) == matrix["summary"]["contract_methods"]
     assert len({item["id"] for item in capabilities}) == len(capabilities)
     assert all(item["contracts"] for item in capabilities)

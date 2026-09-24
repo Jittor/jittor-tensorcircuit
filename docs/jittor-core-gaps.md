@@ -2,13 +2,13 @@
 
 状态：refactor-2.0 定向复验后的未闭合问题；不代表全量接口审计
 
-更新日期：2026-09-22
+更新日期：2026-09-24
 
-基线：`514flowey/jittor` 的 `refactor-2.0@f3481766`，加修复分支截至 `38b5b3ca82edd5abdf8e1aba13469754eeb9948d` 的补丁。裸上游提交不自动具备修补后的能力；补丁与验证范围见 [development-plan.md §3.9–3.11](development-plan.md)。下文区分源码核对、实测结果和后续验收条件。
+基线：`514flowey/jittor` 的 `refactor-2.0@e40cb0db7150ce2ab7eef8af3ae0b73a3dd15844`，加核心修复提交 `d698dded85b1245d3301a98e4580102a1d4262b5`。本轮 CPU/CUDA 定向复验已完成，全量 profile 尚未复验、通用门禁仍未闭合；精确验收范围由 [development-plan.md](development-plan.md) 记录。下文的 09-22 实测属于当时基线，不自动视为新版本运行结果；源码确认与待复验项分别标明。
 
-核心通用门禁尚未全通过：native 的调度顺序及存活对象计数断言仍有失败，独立进程的 `relu_memopt` 也未通过，完整原因未定位。隔离结果见 development-plan.md；不将计数超阈值直接断言为内存泄漏，也不将本清单视为完整门禁验收。
+09-24 的核心 native 通用门禁仍有三项失败：`test_node_order` 的首个更新序号为 35（阈值 14），随后 `test_number_of_hold_vars` 得 42（应为 0），`test_relu_memopt` 得 75（上限 33）。独立进程复验中 hold-vars 通过，node-order 仍失败，relu 的存活 Var 数为 43，仍高于 33；不能将后两项都归因于第一个失败，也不能直接断言内存泄漏。当前 `use_mkl=0`，绝对执行序号及存活图计数可能受计算路径影响，但尚未确定这两个独立失败的完整原因，未放宽断言；完整门禁未验收。
 
-本轮设备名为 NVIDIA L20Z；NVML/`nvidia-smi` 报告 compute capability 8.9，但实际加载的 CUDA Driver API 报告 9.0，Jittor 据此生成 sm90 构建。运行时证据与该环境绑定，不仅凭设备名推定物理架构，也不直接替代旧机器的验收。源码路径均相对同级 `jittor/` 仓库；插件路径另行注明。
+09-24 验证设备名为 NVIDIA L20Z；NVML/`nvidia-smi` 报告 compute capability 8.9，但实际加载的 CUDA Driver API 报告 9.0，Jittor 据此生成 sm90 构建。运行时证据与该环境绑定，不仅凭设备名推定物理架构，也不直接替代其他机器的验收。源码路径均相对同级 `jittor/` 仓库；插件路径另行注明。
 
 ## 1. 边界与记录口径
 
@@ -22,136 +22,114 @@
 
 | 优先级 | 问题 | 当前证据 |
 | --- | --- | --- |
-| P0 | complex128 未注册，连带阻塞部分 complex64 门构造 | CPU 已复现 `Circuit.ry` 的 complex128 中间常量转换失败 |
-| P0 | complex64 SVD 联合重构损失的一阶梯度错误 | 本轮回迁后原生 CPU/CUDA strict xfail 均确认数值错误 |
-| P1 | SGD 非零 dampening 规则 | 本轮 CPU 已复现 |
-| P1 | native vmap 的剩余算子与变换组合 | solve/cumsum/sparse/numpy_code 等仍缺完整 batching rule |
-| P1 | DLPack 与原生 stride、空 buffer、输入校验衔接 | CPU/CUDA 非连续 slice 的 copy=False/True 导出均错误；null 空 CUDA buffer 丢失导出设备元数据 |
-| P1 | CUDA float64 uniform、float32/64 normal 非零 RNG checkpoint 重放 | 本轮各 65536 个样本全部不匹配；float32 uniform 对照通过 |
-| P1 | 复数 linalg 与通用 numpy_code 回调链高阶 AD | 不透明 backward 链仍存在 |
+| P1 | DLPack 非连续导出静默错值、空 buffer 与消费前校验 | 09-24 CPU/CUDA slice 的 copy=False/True 均错值，空 CUDA 元数据仍失败；消费前校验另有源码风险 |
+| P1 | SGD momentum 首次参与、ACL dampening 与旧 checkpoint | 09-24 CPU 开启 momentum 后得 0.64，应为 0.6；其他路径区分源码证据 |
+| P1 | CUDA 非零 RNG checkpoint 重放 | 09-24 三种 dtype/分布组合的 65536 样本 checkpoint 回归仍为 strict xfail；float32 uniform 对照通过 |
+| P1 | native vmap 的 solve 广播、共享 target 梯度及未支持入口 | 09-24 CPU 共享 target 返回重复总梯度；solve 等边界见 §3.4 |
+| P1 | 复数 linalg 与不透明回调的高阶 AD | backward 链缺少继续求导的实现；逐算子验收 |
+| P1 | 浮点除法/余数的舍入与 IEEE 边界 | 09-24 CPU/CUDA 的 Inf 除数、fmod 零符号及十进制除数各十项失败 |
 | P2 | 函数级 compile/图缓存合同 | vcompiler 已退役且无直接替代 |
 | P2 | sparse 设备内 coalesce 与矩阵批处理范围 | host coalesce 和二维矩阵限制仍存在 |
 
 ## 3. 需要继续处理的问题
 
-### 3.1 complex128 原生 dtype 的迁移缺口
+### 3.1 DLPack 的 stride、空 buffer 与输入校验
 
-优先级：P0；既阻塞 complex128/high-precision，也阻塞部分 complex64 线路的门构造，不代表所有 complex64 路径都不可用。
-
-Owner：`src/type/nano_string.{h,cc}`、`complex_compute.h`、`complex_op_type.cc`、`src/bindings/pyjt/numpy.cc`、`py_converter.h`、`src/core/var_holder.h`，以及 `python/jittor/nn/functional/complex.py`、`nn/legacy_complex.py` 和 linalg bridge。
-
-当前 `FOR_ALL_NS` 只注册 `complex64`，NumPy `NPY_CDOUBLE` 在 `numpy.cc` 仍映射 `ns_void`，复数 codegen 也只覆盖 complex64。不能因为 NumPy/CuPy 或插件接受字符串 `complex128` 就认为原生 Var 支持该 dtype。
-
-CPU 已复现 `tests/test_native_vmap.py` 的参数化线路失败：`tc.Circuit.ry` → `gates.array_to_tensor(_i_matrix, _y_matrix)` → `backend.convert_to_tensor` 先按 NumPy complex128 常量创建 Var，再计划 cast 到全局 complex64；创建阶段即因 dtype 未注册失败。裸 `tc.Circuit(1).ry(0, theta=0.2)` 也经过这条路径，与是否启用 native vmap 无关。不得通过插件无条件将 complex128 输入转成 complex64 来掩盖它。
-
-旧 `7609dab5` 是可供对照的功能来源，不适合整 commit cherry-pick：旧目录、dtype 位域、标量表示、兼容层和重构后的 storage/绑定边界均需重新核对。应按现 owner 移植 registry、promotion、kernel、NumPy bridge、标量转换、view/cast 与 AD，再单独验证 linalg bridge；只补注册名不构成支持。
-
-验收至少包含无损 NumPy 往返、真实 16-byte dtype、混合精度 promotion、CPU/CUDA 基础运算与梯度、标量 `.item()`、complex64↔complex128 cast 的值及梯度，以及分解/求解的 high-precision 差分。不得 silent cast 到 complex64。
-
-### 3.2 complex64 SVD 联合相位项
-
-优先级：P0；影响分解梯度、MPSCircuit 截断及已依赖复数谱分解的 complex64 路径。
-
-Owner：`python/jittor/linalg/complex.py::complex_svd`、`linalg/decompositions.py`，以及 `src/ops/composite/numpy_code_op.cc` 的多输出 cotangent 合同。
-
-旧 `32001665` 的 complex SVD 公式不能直接当作完整修复：它对 U/Vh 分支的投影分别乘 `1-eye`，删除全部对角项。U、S、Vh 联合参与重构损失时，成对相位自由度不等于可以删除输入矩阵的相位方向梯度。当前回归用非退化复矩阵 `A`、复权重 `P` 验证 `loss=Re〈(U*S)@Vh,P〉`，正确输入梯度应为 `P`。原生 CPU/CUDA 均触发数值断言的 strict xfail；独立 PyTorch 参考最大误差约 `5.96e-7`。分别验证奇异值或 `abs(U/Vh)**2` 的损失不足以覆盖此项。相关回归是核心 `tests/linalg/test_complex_spectral_gradients.py`。
-
-修复应核对复数 SVD 联合 cotangent 的相位项与多输出回调组合，不通过冻结 U/Vh、只求 S 梯度或降为实数规避。验收覆盖 square/tall/wide、batch、complex64、CPU/CUDA、独立有限差分或隔离 PyTorch，以及联合 reconstruction loss。高阶 AD 另见 §3.7，不因一阶回迁而关闭。
-
-### 3.3 SGD 非零 dampening 的更新规则
-
-优先级：P1；影响显式 dampening 的训练，不阻塞默认 dampening=0 配置。
-
-Owner：portable 更新及状态初始化在 `python/jittor/optim/algorithms/sgd.py::{sgd_update,SGD}`；CUDA fused 在 `backends/cuda/kernels/optim/fused_sgd_cuda.py`；ACL 入口在 `backends/acl/kernels/ops/fused_sgd_op.py`，算子及执行在 `src/ops/composite/fused_sgd_op.cc`、`backends/acl/kernels/native/fused_sgd_op_acl.cc`；FSDP 分片调用在 `compat/fsdp2/optimizer.py::_sgd_update_for_param`。
-
-本轮 CPU 已复现。当前只在 `momentum==0 and dampening==0` 时走无动量直接更新；其他情况执行 `velocity = momentum*velocity + dp*(1-dampening)`，buffer 又从零初始化。因此无动量时错误缩放梯度，首次有动量更新也错误应用 dampening。
-
-源码确认 CUDA/ACL fused 也实现该带 dampening 的 velocity 公式，FSDP 复用 `sgd_update` 并可从零初始化分片 buffer；这些路径未在本轮独立实测，不能只修 portable 就宣布闭环。
-
-复现：`python tools/probe_core_enhancements.py --case sgd_dampening --device cpu`。初始 `p=1`、固定梯度 2、`lr=0.1,dampening=0.2`：
-
-| momentum | Jittor 三步参数 | PyTorch 对应规则 |
-| --- | --- | --- |
-| 0 | 0.84, 0.68, 0.52 | 0.8, 0.6, 0.4 |
-| 0.8 | 0.84, 0.552, 0.1616 | 0.8, 0.48, 0.064 |
-
-验收：无动量忽略 dampening；首个有效梯度直接初始化 momentum buffer；后续更新、weight decay、多参数组和 checkpoint 正确；默认 SGD/Nesterov 不回归。CPU portable、CUDA fused 开/关、ACL 和 FSDP 各自与隔离进程中的真实 PyTorch oracle 对齐，不能以 Jittor Torch 兼容层、fused 对 portable 的自比或直接抄实现公式替代独立参考。插件不通过修改传入梯度猜测核心 buffer 状态。
-
-### 3.4 native vmap 的剩余算子与变换组合
-
-优先级：P1。
-
-Owner：`python/jittor/vmap.py`、`python/jittor/autograd/functional.py`；可选 Torch 别名由 `compat/torch/installers/numerical/complex.py` 拥有。
-
-未闭合合同：
-
-- 双输入 `solve`、`cumsum`、sparse、自定义 `numpy_code` 尚无完整 batching rule；原矩阵接受前导 batch 不等于接受 BatchedVar。
-- 首次调用才安装 patch，安装前保存的 linalg 函数引用可能绕开 batching dispatch。
-- 可选 Torch 的 `real/imag` 别名仅识别 ComplexNumber/Var，不识别 BatchedVar；需与原生入口、张量属性分开验收，不能混用兼容模式的失败描述原生模式。
-- 新增规则与 JVP/VJP/grad、嵌套 vmap、pytree/shared parameters 的组合需逐算子验证。
-
-每个新增算子规则分别验收多层 batch、非默认批轴、输出 pytree 及一/二阶梯度。未支持路径稳定 fail-fast；插件默认 loop fallback 与显式 native 路径必须区分，不在执行失败后重跑可能有副作用的函数。
-
-### 3.5 DLPack 与原生 stride、空 buffer、输入校验的衔接
-
-优先级：P1；细粒度 stream 和非连续零拷贝为 P2 扩展边界。
+优先级：P1；非连续导出可能静默返回错误值。细粒度 stream 和非连续零拷贝为 P2 扩展边界。
 
 Owner：`python/jittor/_core/var.py::from_dlpack`、`src/bindings/pyjt/dlpack.cc`、`src/core/{var.cc,var_holder.h,exec_runner.cc}` 与 `src/mem/allocator/foreign_allocator.*`。
 
-本轮原生 CPU/CUDA 均复现非连续 slice 导出错误。当前缺口与验证边界如下：
+- 非连续导出：原生 Var 已有 `storage_strides`，但 `fill_dl_tensor` 固定导出 `strides=nullptr`，`copy=True` 的 `make_materialized_copy` 也按逻辑大小连续复制，没有按 stride gather。09-24 CPU/CUDA 的 shape `[3,2]`、strides `[4,2]` slice 在两种 copy 设置下都读成 `[[0,1],[2,3],[4,5]]`，应为 `[[0,2],[4,6],[8,10]]`。shape、dtype 和设备均正确；连续存储的 transpose 通过也不能证明 stride 导出正确。
+- 空 CUDA 存储：09-24 CuPy `(0,3)` float64 null buffer 导入后 `location()` 为 `none`，设备查询/导出报错。不要扩大为所有空 tensor 都失败。`free_var` 普通路径仅在非空指针时调用 allocator，空外部 buffer 的 deleter 生命周期仍需独立验收。
+- 输入及 ownership：`PyLong_AsLongLong(flat_len)` 后未检查 Python 异常；shape/stride/span、地址偏移与整数溢出须在消费前校验。正常路径先改 capsule 名再构造 foreign allocation，改名失败与后续构造异常的清理尚待验收。生产端的 stride 缺陷不能替代消费者的校验责任。
+- 非连续导入仍是 flat-span 加设备内 gather，并在返回前同步，不能称共享原生 view。导出不使用消费者 stream，导入仅保守同步设备，尚无细粒度 stream-event 合同。
 
-- 原生 Var 已有 `storage_strides`，正步长 getitem 可生成非连续 view；但 `dlpack.cc::fill_dl_tensor` 固定导出 `strides=nullptr`，`resolve_export` 仅同步。显式 `copy=True` 也在 `make_materialized_copy` 按逻辑 `var->size` 连续复制，没有按 stride gather。本轮 CPU/CUDA 的 `export-slice` 在 `copy=False/True` 下均失败：shape 为 `[3,2]`，`storage_strides=[4,2]`、非连续，导出的 `capsule_strides=null`；消费者实际读到 `[[0,1],[2,3],[4,5]]`，预期为 `[[0,2],[4,6],[8,10]]`。CPU `export-transpose` 两种 copy 均通过，但其 `storage_contiguous=true`，不能证明非连续 stride 导出正确。零 stride 广播还可能使逻辑大小大于物理 span；本轮不运行可能越界的放大输入。
-- CuPy `(0,3)` float64 的 null 空 CUDA buffer 经导入后 `location()` 为 `none`，`__dlpack_device__` 和导出均报 `dlpack: cannot export a Var with location none`。当前缺口是设备元数据/空存储衔接；`free_var` 的普通路径也仅在非空指针时调用 allocator，空外部 buffer 的 deleter 生命周期仍待验收。
-- `from_dlpack_capsule` 在 `PyLong_AsLongLong(flat_len)` 后不检查 Python 异常，随后继续消费 capsule 和做地址偏移。必须在构造 Var、偏移计算及 ownership 转移前拒绝非法 shape/stride/span 和整数溢出。CuPy 13.6.0 的负 stride 导出缺陷属于生产端，不能替代消费者自己的校验责任。
-- 正常导入仍在创建 foreign allocation 前将 capsule 改为已消费；改名失败检查及改名后构造异常的 ownership 清理需要独立验收，不能由普通成功导入的释放计数代替。
-- 非连续导入仍是 flat-span 加设备内 gather，并在 `from_dlpack` 返回前 `sync()`；它是独立复制，不是共享原生 view。问题是 DLPack 尚未接上已有 stride 模型，而不是核心完全没有 stride 模型。
-- 导出接受但不使用消费者 stream；导入通过 `backend_synchronize` 保守同步设备。尚无细粒度 stream-event 合同。
+安全复验使用插件 `tools/probe_refactor_interop.py` 的 `export-slice`、`export-transpose`、`empty`，每个 case/copy/device 启动独立进程。只使用合法小尺寸输入，不向未校验实现注入 oversized span 或可能越界的零 stride 放大输入。
 
-安全复验：`python tools/probe_refactor_interop.py --case export-slice --device cpu --copy false`，再分别运行 `--copy true`、`export-transpose`、`empty`；CUDA 在完整 profile 中用 `--device cuda` 启动独立进程。工具只使用合法小尺寸输入，不向当前未校验实现注入 oversized span。
+插件 `backend.to_dlpack` 增加同步后布局检查，非连续输入明确拒绝并提示显式 `.contiguous()`，不自动复制；native vmap 内导出也明确拒绝。该保护不改变连续 offset view 的零拷贝路径，不覆盖直接调用 `jt.to_dlpack`/`Var.__dlpack__`，也不解决空 CUDA buffer 或消费者校验，不能据此关闭核心缺口。
 
-验收覆盖值/shape/dtype/device、`copy=False` 别名或明确拒绝、`copy=True` 独立存储、空 buffer 恰好一次 deleter、消费前校验、跨 stream 和多 GPU。上述最小探针不等于完整合同验收。
+验收覆盖值/shape/dtype/device、`copy=False` 别名或明确拒绝、`copy=True` 独立存储、空 buffer 恰好一次释放、失败消费语义、跨 stream 和多 GPU。上述最小探针不等于完整合同验收。
 
-### 3.6 CUDA RNG checkpoint 与 lazy/设备合同
+### 3.2 SGD 的 momentum 首次参与与状态边界
+
+优先级：P1；关注每个 momentum buffer 的首次有效更新，不等于优化器或参数组的第一步。
+
+Owner：portable 更新及状态初始化在 `python/jittor/optim/algorithms/sgd.py::{sgd_update,SGD}`；CUDA fused 在 `backends/cuda/kernels/optim/fused_sgd_cuda.py`；ACL 入口在 `backends/acl/kernels/ops/fused_sgd_op.py`，算子及执行在 `src/ops/composite/fused_sgd_op.cc`、`backends/acl/kernels/native/fused_sgd_op_acl.cc`；FSDP 分片调用在 `compat/fsdp2/optimizer.py::_sgd_update_for_param`。
+
+09-24 CPU 已复现 momentum 从零开启的问题：`p=1,g=2,lr=0.1,dampening=0.2`，先 `momentum=0` 更新，再切为 `0.8`，参数轨迹为 `[0.8,0.64]`，正确首次动量 buffer 应由原梯度初始化，得到 `[0.8,0.6]`。不能沿用 09-22 常规三步轨迹描述当前实现。
+
+- native `SGD.step` 在筛选 active 参数前调用参数组 `_advance_step_count`，portable/CUDA 共用该步数。晚解冻参数、此前被 active 筛选跳过（`requires_grad=False` 或梯度不是同 shape Var）的参数，以及中途开启 momentum 时，首次 buffer 更新会错误进入 dampening 递推。零值梯度本身不等于未参与更新。FSDP 虽逐参数计步，但“先无 momentum、后开启”的 buffer 首次参与仍需正确识别。
+- ACL fused 的 retained 仅取决于 `isFirstStep`，没有无 momentum 特例；后续步骤仍把梯度乘 `(1-dampening)`。需要真实 ACL 验证，不能由 CPU/CUDA 通过外推。
+- 旧 native checkpoint 可能已有 velocity 却没有参数组 `n_step`；加载后被当成首次更新并覆盖旧 buffer。这是源码确认的迁移风险，尚无本轮运行证据，不等于所有新版或 Torch/FSDP checkpoint 都失败。
+
+最小验收包含晚激活参数、多个参数组、momentum 从零开启、非零 dampening 连续训练及 checkpoint 恢复。CPU portable、CUDA fused 开/关、ACL 和 FSDP 分别与隔离进程中的真实 PyTorch oracle 对齐，检查参数及 buffer；不能用 fused 对 portable 的自比代替独立参考。插件不通过修改传入梯度猜测核心 buffer 状态。
+
+### 3.3 CUDA RNG checkpoint 与 lazy/设备合同
 
 优先级：P1；lazy/设备/变换扩展为本节 P2 边界。
 
 Owner：`src/runtime/random_generator.{h,cc}`、`src/ops/composite/random_op.cc`、`backends/cuda/kernels/curand/curand_random_op.cc`、`backends/cuda/libraries/curand/src/curand_wrapper.cc` 与 `python/jittor/vmap.py`。
 
-本轮已在真实 CUDA 复现：独立 generator seed=59，连续采样 65536 个元素并逐次同步；保存第一次采样后的非零 state，比较“自然继续采样”与“恢复 state 后采样”的真实数组。float64 uniform、float32 normal、float64 normal 均 **65536/65536 不匹配**，最大差分别约 0.9986、6.6103、6.7513；float32 uniform 对照逐项一致。四组的最终 state 字符串全部相同，因此只验字符串或从 seed 重放会漏掉错误。
+09-22 CUDA 实测：独立 generator seed=59，连续采样 65536 个元素并逐次同步；保存第一次采样后的非零 state，再比较自然继续与恢复后的数组。float64 uniform、float32 normal、float64 normal 均 **65536/65536 不匹配**，最大差约 0.9986、6.6103、6.7513；float32 uniform 对照逐项一致。四组最终 state 字符串相同，只验字符串或从 seed 重放会漏掉错误。09-24 对应的三项 65536 样本恢复回归仍为 strict xfail，float32 uniform 对照通过；上述逐元素差值统计保留原日期，不冒充本轮重新统计值。
 
-当前源码对 uniform 的 float32/64 都按输出 `num` 推进 offset，normal 偶数长度按 `num/2` 推进，再通过 `curandSetGeneratorOffset` 恢复。已测结果说明当前状态表示/恢复路径不能重建相同序列；具体 offset 单位、分布内部状态和流同步的完整因果仍需隔离核对，不能预设乘二就是完整修复。重构已改变 normal 奇数尾项和 offset 路径，也不能将旧分布/长度覆盖直接迁移。插件 `tests/test_native_random.py::test_native_large_nonzero_state_restore` 保留三种失败组合的 CUDA strict xfail；默认 NumPy Generator 不依赖此路径。
+当前 uniform 按输出 `num` 推进 offset，normal 偶数长度按 `num/2` 推进，再调用 `curandSetGeneratorOffset` 恢复。offset 单位、分布内部状态及流同步的完整因果尚未定位，不能预设乘二就是完整修复。插件 `tests/test_native_random.py::test_native_large_nonzero_state_restore` 记录三种失败组合，默认 NumPy Generator 不依赖此路径。
 
-其余尚未闭合的源码合同：
+- generator 在 lazy 执行时推进；`get_state` 不物化待执行图，需要明确多个 draw 与保存/恢复交错的顺序合同。
+- `RandomGeneratorState::set_state` 更新内部 `device_id`，外层 `device_str` 不同步，已有 CUDA generator 也未在此重建到另一设备。跨设备状态导入应明确定义或提前拒绝。
 
-- random op 构图时持有共享 generator state，执行时才推进；`get_state` 只序列化现有状态，没有物化待执行图。同一 generator 多个 lazy draw 的顺序与保存/恢复交错需要明确合同。
-- `RandomGeneratorState::set_state` 更新内部 `device_id`，外层 `device_str` 不同步；已经创建的 CUDA generator 也没有在此重建到另一设备。跨设备状态导入应明确定义或提前拒绝。
-- 独立 generator 与 native vmap 的 randomness、嵌套变换及图重放组合尚待覆盖。
+验收覆盖 float32/64、uniform/normal、奇偶与跨长度混合、非零 checkpoint、真实设备编号、源 generator 释放和全局流隔离。小 shape/seed 重放不能代替大样本非零状态测试。
 
-验收覆盖 float32/64、uniform/normal、奇偶和跨长度混合、非零 checkpoint、真实设备编号、源 generator 释放与全局流隔离。不得用小 shape/seed 重放代替大样本非零状态测试。
+### 3.4 native vmap 的剩余算子与变换组合
 
-### 3.7 复数 linalg 与通用 numpy_code 回调链的高阶 AD
+优先级：P1。
 
-优先级：P1；独立于 §3.2 的一阶梯度迁移。
+Owner：`python/jittor/vmap.py`、`python/jittor/autograd/functional.py` 与 `python/jittor/linalg/solving.py`。
 
-Owner：`python/jittor/linalg/{complex,decompositions,solving,_helpers}.py`、`src/ops/composite/numpy_code_op.cc::NumpyCodeOp::grad` 与 `src/ops/unary_op.cc::UnaryOp::grad`。
+09-24 核对的未闭合合同：
 
-复数 inv/QR 仍进入 ComplexNumber/NumPy-CuPy 回调链，SVD/eigh 的一阶回迁也没有自动提供 backward-of-backward。`NumpyCodeOp::grad` 对没有继续注册 backward 的回调明确报错。真实设备上的 CuPy 回调同样可能不透明，不能将此问题统一归因为 CPU round-trip。
+- `solve` 的规则直接解包输入，底层以 RHS shape 分配输出，backward 直接 reshape 到原输入而未消除广播维。映射 A/共享 RHS 的输出分配、共享 A/映射 RHS 的 A 梯度均不满足广播合同；嵌套时也没有为只携带外层 batch 的输入插入内层 batch 维。09-24 CPU 实测映射 `(2,2,2)` 的 A、共享 `(2,1)` 的 RHS，在 NumPy 1.26.4 被解释为向量 RHS 后报维度不匹配；换 NumPy 版本也不能消除源码中的输出分配/梯度归约缺口。矩阵 RHS 的简单双映射不能覆盖共享输入、嵌套或向量 RHS。
+- `_apply_grad` 先对物理 loss 求和。target 是未映射的共享参数时，所得梯度已跨样本累加，再由 vmap 输出处理广播。CPU 实测 `x=[[1],[2],[3]],w=[2]`，`jt.vmap(lambda r: jt.grad((r*w).sum(),w))(x)` 得 `[[6],[6],[6]]`，应为 `[[1],[2],[3]]`。这与正确要求累加的 `grad(sum(vmap(f)), shared_target)` 是不同合同。
+- batching patch 延迟到首次构造 vmap 时安装，之前保存的 linalg 函数引用可能绕开 dispatch；动态查找的 lambda 通过不证明旧引用可用。
+- sparse 尚无对应 batching rule；自定义 `numpy_code` 在 native vmap 下明确拒绝。通用自定义回调需要单独声明批处理规则，不能仅凭原矩阵算子接受前导 batch 推定兼容。
 
-修复需以可微原语表达 backward，或明确定义更高阶 callback，分别验证 real/complex、多输出和 batch。complex64↔complex128 精度转换的 AD 也需随 §3.1 单独补齐；当前 complex unary cast 分支只对目标实 dtype 明确返回梯度，cast batching 通过不证明跨复数精度梯度可用。
+最小验收分别覆盖上述 solve 输入组合、共享 target 的逐样本梯度，以及旧函数引用；新增规则还需检查非默认批轴、nested、输出 pytree、shared/alias 和一阶 AD。高阶 AD 另见 §3.5，不由一阶通过外推。插件默认 pytree-aware loop fallback 与显式 native 路径必须区分，未支持路径稳定 fail-fast，不在执行失败后重跑可能有副作用的函数。
 
-验收是每个宣称支持算子的 gradgradcheck，以及 JVP/VJP/vmap/Hessian 组合；不把实数 inv/solve/QR 的高阶结果外推到复数分支。重根/零奇异值等数学不可微边界需明确，与实现缺失分开。
+### 3.5 复数 linalg 与回调链的高阶 AD
 
-### 3.8 函数级 compile/图缓存合同
+优先级：P1。
+
+Owner：`python/jittor/linalg/{complex,decompositions,solving,_helpers}.py` 与 `src/ops/composite/{numpy_code_op,code_op}.cc`。
+
+- 复数 inv/QR 仍进入 ComplexNumber/NumPy-CuPy 回调链，SVD/eigh 的一阶 backward 也没有自动提供 backward-of-backward。`NumpyCodeOp::grad` 对没有继续注册 backward 的回调明确报错；CUDA 的 CuPy 回调同样可能不透明，不能统一归因为 CPU round-trip。
+- 通用 `jt.code`/`numpy_code` 回调需要继续注册高阶 backward，或将 backward 写成可微原语；不能通过静默 CPU 回退或逐样本重跑掩盖变换限制。
+
+验收是每个宣称支持算子的 gradgradcheck、HVP 及 JVP/VJP/vmap 组合，覆盖 dtype、batch 和真实设备；不将实数 inv/solve/QR 的结果外推到复数分支。重根/零奇异值等数学不可微边界需与实现缺失分开。
+
+### 3.6 浮点 floor division 与 remainder/fmod 的边界
+
+优先级：P1；不是整数符号取整或普通二进制有限数值的旧适配错误。
+
+Owner：`src/type/common_op_type.cc` 的 CPU/CUDA `floor_divide`、`mod` 模板，以及 `src/type/floor_divide_compute.h`；插件 `backend.py::{floor_divide,mod}` 消费这些原语。
+
+浮点路径仍分别计算 `floor(x/y)` 与 `x-floor(x/y)*y`。前者没有依据 remainder 校正已舍入的商，后者会发生消减并丢失 signed zero；遇到有限数除以 Inf，乘回除数还产生 `0*Inf`。TensorCircuit 的 PyTorchBackend `mod` 使用 fmod，不能把原生 floor remainder 当成相同合同。
+
+新增三类特殊值、两种 dtype、两种运算的 12 组参考值已在独立 PyTorch `2.5.1+cpu` 进程与 NumPy oracle 核对，包括零符号；不是参考框架间的差异。
+
+09-24 CPU/CUDA 均确认 float32/64 的 fmod signed-zero、floor-divide finite-over-inf、fmod finite-over-inf 共六项失败，以及十进制除数 `±1 / ±0.1` 的两种 dtype × 两种运算四项失败，各十项。CPU 十进制除数以独立未标记会话复现 **4 failed**，不是从 CUDA 外推。整数/有限二进制输入、加权两路梯度和 floor-divide signed-zero 两项对照通过。十个已复现数值失败转为 strict xfail，metadata/device 不匹配另抛 RuntimeError，不能被数值 xfail 掩盖。
+
+需要 remainder-aware 浮点 quotient 与原生 remainder/fmod 语义，验收覆盖舍入到整数的商、正负零、有限数/Inf、NaN、极值和大商，以及 fmod 两路梯度。不能通过降精度、host NumPy 回退或整数 quotient 乘除数重构，掩盖浮点合同；也不能让修正零符号的 where 分支破坏原有梯度。当前新增回归为 `tests/test_refactor_division.py`。
+
+### 3.7 函数级 compile/图缓存合同
 
 优先级：P2；不阻塞 eager correctness。
 
 Owner：原生图执行及公开 compile API；可选 Torch 门面在 `compat/torch/installers/compiler.py`。
 
-`refactor-2.0` 已刻意移除 `jittor.vcompiler`。`docs/releases/2.0.md` 明确说明其静态图装饰器没有直接替代品，因此当前不是补上旧 `cuda_fp16.h` 依赖就能恢复的 CPU 构建问题。可选 Torch 的 `compile` 仍返回 eager callable，不能描述为默认原生 `jt.compile` 已支持函数编译。
+`refactor-2.0` 已移除 `jittor.vcompiler`，`docs/releases/2.0.md` 明确说明其静态图装饰器没有直接替代品。可选 Torch 的 `compile` 仍返回 eager callable，不能描述为默认原生 `jt.compile` 已支持函数编译。
 
 插件 `jit_compile=False` 返回原函数，显式 `jit_compile=True` 仍 fail-fast。后续需要稳定的函数 trace/cache、static arguments、shape/recompile、随机状态和 grad/vmap/control-flow 合同，并以 TensorCircuit expectation/value-and-grad 验收；算子级 JIT 或 no-op wrapper 不等于函数级 compile。
 
-### 3.9 sparse 的设备内 coalesce 与矩阵批处理范围
+### 3.8 sparse 的设备内 coalesce 与矩阵批处理范围
 
 优先级：P2；由实际 Hamiltonian/稀疏模拟 workload 决定扩展顺序。
 

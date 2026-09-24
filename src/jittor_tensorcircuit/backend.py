@@ -442,9 +442,14 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             return jt.array(np.asarray(data, dtype=dtype_name), dtype=dtype_name)
         if dtype_name.startswith("complex"):
             scale = 1.0 / np.sqrt(2.0)
-            return jt.complex(
-                jt.randn(shape, dtype="float32") * scale,
-                jt.randn(shape, dtype="float32") * scale,
+            return jt.nn.view_as_complex(
+                jt.stack(
+                    [
+                        jt.randn(shape, dtype="float32") * scale,
+                        jt.randn(shape, dtype="float32") * scale,
+                    ],
+                    dim=-1,
+                )
             )
         return jt.randn(shape, dtype=dtype_name)
 
@@ -479,9 +484,14 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
                 data = data + 1j * generator.uniform(low, high, size=shape)
             return jt.array(np.asarray(data, dtype=dtype_name), dtype=dtype_name)
         if dtype_name == "complex64":
-            return jt.complex(
-                jt.rand(shape, dtype="float32") * (high - low) + low,
-                jt.rand(shape, dtype="float32") * (high - low) + low,
+            return jt.nn.view_as_complex(
+                jt.stack(
+                    [
+                        jt.rand(shape, dtype="float32") * (high - low) + low,
+                        jt.rand(shape, dtype="float32") * (high - low) + low,
+                    ],
+                    dim=-1,
+                )
             )
         return jt.rand(shape, dtype=dtype_name) * (high - low) + low
 
@@ -801,8 +811,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return result if dtype is None else self.cast(result, dtype)
 
     def real(self, a: Tensor) -> Tensor:
-        # The torch-compat jt.real/imag aliases do not recognize BatchedVar;
-        # its native properties preserve every active batching level.
+        # Native properties preserve every active batching level without
+        # depending on the optional Torch alias installation.
         return a.real if "complex" in self.dtype(a) else a
 
     def imag(self, a: Tensor) -> Tensor:
@@ -1132,9 +1142,16 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         if not a.shape or a.shape[dim] <= 1 or any(size == 0 for size in a.shape):
             return a
 
+        if not isinstance(a, jt.Var):
+            # The input check above leaves only BatchedVar here. Native vmap
+            # has a scan batching rule, but no reindex/stop_fuse rule for the
+            # fallback below. Axis normalization and integer promotion stay
+            # shared; this opt-in path does not promise higher-order AD.
+            return jt.cumsum(a, dim)
+
         # Inclusive doubling scan built from device-resident, differentiable
-        # shifts. Native CPU cumsum uses numpy_code (no second derivatives),
-        # while the native CUDA float64 row kernel can exceed launch resources.
+        # shifts. Keep the established default path while native scan's AD,
+        # transform coverage and performance are validated separately.
         # O(log N) rounds deliberately remain separate kernels to avoid repeated
         # reindex expansion across stages; stop_fuse does not synchronize data.
         result = a
@@ -1169,21 +1186,21 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         x = self.convert_to_tensor(x)
         y = self.convert_to_tensor(y)
         output_dtype = _division_output_dtype(x, y)
-        quotient = jt.floor_divide(x, y).cast(output_dtype)
-        return x - quotient * y
+        x, y = x.cast(output_dtype), y.cast(output_dtype)
+        # Native mod uses the divisor's sign; TensorCircuit's PyTorch backend
+        # uses fmod and the dividend's sign. Avoid quotient*divisor here, which
+        # can overflow even for a representable signed-integer remainder.
+        remainder = jt.mod(x, y)
+        adjust = (remainder != 0) & ((x < 0) != (y < 0))
+        return remainder - jt.where(adjust, y, jt.zeros_like(y))
 
     def floor_divide(self, x: Tensor, y: Tensor) -> Tensor:
         x = self.convert_to_tensor(x)
         y = self.convert_to_tensor(y)
         output_dtype = _division_output_dtype(x, y)
 
-        # Jittor's primitive truncates toward zero. Correct it using the exact
-        # remainder instead of flooring x / y, whose reciprocal approximation
-        # can turn an exact positive integer quotient into 1.9999999.
-        quotient = jt.floor_divide(x, y).cast(output_dtype)
-        remainder = x - quotient * y
-        adjust = (remainder != 0) & ((x < 0) != (y < 0))
-        return quotient - adjust.cast(output_dtype)
+        # refactor-2.0 already floors native division, including integer inputs.
+        return jt.floor_divide(x, y).cast(output_dtype)
 
     def floor(self, a: Tensor) -> Tensor:
         return jt.floor(a)
@@ -1323,6 +1340,17 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return isinstance(a, (SparseVar, SparseCSR))
 
     def to_dlpack(self, a: Tensor) -> Any:
+        if isinstance(a, jt.Var):
+            # Native export currently drops strides, even with copy=True.
+            # Materialize lazy layout metadata without fetching to the host.
+            a.sync()
+            if not a._storage_is_contiguous():
+                raise NotImplementedError(
+                    "Jittor DLPack export requires contiguous storage; "
+                    "call .contiguous() explicitly before to_dlpack()."
+                )
+        elif self.is_tensor(a):
+            raise NotImplementedError("DLPack export inside native vmap is unsupported")
         return jt.to_dlpack(a)
 
     def from_dlpack(self, a: Any) -> Tensor:

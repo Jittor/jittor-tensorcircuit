@@ -456,11 +456,13 @@ class TestPlugin:
         other_device = "cpu" if jt.flags.use_cuda else "gpu:0"
 
         assert backend.device(tensor) == current_device
+        tensor.sync()
         assert backend.device_move(tensor, current_device) is tensor
         lazy_array = backend.convert_to_tensor(np.asarray([1.0, 2.0], dtype=np.float32))
-        assert backend.device_move(lazy_array, current_device) is lazy_array
-        lazy_array.sync()
-        assert backend.device(lazy_array) == current_device
+        pinned_array = backend.device_move(lazy_array, current_device)
+        pinned_array.sync()
+        assert backend.device(pinned_array) == current_device
+        np.testing.assert_array_equal(backend.numpy(pinned_array), [1.0, 2.0])
         assert backend._str2dev("cuda:1") == "gpu:1"
         if jt.compiler.has_cuda:
             tensor.sync()

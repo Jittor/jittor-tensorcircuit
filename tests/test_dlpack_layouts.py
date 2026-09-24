@@ -174,6 +174,11 @@ def test_contiguous_dlpack_alias_and_capsule_ownership(jittorb, jittor_device):
     # numpy() migrates the Var to CPU. Check the mutated value only after
     # exporting, releasing the producer and checking the restored device.
     capsule = jittorb.to_dlpack(imported)
+    # A write after export also proves that export did not silently copy.
+    source[0, 1] = 43
+    expected[0, 1] = 43
+    if jittor_device == "cuda":
+        xp.cuda.get_current_stream().synchronize()
     del imported, source
     gc.collect()
     restored = jittorb.from_dlpack(capsule)
@@ -192,3 +197,64 @@ def test_versioned_dlpack_copy_survives_source_release(jittorb, jittor_device):
     restored = jittorb.from_dlpack(capsule)
     _check_device(jittorb, restored, jittor_device)
     np.testing.assert_array_equal(jittorb.numpy(restored), [1 + 2j, 3 - 4j])
+
+
+@pytest.mark.parametrize("dtype", ["float64", "complex128"])
+@pytest.mark.parametrize("layout", ["step", "broadcast"])
+def test_noncontiguous_dlpack_export_rejected_before_native(
+    jittorb, jittor_device, dtype, layout
+):
+    base = jt.array(np.arange(12).reshape(3, 4), dtype=dtype)
+    view = base[:, ::2] if layout == "step" else base[:, :1].broadcast((3, 4))
+    # Leave the view lazy: the adapter must materialize its layout before
+    # checking it, without a host fetch or creation of a dangerous capsule.
+    with patch.object(jt, "to_dlpack") as native_export:
+        with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
+            with pytest.raises(NotImplementedError, match=r"\.contiguous\(\)"):
+                jittorb.to_dlpack(view)
+        native_export.assert_not_called()
+    _check_device(jittorb, view, jittor_device)
+    assert not view._storage_is_contiguous()
+
+
+@pytest.mark.parametrize("dtype", ["float64", "complex128"])
+def test_explicit_contiguous_dlpack_export(jittorb, jittor_device, dtype):
+    data = (np.arange(12).reshape(3, 4) / 8).astype(dtype)
+    if "complex" in dtype:
+        data += 0.25j
+    view = jt.array(data, dtype=dtype)[:, ::2].contiguous()
+    with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
+        capsule = jittorb.to_dlpack(view)
+    restored = jittorb.from_dlpack(capsule)
+    _check_device(jittorb, restored, jittor_device)
+    assert str(restored.dtype) == dtype
+    np.testing.assert_array_equal(jittorb.numpy(restored), data[:, ::2])
+
+
+@pytest.mark.parametrize("dtype", ["float64", "complex64"])
+def test_contiguous_offset_dlpack_export_keeps_alias(jittorb, jittor_device, dtype):
+    xp = _provider(jittor_device)
+    data = np.arange(12).reshape(3, 4).astype(dtype)
+    source = xp.asarray(data)
+    base = jittorb.from_dlpack(source)
+    view = base[1:]
+    capsule = jittorb.to_dlpack(view)
+    assert view._storage_is_contiguous()
+    source[1, 0] = 37
+    if jittor_device == "cuda":
+        xp.cuda.get_current_stream().synchronize()
+    expected = data[1:].copy()
+    expected[0, 0] = 37
+    del source, base, view
+    gc.collect()
+    restored = jittorb.from_dlpack(capsule)
+    _check_device(jittorb, restored, jittor_device)
+    assert str(restored.dtype) == dtype
+    np.testing.assert_array_equal(jittorb.numpy(restored), expected)
+
+
+def test_native_vmap_dlpack_export_is_not_unwrapped(jittorb):
+    with patch.object(jt, "to_dlpack") as native_export:
+        with pytest.raises(NotImplementedError, match="native vmap"):
+            jittorb.vmap(jittorb.to_dlpack, native=True)(jt.ones((2, 3)))
+        native_export.assert_not_called()

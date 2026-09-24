@@ -1,5 +1,5 @@
 {
-  "assessment_baseline": "063531e5 (historical; before refactor-2.0 migration)",
+  "assessment_baseline": "063531e5 historical assessments with scoped 2026-09-24 revisions against refactor-2.0@e40cb0db with integration fixes d698dded85b1245d3301a98e4580102a1d4262b5",
   "backend": "jittor",
   "capabilities": [
     {
@@ -420,7 +420,7 @@
         }
       ],
       "id": "backend.all",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "note": "Floor, clipping, integer bitwise and boolean reduction semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -463,7 +463,7 @@
         }
       ],
       "id": "backend.any",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "note": "Floor, clipping, integer bitwise and boolean reduction semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -882,7 +882,7 @@
         }
       ],
       "id": "backend.bitwise_and",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "note": "Floor, clipping, integer bitwise and boolean reduction semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -925,7 +925,7 @@
         }
       ],
       "id": "backend.bitwise_or",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "note": "Floor, clipping, integer bitwise and boolean reduction semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -968,7 +968,7 @@
         }
       ],
       "id": "backend.bitwise_xor",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "note": "Floor, clipping, integer bitwise and boolean reduction semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -1171,7 +1171,7 @@
         }
       ],
       "id": "backend.clip",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "note": "Floor, clipping, integer bitwise and boolean reduction semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -1576,7 +1576,7 @@
         }
       ],
       "id": "backend.cumsum",
-      "note": "A device-resident differentiable doubling scan avoids the remaining CUDA float64 row-kernel launch failures; native CPU higher-order AD is no longer the reason for this fallback. Float32/64 and complex64 forward/first/second derivatives, axis handling, long rows, scalar/empty inputs and integer promotion are covered. O(log N) separate scan rounds are a correctness fallback, not a native scan performance claim.",
+      "note": "Ordinary Var inputs retain the device-resident differentiable doubling scan and its first/second-derivative regressions. Only explicit native vmap BatchedVar inputs use native cumsum, with dedicated float32/64 and complex64/128 value/first-derivative, nested-axis, integer-promotion and nonfinite-component tests. Complex scans and differentiable reverse scans require the 2026-09-24 core fixes; bounded native HVP/third-derivative coverage is verified separately from arbitrary native-vmap higher-order combinations. See development-plan.md for profile-specific evidence. O(log N) rounds remain the default correctness fallback, not a native scan performance claim.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -1593,6 +1593,7 @@
       },
       "tests": [
         "tests/test_cumsum.py",
+        "tests/test_native_cumsum.py",
         "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
         "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
@@ -1746,7 +1747,7 @@
         }
       ],
       "id": "backend.device_move",
-      "note": "Same-device identity and independent CPU/GPU tensor migration are supported; invalid or unavailable GPU targets fail explicitly. Multi-GPU behavior is not yet tested by the plugin suite.",
+      "note": "Same-device identity is preserved for materialized Vars; lazy tensors may need a copy to pin the requested device. Independent CPU/GPU tensor migration and gradients have bounded coverage; invalid or unavailable GPU targets fail explicitly. Multi-GPU checks cover lazy placement pinning and mixed-device rejection, not GPU-to-GPU transfer, gradients or stream interoperability. See development-plan for profile-specific evidence.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -1762,7 +1763,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract"
+        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
+        "tests/test_refactor_device.py"
       ]
     },
     {
@@ -2383,7 +2385,7 @@
         }
       ],
       "id": "backend.floor",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "note": "Floor, clipping, integer bitwise and boolean reduction semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -2409,13 +2411,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "verified-pass"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "verified-pass"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -2426,8 +2428,8 @@
         }
       ],
       "id": "backend.floor_divide",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
-      "priority": "P2",
+      "note": "The refactor native operation already floors integer division; the obsolete adapter correction is removed. Representative finite binary inputs, scalar/broadcast shapes, signs and large int64 values have regressions. Floating quotient rounding and infinite divisors need a remainder-aware core implementation rather than floor(x/y); see core-gaps and development-plan for profile-specific evidence. This scoped downgrade does not certify the full refactor profile.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -2442,6 +2444,7 @@
         }
       },
       "tests": [
+        "tests/test_refactor_division.py",
         "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
         "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
@@ -2469,8 +2472,8 @@
         }
       ],
       "id": "backend.from_dlpack",
-      "note": "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Imported zero-size null CUDA buffers also have a strict xfail because core sync rejects them. Scalar/singleton shapes, dtype, source release, versioned copy and capsule single-consumption have regressions. No noncontiguous zero-copy or fine-grained stream contract is claimed.",
-      "priority": "P2",
+      "note": "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Zero-size null CUDA imports can synchronize, but device metadata/export remains defective. The adapter explicitly rejects noncontiguous exports and requires caller-side contiguous(); direct native exports still omit strides and copy=True returns wrong values. Validation and ownership exception safety remain open. Scalar/singleton shapes, dtype, source release, versioned copy, offset aliases and capsule single-consumption have regressions. See development-plan for profile-specific evidence. No noncontiguous zero-copy or fine-grained stream contract is claimed.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -2550,7 +2553,7 @@
         }
       ],
       "id": "backend.get_random_state",
-      "note": "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. CUDA native creation warns that float64 nonzero-state restoration is incorrect for large draws, including categorical internal streams. Reliable checkpoint replay requires the default NumPy path; compiled/vmapped RNG is not supported.",
+      "note": "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. CUDA native creation warns that float64 uniform and float32/64 normal nonzero-state restoration is incorrect for large draws, including categorical internal streams. Reliable checkpoint replay requires the default NumPy path; compiled/vmapped RNG is not supported.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -2791,7 +2794,7 @@
         }
       ],
       "id": "backend.implicit_randc",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 nonzero-state restoration remains a documented core error with a strict xfail; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2836,7 +2839,7 @@
         }
       ],
       "id": "backend.implicit_randn",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 nonzero-state restoration remains a documented core error with a strict xfail; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2881,7 +2884,7 @@
         }
       ],
       "id": "backend.implicit_randu",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 nonzero-state restoration remains a documented core error with a strict xfail; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -3408,7 +3411,7 @@
         }
       ],
       "id": "backend.left_shift",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "note": "Floor, clipping, integer bitwise and boolean reduction semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -3847,13 +3850,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "verified-pass"
+          "status": "partial"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "verified-pass"
+          "status": "partial"
         }
       },
       "contracts": [
@@ -3864,8 +3867,8 @@
         }
       ],
       "id": "backend.mod",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
-      "priority": "P2",
+      "note": "The adapter converts native floor remainder to PyTorchBackend fmod signs, and weighted two-input gradients require the 2026-09-24 core cotangent fix. Representative finite binary inputs, broadcasting and large int64 values have regressions. Floating rounding, signed zero and infinite divisors are not fully conforming; see core-gaps and development-plan for profile-specific evidence. This scoped downgrade does not certify the full refactor profile.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -3880,6 +3883,7 @@
         }
       },
       "tests": [
+        "tests/test_refactor_division.py",
         "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
         "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
@@ -4173,7 +4177,7 @@
         }
       ],
       "id": "backend.optimizer",
-      "note": "Six-step SGD/Adam trajectories match PyTorch for float32/64 quadratic and float32 circuit objectives; n_step advances once with installed core wrappers. Stable parameter identities, non-mutating gradient detach, atomic input validation, multiple groups and factory-based native state replay are tested. Nonzero SGD dampening exposes native differences both at the first momentum step and every step with momentum=0; explicit regression tests document this core gap. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope.",
+      "note": "Historical regressions cover six-step SGD/Adam trajectories for float32/64 quadratic and float32 circuit objectives, stable parameter identities, gradient detach, atomic validation, multiple groups and factory-based native state replay. Upstream fixed ordinary SGD dampening; the fixed-momentum regression now checks first and subsequent updates against three steps of isolated PyTorch. Late momentum-buffer initialization, enabling momentum after zero-momentum steps, ACL dampening and old native checkpoints remain core boundaries; see development-plan.md for current profile-specific evidence. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -4933,7 +4937,7 @@
         }
       ],
       "id": "backend.right_shift",
-      "note": "Integer, negative floor-division, clipping and boolean reduction semantics pass targeted tests.",
+      "note": "Floor, clipping, integer bitwise and boolean reduction semantics pass targeted tests.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5222,7 +5226,7 @@
         }
       ],
       "id": "backend.set_random_state",
-      "note": "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. CUDA native creation warns that float64 nonzero-state restoration is incorrect for large draws, including categorical internal streams. Reliable checkpoint replay requires the default NumPy path; compiled/vmapped RNG is not supported.",
+      "note": "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. CUDA native creation warns that float64 uniform and float32/64 normal nonzero-state restoration is incorrect for large draws, including categorical internal streams. Reliable checkpoint replay requires the default NumPy path; compiled/vmapped RNG is not supported.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -6102,7 +6106,7 @@
         }
       ],
       "id": "backend.stateful_randc",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 nonzero-state restoration remains a documented core error with a strict xfail; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6147,7 +6151,7 @@
         }
       ],
       "id": "backend.stateful_randn",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 nonzero-state restoration remains a documented core error with a strict xfail; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6192,7 +6196,7 @@
         }
       ],
       "id": "backend.stateful_randu",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 nonzero-state restoration remains a documented core error with a strict xfail; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6691,8 +6695,8 @@
         }
       ],
       "id": "backend.to_dlpack",
-      "note": "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Imported zero-size null CUDA buffers also have a strict xfail because core sync rejects them. Scalar/singleton shapes, dtype, source release, versioned copy and capsule single-consumption have regressions. No noncontiguous zero-copy or fine-grained stream contract is claimed.",
-      "priority": "P2",
+      "note": "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Zero-size null CUDA imports can synchronize, but device metadata/export remains defective. The adapter explicitly rejects noncontiguous exports and requires caller-side contiguous(); direct native exports still omit strides and copy=True returns wrong values. Validation and ownership exception safety remain open. Scalar/singleton shapes, dtype, source release, versioned copy, offset aliases and capsule single-consumption have regressions. See development-plan for profile-specific evidence. No noncontiguous zero-copy or fine-grained stream contract is claimed.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -7142,7 +7146,7 @@
         }
       ],
       "id": "backend.vmap",
-      "note": "The default remains a pytree-aware Python loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients and supported AD/linalg combinations have dedicated regressions. Stateful random and nested outer-only batched outputs fail explicitly; scalar-left add/subtract/multiply/divide raise core dispatch errors. Solve/cumsum/sparse/custom batching remain core gaps.",
+      "note": "The default remains a pytree-aware Python loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients, scalar-left arithmetic, nested outer-only outputs and supported AD/linalg combinations have dedicated regressions. Native cumsum values and first derivatives have separate bounded coverage with the required core patches; see development-plan.md for profile-specific evidence. Solve broadcasting/shared inputs, per-sample gradients with respect to shared targets, sparse/custom batching and unsupported AD combinations remain core gaps. Stateful random remains outside the plugin's native transform contract.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -7159,6 +7163,7 @@
       },
       "tests": [
         "tests/test_native_vmap.py",
+        "tests/test_native_cumsum.py",
         "tests/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"
       ]
     },
@@ -7328,8 +7333,8 @@
     }
   ],
   "profile_constraints": {
-    "cpu-complex128-eager": "Blocked on refactor-2.0: native complex128 is unregistered. Historical per-method assessments do not establish support.",
-    "cuda-complex128-eager": "Blocked on refactor-2.0: native complex128 is unregistered. Historical per-method assessments do not establish support."
+    "cpu-complex128-eager": "Native complex128 is registered upstream; full profile acceptance remains pending. Mixed-precision execution requires the 2026-09-24 local operand-cast fix; see development-plan.md for scoped CPU/CUDA evidence. Complex linalg higher-order AD still depends on opaque numpy_code backward callbacks. Historical assessments do not establish support.",
+    "cuda-complex128-eager": "Native complex128 is registered upstream; full profile acceptance remains pending. Mixed-precision execution requires the 2026-09-24 local operand-cast fix; see development-plan.md for scoped CPU/CUDA evidence. Complex linalg higher-order AD still depends on opaque numpy_code backward callbacks. Historical assessments do not establish support."
   },
   "profiles": [
     "cpu-complex64-eager",
@@ -7373,9 +7378,9 @@
         "blocked-upstream": 0,
         "functional-fallback": 16,
         "missing": 6,
-        "partial": 31,
+        "partial": 33,
         "unverified": 72,
-        "verified-pass": 55
+        "verified-pass": 53
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
@@ -7389,9 +7394,9 @@
         "blocked-upstream": 0,
         "functional-fallback": 16,
         "missing": 6,
-        "partial": 31,
+        "partial": 33,
         "unverified": 72,
-        "verified-pass": 55
+        "verified-pass": 53
       }
     },
     "pytorch_gap_priorities": {
@@ -7407,5 +7412,5 @@
       "generic_fallback": 25
     }
   },
-  "verification_notes": "Per-method assessments are historical, not acceptance of refactor-2.0. For f3481766 plus local migration patches, see development-plan.md section 3.9 and jittor-core-gaps.md; full parity has not been reverified."
+  "verification_notes": "Most per-method assessments are historical, with scoped revisions for newly confirmed gaps, not acceptance of refactor-2.0. Native complex128 is registered on refactor-2.0@e40cb0db, but full profile parity has not been reverified. See development-plan.md and jittor-core-gaps.md for scoped evidence and remaining gaps."
 }

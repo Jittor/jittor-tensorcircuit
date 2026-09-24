@@ -288,10 +288,10 @@ def test_optimizer_rejects_factory_reordering(jittorb):
 
 @pytest.mark.reference
 @pytest.mark.parametrize("momentum", [0.0, 0.8])
-def test_sgd_dampening_documents_native_difference(
-    jittorb, pytorch_reference, momentum
+def test_sgd_dampening_matches_pytorch(
+    jittorb, jittor_device, pytorch_reference, momentum
 ):
-    """Keep the native mismatch explicit until Jittor's SGD rule is corrected."""
+    """Compare the first momentum update and later steps with real PyTorch."""
     expected, _ = pytorch_reference("sgd_dampening", {"momentum": np.asarray(momentum)})
     parameter = jittorb.convert_to_tensor(np.asarray(1.0, np.float32))
     gradient = jittorb.convert_to_tensor(np.asarray(2.0, np.float32))
@@ -301,14 +301,9 @@ def test_sgd_dampening_documents_native_difference(
     actual = []
     for _ in range(3):
         parameter = optimizer.update(gradient, parameter)
+        parameter.sync()
+        assert jittorb.device(parameter) == (
+            "gpu:0" if jittor_device == "cuda" else "cpu"
+        )
         actual.append(jittorb.numpy(parameter).copy())
-    native_parameters = []
-    value, buffer = 1.0, 0.0
-    for _ in range(3):
-        buffer = momentum * buffer + 2.0 * 0.8
-        value -= 0.1 * buffer
-        native_parameters.append(value)
-    np.testing.assert_allclose(actual, native_parameters, atol=2e-6)
-    np.testing.assert_allclose(actual[0], 0.84, atol=2e-6)
-    np.testing.assert_allclose(expected["parameters"][0], 0.8, atol=2e-6)
-    assert not np.allclose(actual, expected["parameters"])
+    np.testing.assert_allclose(actual, expected["parameters"], atol=2e-6, rtol=2e-6)

@@ -162,7 +162,7 @@ def native_randc(
         # Reject NaN and both infinities without narrowing large float64
         # weights or relying on a self-comparison as the NaN check.
         valid = (
-            ~jt.isnan(probabilities)
+            jt.logical_not(jt.isnan(probabilities))
             & (probabilities.abs() != float("inf"))
             & (probabilities >= 0)
         )
