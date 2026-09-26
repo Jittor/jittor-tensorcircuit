@@ -2,11 +2,11 @@
 
 状态：refactor-2.0 定向复验后的未闭合问题；不代表全量接口审计
 
-更新日期：2026-09-24
+更新日期：2026-09-26
 
-基线：`514flowey/jittor` 的 `refactor-2.0@e40cb0db7150ce2ab7eef8af3ae0b73a3dd15844`，加核心修复提交 `d698dded85b1245d3301a98e4580102a1d4262b5`。本轮 CPU/CUDA 定向复验已完成，全量 profile 尚未复验、通用门禁仍未闭合；精确验收范围由 [development-plan.md](development-plan.md) 记录。下文的 09-22 实测属于当时基线，不自动视为新版本运行结果；源码确认与待复验项分别标明。
+基线：`514flowey/jittor` 的 `refactor-2.0@e40cb0db7150ce2ab7eef8af3ae0b73a3dd15844`，加核心修复至 `98a76e04d10a8d90bb1bcfe67167fbbc9aa5f5b0`（包含此前的 `d698dded8` 及本轮 DLPack 非连续导出保护）。09-26 fetch 确认上游未前进；09-24 的 CPU/CUDA 定向结果不代替新补丁的复验，全量 profile、通用门禁仍未闭合；精确验收范围由 [development-plan.md](development-plan.md) 记录。下文的 09-22 实测属于当时基线，不自动视为新版本运行结果；源码确认与待复验项分别标明。
 
-09-24 的核心 native 通用门禁仍有三项失败：`test_node_order` 的首个更新序号为 35（阈值 14），随后 `test_number_of_hold_vars` 得 42（应为 0），`test_relu_memopt` 得 75（上限 33）。独立进程复验中 hold-vars 通过，node-order 仍失败，relu 的存活 Var 数为 43，仍高于 33；不能将后两项都归因于第一个失败，也不能直接断言内存泄漏。当前 `use_mkl=0`，绝对执行序号及存活图计数可能受计算路径影响，但尚未确定这两个独立失败的完整原因，未放宽断言；完整门禁未验收。
+09-24 的核心 native 通用门禁仍有三项失败：`test_node_order` 的首个更新序号为 35（阈值 14），随后 `test_number_of_hold_vars` 得 42（应为 0），`test_relu_memopt` 得 75（上限 33）。09-26 含本轮 DLPack 保护的 native core 会话再次得到相同三项失败及断言数值（95 passed、3 failed、41 skipped、1 xfailed）。09-24 独立进程复验中 hold-vars 通过，node-order 仍失败，relu 的存活 Var 数为 43，仍高于 33；不能将后两项都归因于第一个失败，也不能直接断言内存泄漏。当前 `use_mkl=0`，绝对执行序号及存活图计数可能受计算路径影响，但尚未确定这两个独立失败的完整原因，未放宽断言；完整门禁未验收。
 
 09-24 验证设备名为 NVIDIA L20Z；NVML/`nvidia-smi` 报告 compute capability 8.9，但实际加载的 CUDA Driver API 报告 9.0，Jittor 据此生成 sm90 构建。运行时证据与该环境绑定，不仅凭设备名推定物理架构，也不直接替代其他机器的验收。源码路径均相对同级 `jittor/` 仓库；插件路径另行注明。
 
@@ -16,14 +16,16 @@
 
 以下不算核心阻塞：插件缺少薄包装或差分测试、可由现有可微原语正确组合的算法，以及 PyTorchBackend 自身未实现的接口。只有涉及 dtype、计算图、batching rule、kernel、device、allocator 或生命周期，或插件只能通过错误降精度、不可接受的 host round-trip/densify/逐样本循环才能实现时，才升级为核心问题。
 
+推进边界：仅在本地处理范围小、可独立验证的核心修补。涉及存储体系、跨优化器/兼容层/FSDP 状态合同或 checkpoint 迁移的较大修改，只记录复现、原因和验收条件，等待上游修复；不在插件中绕过这些合同。
+
 优先级：P0 为当前 complex64 beta 的直接迁移/正确性阻塞；P1 为其他数值错误及必要能力缺口；P2 为原生性能与扩展合同。同级按 TensorCircuit 工作流影响排序。源码核对与实测证据分开记录，不将旧失败冒充为新基线运行结果。
 
 ## 2. 当前未闭合清单
 
 | 优先级 | 问题 | 当前证据 |
 | --- | --- | --- |
-| P1 | DLPack 非连续导出静默错值、空 buffer 与消费前校验 | 09-24 CPU/CUDA slice 的 copy=False/True 均错值，空 CUDA 元数据仍失败；消费前校验另有源码风险 |
-| P1 | SGD momentum 首次参与、ACL dampening 与旧 checkpoint | 09-24 CPU 开启 momentum 后得 0.64，应为 0.6；其他路径区分源码证据 |
+| P1 | DLPack 非连续布局支持、空 buffer 与消费前校验 | 原生导出已增加连续性保护（本轮复验见开发记录）；空 CUDA 元数据和消费者校验仍未解决 |
+| P1 | SGD momentum 首次参与、checkpoint 状态及 ACL dampening | 09-26 CPU 开启动量、晚解冻及缺失梯度后的首次动量共九项对拍失败；跨层修复交上游 |
 | P1 | CUDA 非零 RNG checkpoint 重放 | 09-24 三种 dtype/分布组合的 65536 样本 checkpoint 回归仍为 strict xfail；float32 uniform 对照通过 |
 | P1 | native vmap 的 solve 广播、共享 target 梯度及未支持入口 | 09-24 CPU 共享 target 返回重复总梯度；solve 等边界见 §3.4 |
 | P1 | 复数 linalg 与不透明回调的高阶 AD | backward 链缺少继续求导的实现；逐算子验收 |
@@ -35,18 +37,18 @@
 
 ### 3.1 DLPack 的 stride、空 buffer 与输入校验
 
-优先级：P1；非连续导出可能静默返回错误值。细粒度 stream 和非连续零拷贝为 P2 扩展边界。
+优先级：P1；空 buffer 和消费前校验仍有正确性风险。非连续布局、细粒度 stream 和非连续零拷贝为 P2 扩展边界。
 
 Owner：`python/jittor/_core/var.py::from_dlpack`、`src/bindings/pyjt/dlpack.cc`、`src/core/{var.cc,var_holder.h,exec_runner.cc}` 与 `src/mem/allocator/foreign_allocator.*`。
 
-- 非连续导出：原生 Var 已有 `storage_strides`，但 `fill_dl_tensor` 固定导出 `strides=nullptr`，`copy=True` 的 `make_materialized_copy` 也按逻辑大小连续复制，没有按 stride gather。09-24 CPU/CUDA 的 shape `[3,2]`、strides `[4,2]` slice 在两种 copy 设置下都读成 `[[0,1],[2,3],[4,5]]`，应为 `[[0,2],[4,6],[8,10]]`。shape、dtype 和设备均正确；连续存储的 transpose 通过也不能证明 stride 导出正确。
+- 非连续导出尚未实现：原生 `resolve_export` 与插件入口均要求连续布局，非连续输入明确拒绝并提示先 `.contiguous()`，包含原生 `copy=True`。正确拒绝不等于支持 stride 导出或 strided copy；`fill_dl_tensor` 仍输出 `strides=nullptr`，仅对已经检查的连续布局有效。后续存储/布局支持由上游处理。
 - 空 CUDA 存储：09-24 CuPy `(0,3)` float64 null buffer 导入后 `location()` 为 `none`，设备查询/导出报错。不要扩大为所有空 tensor 都失败。`free_var` 普通路径仅在非空指针时调用 allocator，空外部 buffer 的 deleter 生命周期仍需独立验收。
 - 输入及 ownership：`PyLong_AsLongLong(flat_len)` 后未检查 Python 异常；shape/stride/span、地址偏移与整数溢出须在消费前校验。正常路径先改 capsule 名再构造 foreign allocation，改名失败与后续构造异常的清理尚待验收。生产端的 stride 缺陷不能替代消费者的校验责任。
 - 非连续导入仍是 flat-span 加设备内 gather，并在返回前同步，不能称共享原生 view。导出不使用消费者 stream，导入仅保守同步设备，尚无细粒度 stream-event 合同。
 
 安全复验使用插件 `tools/probe_refactor_interop.py` 的 `export-slice`、`export-transpose`、`empty`，每个 case/copy/device 启动独立进程。只使用合法小尺寸输入，不向未校验实现注入 oversized span 或可能越界的零 stride 放大输入。
 
-插件 `backend.to_dlpack` 增加同步后布局检查，非连续输入明确拒绝并提示显式 `.contiguous()`，不自动复制；native vmap 内导出也明确拒绝。该保护不改变连续 offset view 的零拷贝路径，不覆盖直接调用 `jt.to_dlpack`/`Var.__dlpack__`，也不解决空 CUDA buffer 或消费者校验，不能据此关闭核心缺口。
+插件保留同步后的布局检查及 native vmap 导出拒绝，不自动复制；本轮核心保护覆盖直接 `jt.to_dlpack`/`Var.dlpack`/`Var.__dlpack__`。这不解决空 CUDA buffer 或消费者校验，也不改变连续 offset view 的零拷贝合同，不能据此关闭整个 DLPack 缺口。
 
 验收覆盖值/shape/dtype/device、`copy=False` 别名或明确拒绝、`copy=True` 独立存储、空 buffer 恰好一次释放、失败消费语义、跨 stream 和多 GPU。上述最小探针不等于完整合同验收。
 
@@ -58,9 +60,14 @@ Owner：portable 更新及状态初始化在 `python/jittor/optim/algorithms/sgd
 
 09-24 CPU 已复现 momentum 从零开启的问题：`p=1,g=2,lr=0.1,dampening=0.2`，先 `momentum=0` 更新，再切为 `0.8`，参数轨迹为 `[0.8,0.64]`，正确首次动量 buffer 应由原梯度初始化，得到 `[0.8,0.6]`。不能沿用 09-22 常规三步轨迹描述当前实现。
 
+09-26 新增独立 PyTorch 子进程对拍：开启动量、晚解冻、此前缺失梯度的三种场景，在 float32 portable、float32 fused 配置（CPU 实际回退 portable）及 float64 配置下共 **9 failed**；零梯度首次参与、添加新参数组和 Nesterov/动量暂停恢复对照共 **9 passed**。检查每步参数及已有 buffer，不仅检查 loss。没有本轮 CUDA 或分布式运行证据。
+
 - native `SGD.step` 在筛选 active 参数前调用参数组 `_advance_step_count`，portable/CUDA 共用该步数。晚解冻参数、此前被 active 筛选跳过（`requires_grad=False` 或梯度不是同 shape Var）的参数，以及中途开启 momentum 时，首次 buffer 更新会错误进入 dampening 递推。零值梯度本身不等于未参与更新。FSDP 虽逐参数计步，但“先无 momentum、后开启”的 buffer 首次参与仍需正确识别。
 - ACL fused 的 retained 仅取决于 `isFirstStep`，没有无 momentum 特例；后续步骤仍把梯度乘 `(1-dampening)`。需要真实 ACL 验证，不能由 CPU/CUDA 通过外推。
-- 旧 native checkpoint 可能已有 velocity 却没有参数组 `n_step`；加载后被当成首次更新并覆盖旧 buffer。这是源码确认的迁移风险，尚无本轮运行证据，不等于所有新版或 Torch/FSDP checkpoint 都失败。
+- 旧 native checkpoint 可能已有 velocity 却没有参数组 `n_step`；加载后被当成首次更新并覆盖旧 buffer。更一般地，旧状态没有逐参数“动量已初始化”信息：全零 buffer 既可能从未参与，也可能是合法零梯度的结果，组步数也不足以恢复历史。新增初始化标记需要明确旧状态迁移合同，不能猜测。
+- Torch 兼容层 `compat/torch/optimizer_api.py` 的 `_OptState.get` 与 `_state_dict_torch` 根据**当前** momentum 是否非零暴露/导出 buffer；动量暂停期间保存会遗漏已有 buffer。导入、显式 state 写入/清除和 FSDP 导出必须与新标记一起调整。此项和上一项为源码证据，尚未对旧 checkpoint / Torch 格式逐项实测，不扩展为所有 checkpoint 都失败。
+
+完整修复还需对 CUDA fused 的批次级 first-touch 标志按逐参数状态分组，并让 FSDP 分清参数更新次数与 buffer 首次参与。它不是单点小补丁：本轮状态改造候选已撤回，仅保留未版本化探针和问题记录，等待上游统一实现；不算已修复。
 
 最小验收包含晚激活参数、多个参数组、momentum 从零开启、非零 dampening 连续训练及 checkpoint 恢复。CPU portable、CUDA fused 开/关、ACL 和 FSDP 分别与隔离进程中的真实 PyTorch oracle 对齐，检查参数及 buffer；不能用 fused 对 portable 的自比代替独立参考。插件不通过修改传入梯度猜测核心 buffer 状态。
 

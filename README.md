@@ -36,6 +36,13 @@ CPU/CUDA 定向复验已完成，全量 profile 与通用门禁尚未收口。
 完整验收；本轮范围及剩余边界见[开发记录](docs/development-plan.md)
 和 [core-gaps](docs/jittor-core-gaps.md)。
 
+09-26 后续核心提交 `98a76e04d10a8d90bb1bcfe67167fbbc9aa5f5b0` 仅保留小范围保护：
+原生 DLPack 导出拒绝非连续布局，调用方需先显式
+`.contiguous()`；CPU/CUDA 定向验证通过，不代表 stride 导出已实现。
+SGD 动量生命周期的完整修复涉及 native、fused、兼容层/FSDP 和 checkpoint 迁移，
+本地改造候选已撤回，复现与验收条件记录在 core-gaps 等待上游。后续较大核心改动采用同样边界，
+插件差分与完整 profile 验证仍可继续推进，详见开发记录 §3.13。
+
 CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程第一次
 `import jittor` 之前选择 profile，并且切换 profile 后启动新进程。CPU/GPU
 首次 JIT 编译按核心仓库要求串行执行。缓存默认位于同级

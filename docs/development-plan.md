@@ -419,6 +419,34 @@ argsort 的两个 `.pyi` 签名通过真实 native binding 加生成器转换逻
 
 09-24 GPU 环境核对：NVML 显示 NVIDIA L20Z、compute capability 8.9，CUDA Driver API 对设备 0 报 9.0；实际 Jittor 编译 key 为 `cu12.2.140_sm_90`，driver `550.127.08`。不根据商品名推断内核实际架构，也不将单机结果外推为其他架构已验收。
 
+### 3.13 小范围核心保护与较大修改上游化
+
+2026-09-26：重新 fetch 后 `origin/refactor-2.0` 仍为 `e40cb0db7150ce2ab7eef8af3ae0b73a3dd15844`，本地基于已推送的 `d698dded85b1245d3301a98e4580102a1d4262b5`，本轮核心提交为 `98a76e04d10a8d90bb1bcfe67167fbbc9aa5f5b0`。按本轮用户要求，较大的 Jittor 改动只记录到 core-gaps 等待上游；不继续本地扩展优化器状态或存储体系。
+
+SGD 新增独立 PyTorch 子进程逐步参数/buffer 对拍，修前 CPU **9 failed、9 passed、18 CUDA skipped**（47.30 秒）。失败覆盖开启动量、晚解冻和缺失梯度后的首次动量，分别运行 float32 portable、float32 fused 配置（CPU 无 fused kernel，实际回退 portable）及 float64；零梯度首次参与、添加参数组和 Nesterov 暂停/恢复对照通过。当前没有这批探针的 CUDA 或真实 FSDP 结果。
+
+源码确认完整修复会涉及逐参数 buffer 状态、CUDA fused 的 first-touch 分组、Torch state/get/set/reset 和 checkpoint 导入/导出，以及 FSDP 分片更新。旧 native checkpoint 的预分配零 buffer 和组计数不足以恢复初始化历史；Torch 格式在 momentum 为零时还会遗漏已有 buffer。状态改造候选曾使前述 CPU 18 项全部通过，但已按用户约束**完整撤回**，不计为当前能力；native、compat 和 FSDP 源码均恢复原提交。候选测试仅归档在 lab，不进入提交，后续由上游统一实现。
+
+本轮保留的核心修补仅为 `src/bindings/pyjt/dlpack.cc::resolve_export` 在同步后、复制及 capsule 分配前检查 `Var::is_contiguous()`。它统一保护 `jt.to_dlpack`、`Var.dlpack` 和 `Var.__dlpack__` 的 classic/versioned、copy=None/False/True 路径；非连续输入明确提示先 `.contiguous()`，不隐式复制，也不宣称支持 stride 导出。
+
+新增回归修前 CPU **18 failed、2 passed、20 CUDA skipped**（14.91 秒），18 个失败均为非连续导出未拒绝。测试保留足够 backing allocation，避免触发旧 copy=True 的潜在越界；从不消费错误放行的 capsule。修后新增测试加原有 DLPack/complex/lifetime 回归共 **52 passed、28 CUDA skipped**（49.77 秒），退出 0。正向控制检查真实 NumPy 消费者的连续 offset 指针别名、源释放后存活及显式连续化的 complex128 精确值。
+
+CUDA 对新增导出布局和 complex DLPack 两个测试文件以 `-k cuda` 选择，**28 passed、29 deselected**（12.82 秒），退出 0；保持 `JITTOR_TEST_REQUIRE_CUDA=1` 与 `JITTOR_TEST_ACCELERATOR_MIN_EXECUTED=1`，sentinel 记录实际执行 28 项，无 CUDA skip。外部消费者使用 CuPy，先检查实际设备和指针，再取回 host 核对数值。不将未在 CUDA 选择中的 lifetime 等旧用例计作该设备通过。
+
+随后为旧 NumPy/CuPy 补充外部 `from_dlpack` 消费 API 的可用性检查；缺少 API 时仅跳过外部消费者正向用例，非连续拒绝用例不依赖消费者。最终测试树按上述相同范围再串行复跑：CPU **52 passed、28 CUDA skipped**（47.24 秒），CUDA **28 passed、29 deselected**（13.55 秒），均退出 0。本机 NumPy/CuPy 正向用例均实际执行，CUDA sentinel 仍记录 28 项执行、零跳过。
+
+插件 DLPack 整组及能力矩阵检查 CPU **22 passed**（3.96 秒）；DLPack 整组 CUDA **19 passed、2 strict xfailed**（20.08 秒），均退出 0。两个 xfail 仍为原生空 CUDA buffer 的设备元数据，以及 CuPy producer 的负 stride 编码；前者保留在 core-gaps，后者不误归为 Jittor 核心缺陷。插件生产代码没有本轮修改，保护仍保留；没有重新跑完整 CPU/CUDA profile。
+
+官方 core tier 的 native CPU 会话 **95 passed、3 failed、41 skipped、1 xfailed**（1147.44 秒，冷缓存）。失败仍为 `test_node_order`（35 > 14）、`test_number_of_hold_vars`（42 != 0）、`test_relu_memopt`（75 > 33），与 09-24 会话对应断言一致；不据此宣称已定位完整原因，也没有放宽断言或扩大本轮修复。
+
+同一官方 core tier 的 Torch 兼容 CPU 会话 **212 passed、3 skipped**（1835.92 秒，独立冷缓存），退出 0。两个会话合计 **307 passed、3 failed、44 skipped、1 xfailed**，整体退出 1；不能记为 core 门禁通过，也不代替 CUDA 或插件完整 profile 验收。
+
+完整 structure 会话 **1382 passed、1 failed、4 skipped**（2438.93 秒），退出 1。失败仅为 `test_manifest_covers_runtime_trees_without_cache_payloads`：只读对比确认生成的核心 MANIFEST 仅多一行 `include docs/results/2026-09-21-tensorcircuit-refactor-verification.md`，compat MANIFEST 完全一致。报告及另外两个文档仍按用户要求暂缓提交，没有修改 MANIFEST 或移动报告以消除失败。`tests/structure/backends/acl/test_acl_dtype_preservation.py` 仍收集 0 项，不能将完整会话的其他通过项当成该文件已验收。
+
+仓库布局与文档治理检查通过（225 个 active Markdown）；新增核心测试的 Python 3.7 Black 检查、插件 Black（29 个文件）、mypy（4 个源文件）、能力矩阵漂移及双方 diff check 通过。以上门禁状态分别记录，不合并成“全部通过”。
+
+CPU/CUDA 继续使用分离缓存，Jittor 数值链串行执行。原始日志与未合入的 SGD 草稿位于同级 `jittor-lab/_state/tensorcircuit-followup-20260926/`，不纳入版本控制；三个暂缓提交的核心文档保持原样。
+
 ## 4. 正确性策略
 
 ### 4.1 不在同一进程加载 Jittor 与 PyTorch
@@ -467,11 +495,15 @@ functional fallback 可以作为阶段性结果，但不能标记为原生性能
 5. sparse COO/CSR 的 duplicate、zero-nnz、non-square、gradient 和 CUDA parity。
 6. TensorCircuit 官方 backend tests 中 PyTorch 参数化用例的 Jittor 等价接入。
 
+等待较大核心修复期间，下一批优先验证三个已有实现的插件入口组：`convert_to_tensor/cast/item` 的常用 dtype、复实转换梯度及标量提取边界；继承的 `tree_flatten/tree_unflatten/tree_map` 的直接往返、重复叶子身份、空节点及结构错误；`cond/switch` 的选中分支、副作用、梯度与索引校验。先限定 CPU/CUDA eager 合同，不扩展到完整 dtype promotion、native vmap 或 compile；这里只列验证计划，不据源码或间接覆盖提升能力状态。
+
 阶段出口：PyTorchBackend 已支持且 TensorCircuit 实际调用的常用接口，在声明 profile 内均有 targeted test；没有 silent cast、silent device no-op 或意外 host fallback。
 
 ### 阶段 B：解除 Jittor 核心阻塞
 
 上游已补入 complex128 和 SVD 联合相位梯度，先完成 §3.12 的集成验收。后续按 core-gaps 优先级处理 DLPack 原生 stride 导出、SGD 动量生命周期、原生 RNG checkpoint、native vmap 共享/嵌套合同及浮点除法的舍入/IEEE 边界。普通 broadcast、sparse COO 元数据/构造校验和 DLPack deleter 的前批修补见 §3.11；不沿用旧分支的完整验收结论。
+
+§3.13 起，涉及跨层状态、存储体系或 checkpoint 迁移的较大核心修改交由上游；本地仅保留独立可验收的小修复及明确拒绝保护。等待期间继续推进插件差分、完整 profile 回归和已有 fallback 的语义验收，不把未验证接口都归类为核心阻塞。
 
 native `vmap` 和 device RNG 保留显式入口；默认 loop、NumPy RNG 和设备扫描 fallback 不因源码出现新实现就机械删除。复数 linalg 高阶 AD、稀疏 coalesce/批处理、互操作 stream/lifetime 继续按 workload 扩围。`vcompiler` 在新分支已退役且没有直接替代，后续工作是明确函数级 compile 合同，而不是继续接入旧入口。活动问题只在 `jittor-core-gaps.md` 中维护。
 

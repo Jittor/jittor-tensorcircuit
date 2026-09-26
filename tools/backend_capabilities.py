@@ -366,7 +366,9 @@ def build_matrix() -> Dict[str, Any]:
         "assessment_baseline": (
             "063531e5 historical assessments with scoped 2026-09-24 revisions "
             "against refactor-2.0@e40cb0db with integration fixes "
-            "d698dded85b1245d3301a98e4580102a1d4262b5"
+            "d698dded85b1245d3301a98e4580102a1d4262b5 "
+            "plus the scoped 2026-09-26 native DLPack export guard "
+            "98a76e04d10a8d90bb1bcfe67167fbbc9aa5f5b0"
         ),
         "verification_notes": (
             "Most per-method assessments are historical, with scoped revisions "
