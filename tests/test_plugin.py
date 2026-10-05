@@ -67,40 +67,93 @@ class TestPlugin:
         assert np.isfinite(np.linalg.norm(state)) and np.linalg.norm(state) > 0
         np.testing.assert_allclose(jittorb.numpy(actual), expected, atol=2e-5)
 
-    def test_mps_error_truncation_applies_requested_bound(self, jittorb):
+    @pytest.mark.parametrize(
+        "split,expected_rank",
+        [
+            ({"max_truncation_err": 0.3}, 1),
+            ({"max_truncation_err": 0.3, "relative": True}, 2),
+            ({"max_truncation_err": 0.35, "relative": True}, 1),
+            ({"max_singular_values": 1, "max_truncation_err": 0.1}, 1),
+            (
+                {
+                    "max_singular_values": 1,
+                    "max_truncation_err": 0.1,
+                    "relative": True,
+                },
+                1,
+            ),
+        ],
+        ids=[
+            "absolute",
+            "relative-keep",
+            "relative-truncate",
+            "rank-absolute",
+            "rank-relative",
+        ],
+    )
+    def test_mps_error_truncation_applies_requested_bound(
+        self, jittorb, jittor_device, split, expected_rank
+    ):
         theta = 0.6
+        # The Schmidt values are cos(theta/2) and sin(theta/2). Relative
+        # thresholds use the largest value, so 0.3 keeps both only in that mode.
+        # All cases remain away from a rank transition at this parameter.
 
         def build_circuit(angle):
-            result = tc.MPSCircuit(2, split={"max_truncation_err": 0.3})
+            result = tc.MPSCircuit(2, split=split)
             result.ry(0, theta=angle)
             result.cnot(0, 1)
             return result
 
         circuit = build_circuit(theta)
-
-        state = np.asarray(jittorb.numpy(circuit.state()))
-        expected = np.asarray([np.cos(theta / 2), 0.0, 0.0, 0.0], dtype=np.complex64)
-
-        assert all(
-            tensor.shape[0] <= 1 and tensor.shape[-1] <= 1
-            for tensor in circuit._mps.tensors
-        )
-        np.testing.assert_allclose(state, expected, atol=2e-5)
+        state = circuit.state()
+        assert [tuple(tensor.shape) for tensor in circuit._mps.tensors] == [
+            (1, 2, expected_rank),
+            (expected_rank, 2, 1),
+        ]
 
         parameter = jittorb.convert_to_tensor(np.asarray([theta], dtype=np.float32))
 
         def retained_norm(values):
             truncated_state = build_circuit(values[0]).state()
-            return jittorb.real(
+            norm = jittorb.real(
                 jittorb.sum(truncated_state * jittorb.conj(truncated_state))
             )
+            return norm, truncated_state
 
-        value, gradient = jittorb.value_and_grad(retained_norm)(parameter)
-        np.testing.assert_allclose(
-            jittorb.numpy(value), np.cos(theta / 2) ** 2, atol=2e-5
+        (value, gradient_state), gradient = jittorb.value_and_grad(
+            retained_norm, has_aux=True
+        )(parameter)
+        expected_device = "gpu:0" if jittor_device == "cuda" else "cpu"
+        expected_location = "device" if jittor_device == "cuda" else "cpu"
+        for tensor, dtype, shape in (
+            (state, "complex64", (4,)),
+            (gradient_state, "complex64", (4,)),
+            (value, "float32", ()),
+            (gradient, "float32", (1,)),
+        ):
+            tensor.sync(device_sync=True, weak_sync=False)
+            assert tensor.location() == expected_location
+            assert jittorb.device(tensor) == expected_device
+            assert jittorb.dtype(tensor) == dtype
+            assert tuple(tensor.shape) == shape
+
+        expected_state = np.asarray(
+            [np.cos(theta / 2), 0.0, 0.0, np.sin(theta / 2)], dtype=np.complex64
         )
+        expected_norm = 1.0
+        expected_gradient = 0.0
+        if expected_rank == 1:
+            expected_state[-1] = 0.0
+            expected_norm = np.cos(theta / 2) ** 2
+            expected_gradient = -0.5 * np.sin(theta)
+        for output_state in (state, gradient_state):
+            np.testing.assert_allclose(
+                jittorb.numpy(output_state), expected_state, atol=2e-5
+            )
+        np.testing.assert_allclose(jittorb.numpy(value), expected_norm, atol=2e-5)
         np.testing.assert_allclose(
-            jittorb.numpy(gradient), [-0.5 * np.sin(theta)], atol=2e-4
+            jittorb.numpy(gradient), [expected_gradient], atol=2e-4
         )
 
     def test_pytree_grad_has_aux_and_optimizer(self, jittorb):

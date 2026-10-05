@@ -37,6 +37,10 @@ def _backend_rq(matrix: torch.Tensor):
     return r.mT, q.mT
 
 
+def _magnitude_squared(value: torch.Tensor) -> torch.Tensor:
+    return (value.conj() * value).real
+
+
 def native_linalg_higher_ad(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     matrix = torch.tensor(inputs["matrix"], requires_grad=True)
     direction = torch.tensor(inputs["direction"])
@@ -47,12 +51,32 @@ def native_linalg_higher_ad(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarr
         wl, wr = torch.tensor(inputs["left_weights"]), torch.tensor(
             inputs["right_weights"]
         )
-        loss = (left.square() * wl).sum() + (right.square() * wr).sum()
+        loss = (_magnitude_squared(left) * wl).sum() + (
+            _magnitude_squared(right) * wr
+        ).sum()
+    elif operation == "svd":
+        left, spectrum, right = torch.linalg.svd(matrix, full_matrices=False)
+        wl = torch.tensor(inputs["left_weights"])
+        wr = torch.tensor(inputs["right_weights"])
+        ws = torch.tensor(inputs["spectrum_weights"])
+        loss = (
+            (_magnitude_squared(left) * wl).sum()
+            + (_magnitude_squared(right) * wr).sum()
+            + (spectrum.square() * ws).sum()
+        )
+    elif operation == "eigh":
+        # Match the adapter's explicit Hermitian projection, including its
+        # pullback to arbitrary complex input perturbations at both orders.
+        spectrum, vectors = torch.linalg.eigh((matrix + matrix.mH) * 0.5)
+        wv = torch.tensor(inputs["left_weights"])
+        ws = torch.tensor(inputs["spectrum_weights"])
+        loss = (_magnitude_squared(vectors) * wv).sum() + (spectrum.square() * ws).sum()
     else:
         value = getattr(torch.linalg, operation)(matrix)
-        loss = value.square().sum()
+        loss = _magnitude_squared(value).sum()
     gradient = torch.autograd.grad(loss, matrix, create_graph=True)[0]
-    second = torch.autograd.grad((gradient * direction).sum(), matrix)[0]
+    directional = (gradient.conj() * direction).real.sum()
+    second = torch.autograd.grad(directional, matrix)[0]
     return {
         "value": _array(loss),
         "gradient": _array(gradient),

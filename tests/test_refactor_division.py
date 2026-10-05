@@ -1,4 +1,4 @@
-"""Division contracts after native floor_divide stopped truncating toward zero."""
+"""Division contracts for native IEEE floor_divide and truncated fmod."""
 
 import numpy as np
 import pytest
@@ -31,7 +31,6 @@ def _check_pairs(backend, pairs, device, *, signed_zero=False):
             "gpu:0" if device == "cuda" else "cpu",
         )
         if observed != required:
-            # Known numerical xfails must not hide metadata/device regressions.
             raise RuntimeError(f"division tensor contract: {observed} != {required}")
     # Do not fetch any graph output to the host before all residency assertions.
     for actual, expected in pairs:
@@ -109,9 +108,7 @@ def test_mod_weighted_two_input_gradients(jittorb, jittor_device, dtype, layout)
 @pytest.mark.parametrize("dtype", ["float32", "float64"])
 @pytest.mark.parametrize("operation", ["floor_divide", "mod"])
 @pytest.mark.parametrize("case", ["signed-zero", "finite-over-inf", "decimal-divisor"])
-def test_float_division_special_values(
-    jittorb, jittor_device, request, dtype, operation, case
-):
+def test_float_division_special_values(jittorb, jittor_device, dtype, operation, case):
     # Separate rounding/IEEE probes: exactly representable binary inputs do not
     # establish decimal-divisor, zero-sign or infinite-divisor behavior.
     if case == "signed-zero":
@@ -130,14 +127,39 @@ def test_float_division_special_values(
     actual = getattr(jittorb, operation)(
         jittorb.convert_to_tensor(left), jittorb.convert_to_tensor(right)
     )
-    if case != "signed-zero" or operation == "mod":
-        # Reproduced without marks on both CPU and CUDA. Keep floor-divide
-        # signed-zero as a passing control, and never mask metadata failures.
-        request.node.add_marker(
-            pytest.mark.xfail(
-                strict=True,
-                raises=AssertionError,
-                reason="Jittor floating division/remainder rounding and IEEE boundaries",
-            )
-        )
     _check_pairs(jittorb, [(actual, expected)], jittor_device, signed_zero=True)
+
+
+@pytest.mark.parametrize("dtype", ["float32", "float64"])
+def test_native_vmap_mod_shared_divisor_gradients(jittorb, jittor_device, dtype):
+    left = np.asarray([[-4.5, -1.25, 3.75], [2.75, 5.5, -2.25]], dtype=dtype)
+    right = np.asarray([1.25, -2.0, 1.5], dtype=dtype)
+    weights = np.asarray([[0.5, 0.75, 1.0], [1.25, 1.5, 1.75]], dtype=dtype)
+    x, y, w = map(jittorb.convert_to_tensor, (left, right, weights))
+    calls = []
+
+    def remainder(a, b):
+        calls.append(1)
+        return jittorb.mod(a, b)
+
+    mapped = jittorb.vmap(remainder, vectorized_argnums=0, native=True)
+
+    def loss(a, b):
+        output = mapped(a, b)
+        return jittorb.sum(output * w), output
+
+    (value, output), (gx, gy) = jittorb.value_and_grad(
+        loss, argnums=(0, 1), has_aux=True
+    )(x, y)
+    assert calls == [1]
+    expected = np.fmod(left, right)
+    _check_pairs(
+        jittorb,
+        [
+            (output, expected),
+            (value, np.asarray(np.sum(expected * weights), dtype=dtype)),
+            (gx, weights),
+            (gy, np.sum(-np.trunc(left / right) * weights, axis=0)),
+        ],
+        jittor_device,
+    )

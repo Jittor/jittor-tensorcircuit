@@ -53,8 +53,8 @@ id = "backend.qr"
 priority = "P0"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile."
-tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward"]
+note = "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA. Separate complex128 nondegenerate tall/wide/batched probes pass elementwise finite differences, not complete high-precision acceptance. New native tall complex64 single/batched HVP regressions are separate from the adapter's pivot-flattening contract; see development-plan.md for profile results."
+tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward", "tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"]
 
 [[capability]]
 id = "backend.rq"
@@ -69,8 +69,8 @@ id = "backend.svd"
 priority = "P0"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Complex singular-value dtype, maximum-rank truncation, absolute/relative error truncation, combined limits and stable-rank MPSCircuit gradients pass on CPU/CUDA complex64."
-tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch", "tests/test_native_ops.py::test_complex_svd_rank_truncation_matches_numpy", "tests/test_native_ops.py::test_svd_error_truncation_matches_tensornetwork_contract", "tests/test_plugin.py::TestPlugin::test_mps_rank_truncation_state_and_expectation_are_consistent", "tests/test_plugin.py::TestPlugin::test_mps_error_truncation_applies_requested_bound"]
+note = "Complex singular-value dtype, maximum-rank truncation, absolute/relative error truncation, combined limits and stable-rank MPSCircuit gradients pass on CPU/CUDA complex64. New native nondegenerate tall complex64 single/batched HVP regressions are separate from truncation derivatives; see development-plan.md for profile results."
+tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch", "tests/test_native_ops.py::test_complex_svd_rank_truncation_matches_numpy", "tests/test_native_ops.py::test_svd_error_truncation_matches_tensornetwork_contract", "tests/test_plugin.py::TestPlugin::test_mps_rank_truncation_state_and_expectation_are_consistent", "tests/test_plugin.py::TestPlugin::test_mps_error_truncation_applies_requested_bound", "tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"]
 
 [[capability]]
 id = "backend.value_and_grad"
@@ -133,8 +133,8 @@ id = "backend.vmap"
 priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The default remains a pytree-aware Python loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients, scalar-left arithmetic, nested outer-only outputs and supported AD/linalg combinations have dedicated regressions. Native cumsum values and first derivatives have separate bounded coverage with the required core patches; see development-plan.md for profile-specific evidence. Solve broadcasting/shared inputs, per-sample gradients with respect to shared targets, sparse/custom batching and unsupported AD combinations remain core gaps. Stateful random remains outside the plugin's native transform contract."
-tests = ["tests/test_native_vmap.py", "tests/test_native_cumsum.py", "tests/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"]
+note = "The default remains a pytree-aware Python loop. Explicit native=True traces once, preserves pytrees and positional alias isolation, and never retries with a loop. Dedicated regressions cover deterministic circuits, nested shared outputs, cumsum, shared-matrix/shared-RHS complex solves, per-sample shared-target gradients and fmod with shared-divisor gradients. Shared-target backward internally iterates over samples in core; this is not a performance-parity claim. Sparse/custom batching and stateful random remain outside this bounded transform contract. See development-plan.md for profile-specific evidence."
+tests = ["tests/test_native_vmap.py", "tests/test_native_cumsum.py", "tests/test_refactor_native_regressions.py", "tests/test_refactor_division.py::test_native_vmap_mod_shared_divisor_gradients", "tests/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"]
 
 [[capability]]
 id = "backend.device_move"
@@ -173,7 +173,7 @@ ids = ["backend.set_random_state", "backend.get_random_state"]
 priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. CUDA native creation warns that float64 uniform and float32/64 normal nonzero-state restoration is incorrect for large draws, including categorical internal streams. Reliable checkpoint replay requires the default NumPy path; compiled/vmapped RNG is not supported."
+note = "Independent NumPy Generator remains the default. Explicit native=True selects a device-bound core Generator with preserved identity and per-primitive synchronization for eager state advancement. The new CUDA Philox stream replays same-device nonzero checkpoints for 65536-element float32/64 uniform and normal draws. Old nonzero CUDA states require reseeding; cross-version/device state portability and compiled/vmapped RNG are not supported."
 tests = ["tests/test_native_random.py", "tests/test_random.py::test_generator_state_identity_replay_and_isolation", "tests/test_random.py::test_implicit_random_stream_reseeds_and_advances"]
 
 [[capability_group]]
@@ -181,7 +181,7 @@ ids = ["backend.stateful_randn", "backend.stateful_randu", "backend.stateful_ran
 priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement."
+note = "Default NumPy streams retain the existing eager contract. Explicit native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights, invalid-call state safety and large nonzero checkpoint restoration have dedicated tests. CUDA generation now uses tagged Philox state; legacy nonzero checkpoints require reseeding. Native vmap sampling fails before state advancement. These eager tests do not certify compiled sampling or cross-device streams."
 tests = ["tests/test_native_random.py", "tests/test_random.py", "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences", "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"]
 
 [[capability_group]]
@@ -197,16 +197,16 @@ id = "backend.optimizer"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Historical regressions cover six-step SGD/Adam trajectories for float32/64 quadratic and float32 circuit objectives, stable parameter identities, gradient detach, atomic validation, multiple groups and factory-based native state replay. Ordinary SGD dampening has a fixed-momentum isolated PyTorch regression. A 2026-09-26 CPU oracle probe confirms failures when enabling momentum or first updating a late/unfrozen parameter. Correct initialization and checkpoint migration span native, fused and compatibility/FSDP state management and are deferred upstream; no local lifecycle patch is retained. ACL dampening and old native/Torch checkpoint boundaries remain open. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope."
-tests = ["tests/test_optimizer.py", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
+note = "Historical regressions cover multi-step real SGD/Adam, stable parameter identities, gradient detach, atomic validation, groups and native state replay. New isolated PyTorch lifecycle regressions cover momentum toggles, late/unfrozen parameters, missing gradients, first zero gradients, new groups and Nesterov; late/missing cases exercise native SGD, not an expanded adapter contract. CUDA checks observe strict independent CPU snapshots and assert fused dispatch for eligible float32 inputs. See development-plan.md for actual profile results. ACL fused momentum pause semantics remain open; legacy checkpoints use an explicit initialization policy, not lossless history reconstruction. Complex parameters and cross-device/framework checkpoints remain unverified."
+tests = ["tests/test_optimizer.py", "tests/test_optimizer_lifecycle.py", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
 
 [[capability_group]]
 ids = ["backend.device", "backend._dev2str", "backend._str2dev"]
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Physical CPU/GPU residency, canonical device strings and per-tensor migration are supported; multi-GPU placement is not yet tested by the plugin suite."
-tests = ["tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract"]
+note = "Physical CPU/GPU residency, canonical device strings and per-tensor migration have regressions. Bounded multi-GPU checks cover lazy placement pinning and mixed-device rejection, not GPU-to-GPU transfer, gradients or stream interoperability."
+tests = ["tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract", "tests/test_refactor_device.py"]
 
 [[capability]]
 id = "backend.hessian"
@@ -221,8 +221,8 @@ ids = ["backend.inv", "backend.det"]
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Real float64 single/batched matrices have value, gradient and Hessian-vector-product regressions against isolated PyTorch. Complex inverse higher AD, singular/empty inputs and the complete layout/error contract are not certified by these tests."
-tests = ["tests/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product"]
+note = "Real float64 single/batched matrices have value, gradient and Hessian-vector-product regressions against isolated PyTorch. New complex64 single/batched inverse HVP regressions extend this bounded scope, not complex determinant higher AD, singular/empty inputs or the complete layout/error contract; see development-plan.md for profile results."
+tests = ["tests/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product", "tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"]
 
 [[capability_group]]
 ids = ["backend.acos", "backend.acosh", "backend.asin", "backend.asinh", "backend.atan", "backend.atan2", "backend.atanh"]
@@ -293,7 +293,7 @@ id = "backend.mod"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The adapter converts native floor remainder to PyTorchBackend fmod signs, and weighted two-input gradients require the 2026-09-24 core cotangent fix. Representative finite binary inputs, broadcasting and large int64 values have regressions. Floating rounding, signed zero and infinite divisors are not fully conforming; see core-gaps and development-plan for profile-specific evidence. This scoped downgrade does not certify the full refactor profile."
+note = "The adapter directly calls native fmod to match TensorCircuit PyTorchBackend. Float32/64 decimal rounding, signed zero, infinite divisors, broadcasting, weighted two-input gradients and native vmap shared-divisor gradients have regressions, alongside integer sign and large-int64 cases. Still partial pending a broader mixed-promotion, empty-shape and invalid-input contract audit; scoped IEEE fixes do not certify every refactor profile."
 tests = ["tests/test_refactor_division.py", "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
 
 [[capability]]
@@ -301,7 +301,7 @@ id = "backend.floor_divide"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The refactor native operation already floors integer division; the obsolete adapter correction is removed. Representative finite binary inputs, scalar/broadcast shapes, signs and large int64 values have regressions. Floating quotient rounding and infinite divisors need a remainder-aware core implementation rather than floor(x/y); see core-gaps and development-plan for profile-specific evidence. This scoped downgrade does not certify the full refactor profile."
+note = "Native floor_divide now uses remainder-aware floating quotient correction. Float32/64 decimal rounding, signed zero and infinite divisors have regressions, alongside integer signs, large int64 values and scalar/broadcast shapes. Still partial pending a broader mixed-promotion, empty-shape and invalid-input contract audit; scoped IEEE fixes do not certify every refactor profile."
 tests = ["tests/test_refactor_division.py", "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
 
 [[capability_group]]
@@ -333,8 +333,8 @@ id = "backend.eigh"
 priority = "P1"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Complex Hermitian eigenvalue dtype plus batched eigenvalue/eigenvector-dependent phase-invariant gradients match PyTorch on CPU/CUDA; the adapter projects inputs onto the Hermitian subspace to align gradient semantics."
-tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch", "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch"]
+note = "Complex Hermitian eigenvalue dtype plus batched eigenvalue/eigenvector-dependent phase-invariant gradients match PyTorch on CPU/CUDA; the adapter projects inputs onto the Hermitian subspace to align gradient semantics. New nondegenerate complex64 single/batched HVP regressions include that projection's pullback; see development-plan.md for profile results."
+tests = ["tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch", "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch", "tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"]
 
 [[capability_group]]
 ids = ["backend.kron"]
@@ -365,8 +365,8 @@ ids = ["backend.coo_sparse_matrix", "backend.sparse_csr_from_coo", "backend.spar
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps."
-tests = ["tests/test_native_ops.py::test_scatter_and_sparse_ops"]
+note = "Rank-2 COO/CSR, duplicate accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. New complex64 duplicate-coalesce and vector/matrix-RHS regressions check values and both gradients while forbidding full-array NumPy fetches during computation; nnz discovery still synchronizes a scalar. The adapter exposes rank-2 matrices. Core rank-3 COO storage/to_dense does not imply batched coalesce, CSR or sparse matrix multiplication support."
+tests = ["tests/test_native_ops.py::test_scatter_and_sparse_ops", "tests/test_refactor_native_regressions.py::test_complex_coalesce_spmm_values_and_two_input_gradients"]
 
 [[capability_group]]
 ids = ["backend.expm"]
@@ -405,7 +405,7 @@ ids = ["backend.to_dlpack", "backend.from_dlpack"]
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Zero-size null CUDA imports can synchronize, but device metadata/export remains defective. The adapter and the 2026-09-26 native export guard reject noncontiguous exports (including native copy=True) and require explicit contiguous(); stride export remains unsupported. Validation and ownership exception safety remain open. Scalar/singleton shapes, dtype, source release, versioned copy, offset aliases and capsule single-consumption have regressions. See development-plan for profile-specific evidence. No noncontiguous zero-copy or fine-grained stream contract is claimed."
+note = "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export retains a separate strict xfail. Empty CUDA imports now retain device metadata, and upstream adds metadata/span validation and ownership cleanup. Scalar/empty/singleton shapes, dtype, source release, versioned copy, offset aliases and single consumption have regressions. Native and adapter noncontiguous exports still reject even copy=True and require explicit contiguous(). No noncontiguous zero-copy, general stream or multi-GPU interoperability contract is claimed; see development-plan for tested scope."
 tests = ["tests/test_dlpack_layouts.py", "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop", "tests/test_native_ops.py::test_dlpack_protocol_roundtrip"]
 
 [[capability_group]]

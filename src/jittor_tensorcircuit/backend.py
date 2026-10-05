@@ -1187,12 +1187,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         y = self.convert_to_tensor(y)
         output_dtype = _division_output_dtype(x, y)
         x, y = x.cast(output_dtype), y.cast(output_dtype)
-        # Native mod uses the divisor's sign; TensorCircuit's PyTorch backend
-        # uses fmod and the dividend's sign. Avoid quotient*divisor here, which
-        # can overflow even for a representable signed-integer remainder.
-        remainder = jt.mod(x, y)
-        adjust = (remainder != 0) & ((x < 0) != (y < 0))
-        return remainder - jt.where(adjust, y, jt.zeros_like(y))
+        # TensorCircuit's PyTorch backend uses fmod, not floor remainder.
+        # Converting a floor remainder loses signed zero and can subtract
+        # infinities; the native primitive preserves these IEEE boundaries.
+        return jt.fmod(x, y)
 
     def floor_divide(self, x: Tensor, y: Tensor) -> Tensor:
         x = self.convert_to_tensor(x)
@@ -1341,8 +1339,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
     def to_dlpack(self, a: Tensor) -> Any:
         if isinstance(a, jt.Var):
-            # Native export currently drops strides, even with copy=True.
-            # Materialize lazy layout metadata without fetching to the host.
+            # Native export also rejects noncontiguous storage. Keep this
+            # adapter-level diagnostic, without a host fetch or implicit copy.
             a.sync()
             if not a._storage_is_contiguous():
                 raise NotImplementedError(
@@ -1368,9 +1366,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         core Generator's string get_state/set_state API. Stateful native draws
         eagerly advance device RNG state without fetching samples to CPU.
         Existing native handles preserve identity, including get_random_state.
-        CUDA mode is experimental: large float64 uniform and float32/float64
-        normal streams cannot reliably restore nonzero states yet. Use the
-        default NumPy mode for checkpoint replay.
+        CUDA uses the core's tagged Philox state. Nonzero CUDA checkpoints
+        from the old stream cannot be replayed; reseed rather than silently
+        treating them as states of the new stream. Cross-device restore and
+        compiled/vmapped random transforms are outside this contract.
         """
         generator = (
             make_native_generator(seed)

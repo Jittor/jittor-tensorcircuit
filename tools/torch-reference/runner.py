@@ -159,12 +159,12 @@ def _tensorcircuit_workflows(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndar
         circuit.ry(2, theta=params[1])
         circuit.cnot(1, 2)
 
-    density_matrix = tc.DMCircuit(2, dminputs=0.25 * np.eye(4))
+    density_matrix = tc.DMCircuit(2, dminputs=inputs["density_matrix"])
     density_matrix.H(0)
     density_matrix.general_kraus(
         [
-            np.sqrt(0.5) * tc.gates._i_matrix,
-            np.sqrt(0.5) * tc.gates._x_matrix,
+            np.sqrt(0.7) * tc.gates._i_matrix,
+            np.sqrt(0.3) * tc.gates._x_matrix,
         ],
         1,
     )
@@ -180,6 +180,7 @@ def _tensorcircuit_workflows(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndar
         "mps_state": mps.state(),
         "mps_value": mps_value,
         "mps_gradient": mps_gradient,
+        "dm_state": density_matrix.densitymatrix(),
         "dm_expectation": density_matrix.expectation_ps(z=[0]),
         "u1_state": u1.to_dense(),
         "u1_expectation": u1.expectation_ps(z=[0, 2]),
@@ -461,6 +462,63 @@ def _optimizer_steps(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     return outputs
 
 
+def _sgd_momentum_lifecycle(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    """Independent SGD buffer-presence and first-touch reference, not a shim."""
+    params = [torch.tensor(row) for row in inputs["initial"]]
+    add_group_at = int(inputs["add_group_at"])
+    optimizer = torch.optim.SGD(
+        params[:1] if add_group_at >= 0 else params,
+        lr=0.1,
+        momentum=float(inputs["momentum"][0]),
+        dampening=float(inputs["dampening"]),
+        nesterov=bool(inputs["nesterov"][0]),
+    )
+    indices = {id(parameter): index for index, parameter in enumerate(params)}
+    parameters = []
+    buffers = []
+    buffer_present = []
+    for step in range(len(inputs["momentum"])):
+        if step == add_group_at:
+            optimizer.add_param_group({"params": params[1:], "lr": 0.07})
+        for parameter in params:
+            parameter.requires_grad_(
+                bool(inputs["active"][step, indices[id(parameter)]])
+            )
+        for group in optimizer.param_groups:
+            group["momentum"] = float(inputs["momentum"][step])
+            group["nesterov"] = bool(inputs["nesterov"][step])
+            for parameter in group["params"]:
+                index = indices[id(parameter)]
+                has_gradient = (
+                    inputs["active"][step, index]
+                    and inputs["has_gradient"][step, index]
+                )
+                parameter.grad = (
+                    torch.tensor(inputs["gradients"][step, index])
+                    if has_gradient
+                    else None
+                )
+        optimizer.step()
+        parameters.append([parameter.detach().numpy().copy() for parameter in params])
+        row = []
+        present = []
+        for parameter in params:
+            buffer = optimizer.state.get(parameter, {}).get("momentum_buffer")
+            present.append(buffer is not None)
+            row.append(
+                np.zeros_like(inputs["initial"][0])
+                if buffer is None
+                else buffer.detach().numpy().copy()
+            )
+        buffers.append(row)
+        buffer_present.append(present)
+    return {
+        "parameters": np.asarray(parameters),
+        "buffers": np.asarray(buffers),
+        "buffer_present": np.asarray(buffer_present),
+    }
+
+
 CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
     "entangled_circuit_hessian": entangled_circuit_hessian,
     "native_linalg_higher_ad": native_linalg_higher_ad,
@@ -471,6 +529,7 @@ CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
     "std_stability": std_stability,
     "sgd_dampening": sgd_dampening,
     "optimizer_steps": _optimizer_steps,
+    "sgd_momentum_lifecycle": _sgd_momentum_lifecycle,
     "tensor_conversion": tensor_conversion,
     "tensor_array_contract": tensor_array_contract,
     "random_contract": _random_contract,

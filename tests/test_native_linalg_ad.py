@@ -3,8 +3,9 @@
 QR exercises Jittor's matrix-batched API. Native ``jt.linalg.rq`` is absent on
 refactor-2.0: RQ instead exercises the existing backend's unflipped QR-adjoint
 composition, with backend vmap for batches rather than pivot-axis flattening.
-This is not a native batched-RQ test. Complex inv/QR/SVD/eigh higher derivatives
-are not claimed here: those still use opaque numpy_code backward callbacks.
+This is not a native batched-RQ test. Complex inv, tall QR/SVD and Hermitian
+eigh have separate phase-invariant first-order and Hessian-vector comparisons;
+they do not claim wide complex QR or arbitrary callback higher derivatives.
 """
 
 import jittor as jt
@@ -135,6 +136,87 @@ def test_real_native_qr_backend_rq_hessian_vector_product(
 
 
 @pytest.mark.reference
+@pytest.mark.parametrize("operation", ["inv", "qr", "svd", "eigh"])
+@pytest.mark.parametrize("batched", [False, True])
+def test_complex_native_linalg_hessian_vector_product(
+    jittorb, jittor_device, pytorch_reference, operation, batched
+):
+    rng = np.random.default_rng(715)
+    matrix_shape = (4, 2) if operation in ("qr", "svd") else (3, 3)
+    shape = ((2,) if batched else ()) + matrix_shape
+    m, n = matrix_shape
+    k = min(m, n)
+    # Separated positive diagonal scales and a small complex perturbation
+    # avoid singular inverses, repeated spectra and unstable QR pivots.
+    scales = np.linspace(1.25, 4.0, n, dtype=np.float32)
+    matrix = (
+        np.eye(m, n, dtype=np.complex64) * scales
+        + 0.08 * (rng.normal(size=shape) + 1j * rng.normal(size=shape))
+    ).astype(np.complex64)
+    direction = (0.2 * (rng.normal(size=shape) + 1j * rng.normal(size=shape))).astype(
+        np.complex64
+    )
+    if operation == "eigh":
+        spectrum = np.linalg.eigvalsh((matrix + matrix.conj().swapaxes(-1, -2)) * 0.5)
+    else:
+        spectrum = np.linalg.svd(matrix, compute_uv=False)[..., ::-1]
+    assert np.min(spectrum) > 0.8
+    assert np.min(np.diff(spectrum, axis=-1)) > 0.8
+
+    # Random, nonseparable weights keep the vector terms nonconstant even
+    # for square unitary factors. Magnitude squares are phase invariant and
+    # smooth at zero, unlike directly comparing QR/eigenvector phases or abs.
+    left_shape = shape[:-2] + (m, k)
+    right_shape = shape[:-2] + (k, n)
+    inputs = {
+        "operation": np.asarray(operation),
+        "matrix": matrix,
+        "direction": direction,
+        "left_weights": rng.uniform(0.5, 1.5, left_shape).astype(np.float32),
+        "right_weights": rng.uniform(0.5, 1.5, right_shape).astype(np.float32),
+        "spectrum_weights": rng.uniform(0.5, 1.5, shape[:-2] + (k,)).astype(np.float32),
+    }
+    expected, _ = pytorch_reference("native_linalg_higher_ad", inputs)
+    x = jittorb.convert_to_tensor(matrix)
+    tangent = jittorb.convert_to_tensor(direction)
+    wl, wr, ws = (
+        jittorb.convert_to_tensor(inputs[name])
+        for name in ("left_weights", "right_weights", "spectrum_weights")
+    )
+
+    def weighted_magnitude(value, weights):
+        return jittorb.sum(jittorb.real(jittorb.conj(value) * value) * weights)
+
+    def loss(argument):
+        if operation == "inv":
+            value = jittorb.inv(argument)
+            return _real_inner(jittorb, value, value)
+        if operation == "qr":
+            # Use native matrix batching, not the adapter's pivot flattening.
+            left, right = jt.linalg.qr(argument)
+            return weighted_magnitude(left, wl) + weighted_magnitude(right, wr)
+        if operation == "svd":
+            left, values, right = jt.linalg.svd(argument, full_matrices=False)
+            values = jittorb.real(values)
+            return (
+                weighted_magnitude(left, wl)
+                + weighted_magnitude(right, wr)
+                + jittorb.sum(values * values * ws)
+            )
+        # The adapter projects argument onto the Hermitian subspace. The
+        # tangent is deliberately not Hermitian, testing that full pullback.
+        values, vectors = jittorb.eigh(argument)
+        return weighted_magnitude(vectors, wl) + jittorb.sum(values * values * ws)
+
+    _compare(
+        jittorb,
+        jittor_device,
+        _single_derivatives(jittorb, loss, x, tangent),
+        expected,
+    )
+
+
+@pytest.mark.reference
 @pytest.mark.parametrize("dtype", ["float64", "complex64"])
 @pytest.mark.parametrize("rhs_kind", ["vector", "matrix", "batched_matrix"])
 def test_solve_two_argument_hessian_vector_product(
@@ -199,8 +281,8 @@ def test_solve_two_argument_hessian_vector_product(
 
 @pytest.mark.parametrize("dtype", ["float32", "float64"])
 def test_native_cumsum_one_dimensional_higher_ad(jittorb, jittor_device, dtype):
-    # One-dimensional CUDA uses DeviceScan. The separately documented
-    # float64 multi-row CUB launch failure is not bypassed or declared fixed.
+    # This one-dimensional CUDA case exercises DeviceScan; multi-row scan
+    # correctness is covered by the separate cumsum regressions.
     data = np.asarray([0.2, -0.3, 0.5, 0.7], dtype=dtype)
     direction = np.asarray([0.4, -0.2, 0.1, 0.3], dtype=dtype)
     x = jittorb.convert_to_tensor(data)

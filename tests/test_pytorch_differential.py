@@ -7,7 +7,21 @@ import tensorcircuit as tc
 pytestmark = pytest.mark.reference
 
 
-def test_circuit_value_and_gradient_matches_pytorch(jittorb, pytorch_reference):
+def _assert_output_metadata(backend, device, actual, expected):
+    # Check the complete lazy result set before any host fetch can migrate a
+    # shared Var. Do not repair output placement by moving it to the device.
+    for result in actual.values():
+        result.sync(device_sync=True, weak_sync=False)
+    for name, result in actual.items():
+        assert tuple(result.shape) == expected[name].shape, name
+        assert backend.dtype(result) == str(expected[name].dtype), name
+        assert result.location() == ("device" if device == "cuda" else "cpu"), name
+        assert backend.device(result) == ("gpu:0" if device == "cuda" else "cpu"), name
+
+
+def test_circuit_value_and_gradient_matches_pytorch(
+    jittorb, jittor_device, pytorch_reference
+):
     params_numpy = np.array([[0.2, -0.4], [0.1, 0.3]], dtype=np.float32)
     expected, metadata = pytorch_reference(
         "circuit_value_and_grad", {"params": params_numpy}
@@ -26,6 +40,9 @@ def test_circuit_value_and_gradient_matches_pytorch(jittorb, pytorch_reference):
         )
 
     value, gradient = jittorb.value_and_grad(loss)(params)
+    _assert_output_metadata(
+        jittorb, jittor_device, {"value": value, "gradient": gradient}, expected
+    )
     np.testing.assert_allclose(jittorb.numpy(value), expected["value"], rtol=1e-5)
     np.testing.assert_allclose(
         jittorb.numpy(gradient), expected["gradient"], rtol=1e-5, atol=1e-5
@@ -192,9 +209,19 @@ def test_batched_complex_eigh_gradients_match_pytorch(jittorb, pytorch_reference
         )
 
 
-def test_tensorcircuit_workflows_match_pytorch(jittorb, pytorch_reference):
+def test_tensorcircuit_workflows_match_pytorch(
+    jittorb, jittor_device, pytorch_reference
+):
     params_numpy = np.array([0.2, -0.3], dtype=np.float32)
-    expected, _ = pytorch_reference("tensorcircuit_workflows", {"params": params_numpy})
+    ket = np.asarray([1.0, 1.0j, -0.2, 0.4j], dtype=np.complex64)
+    ket /= np.linalg.norm(ket)
+    mixed_input = 0.7 * np.outer(ket, ket.conj()) + 0.3 * np.diag(
+        np.asarray([0.1, 0.2, 0.3, 0.4], dtype=np.complex64)
+    )
+    expected, _ = pytorch_reference(
+        "tensorcircuit_workflows",
+        {"params": params_numpy, "density_matrix": mixed_input},
+    )
     params = jittorb.convert_to_tensor(params_numpy)
 
     def dense_loss(values):
@@ -224,12 +251,12 @@ def test_tensorcircuit_workflows_match_pytorch(jittorb, pytorch_reference):
         circuit.ry(2, theta=params[1])
         circuit.cnot(1, 2)
 
-    density_matrix = tc.DMCircuit(2, dminputs=0.25 * np.eye(4))
+    density_matrix = tc.DMCircuit(2, dminputs=mixed_input)
     density_matrix.H(0)
     density_matrix.general_kraus(
         [
-            np.sqrt(0.5) * tc.gates._i_matrix,
-            np.sqrt(0.5) * tc.gates._x_matrix,
+            np.sqrt(0.7) * tc.gates._i_matrix,
+            np.sqrt(0.3) * tc.gates._x_matrix,
         ],
         1,
     )
@@ -245,10 +272,12 @@ def test_tensorcircuit_workflows_match_pytorch(jittorb, pytorch_reference):
         "mps_state": mps.state(),
         "mps_value": mps_value,
         "mps_gradient": mps_gradient,
+        "dm_state": density_matrix.densitymatrix(),
         "dm_expectation": density_matrix.expectation_ps(z=[0]),
         "u1_state": u1.to_dense(),
         "u1_expectation": u1.expectation_ps(z=[0, 2]),
     }
+    _assert_output_metadata(jittorb, jittor_device, actual, expected)
     for name, result in actual.items():
         np.testing.assert_allclose(
             jittorb.numpy(result), expected[name], rtol=2e-5, atol=2e-5
@@ -259,7 +288,7 @@ def test_tensorcircuit_workflows_match_pytorch(jittorb, pytorch_reference):
     )
 
 
-def test_common_gate_circuit_matches_pytorch(jittorb, pytorch_reference):
+def test_common_gate_circuit_matches_pytorch(jittorb, jittor_device, pytorch_reference):
     params_numpy = np.array([0.21, -0.34, 0.18, 0.47, -0.29], dtype=np.float32)
     expected, _ = pytorch_reference("common_gate_circuit", {"params": params_numpy})
     params = jittorb.convert_to_tensor(params_numpy)
@@ -291,13 +320,16 @@ def test_common_gate_circuit_matches_pytorch(jittorb, pytorch_reference):
 
     value, gradient = jittorb.value_and_grad(loss)(params)
     actual = {"state": build(params).state(), "value": value, "gradient": gradient}
+    _assert_output_metadata(jittorb, jittor_device, actual, expected)
     for name, result in actual.items():
         np.testing.assert_allclose(
             jittorb.numpy(result), expected[name], rtol=2e-5, atol=2e-5
         )
 
 
-def test_dmcircuit_noise_gradient_matches_pytorch(jittorb, pytorch_reference):
+def test_dmcircuit_noise_gradient_matches_pytorch(
+    jittorb, jittor_device, pytorch_reference
+):
     probability_numpy = np.asarray(0.12, dtype=np.float32)
     expected, _ = pytorch_reference(
         "dmcircuit_noise_gradient", {"probability": probability_numpy}
@@ -312,11 +344,16 @@ def test_dmcircuit_noise_gradient_matches_pytorch(jittorb, pytorch_reference):
         return jittorb.real(circuit.expectation_ps(z=[1]))
 
     value, gradient = jittorb.value_and_grad(loss)(probability)
+    _assert_output_metadata(
+        jittorb, jittor_device, {"value": value, "gradient": gradient}, expected
+    )
     np.testing.assert_allclose(jittorb.numpy(value), expected["value"], atol=2e-5)
     np.testing.assert_allclose(jittorb.numpy(gradient), expected["gradient"], atol=2e-5)
 
 
-def test_u1_gradient_matches_pytorch_and_analytic(jittorb, pytorch_reference):
+def test_u1_gradient_matches_pytorch_and_analytic(
+    jittorb, jittor_device, pytorch_reference
+):
     theta_numpy = np.asarray(0.37, dtype=np.float32)
     expected, _ = pytorch_reference("u1_gradient", {"theta": theta_numpy})
     theta = jittorb.convert_to_tensor(theta_numpy)
@@ -330,6 +367,7 @@ def test_u1_gradient_matches_pytorch_and_analytic(jittorb, pytorch_reference):
     circuit = tc.U1Circuit(2, 1, filled=[0])
     circuit.iswap(0, 1, theta=theta)
     actual = {"state": circuit.to_dense(), "value": value, "gradient": gradient}
+    _assert_output_metadata(jittorb, jittor_device, actual, expected)
     for name, result in actual.items():
         np.testing.assert_allclose(
             jittorb.numpy(result), expected[name], rtol=2e-5, atol=2e-5

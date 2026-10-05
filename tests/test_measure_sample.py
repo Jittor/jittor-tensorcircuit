@@ -9,6 +9,17 @@ def _numpy(backend, value):
     return np.asarray(backend.numpy(value))
 
 
+def _check_outputs(backend, device, *outputs):
+    # Validate all lazy outputs before host fetch can migrate shared storage.
+    for value, _, _ in outputs:
+        value.sync(device_sync=True, weak_sync=False)
+    for value, shape, dtype in outputs:
+        assert tuple(value.shape) == shape
+        assert backend.dtype(value) == dtype
+        assert value.location() == ("device" if device == "cuda" else "cpu")
+        assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
+
+
 def _bell_circuit(circuit_type):
     circuit = circuit_type(2)
     circuit.h(0)
@@ -16,7 +27,9 @@ def _bell_circuit(circuit_type):
     return circuit
 
 
-def test_circuit_measure_returns_outcome_and_realized_probability(jittorb):
+def test_circuit_measure_returns_outcome_and_realized_probability(
+    jittorb, jittor_device
+):
     circuit = _bell_circuit(tc.Circuit)
 
     for status, expected in (([0.25, 0.25], [0.0, 0.0]), ([0.75, 0.75], [1.0, 1.0])):
@@ -26,11 +39,17 @@ def test_circuit_measure_returns_outcome_and_realized_probability(jittorb):
             with_prob=True,
             status=jittorb.convert_to_tensor(np.asarray(status, dtype=np.float32)),
         )
+        _check_outputs(
+            jittorb,
+            jittor_device,
+            (outcome, (2,), "float32"),
+            (probability, (), "float32"),
+        )
         np.testing.assert_array_equal(_numpy(jittorb, outcome), expected)
         np.testing.assert_allclose(_numpy(jittorb, probability), 0.5, atol=1e-6)
 
 
-def test_circuit_sample_covers_tensor_network_and_state_paths(jittorb):
+def test_circuit_sample_covers_tensor_network_and_state_paths(jittorb, jittor_device):
     circuit = _bell_circuit(tc.Circuit)
     network_status = jittorb.convert_to_tensor(
         np.asarray(
@@ -63,6 +82,12 @@ def test_circuit_sample_covers_tensor_network_and_state_paths(jittorb):
         format="sample_bin",
         status=state_status,
     )
+    _check_outputs(
+        jittorb,
+        jittor_device,
+        (network_samples, (8, 2), "int32"),
+        (state_samples, (8, 2), "int64"),
+    )
     for samples in (network_samples, state_samples):
         samples_numpy = _numpy(jittorb, samples)
         assert samples_numpy.shape == (8, 2)
@@ -81,6 +106,12 @@ def test_circuit_sample_covers_tensor_network_and_state_paths(jittorb):
         format="sample_int",
         random_generator=jittorb.get_random_state(17),
     )
+    _check_outputs(
+        jittorb,
+        jittor_device,
+        (first, (32,), "int64"),
+        (second, (32,), "int64"),
+    )
     np.testing.assert_array_equal(_numpy(jittorb, first), _numpy(jittorb, second))
     assert set(_numpy(jittorb, first).tolist()) <= {0, 3}
 
@@ -94,7 +125,7 @@ def test_circuit_sample_covers_tensor_network_and_state_paths(jittorb):
     assert counts == {"00": 4, "11": 4}
 
 
-def test_dmcircuit_measure_and_sample_mixed_state(jittorb):
+def test_dmcircuit_measure_and_sample_mixed_state(jittorb, jittor_device):
     circuit = tc.DMCircuit(1)
     circuit.depolarizing(0, px=0.2, py=0.2, pz=0.2)
 
@@ -106,6 +137,12 @@ def test_dmcircuit_measure_and_sample_mixed_state(jittorb):
             0,
             with_prob=True,
             status=jittorb.convert_to_tensor(np.asarray([status], dtype=np.float32)),
+        )
+        _check_outputs(
+            jittorb,
+            jittor_device,
+            (outcome, (1,), "float32"),
+            (probability, (), "float32"),
         )
         np.testing.assert_array_equal(_numpy(jittorb, outcome), [expected_outcome])
         np.testing.assert_allclose(
@@ -131,6 +168,12 @@ def test_dmcircuit_measure_and_sample_mixed_state(jittorb):
         format="sample_bin",
         status=statuses,
     )
+    _check_outputs(
+        jittorb,
+        jittor_device,
+        (network_samples, (10, 1), "int32"),
+        (state_samples, (10, 1), "int64"),
+    )
     for samples in (network_samples, state_samples):
         samples_numpy = _numpy(jittorb, samples)
         assert samples_numpy.shape == (10, 1)
@@ -144,13 +187,6 @@ def test_mpscircuit_measure_and_sample_preserve_bell_correlations(
     # c8cc3c26 includes the live-consumer lifetime fix in the default build.
     # Keep all measurement graphs lazy until the final output checks: an
     # index-by-index sync would hide the original use-after-free regression.
-    expected_device = "gpu:0" if jittor_device == "cuda" else "cpu"
-
-    def materialize(value):
-        value.sync()
-        assert jittorb.device(value) == expected_device
-        return _numpy(jittorb, value)
-
     for _ in range(2):
         circuit = tc.MPSCircuit(nqubits)
         circuit.h(0)
@@ -163,23 +199,38 @@ def test_mpscircuit_measure_and_sample_preserve_bell_correlations(
         second = circuit.measure(*range(nqubits), with_prob=True, status=status[2])
         samples = circuit.sample(batch=4, format="sample_bin", status=status)
 
+        _check_outputs(
+            jittorb,
+            jittor_device,
+            (first[0], (nqubits,), "int32"),
+            (first[1], (), "float32"),
+            (second[0], (nqubits,), "int32"),
+            (second[1], (), "float32"),
+            (samples, (4, nqubits), "int32"),
+        )
         for (outcome, probability), bit in ((first, 0), (second, 1)):
-            np.testing.assert_array_equal(materialize(outcome), [bit] * nqubits)
-            np.testing.assert_allclose(materialize(probability), 0.5, atol=1e-6)
-        samples_numpy = materialize(samples)
+            np.testing.assert_array_equal(_numpy(jittorb, outcome), [bit] * nqubits)
+            np.testing.assert_allclose(_numpy(jittorb, probability), 0.5, atol=1e-6)
+        samples_numpy = _numpy(jittorb, samples)
         np.testing.assert_array_equal(
             samples_numpy,
             np.repeat(np.asarray([[0], [0], [1], [1]]), nqubits, axis=1),
         )
 
 
-def test_u1circuit_measure_and_sample_preserve_particle_number(jittorb):
+def test_u1circuit_measure_and_sample_preserve_particle_number(jittorb, jittor_device):
     known = tc.U1Circuit(4, 2, filled=[0, 1])
     outcome, probability = known.measure(
         0,
         1,
         with_prob=True,
         status=jittorb.convert_to_tensor(np.asarray([0.25], dtype=np.float32)),
+    )
+    _check_outputs(
+        jittorb,
+        jittor_device,
+        (outcome, (2,), "float32"),
+        (probability, (), "float32"),
     )
     np.testing.assert_array_equal(_numpy(jittorb, outcome), [1, 1])
     np.testing.assert_allclose(_numpy(jittorb, probability), 1.0, atol=1e-6)
@@ -194,6 +245,7 @@ def test_u1circuit_measure_and_sample_preserve_particle_number(jittorb):
         format="sample_bin",
         status=statuses,
     )
+    _check_outputs(jittorb, jittor_device, (samples, (8, 4), "int64"))
     samples_numpy = _numpy(jittorb, samples)
     assert samples_numpy.shape == (8, 4)
     np.testing.assert_array_equal(np.sum(samples_numpy, axis=1), np.full(8, 2))
@@ -203,6 +255,7 @@ def test_u1circuit_measure_and_sample_preserve_particle_number(jittorb):
         format="sample_int",
         status=statuses,
     )
+    _check_outputs(jittorb, jittor_device, (integer_samples, (8,), "int32"))
     assert all(
         bin(int(value)).count("1") == 2 for value in _numpy(jittorb, integer_samples)
     )
