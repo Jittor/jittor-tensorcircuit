@@ -2,7 +2,7 @@
 
 状态：按 TensorCircuit PyTorchBackend 对标
 
-更新日期：2026-09-24
+更新日期：2026-10-10
 
 ## 1. 目标与范围
 
@@ -109,21 +109,21 @@ beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 nati
 
 | 能力 | 当前实现 | 主要差距 |
 | --- | --- | --- |
-| `vmap` | 默认 pytree-aware Python loop；`native=True` 显式选择核心 transform | native 算子覆盖仍有限，不失败后自动重试 |
+| `vmap` | 默认 pytree-aware Python loop；`native=True` 显式选择核心 transform | native 算子覆盖仍有限，不失败后自动重试；循环版耗时和内存随批量线性增长（§3.15） |
 | `vectorized_value_and_grad` | 对 batched value 求和后一次反向；支持 `native=True` | 默认仍使用循环式 vmap，native 模式保留 alias 隔离与共享参数梯度求和 |
 | `jit` | 默认返回原函数 | 与 PyTorch 默认 eager 行为兼容；`jit_compile=True` fail-fast |
 | `expm` | eager scaling-and-squaring/Taylor | 非原生优化实现 |
 | `lobpcg_standard` | dense `eigh` fallback | 不具备迭代稀疏复杂度 |
 | `eigsh_lanczos` | Python eager Lanczos | 非编译变换 |
 | `cumsum` | 设备内可微 doubling scan | O(log N) 轮；原生 CUDA float64 多行缺陷已按 §3.9 复验关闭，替换 fallback 仍需更多轴/架构及性能对比 |
-| stateful/implicit random | 默认 NumPy Generator；`set_random_state(..., native=True)` 实验性选择设备 RNG | native 每个随机原语同步；CUDA float64 uniform、float32/64 normal 的非零状态恢复仍有核心序列错误，工厂明确告警，可靠 checkpoint 继续用默认 NumPy；无 compile/native-vmap random 合同 |
+| stateful/implicit random | 默认 NumPy Generator；`set_random_state(..., native=True)` 选择设备 RNG | native 每个随机原语同步；自 Jittor `316e1fe7` 起 CPU/CUDA 非零状态均可精确恢复，工厂不再告警（§3.14）；无 compile/native-vmap random 合同 |
 
 ### 3.3 语义边界与待验证项
 
 - `grad/value_and_grad` 的 complex64 eager 合同已通过定向验证。pytree 沿用 generic 语义：None 是空节点、普通 dict 按排序 key 遍历，不复制 PyTorch 的 None 叶子语义；`has_aux` 继续兼容既有多个辅助输出，并保留 `grad` 的 `result[1:]` 结构。单样本非实标量输出必须显式归约，否则 fail-fast。
 - `convert_to_tensor`：Python scalar/list 的默认 dtype、大整数、复数、空容器及 NumPy scalar/list 已有差分；负 stride 数组单独按 NumPy 检查值，不宣称与 PyTorch 的布局接受/异常合同一致。更广泛混合容器和布局边界仍为 partial。
 - `sum/mean/std`：归约轴、0-D、空维度和 real/complex64 前向及梯度已有定向测试；整数 sum 提升为 int64，mean/std 拒绝整数。std 使用 FP64 实/虚分量的缩放和平移实现总体标准差，覆盖 float32/complex64 极端幅值和小 spread；输出保留原实 dtype，但有 FP64 运算成本，不宣称 float64 任意极端输入已稳定，保持 partial。
-- `optimizer`：SGD/Adam 多步 quadratic 与量子线路训练、稳定参数身份、状态恢复及失败调用不污染状态已有定向测试。上游已修复常规 SGD dampening；晚激活参数、中途开启 momentum、ACL 和旧 native checkpoint 的边界见 core-gaps；复数参数、其他 optimizer/scheduler、跨设备或跨框架 checkpoint 未验证，保持 partial。
+- `optimizer`：SGD/Adam 多步 quadratic 与量子线路训练、稳定参数身份、状态恢复及失败调用不污染状态已有定向测试。上游已修复常规 SGD dampening，`316e1fe7` 起中途开启 momentum、晚激活参数的首次更新与旧 checkpoint 兼容也已对齐 PyTorch；未参与 loss 的参数被当作零梯度、ACL/FSDP 未验证，见 core-gaps §3.6；复数参数、其他 optimizer/scheduler、跨设备或跨框架 checkpoint 未验证，保持 partial。
 - 高精度多目标梯度：已定位并修复 Jittor scalar ArrayOp 的 JIT key 缺少 dtype 问题，移除 float64/complex128 alias 差分的严格 xfail。该路径需要修复后的 Jittor fork，根因、复现与验收见 §3.4；不据此宣称完整 complex128 parity。
 - `vjp`：数值和 complex64 基础路径通过；当前保留计算图以支持抽象层 Hessian，而 PyTorchBackend 默认 detach 且其继承 Hessian 在 `vmap` 组合中报错，需由 TensorCircuit 明确统一合同。
 - `jacfwd`、Hessian：实数基础路径通过；复杂 pytree 与复数差分不足。
@@ -133,7 +133,7 @@ beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 nati
 - `solve`：real/complex 已走原生实现；complex64 的向量 RHS 和 batched matrix RHS 已通过 CPU/CUDA 隔离进程 PyTorch 前向及两路梯度差分。complex128 batched matrix RHS 和退化矩阵异常属于增强 profile 后续验证。
 - complex inverse trigonometric/hyperbolic：实数路径可用；复数 branch cut 与梯度尚未对齐 PyTorch。
 - DLPack：连续 CPU/CUDA、classic/versioned capsule、copy、device id 和 ownership 已具备核心测试；非连续输入新增同设备连续拷贝导入，不是 stride view 或非连续零拷贝，外部 stream 仍采用保守同步。
-- sparse：插件公开 rank-2 COO/CSR；核心 rank-3 COO 的 `to_dense` 及 values 梯度已在 CPU 验证，但 `coalesce`、CSR 和 `spmm` 仍限二维，完整格式互转尚未验证。
+- sparse：插件公开 rank-2 COO/CSR；核心 rank-3 COO 的 `to_dense` 及 values 梯度已在 CPU 验证，`316e1fe7` 起 coalesce 在设备内完成，但 `coalesce`、CSR 和 `spmm` 仍限二维，完整格式互转尚未验证。
 - device：CPU/GPU0 已验证；多 GPU tensor 独立迁移和外部互操作尚未验证。
 
 ### 3.4 多目标梯度核心修复记录
@@ -447,6 +447,57 @@ CUDA 对新增导出布局和 complex DLPack 两个测试文件以 `-k cuda` 选
 
 CPU/CUDA 继续使用分离缓存，Jittor 数值链串行执行。原始日志与未合入的 SGD 草稿位于同级 `jittor-lab/_state/tensorcircuit-followup-20260926/`，不纳入版本控制；三个暂缓提交的核心文档保持原样。
 
+### 3.14 `6a850ea5` 复验与官方测试差分审计
+
+2026-10-09：上游提交 `6a850ea5`（基于 `316e1fe7`）处理了 10-05 评估报告提出的五个核心问题。插件 `976cecdc` 未变，本节记录复验、过时测试清理及对齐审计。环境为 conda `tensorcircuit`（Python 3.11.13，Jittor editable 安装，TC-NG 1.8.0 PyPI），RTX 4090 + CUDA 12.2，每条测试线独立 `JITTOR_HOME`；原始日志在同级 `jittor-lab/_state/tc-eval-20261009/`，详细报告在插件 `local/evaluation-report-2026-10-09.md`（不纳入版本控制）。
+
+**核心修复复验（CPU/CUDA 均通过）**：张量维度上限提到 32，稠密线路 10/11/12/16/20 比特的 state 和 value_and_grad 正常，10–20 比特与 PyTorch 相差约 1e-6，33 维有明确报错；复数 `jt.norm` 返回实数 dtype；`Var * Gate` 回退正常，amplitude damping 前向 −0.4、梯度 2.0 与解析值一致；无 cmake 时 oneDNN 自动回退并警告一次；秩亏 QR 在 CPU/CUDA 上一致抛 `LinAlgError`。
+
+**旧 core-gaps 逐项复验**：
+- CUDA 原生 RNG：float32/64 uniform、normal 及无权重/加权 categorical 的非零状态恢复全部精确重放，自然延续与恢复结果不同（排除"永远相同"的假通过）。
+- SGD：`momentum` 0→0.8 得 `[0.8, 0.6]`，晚解冻参数得 0.8，与 PyTorch 一致（`316e1fe7` 引入逐参数 `momentum_initialized` 标记）。未参与 loss 的参数仍被当作零梯度（Jittor 0.84，PyTorch 0.8），记入 core-gaps §3.6。
+- native vmap：共享 target 的逐样本梯度为 `[1, 2, 3]`；映射 A + 共享 RHS 的 `solve` 与逐样本 NumPy 一致。
+- 复数高阶 AD：`inv` 二阶导 0.453571、QR 二阶导 28.5，与独立 PyTorch 进程及解析值一致。SVD/eigh 本轮未复验。
+- 浮点除法：核心 `jt.fmod` 的 signed zero 与 finite-over-inf 正确；`floor_divide` 的 Inf 与十进制除数通过。插件 `mod` 仍用 `jt.mod` 加修正拼 fmod，signed zero 和无穷除数仍错，属于插件问题。
+- DLPack：零元素 CUDA null buffer 的设备元数据已正确；非连续导出仍明确拒绝。
+- sparse：coalesce 已在设备内完成，只读回合并数量；仍限二维。
+
+**过时测试与告警清理**：移除 10 个已 XPASS 的 strict xfail——`test_refactor_division.py` 中 floor_divide 的 finite-over-inf 与 decimal-divisor、`mod` 的 decimal-divisor（float32/64 共 6 个），`test_native_random.py` 中 CUDA 非零状态恢复 3 个，`test_dlpack_layouts.py` 中 `(0,3)` CUDA 空 buffer 1 个及其专用 try/except。`mod` 的 signed-zero 与 finite-over-inf（4 个）保留 strict xfail，reason 改为插件组合实现。`_native_random.py` 删除 CUDA 工厂的 RuntimeWarning，`set_random_state` 的 docstring 同步；原"CUDA 必须告警"的测试改为"两种设备都不告警"。三个测试文件 CPU **74 passed、4 xfailed**，CUDA **73 passed、5 xfailed**（多出的 1 个为 CuPy 负 stride producer）；`test_native_random.py` 以 `-W error::RuntimeWarning` 运行 CPU/CUDA 各 **29 passed**。
+
+**插件全量**：默认 `use_mkl` 下 CPU **646 passed、8 failed**，CUDA **644 passed、12 failed**；失败均为上述过时 xfail（清理前）、能力矩阵工具缺少同级 TC 源码，以及 PyPI TC 1.8.0 中 PyTorch `softmax` 的参考端 bug。
+
+**官方测试差分审计**：取 TC-NG v1.8.0 中使用 `tfb`/`jaxb`/`torchb` 的 973 个用例，把三个 fixture 映射到同一目标后端，在 PyTorch 与 Jittor（CPU）隔离环境中分别运行并按用例 ID 对比：都通过 628、都失败 134、PyTorch 通过而 Jittor 失败 **68**、Jittor 通过而 PyTorch 失败 74（其中 42 个是 `torch.func.vmap` 不允许 `.item()`/`requires_grad_()`）、PyTorch 通过而 Jittor 跳过 6（环境不含 torch）。68 个差距的归因：`tc.interfaces` 未注册 jittor 25，`K.tile` 调用已删除的 `jt.tile` 13，`Var` 缺 `__complex__` 6，`searchsorted` 3，秩亏 QR 3，分配器 block id 耗尽 3，autoray 未注册 3，`test_optimizers` 自身无 jittor 分支 3，`Var @ ndarray` 2，`K.norm` 多维语义 4（`projected_subsystem` 2、`init_tensors` 2，均为静默错误），`sparse_shape`/`eye` 1。`init_tensors` 失败于用外部张量构造的 `MPSCircuit`：`FiniteMPS` canonicalize 用 `backend.norm` 归一化三维张量，逐行范数广播后把末端 bond 从 1 变成 2，施加门后波函数长度为 16；进程内临时改为展平求范数后恢复正确。完整清单与优先级见 core-gaps §2、§5。
+
+**性能**：稠密线路 10–20 比特 value_and_grad 的 Jittor CPU 耗时为 PyTorch CPU 的 1.1–1.3 倍，Jittor CUDA 在 20 比特时约快 2 倍。默认 `vmap`/`vvag` 慢 12–17 倍，`native=True` 与 PyTorch 持平。DMCircuit 因 transpose 置换写进 JIT key 而每次运行重编译，慢约 400 倍（core-gaps §3.3）。GPU 1/2 在测试期间被其他任务占用，CUDA 计时取自空闲的 GPU 3。
+
+**能力矩阵**：同步 `vmap`、`set_random_state`/`get_random_state`、`stateful_rand*`/`implicit_rand*`、`optimizer`、`mod`、sparse 与 `to_dlpack`/`from_dlpack` 的 override 说明，不提升任何 status。`docs/backend-capabilities.{json,md}` 只按 override 文字变化同步；生成工具仍需同级 `../tensorcircuit-ng` 源码，本机没有，用 TC v1.8.0 tag 生成会额外改变 PyTorch `log` 等条目，因此只应用说明文字的差异。
+
+### 3.15 插件对齐修复与 `34441610` 复验
+
+2026-10-10：上游提交 `34441610` 处理了 core-gaps 中的分配器上限、`__complex__`、`__matmul__` 回退与 transpose JIT key。本轮只修改插件仓库，修复 §3.14 审计列出的插件缺陷，并对新发现的核心缺陷记录独立复现。环境同 §3.14，原始日志在同级 `jittor-lab/_state/tc-eval-20261010/`。
+
+**核心修复独立复验**（只用 Jittor 与 NumPy，CPU 与 CUDA）：`complex(v)` 与 `np.asarray([复数 0 维 Var, ...])` 正常；`Var @ ndarray` 转换为 Var，`Var @ 自定义对象` 回退到其 `__rmatmul__`；4 个新的随机 12 维置换热身后 +0 编译、CPU 约 0 ms、CUDA 约 1 ms。分配器：官方 30 比特 `test_large_scale_sample` 现在通过，耗时 969 s；修复前在 `tot_block_id < ID_LIMIT - 1` 处失败并污染后续运算。
+
+**插件修复**（均与 PyTorchBackend 逐项对照）：
+- `norm`：改为 `jt.norm(tensor.reshape((-1,)))`。原实现沿 `dim=-1` 求范数，对矩阵返回逐行范数，静默破坏 `projected_subsystem`，以及 `FiniteMPS` canonicalize 时的归一化（用外部张量构造的 MPS 末端 bond 由 1 变成 2）。复数结果为实 dtype，零点梯度为 0，与 `torch.norm` 一致。
+- `tile`：`refactor-2.0` 没有 `jt.tile`，改为 reshape 加 broadcast；形状对齐、零重复和梯度累加与 `torch.tile` 一致。
+- `sparse_shape` 返回 Python int 元组，`eye` 把 `N`/`M` 转为 int，修复 TensorNetwork `FiniteMPS` 环境（`measure_local_operator`）。
+- `searchsorted` 先把序列参数转为张量。
+- `mod` 改用 `jt.fmod`（signed zero、无穷除数、十进制除数、大 int64 与两路梯度均正确）；整数 `mod`/`floor_divide` 先检查除数是否含 0，有则抛 `RuntimeError("ZeroDivisionError")`，与 PyTorch 一致，避免核心整数除零在 CPU 上崩溃、在 CUDA 上返回垃圾值。代价是整数除法一次标量同步。
+- 秩亏 QR/RQ：移植 TensorCircuit `pytorch_ops.torchqr_grad`（把 |diag R| < 1e-8 夹到 1e-8 后求解，宽矩阵按 TC 分块）为 `_RegularizedQR`。为保留原生路径的高阶导和 native vmap，只有在需要梯度且 R 对角线有元素小于 1e-8 时才走正则化路径（一次标量同步）；该路径受 core-gaps §3.1 限制只有一阶导。良态输入下两条路径的一阶梯度在 float64/complex128 的高、方、宽矩阵上相差 < 1e-9。秩亏梯度与 PyTorchBackend 在 6 种形状上一致；其中两种（`qr` 的 3×2、`rq` 的 2×3）PyTorch 和 Jittor 都给出 1.77752，而中心差分约 2.690，说明在这些不可微点上有限差分不能作为参考，回归改用 PyTorch 数值。
+- `device`：Jittor 的 `numpy()` 会把 CUDA buffer 迁到 host，且与 `.cpu()` 的结果不可区分（core-gaps §3.3）。插件对 `device_move(..., "cpu")` 和 host DLPack 导入的张量打实例标记；其余在 CUDA profile 下位于 host 的张量报告 `gpu:{device_id}`，与 PyTorch 读回后的设备一致。原 `("cpu", 3, "cpu") → cpu` 的属性单测改为显式标记 host 放置。
+- `enable()` 把 `jittor`、`jittor_core` 注册到 `tc.interfaces.tensortrans.module2backend`，并在 autoray 可用时注册 `log10`/`log2`（cotengra `strip_exponent` 需要）。
+
+**测试**：新增 `tests/test_pytorch_parity.py`（norm、tile、sample_expectation、sparse_shape/eye、MPS-from-tensors、projected_subsystem、searchsorted、秩亏 QR/RQ 与 PyTorch 数值、正则化与原生反向一致性、12/16 比特稠密线路、interfaces、cotengra strip_exponent）；`test_refactor_division.py` 删除最后 4 个 `mod` strict xfail，新增整数零除数测试；`test_refactor_device.py` 新增读回后逻辑设备测试。插件全量：CPU **686 passed、2 failed、6 skipped**（默认 `use_mkl`，16 分钟），CUDA **688 passed、2 failed、3 skipped、1 xfailed**（48 分钟）。两个失败为环境问题：能力矩阵工具需要同级 TC 源码；PyPI TC 1.8.0 中 PyTorch `softmax` 的参考端 bug。xfail 为 CuPy 负 stride 生产端。插件已不再有任何 strict xfail 指向 Jittor 数值缺陷。
+
+**核心新缺陷**（独立复现写入 core-gaps）：`jt.Function` 二阶导静默为 0（CPU/CUDA）；整数零除数在 CPU 上 SIGFPE、在 CUDA 上返回 `4294967295`；`numpy()` 读回与 `.cpu()` 不可区分。审计中曾怀疑 64 位 `fmod` 有错，复查发现是探针用 `jt.array(np_int64)` 未传 dtype 导致输入先被收窄，并非核心缺陷，未记录。
+
+**官方测试差分**：与 core-gaps §1.1 相同：比较 963 个用例，都通过 690、都失败 106、Jittor 通过而 PyTorch 失败 92、PyTorch 通过而 Jittor 未通过 12（上一轮 68）。12 个均非功能差距：6 个 `torch_interface` 因环境不含 torch 跳过，3 个 `test_optimizers` 测试本身无 jittor 分支，3 个是分组运行时首次 `import jittor` 的 `SystemExit: 3`，单独重跑通过。排除的 10 个用例（噪声模型与 classical shadows）在 PyTorch 上全部失败。第一次全量运行在 `test_noisemodel` 处、第二次在 shadows `test_jit` 处长时间占用 CPU 且 pytest-timeout 未能中断（Jittor 可能接管了信号处理），均手动终止后改为分组运行。
+
+**循环 vmap 的规模问题**：修好 `tile`/interfaces 后，`test_noisemodel`（`nmc=100000`）进入插件默认的循环 vmap，82 分钟后占用 95 GB，被手动终止；单独测量 `sample_expectation_ps_noisfy` 每条轨迹约 4.5 ms、每 1000 条约 0.24 GB，结果正确（约 −0.13，期望 −0.12）。classical shadows 的 `test_jit` 也需数百秒。PyTorch 在这些用例上因 `torch.func.vmap` 不允许 `.item()` 而失败，不计入对齐差距；重跑差分时排除了 `test_noisemodel` 与 `test_general_noisemodel`。
+
+**能力矩阵**：`mod`、`floor_divide` 由 partial 改为 verified-pass；新增 `norm`、`tile`、`sparse_shape`/`eye` 的 verified-pass 条目；修正 `searchsorted`（原标 verified-pass 但列表输入失败）、`qr`/`rq`（原标 verified-pass 但秩亏求导失败）和 `device` 的说明；基线改为 `34441610`。生成文件只按 override 与工具文字的变化打补丁（理由同 §3.14）；`tests/test_capabilities.py` 同步新基线与状态，其除 `check` 子进程以外的断言已对补丁后的 JSON 验证通过。上一轮改动工具文字时删掉了该测试断言的 `e40cb0db`、`local operand-cast fix` 与 `development-plan.md`，本轮一并修正。
+
 ## 4. 正确性策略
 
 ### 4.1 不在同一进程加载 Jittor 与 PyTorch
@@ -501,7 +552,7 @@ functional fallback 可以作为阶段性结果，但不能标记为原生性能
 
 ### 阶段 B：解除 Jittor 核心阻塞
 
-上游已补入 complex128 和 SVD 联合相位梯度，先完成 §3.12 的集成验收。后续按 core-gaps 优先级处理 DLPack 原生 stride 导出、SGD 动量生命周期、原生 RNG checkpoint、native vmap 共享/嵌套合同及浮点除法的舍入/IEEE 边界。普通 broadcast、sparse COO 元数据/构造校验和 DLPack deleter 的前批修补见 §3.11；不沿用旧分支的完整验收结论。
+§3.14、§3.15 复验后，原清单中的 SGD 首次动量、原生 RNG checkpoint、native vmap 共享 target/solve、浮点除法边界、复数 inv/QR 高阶 AD、张量维度上限、设备内 coalesce、分配器上限、`Var` 的 `__complex__`/`__matmul__` 回退与 transpose 重编译均已关闭。当前按 core-gaps §2 推进：`jt.Function` 高阶导、整数零除数，以及持久设备放置、sparse 批处理、DLPack 剩余合同、SGD 未参与参数和函数级 compile。
 
 §3.13 起，涉及跨层状态、存储体系或 checkpoint 迁移的较大核心修改交由上游；本地仅保留独立可验收的小修复及明确拒绝保护。等待期间继续推进插件差分、完整 profile 回归和已有 fallback 的语义验收，不把未验证接口都归类为核心阻塞。
 

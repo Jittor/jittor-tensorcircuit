@@ -114,6 +114,91 @@ def _unit_phase(values: Tensor) -> Tensor:
     return jt.where(nonzero, phases, jt.ones_like(values))
 
 
+# TensorCircuit's PyTorch backend (pytorch_ops.torchqr_grad) clamps tiny R
+# diagonals to this value in the QR backward pass.
+_QR_EPSILON = 1e-8
+
+# Attribute set on Vars that this backend explicitly placed on the host.
+_HOST_PLACEMENT = "_jittor_tensorcircuit_host"
+
+
+def _adjoint(matrix: Tensor) -> Tensor:
+    return jt.conj(matrix).transpose((1, 0))
+
+
+def _right_triangular_solve(x: Tensor, r: Tensor) -> Tensor:
+    """Return ``x @ inverse(r).H`` for a nonsingular square ``r``."""
+    return _adjoint(jt.linalg.solve(r, _adjoint(x)))
+
+
+def _qr_grad_square_and_deep(q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
+    size = r.shape[0]
+    eye = jt.init.eye((size, size), str(r.dtype))
+    diagonal = jt.diagonal(r)
+    clamped = jt.where(
+        jt.abs(diagonal) < _QR_EPSILON,
+        jt.ones_like(diagonal) * _QR_EPSILON,
+        diagonal,
+    )
+    r = r * (1 - eye) + eye * clamped.reshape((1, size))
+    qdq = jt.matmul(_adjoint(q), dq)
+    rdr = jt.matmul(r, _adjoint(dr))
+    tril = jt.tril(qdq - _adjoint(qdq) + rdr - _adjoint(rdr))
+    result = jt.matmul(q, dr + _right_triangular_solve(tril, r))
+    result = result + _right_triangular_solve(dq - jt.matmul(q, qdq), r)
+    if "complex" in str(q.dtype):
+        diagonal_m = eye * (rdr - _adjoint(qdq))
+        correction = diagonal_m - diagonal_m.real.cast(str(q.dtype))
+        result = result + _right_triangular_solve(jt.matmul(q, _adjoint(correction)), r)
+    return result
+
+
+def _qr_grad(a: Tensor, q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
+    """Port of TensorCircuit's ``torchqr_grad`` for reduced QR."""
+    rows, columns = q.shape[0], r.shape[1]
+    if rows >= columns:
+        return _qr_grad_square_and_deep(q, r, dq, dr)
+    y, u = a[:, rows:], r[:, :rows]
+    dv, du = dr[:, rows:], dr[:, :rows]
+    dx = _qr_grad_square_and_deep(q, u, dq + jt.matmul(y, _adjoint(dv)), du)
+    return jt.concat([dx, jt.matmul(q, dv)], dim=1)
+
+
+class _RegularizedQR(jt.Function):  # type: ignore[misc]
+    """Reduced QR with TensorCircuit's regularized first-order backward."""
+
+    def execute(self, a: Tensor) -> Tuple[Tensor, Tensor]:
+        q, r = jt.linalg.qr(a)
+        self.saved = (a.detach(), q.detach(), r.detach())
+        return q, r
+
+    def grad(self, dq: Optional[Tensor], dr: Optional[Tensor]) -> Tensor:
+        a, q, r = self.saved
+        dq = jt.zeros_like(q) if dq is None else dq
+        dr = jt.zeros_like(r) if dr is None else dr
+        return _qr_grad(a, q, r, dq, dr)
+
+
+def _qr_matrix(matrix: Tensor) -> Tuple[Tensor, Tensor]:
+    q, r = jt.linalg.qr(matrix)
+    if not isinstance(matrix, jt.Var) or jt.flags.no_grad or matrix.is_stop_grad():
+        return q, r
+    # The native backward solves with R and fails on rank-deficient input;
+    # the PyTorch backend clamps tiny diagonals instead. Both agree otherwise,
+    # so only rank-deficient inputs leave the native higher-order path.
+    if not bool((jt.abs(jt.diagonal(r)) < _QR_EPSILON).any().item()):
+        return q, r
+    return _RegularizedQR.apply(matrix)
+
+
+def _check_integer_divisor(divisor: Tensor, output_dtype: str) -> None:
+    """Raise like PyTorch; an integer division by zero kills the process."""
+    if output_dtype.startswith("float") or not isinstance(divisor, jt.Var):
+        return
+    if bool((divisor == 0).any().item()):
+        raise RuntimeError("ZeroDivisionError")
+
+
 def _require_real(tensor: Tensor, operation: str) -> None:
     """Fail clearly for operations absent from Jittor's complex unary kernel."""
     if "complex" in str(tensor.dtype):
@@ -326,7 +411,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        q, r = jt.linalg.qr(matrix)
+        q, r = _qr_matrix(matrix)
         if non_negative_diagonal:
             phases = _unit_phase(jt.diagonal(r))
             q = q * phases
@@ -343,7 +428,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        qh, rh = jt.linalg.qr(jt.conj(matrix).transpose((1, 0)))
+        qh, rh = _qr_matrix(_adjoint(matrix))
         if non_negative_diagonal:
             phases = _unit_phase(jt.diagonal(rh))
             qh = qh * phases
@@ -364,8 +449,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def shape_tuple(self, tensor: Tensor) -> Tuple[Optional[int], ...]:
         return tuple(int(i) for i in tensor.shape)
 
-    def sparse_shape(self, tensor: Tensor) -> Any:
-        return self.shape_tensor(tensor)
+    def sparse_shape(self, tensor: Tensor) -> Tuple[Optional[int], ...]:
+        return self.shape_tuple(tensor)
 
     def shape_prod(self, values: Tensor) -> Tensor:
         if isinstance(values, jt.Var):
@@ -399,12 +484,13 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return result
 
     def norm(self, tensor: Tensor) -> Tensor:
-        return jt.norm(tensor)
+        # torch.norm flattens every axis; jt.norm reduces only dim=-1.
+        return jt.norm(tensor.reshape((-1,)))
 
     def eye(
         self, N: int, dtype: Optional[Any] = None, M: Optional[int] = None
     ) -> Tensor:
-        shape = (N, N if M is None else M)
+        shape = (int(N), int(N if M is None else M))
         return jt.init.eye(shape, _dtype_name(dtype, _global_dtype()))
 
     def ones(self, shape: Sequence[int], dtype: Optional[Any] = None) -> Tensor:
@@ -902,7 +988,21 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.concat(a, dim=axis)
 
     def tile(self, a: Tensor, rep: Sequence[int]) -> Tensor:
-        return jt.tile(a, tuple(rep))
+        a = self.convert_to_tensor(a)
+        if self.is_tensor(rep):
+            rep = rep.numpy().tolist()
+        reps = tuple(int(item) for item in rep)
+        shape = tuple(int(item) for item in a.shape)
+        ndim = max(len(shape), len(reps))
+        if ndim == 0:
+            return a
+        # Same alignment as torch.tile: pad the shorter of shape/reps with ones.
+        shape = (1,) * (ndim - len(shape)) + shape
+        reps = (1,) * (ndim - len(reps)) + reps
+        interleaved = sum(((1, size) for size in shape), ())
+        target = sum(((count, size) for count, size in zip(reps, shape)), ())
+        tiled = jt.broadcast(a.reshape(interleaved), target)
+        return tiled.reshape(tuple(c * s for c, s in zip(reps, shape)))
 
     def mean(
         self,
@@ -1187,17 +1287,15 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         y = self.convert_to_tensor(y)
         output_dtype = _division_output_dtype(x, y)
         x, y = x.cast(output_dtype), y.cast(output_dtype)
-        # Native mod uses the divisor's sign; TensorCircuit's PyTorch backend
-        # uses fmod and the dividend's sign. Avoid quotient*divisor here, which
-        # can overflow even for a representable signed-integer remainder.
-        remainder = jt.mod(x, y)
-        adjust = (remainder != 0) & ((x < 0) != (y < 0))
-        return remainder - jt.where(adjust, y, jt.zeros_like(y))
+        _check_integer_divisor(y, output_dtype)
+        # TensorCircuit's PyTorch backend uses torch.fmod (dividend's sign).
+        return jt.fmod(x, y)
 
     def floor_divide(self, x: Tensor, y: Tensor) -> Tensor:
         x = self.convert_to_tensor(x)
         y = self.convert_to_tensor(y)
         output_dtype = _division_output_dtype(x, y)
+        _check_integer_divisor(y, output_dtype)
 
         # refactor-2.0 already floors native division, including integer inputs.
         return jt.floor_divide(x, y).cast(output_dtype)
@@ -1251,7 +1349,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.linalg.solve(A, b)
 
     def searchsorted(self, a: Tensor, v: Tensor, side: str = "left") -> Tensor:
-        return jt.searchsorted(a, v, side=side)
+        return jt.searchsorted(
+            self.convert_to_tensor(a), self.convert_to_tensor(v), side=side
+        )
 
     def where(
         self,
@@ -1354,7 +1454,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.to_dlpack(a)
 
     def from_dlpack(self, a: Any) -> Tensor:
-        return jt.from_dlpack(a)
+        result = jt.from_dlpack(a)
+        if result.location() == "cpu":
+            setattr(result, _HOST_PLACEMENT, True)
+        return result
 
     def meshgrid(self, *args: Any, **kwargs: Any) -> Any:
         return jt.meshgrid(*args, **kwargs)
@@ -1368,9 +1471,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         core Generator's string get_state/set_state API. Stateful native draws
         eagerly advance device RNG state without fetching samples to CPU.
         Existing native handles preserve identity, including get_random_state.
-        CUDA mode is experimental: large float64 uniform and float32/float64
-        normal streams cannot reliably restore nonzero states yet. Use the
-        default NumPy mode for checkpoint replay.
+        States are a same-device string protocol, not interchangeable with
+        NumPy ``bit_generator.state``.
         """
         generator = (
             make_native_generator(seed)
@@ -1724,7 +1826,12 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         if location == "device":
             return f"gpu:{int(a.device_id)}"
         if location == "cpu":
-            return "cpu"
+            # Reading a CUDA Var into NumPy migrates its buffer to the host, and
+            # Jittor keeps no sticky placement. Like a PyTorch CUDA tensor, it
+            # still belongs to the GPU unless this backend placed it on CPU.
+            if getattr(a, _HOST_PLACEMENT, False) or not jt.flags.use_cuda:
+                return "cpu"
+            return f"gpu:{max(int(a.device_id), 0)}"
         if location == "none":
             # Native device preserves a pending host-copy destination and the
             # tensor's own CUDA index; the ambient flag alone loses both.
@@ -1755,7 +1862,11 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         # cpu() owns the internal -1 target and its pending-host marker.
         # Even a same-device lazy Var needs the copy to pin its placement:
         # otherwise pending scalar-derived constants can follow another GPU.
-        return a.cpu() if target == "cpu" else a.to_device(device_id)
+        if target != "cpu":
+            return a.to_device(device_id)
+        host = a.cpu()
+        setattr(host, _HOST_PLACEMENT, True)
+        return host
 
     def _dev2str(self, dev: Any) -> str:
         if isinstance(dev, str):

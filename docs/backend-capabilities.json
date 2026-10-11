@@ -1,5 +1,5 @@
 {
-  "assessment_baseline": "063531e5 historical assessments with scoped 2026-09-24 revisions against refactor-2.0@e40cb0db with integration fixes d698dded85b1245d3301a98e4580102a1d4262b5 plus the scoped 2026-09-26 native DLPack export guard 98a76e04d10a8d90bb1bcfe67167fbbc9aa5f5b0",
+  "assessment_baseline": "063531e5 historical assessments with scoped revisions through 2026-10-10 against refactor-2.0@34441610",
   "backend": "jittor",
   "capabilities": [
     {
@@ -99,7 +99,7 @@
         }
       ],
       "id": "backend._dev2str",
-      "note": "Physical CPU/GPU residency, canonical device strings and per-tensor migration are supported; multi-GPU placement is not yet tested by the plugin suite.",
+      "note": "Canonical device strings and per-tensor migration are supported. Jittor keeps no sticky placement and numpy() migrates a CUDA buffer to the host; like PyTorch, such a tensor still reports its GPU, while tensors moved by device_move(..., 'cpu') or imported from host DLPack report cpu. A Var moved with a raw jittor .cpu() call is not tracked. Multi-GPU placement is not yet tested by the plugin suite.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -115,7 +115,9 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract"
+        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
+        "tests/test_refactor_device.py::test_host_read_keeps_logical_device",
+        "tests/test_refactor_device.py::test_device_reads_tensor_properties_not_ambient_device"
       ]
     },
     {
@@ -178,7 +180,7 @@
         }
       ],
       "id": "backend._str2dev",
-      "note": "Physical CPU/GPU residency, canonical device strings and per-tensor migration are supported; multi-GPU placement is not yet tested by the plugin suite.",
+      "note": "Canonical device strings and per-tensor migration are supported. Jittor keeps no sticky placement and numpy() migrates a CUDA buffer to the host; like PyTorch, such a tensor still reports its GPU, while tensors moved by device_move(..., 'cpu') or imported from host DLPack report cpu. A Var moved with a raw jittor .cpu() call is not tracked. Multi-GPU placement is not yet tested by the plugin suite.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -194,7 +196,9 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract"
+        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
+        "tests/test_refactor_device.py::test_host_read_keeps_logical_device",
+        "tests/test_refactor_device.py::test_device_reads_tensor_properties_not_ambient_device"
       ]
     },
     {
@@ -1376,7 +1380,7 @@
         }
       ],
       "id": "backend.coo_sparse_matrix",
-      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps.",
+      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, and since Jittor 316e1fe7 COO coalesce sorts and reduces on device, reading back only the merged count. Batched (rank>2) coalesce/CSR/spmm remain core gaps.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -1705,7 +1709,7 @@
         }
       ],
       "id": "backend.device",
-      "note": "Physical CPU/GPU residency, canonical device strings and per-tensor migration are supported; multi-GPU placement is not yet tested by the plugin suite.",
+      "note": "Canonical device strings and per-tensor migration are supported. Jittor keeps no sticky placement and numpy() migrates a CUDA buffer to the host; like PyTorch, such a tensor still reports its GPU, while tensors moved by device_move(..., 'cpu') or imported from host DLPack report cpu. A Var moved with a raw jittor .cpu() call is not tracked. Multi-GPU placement is not yet tested by the plugin suite.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -1721,7 +1725,9 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract"
+        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
+        "tests/test_refactor_device.py::test_host_read_keeps_logical_device",
+        "tests/test_refactor_device.py::test_device_reads_tensor_properties_not_ambient_device"
       ]
     },
     {
@@ -2331,13 +2337,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -2348,6 +2354,8 @@
         }
       ],
       "id": "backend.eye",
+      "note": "sparse_shape returns a tuple of Python ints like PyTorchBackend, and eye accepts integer-like N/M, so TensorNetwork's FiniteMPS environments (measure_local_operator) build identities correctly.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -2360,7 +2368,11 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_pytorch_parity.py::test_sparse_shape_is_python_ints_for_tensornetwork_eye",
+        "tests/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"
+      ]
     },
     {
       "assessment": {
@@ -2411,13 +2423,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -2428,7 +2440,7 @@
         }
       ],
       "id": "backend.floor_divide",
-      "note": "The refactor native operation already floors integer division; the obsolete adapter correction is removed. Representative finite binary inputs, scalar/broadcast shapes, signs and large int64 values have regressions. Floating quotient rounding and infinite divisors need a remainder-aware core implementation rather than floor(x/y); see core-gaps and development-plan for profile-specific evidence. This scoped downgrade does not certify the full refactor profile.",
+      "note": "The refactor native operation floors integer and floating division. Finite binary and decimal-divisor inputs, signed zero, finite-over-infinite values, scalar/broadcast shapes, signs and large int64 values match NumPy/PyTorch oracles on CPU and CUDA. Integer division by zero raises RuntimeError('ZeroDivisionError') like PyTorch instead of the native SIGFPE (one scalar sync on integer inputs).",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2472,7 +2484,7 @@
         }
       ],
       "id": "backend.from_dlpack",
-      "note": "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Zero-size null CUDA imports can synchronize, but device metadata/export remains defective. The adapter and the 2026-09-26 native export guard reject noncontiguous exports (including native copy=True) and require explicit contiguous(); stride export remains unsupported. Validation and ownership exception safety remain open. Scalar/singleton shapes, dtype, source release, versioned copy, offset aliases and capsule single-consumption have regressions. See development-plan for profile-specific evidence. No noncontiguous zero-copy or fine-grained stream contract is claimed.",
+      "note": "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Zero-size null CUDA imports keep their device metadata since Jittor 316e1fe7 (normal regression). The adapter and the 2026-09-26 native export guard reject noncontiguous exports (including native copy=True) and require explicit contiguous(); stride export remains unsupported. Validation and ownership exception safety remain open. Scalar/singleton shapes, dtype, source release, versioned copy, offset aliases and capsule single-consumption have regressions. See development-plan for profile-specific evidence. No noncontiguous zero-copy or fine-grained stream contract is claimed.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2553,7 +2565,7 @@
         }
       ],
       "id": "backend.get_random_state",
-      "note": "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. CUDA native creation warns that float64 uniform and float32/64 normal nonzero-state restoration is incorrect for large draws, including categorical internal streams. Reliable checkpoint replay requires the default NumPy path; compiled/vmapped RNG is not supported.",
+      "note": "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. Since Jittor 316e1fe7, CPU and CUDA restore nonzero states exactly for float32/64 uniform and normal draws and for categorical streams (65536-sample regressions), so native creation no longer warns. States are same-device strings, not NumPy bit_generator states; compiled/vmapped RNG is not supported.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -2794,7 +2806,7 @@
         }
       ],
       "id": "backend.implicit_randc",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. Large-draw nonzero-state restoration is a normal CPU/CUDA regression for float32/64 uniform and normal streams; categorical checkpoint replay was confirmed by a 2026-10-09 CUDA probe. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2839,7 +2851,7 @@
         }
       ],
       "id": "backend.implicit_randn",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. Large-draw nonzero-state restoration is a normal CPU/CUDA regression for float32/64 uniform and normal streams; categorical checkpoint replay was confirmed by a 2026-10-09 CUDA probe. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2884,7 +2896,7 @@
         }
       ],
       "id": "backend.implicit_randu",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. Large-draw nonzero-state restoration is a normal CPU/CUDA regression for float32/64 uniform and normal streams; categorical checkpoint replay was confirmed by a 2026-10-09 CUDA probe. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -3008,7 +3020,7 @@
         }
       ],
       "id": "backend.is_sparse",
-      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps.",
+      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, and since Jittor 316e1fe7 COO coalesce sorts and reduces on device, reading back only the merged count. Batched (rank>2) coalesce/CSR/spmm remain core gaps.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -3781,7 +3793,7 @@
         }
       ],
       "id": "backend.meshgrid",
-      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests.",
+      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests. searchsorted converts Python sequences like PyTorchBackend (the 2026-10-09 official-test audit found list input failing).",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -3798,7 +3810,8 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch",
+        "tests/test_pytorch_parity.py::test_searchsorted_accepts_python_sequences"
       ]
     },
     {
@@ -3850,13 +3863,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "partial"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -3867,7 +3880,7 @@
         }
       ],
       "id": "backend.mod",
-      "note": "The adapter converts native floor remainder to PyTorchBackend fmod signs, and weighted two-input gradients require the 2026-09-24 core cotangent fix. Representative finite binary inputs, broadcasting and large int64 values have regressions. Floating rounding, signed zero and infinite divisors are not fully conforming; see core-gaps and development-plan for profile-specific evidence. This scoped downgrade does not certify the full refactor profile.",
+      "note": "Uses native jt.fmod like PyTorchBackend's torch.fmod. Finite binary and decimal-divisor inputs, signed zero, infinite divisors, broadcasting, large int64 values and weighted two-input gradients match NumPy/PyTorch oracles on CPU and CUDA. Integer division by zero raises RuntimeError('ZeroDivisionError') like PyTorch; the adapter checks the divisor first (one scalar sync) because the native kernel raises SIGFPE. This scoped downgrade does not certify the full refactor profile.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -3931,13 +3944,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -3948,6 +3961,8 @@
         }
       ],
       "id": "backend.norm",
+      "note": "Flattens every axis like torch.norm; jt.norm alone reduces dim=-1 and silently returned row norms for matrices, breaking projected_subsystem and MPS canonicalization from given tensors. Real/complex values, real result dtype, 0-D input and gradients (including zero at the origin) match PyTorchBackend.",
+      "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -3960,7 +3975,12 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_pytorch_parity.py::test_norm_flattens_every_axis",
+        "tests/test_pytorch_parity.py::test_projected_subsystem_is_normalized",
+        "tests/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"
+      ]
     },
     {
       "assessment": {
@@ -4177,7 +4197,7 @@
         }
       ],
       "id": "backend.optimizer",
-      "note": "Historical regressions cover six-step SGD/Adam trajectories for float32/64 quadratic and float32 circuit objectives, stable parameter identities, gradient detach, atomic validation, multiple groups and factory-based native state replay. Ordinary SGD dampening has a fixed-momentum isolated PyTorch regression. A 2026-09-26 CPU oracle probe confirms failures when enabling momentum or first updating a late/unfrozen parameter. Correct initialization and checkpoint migration span native, fused and compatibility/FSDP state management and are deferred upstream; no local lifecycle patch is retained. ACL dampening and old native/Torch checkpoint boundaries remain open. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope.",
+      "note": "Historical regressions cover six-step SGD/Adam trajectories for float32/64 quadratic and float32 circuit objectives, stable parameter identities, gradient detach, atomic validation, multiple groups and factory-based native state replay. Ordinary SGD dampening has a fixed-momentum isolated PyTorch regression. Jittor 316e1fe7 seeds each momentum buffer from its first real gradient via per-parameter flags; enabling momentum mid-training and late-unfrozen parameters now match PyTorch on CPU/CUDA probes. A parameter absent from the first loss still receives a zero gradient and starts its buffer, unlike PyTorch's skipped None gradient. ACL and FSDP paths are unverified. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -4454,7 +4474,7 @@
         }
       ],
       "id": "backend.qr",
-      "note": "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile.",
+      "note": "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA. Rank-deficient inputs (|diag R| < 1e-8) use PyTorchBackend's regularized first-order backward and match its gradients for square, tall and wide shapes; that path's higher-order derivatives are limited by the core jt.Function double-backward gap. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -4473,7 +4493,9 @@
       "tests": [
         "tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal",
         "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction",
-        "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward"
+        "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward",
+        "tests/test_pytorch_parity.py::test_rank_deficient_qr_gradient_matches_pytorch",
+        "tests/test_pytorch_parity.py::test_regularized_qr_backward_matches_native_when_well_conditioned"
       ]
     },
     {
@@ -4703,7 +4725,7 @@
         }
       ],
       "id": "backend.repeat",
-      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests.",
+      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests. searchsorted converts Python sequences like PyTorchBackend (the 2026-10-09 official-test audit found list input failing).",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -4720,7 +4742,8 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch",
+        "tests/test_pytorch_parity.py::test_searchsorted_accepts_python_sequences"
       ]
     },
     {
@@ -4980,7 +5003,7 @@
         }
       ],
       "id": "backend.rq",
-      "note": "Complex64 square, tall and wide RQ forward/backward plus phase normalization pass on CPU and CUDA. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile.",
+      "note": "Complex64 square, tall and wide RQ forward/backward plus phase normalization pass on CPU and CUDA. Rank-deficient inputs (|diag R| < 1e-8) use PyTorchBackend's regularized first-order backward and match its gradients for square, tall and wide shapes; that path's higher-order derivatives are limited by the core jt.Function double-backward gap. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -4999,7 +5022,9 @@
       "tests": [
         "tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal",
         "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction",
-        "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward"
+        "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward",
+        "tests/test_pytorch_parity.py::test_rank_deficient_qr_gradient_matches_pytorch",
+        "tests/test_pytorch_parity.py::test_regularized_qr_backward_matches_native_when_well_conditioned"
       ]
     },
     {
@@ -5141,7 +5166,7 @@
         }
       ],
       "id": "backend.searchsorted",
-      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests.",
+      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests. searchsorted converts Python sequences like PyTorchBackend (the 2026-10-09 official-test audit found list input failing).",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5158,7 +5183,8 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch",
+        "tests/test_pytorch_parity.py::test_searchsorted_accepts_python_sequences"
       ]
     },
     {
@@ -5226,7 +5252,7 @@
         }
       ],
       "id": "backend.set_random_state",
-      "note": "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. CUDA native creation warns that float64 uniform and float32/64 normal nonzero-state restoration is incorrect for large draws, including categorical internal streams. Reliable checkpoint replay requires the default NumPy path; compiled/vmapped RNG is not supported.",
+      "note": "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. Since Jittor 316e1fe7, CPU and CUDA restore nonzero states exactly for float32/64 uniform and normal draws and for categorical streams (65536-sample regressions), so native creation no longer warns. States are same-device strings, not NumPy bit_generator states; compiled/vmapped RNG is not supported.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5837,7 +5863,7 @@
         }
       ],
       "id": "backend.sparse_csr_from_coo",
-      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps.",
+      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, and since Jittor 316e1fe7 COO coalesce sorts and reduces on device, reading back only the merged count. Batched (rank>2) coalesce/CSR/spmm remain core gaps.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5879,7 +5905,7 @@
         }
       ],
       "id": "backend.sparse_dense_matmul",
-      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps.",
+      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, and since Jittor 316e1fe7 COO coalesce sorts and reduces on device, reading back only the merged count. Batched (rank>2) coalesce/CSR/spmm remain core gaps.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -5904,13 +5930,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -5921,6 +5947,8 @@
         }
       ],
       "id": "backend.sparse_shape",
+      "note": "sparse_shape returns a tuple of Python ints like PyTorchBackend, and eye accepts integer-like N/M, so TensorNetwork's FiniteMPS environments (measure_local_operator) build identities correctly.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -5933,7 +5961,11 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_pytorch_parity.py::test_sparse_shape_is_python_ints_for_tensornetwork_eye",
+        "tests/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"
+      ]
     },
     {
       "assessment": {
@@ -6106,7 +6138,7 @@
         }
       ],
       "id": "backend.stateful_randc",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. Large-draw nonzero-state restoration is a normal CPU/CUDA regression for float32/64 uniform and normal streams; categorical checkpoint replay was confirmed by a 2026-10-09 CUDA probe. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6151,7 +6183,7 @@
         }
       ],
       "id": "backend.stateful_randn",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. Large-draw nonzero-state restoration is a normal CPU/CUDA regression for float32/64 uniform and normal streams; categorical checkpoint replay was confirmed by a 2026-10-09 CUDA probe. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6196,7 +6228,7 @@
         }
       ],
       "id": "backend.stateful_randu",
-      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement.",
+      "note": "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. Large-draw nonzero-state restoration is a normal CPU/CUDA regression for float32/64 uniform and normal streams; categorical checkpoint replay was confirmed by a 2026-10-09 CUDA probe. Native vmap sampling fails before state advancement.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -6599,13 +6631,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -6616,6 +6648,8 @@
         }
       ],
       "id": "backend.tile",
+      "note": "Implemented with reshape and broadcast because refactor-2.0 has no jt.tile. Shape alignment matches torch.tile/numpy.tile, including longer reps and zero repeats; gradients accumulate over copies. Used by sample_expectation_ps and parameter-shift gradients.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -6628,7 +6662,12 @@
           "kind": "direct",
           "owner": "PyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_pytorch_parity.py::test_tile_matches_numpy_alignment",
+        "tests/test_pytorch_parity.py::test_tile_gradient_accumulates_copies",
+        "tests/test_pytorch_parity.py::test_sample_expectation_uses_tile"
+      ]
     },
     {
       "assessment": {
@@ -6653,7 +6692,7 @@
         }
       ],
       "id": "backend.to_dense",
-      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps.",
+      "note": "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, and since Jittor 316e1fe7 COO coalesce sorts and reduces on device, reading back only the merged count. Batched (rank>2) coalesce/CSR/spmm remain core gaps.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -6695,7 +6734,7 @@
         }
       ],
       "id": "backend.to_dlpack",
-      "note": "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Zero-size null CUDA imports can synchronize, but device metadata/export remains defective. The adapter and the 2026-09-26 native export guard reject noncontiguous exports (including native copy=True) and require explicit contiguous(); stride export remains unsupported. Validation and ownership exception safety remain open. Scalar/singleton shapes, dtype, source release, versioned copy, offset aliases and capsule single-consumption have regressions. See development-plan for profile-specific evidence. No noncontiguous zero-copy or fine-grained stream contract is claimed.",
+      "note": "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Zero-size null CUDA imports keep their device metadata since Jittor 316e1fe7 (normal regression). The adapter and the 2026-09-26 native export guard reject noncontiguous exports (including native copy=True) and require explicit contiguous(); stride export remains unsupported. Validation and ownership exception safety remain open. Scalar/singleton shapes, dtype, source release, versioned copy, offset aliases and capsule single-consumption have regressions. See development-plan for profile-specific evidence. No noncontiguous zero-copy or fine-grained stream contract is claimed.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -7146,7 +7185,7 @@
         }
       ],
       "id": "backend.vmap",
-      "note": "The default remains a pytree-aware Python loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients, scalar-left arithmetic, nested outer-only outputs and supported AD/linalg combinations have dedicated regressions. Native cumsum values and first derivatives have separate bounded coverage with the required core patches; see development-plan.md for profile-specific evidence. Solve broadcasting/shared inputs, per-sample gradients with respect to shared targets, sparse/custom batching and unsupported AD combinations remain core gaps. Stateful random remains outside the plugin's native transform contract.",
+      "note": "The default remains a pytree-aware Python loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients, scalar-left arithmetic, nested outer-only outputs and supported AD/linalg combinations have dedicated regressions. Native cumsum values and first derivatives have separate bounded coverage with the required core patches; see development-plan.md for profile-specific evidence. Jittor 6a850ea5 returns per-sample gradients for an unmapped shared target and solves a mapped matrix against a shared RHS (2026-10-09 CPU/CUDA probes; the plugin has no dedicated regression yet). Sparse/custom batching and unsupported AD combinations remain core gaps. Stateful random remains outside the plugin's native transform contract.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -7237,7 +7276,7 @@
         }
       ],
       "id": "backend.where",
-      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests.",
+      "note": "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests. searchsorted converts Python sequences like PyTorchBackend (the 2026-10-09 official-test audit found list input failing).",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -7254,7 +7293,8 @@
       },
       "tests": [
         "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch",
+        "tests/test_pytorch_parity.py::test_searchsorted_accepts_python_sequences"
       ]
     },
     {
@@ -7333,8 +7373,8 @@
     }
   ],
   "profile_constraints": {
-    "cpu-complex128-eager": "Native complex128 is registered upstream; full profile acceptance remains pending. Mixed-precision execution requires the 2026-09-24 local operand-cast fix; see development-plan.md for scoped CPU/CUDA evidence. Complex linalg higher-order AD still depends on opaque numpy_code backward callbacks. Historical assessments do not establish support.",
-    "cuda-complex128-eager": "Native complex128 is registered upstream; full profile acceptance remains pending. Mixed-precision execution requires the 2026-09-24 local operand-cast fix; see development-plan.md for scoped CPU/CUDA evidence. Complex linalg higher-order AD still depends on opaque numpy_code backward callbacks. Historical assessments do not establish support."
+    "cpu-complex128-eager": "Native complex128 is registered upstream; full profile acceptance remains pending; see development-plan.md for scoped CPU/CUDA evidence. Mixed-precision operand casts are upstream. Complex inv/QR second derivatives match PyTorch; SVD/eigh higher-order AD has not been reverified. Historical assessments do not establish support.",
+    "cuda-complex128-eager": "Native complex128 is registered upstream; full profile acceptance remains pending; see development-plan.md for scoped CPU/CUDA evidence. Mixed-precision operand casts are upstream. Complex inv/QR second derivatives match PyTorch; SVD/eigh higher-order AD has not been reverified. Historical assessments do not establish support."
   },
   "profiles": [
     "cpu-complex64-eager",
@@ -7378,9 +7418,9 @@
         "blocked-upstream": 0,
         "functional-fallback": 16,
         "missing": 6,
-        "partial": 33,
-        "unverified": 72,
-        "verified-pass": 53
+        "partial": 31,
+        "unverified": 68,
+        "verified-pass": 59
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
@@ -7394,9 +7434,9 @@
         "blocked-upstream": 0,
         "functional-fallback": 16,
         "missing": 6,
-        "partial": 33,
-        "unverified": 72,
-        "verified-pass": 53
+        "partial": 31,
+        "unverified": 68,
+        "verified-pass": 59
       }
     },
     "pytorch_gap_priorities": {
@@ -7412,5 +7452,5 @@
       "generic_fallback": 25
     }
   },
-  "verification_notes": "Most per-method assessments are historical, with scoped revisions for newly confirmed gaps, not acceptance of refactor-2.0. Native complex128 is registered on refactor-2.0@e40cb0db, but full profile parity has not been reverified. See development-plan.md and jittor-core-gaps.md for scoped evidence and remaining gaps."
+  "verification_notes": "Most per-method assessments are historical, with scoped revisions for newly confirmed gaps and the 2026-10-10 PyTorch parity audit on refactor-2.0@34441610, not acceptance of refactor-2.0. Native complex128 is registered, but full profile parity has not been reverified. See development-plan.md and jittor-core-gaps.md for scoped evidence and remaining gaps."
 }

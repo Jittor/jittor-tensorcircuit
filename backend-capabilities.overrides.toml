@@ -53,16 +53,16 @@ id = "backend.qr"
 priority = "P0"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile."
-tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward"]
+note = "Complex64 square, tall and wide QR forward/backward plus phase normalization pass on CPU and CUDA. Rank-deficient inputs (|diag R| < 1e-8) use PyTorchBackend's regularized first-order backward and match its gradients for square, tall and wide shapes; that path's higher-order derivatives are limited by the core jt.Function double-backward gap. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile."
+tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward", "tests/test_pytorch_parity.py::test_rank_deficient_qr_gradient_matches_pytorch", "tests/test_pytorch_parity.py::test_regularized_qr_backward_matches_native_when_well_conditioned"]
 
 [[capability]]
 id = "backend.rq"
 priority = "P0"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Complex64 square, tall and wide RQ forward/backward plus phase normalization pass on CPU and CUDA. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile."
-tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward"]
+note = "Complex64 square, tall and wide RQ forward/backward plus phase normalization pass on CPU and CUDA. Rank-deficient inputs (|diag R| < 1e-8) use PyTorchBackend's regularized first-order backward and match its gradients for square, tall and wide shapes; that path's higher-order derivatives are limited by the core jt.Function double-backward gap. Separate CPU/CUDA complex128 nondegenerate tall/wide/batched probes also pass elementwise finite differences; this does not certify the complete high-precision profile."
+tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward", "tests/test_pytorch_parity.py::test_rank_deficient_qr_gradient_matches_pytorch", "tests/test_pytorch_parity.py::test_regularized_qr_backward_matches_native_when_well_conditioned"]
 
 [[capability]]
 id = "backend.svd"
@@ -133,7 +133,7 @@ id = "backend.vmap"
 priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The default remains a pytree-aware Python loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients, scalar-left arithmetic, nested outer-only outputs and supported AD/linalg combinations have dedicated regressions. Native cumsum values and first derivatives have separate bounded coverage with the required core patches; see development-plan.md for profile-specific evidence. Solve broadcasting/shared inputs, per-sample gradients with respect to shared targets, sparse/custom batching and unsupported AD combinations remain core gaps. Stateful random remains outside the plugin's native transform contract."
+note = "The default remains a pytree-aware Python loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients, scalar-left arithmetic, nested outer-only outputs and supported AD/linalg combinations have dedicated regressions. Native cumsum values and first derivatives have separate bounded coverage with the required core patches; see development-plan.md for profile-specific evidence. Jittor 6a850ea5 returns per-sample gradients for an unmapped shared target and solves a mapped matrix against a shared RHS (2026-10-09 CPU/CUDA probes; the plugin has no dedicated regression yet). Sparse/custom batching and unsupported AD combinations remain core gaps. Stateful random remains outside the plugin's native transform contract."
 tests = ["tests/test_native_vmap.py", "tests/test_native_cumsum.py", "tests/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"]
 
 [[capability]]
@@ -173,7 +173,7 @@ ids = ["backend.set_random_state", "backend.get_random_state"]
 priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. CUDA native creation warns that float64 uniform and float32/64 normal nonzero-state restoration is incorrect for large draws, including categorical internal streams. Reliable checkpoint replay requires the default NumPy path; compiled/vmapped RNG is not supported."
+note = "Independent NumPy Generator remains the default. set_random_state(..., native=True) experimentally selects a device-bound core Generator with string state and preserved identity; per-draw synchronization gives eager state advancement. Since Jittor 316e1fe7, CPU and CUDA restore nonzero states exactly for float32/64 uniform and normal draws and for categorical streams (65536-sample regressions), so native creation no longer warns. States are same-device strings, not NumPy bit_generator states; compiled/vmapped RNG is not supported."
 tests = ["tests/test_native_random.py", "tests/test_random.py::test_generator_state_identity_replay_and_isolation", "tests/test_random.py::test_implicit_random_stream_reseeds_and_advances"]
 
 [[capability_group]]
@@ -181,7 +181,7 @@ ids = ["backend.stateful_randn", "backend.stateful_randu", "backend.stateful_ran
 priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. CUDA float64 uniform and float32/64 normal nonzero-state restoration remain documented core errors with strict xfails; small replay tests do not certify general checkpoint replay. Native vmap sampling fails before state advancement."
+note = "Default NumPy streams retain the existing eager contract. Experimental native streams sample on device, synchronizing primitives and weight-validation scalars rather than host-fetching arrays. Distributions, seed replay, empty/scalar shapes, candidate gradients, large weights and invalid-call state safety have dedicated tests. Large-draw nonzero-state restoration is a normal CPU/CUDA regression for float32/64 uniform and normal streams; categorical checkpoint replay was confirmed by a 2026-10-09 CUDA probe. Native vmap sampling fails before state advancement."
 tests = ["tests/test_native_random.py", "tests/test_random.py", "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences", "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision"]
 
 [[capability_group]]
@@ -197,7 +197,7 @@ id = "backend.optimizer"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Historical regressions cover six-step SGD/Adam trajectories for float32/64 quadratic and float32 circuit objectives, stable parameter identities, gradient detach, atomic validation, multiple groups and factory-based native state replay. Ordinary SGD dampening has a fixed-momentum isolated PyTorch regression. A 2026-09-26 CPU oracle probe confirms failures when enabling momentum or first updating a late/unfrozen parameter. Correct initialization and checkpoint migration span native, fused and compatibility/FSDP state management and are deferred upstream; no local lifecycle patch is retained. ACL dampening and old native/Torch checkpoint boundaries remain open. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope."
+note = "Historical regressions cover six-step SGD/Adam trajectories for float32/64 quadratic and float32 circuit objectives, stable parameter identities, gradient detach, atomic validation, multiple groups and factory-based native state replay. Ordinary SGD dampening has a fixed-momentum isolated PyTorch regression. Jittor 316e1fe7 seeds each momentum buffer from its first real gradient via per-parameter flags; enabling momentum mid-training and late-unfrozen parameters now match PyTorch on CPU/CUDA probes. A parameter absent from the first loss still receives a zero gradient and starts its buffer, unlike PyTorch's skipped None gradient. ACL and FSDP paths are unverified. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope."
 tests = ["tests/test_optimizer.py", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
 
 [[capability_group]]
@@ -205,8 +205,8 @@ ids = ["backend.device", "backend._dev2str", "backend._str2dev"]
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Physical CPU/GPU residency, canonical device strings and per-tensor migration are supported; multi-GPU placement is not yet tested by the plugin suite."
-tests = ["tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract"]
+note = "Canonical device strings and per-tensor migration are supported. Jittor keeps no sticky placement and numpy() migrates a CUDA buffer to the host; like PyTorch, such a tensor still reports its GPU, while tensors moved by device_move(..., 'cpu') or imported from host DLPack report cpu. A Var moved with a raw jittor .cpu() call is not tracked. Multi-GPU placement is not yet tested by the plugin suite."
+tests = ["tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract", "tests/test_refactor_device.py::test_host_read_keeps_logical_device", "tests/test_refactor_device.py::test_device_reads_tensor_properties_not_ambient_device"]
 
 [[capability]]
 id = "backend.hessian"
@@ -291,17 +291,17 @@ tests = ["tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops", "t
 [[capability]]
 id = "backend.mod"
 priority = "P1"
-status = "partial"
+status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The adapter converts native floor remainder to PyTorchBackend fmod signs, and weighted two-input gradients require the 2026-09-24 core cotangent fix. Representative finite binary inputs, broadcasting and large int64 values have regressions. Floating rounding, signed zero and infinite divisors are not fully conforming; see core-gaps and development-plan for profile-specific evidence. This scoped downgrade does not certify the full refactor profile."
+note = "Uses native jt.fmod like PyTorchBackend's torch.fmod. Finite binary and decimal-divisor inputs, signed zero, infinite divisors, broadcasting, large int64 values and weighted two-input gradients match NumPy/PyTorch oracles on CPU and CUDA. Integer division by zero raises RuntimeError('ZeroDivisionError') like PyTorch; the adapter checks the divisor first (one scalar sync) because the native kernel raises SIGFPE. This scoped downgrade does not certify the full refactor profile."
 tests = ["tests/test_refactor_division.py", "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
 
 [[capability]]
 id = "backend.floor_divide"
 priority = "P1"
-status = "partial"
+status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The refactor native operation already floors integer division; the obsolete adapter correction is removed. Representative finite binary inputs, scalar/broadcast shapes, signs and large int64 values have regressions. Floating quotient rounding and infinite divisors need a remainder-aware core implementation rather than floor(x/y); see core-gaps and development-plan for profile-specific evidence. This scoped downgrade does not certify the full refactor profile."
+note = "The refactor native operation floors integer and floating division. Finite binary and decimal-divisor inputs, signed zero, finite-over-infinite values, scalar/broadcast shapes, signs and large int64 values match NumPy/PyTorch oracles on CPU and CUDA. Integer division by zero raises RuntimeError('ZeroDivisionError') like PyTorch instead of the native SIGFPE (one scalar sync on integer inputs)."
 tests = ["tests/test_refactor_division.py", "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
 
 [[capability_group]]
@@ -309,8 +309,8 @@ ids = ["backend.searchsorted", "backend.where", "backend.repeat", "backend.meshg
 priority = "P2"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests."
-tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"]
+note = "Index lookup, scalar-preserving and tensor where, repeat and ij meshgrid pass targeted tests. searchsorted converts Python sequences like PyTorchBackend (the 2026-10-09 official-test audit found list input failing)."
+tests = ["tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra", "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch", "tests/test_pytorch_parity.py::test_searchsorted_accepts_python_sequences"]
 
 [[capability]]
 id = "backend.eigvalsh"
@@ -365,7 +365,7 @@ ids = ["backend.coo_sparse_matrix", "backend.sparse_csr_from_coo", "backend.spar
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, but batched sparse matrix operations and device-native coalesce remain core gaps."
+note = "Rank-2 COO/CSR creation, duplicate-index accumulation, dense/SciPy conversion and non-densifying sparse-dense multiplication work. The adapter exposes rank-2 matrices; core rank-3 COO storage/to_dense and values gradients pass a separate CPU probe, and since Jittor 316e1fe7 COO coalesce sorts and reduces on device, reading back only the merged count. Batched (rank>2) coalesce/CSR/spmm remain core gaps."
 tests = ["tests/test_native_ops.py::test_scatter_and_sparse_ops"]
 
 [[capability_group]]
@@ -405,7 +405,7 @@ ids = ["backend.to_dlpack", "backend.from_dlpack"]
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Zero-size null CUDA imports can synchronize, but device metadata/export remains defective. The adapter and the 2026-09-26 native export guard reject noncontiguous exports (including native copy=True) and require explicit contiguous(); stride export remains unsupported. Validation and ownership exception safety remain open. Scalar/singleton shapes, dtype, source release, versioned copy, offset aliases and capsule single-consumption have regressions. See development-plan for profile-specific evidence. No noncontiguous zero-copy or fine-grained stream contract is claimed."
+note = "Contiguous tensors retain aliasing and capsule ownership; valid transpose/step/reverse inputs import through an immediate same-device copy. CUDA reverse tests use a test-only signed-stride capsule because CuPy 13.6.0 exports malformed unsigned strides; its raw export has a separate strict xfail. Zero-size null CUDA imports keep their device metadata since Jittor 316e1fe7 (normal regression). The adapter and the 2026-09-26 native export guard reject noncontiguous exports (including native copy=True) and require explicit contiguous(); stride export remains unsupported. Validation and ownership exception safety remain open. Scalar/singleton shapes, dtype, source release, versioned copy, offset aliases and capsule single-consumption have regressions. See development-plan for profile-specific evidence. No noncontiguous zero-copy or fine-grained stream contract is claimed."
 tests = ["tests/test_dlpack_layouts.py", "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop", "tests/test_native_ops.py::test_dlpack_protocol_roundtrip"]
 
 [[capability_group]]
@@ -415,3 +415,27 @@ status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "An eager Jittor Lanczos loop supports callable operators, complex inner products, multiple eigenpairs and reorthogonalization; it is not a compiled transform."
 tests = ["tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop", "tests/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"]
+
+[[capability]]
+id = "backend.norm"
+priority = "P0"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Flattens every axis like torch.norm; jt.norm alone reduces dim=-1 and silently returned row norms for matrices, breaking projected_subsystem and MPS canonicalization from given tensors. Real/complex values, real result dtype, 0-D input and gradients (including zero at the origin) match PyTorchBackend."
+tests = ["tests/test_pytorch_parity.py::test_norm_flattens_every_axis", "tests/test_pytorch_parity.py::test_projected_subsystem_is_normalized", "tests/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"]
+
+[[capability]]
+id = "backend.tile"
+priority = "P1"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Implemented with reshape and broadcast because refactor-2.0 has no jt.tile. Shape alignment matches torch.tile/numpy.tile, including longer reps and zero repeats; gradients accumulate over copies. Used by sample_expectation_ps and parameter-shift gradients."
+tests = ["tests/test_pytorch_parity.py::test_tile_matches_numpy_alignment", "tests/test_pytorch_parity.py::test_tile_gradient_accumulates_copies", "tests/test_pytorch_parity.py::test_sample_expectation_uses_tile"]
+
+[[capability_group]]
+ids = ["backend.sparse_shape", "backend.eye"]
+priority = "P1"
+status = "verified-pass"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "sparse_shape returns a tuple of Python ints like PyTorchBackend, and eye accepts integer-like N/M, so TensorNetwork's FiniteMPS environments (measure_local_operator) build identities correctly."
+tests = ["tests/test_pytorch_parity.py::test_sparse_shape_is_python_ints_for_tensornetwork_eye", "tests/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"]

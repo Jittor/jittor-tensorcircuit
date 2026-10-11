@@ -133,28 +133,12 @@ def test_producer_dlpack_exports_signed_negative_strides(jittor_device, request)
 
 
 @pytest.mark.parametrize("shape", [(), (0, 3), (1, 4)])
-def test_dlpack_scalar_empty_and_singleton_shapes(
-    jittorb, jittor_device, shape, request
-):
+def test_dlpack_scalar_empty_and_singleton_shapes(jittorb, jittor_device, shape):
     xp = _provider(jittor_device)
     data = np.arange(np.prod(shape, dtype=int), dtype=np.float32).reshape(shape)
     source = xp.asarray(data)
-    if jittor_device == "cuda" and shape == (0, 3):
-        request.node.add_marker(
-            pytest.mark.xfail(
-                strict=True,
-                raises=RuntimeError,
-                reason="Jittor DLPack loses device metadata for zero-size null CUDA buffers",
-            )
-        )
-    try:
-        imported = jittorb.from_dlpack(source)
-        _check_device(jittorb, imported, jittor_device)
-    except RuntimeError as error:
-        if jittor_device == "cuda" and shape == (0, 3):
-            # An unrelated runtime error must fail, not inherit this xfail.
-            assert "dlpack: cannot export a Var with location none" in str(error)
-        raise
+    imported = jittorb.from_dlpack(source)
+    _check_device(jittorb, imported, jittor_device)
     assert tuple(imported.shape) == shape
     np.testing.assert_array_equal(jittorb.numpy(imported), data)
 

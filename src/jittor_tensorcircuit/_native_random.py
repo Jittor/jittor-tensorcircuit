@@ -8,7 +8,6 @@ adapter contract; it does not provide compiled or vmapped random transforms.
 
 from operator import index
 from typing import Any, Callable, Sequence, Tuple
-import warnings
 
 import jittor as jt
 import numpy as np
@@ -21,7 +20,6 @@ def is_native_generator(generator: Any) -> bool:
 
 def make_native_generator(seed: Any = None) -> Any:
     if is_native_generator(seed):
-        _warn_native_cuda(seed)
         return seed
     generator_type = getattr(jt.core, "Generator", None)
     if generator_type is None:
@@ -36,20 +34,7 @@ def make_native_generator(seed: Any = None) -> Any:
     generator = generator_type(device)
     if seed is not None:
         generator.manual_seed(seed)
-    _warn_native_cuda(generator)
     return generator
-
-
-def _warn_native_cuda(generator: Any) -> None:
-    if str(generator.device).startswith("cuda"):
-        warnings.warn(
-            "Native CUDA RNG is experimental: float64 uniform streams (including "
-            "categorical draws) and float32/float64 normal streams have a known "
-            "core error restoring nonzero state. "
-            "Use the default NumPy mode for reliable checkpoint replay.",
-            RuntimeWarning,
-            stacklevel=3,
-        )
 
 
 def _check_device(generator: Any) -> None:

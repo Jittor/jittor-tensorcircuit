@@ -18,23 +18,40 @@ def test_native_device_count_is_the_public_core_entry(jittorb, jittor_device):
 
 
 @pytest.mark.parametrize(
-    "location,device_id,device,expected",
+    "location,device_id,device,host,expected",
     [
-        ("device", 3, "cuda:3", "gpu:3"),
-        ("cpu", 3, "cpu", "cpu"),
-        ("none", 3, "cuda:3", "gpu:3"),
-        ("none", 3, "cpu", "cpu"),
+        ("device", 3, "cuda:3", False, "gpu:3"),
+        ("cpu", 3, "cpu", True, "cpu"),
+        ("none", 3, "cuda:3", False, "gpu:3"),
+        ("none", 3, "cpu", False, "cpu"),
     ],
 )
 def test_device_reads_tensor_properties_not_ambient_device(
-    jittorb, location, device_id, device, expected
+    jittorb, location, device_id, device, host, expected
 ):
     # No GPU3 allocation: this unit check isolates the Python property
     # contract, including a host copy that retains its source GPU index.
     tensor = SimpleNamespace(
         location=lambda: location, device_id=device_id, device=device
     )
+    if host:
+        setattr(tensor, "_jittor_tensorcircuit_host", True)
     assert jittorb.device(tensor) == expected
+
+
+def test_host_read_keeps_logical_device(jittorb, jittor_device):
+    # numpy() migrates a CUDA buffer to the host. PyTorch keeps reporting the
+    # CUDA device; only an explicit device_move/host DLPack import is "cpu".
+    expected = "gpu:0" if jittor_device == "cuda" else "cpu"
+    source = jittorb.convert_to_tensor(np.asarray([-1.7, 0.2], dtype=np.float32))
+    result = jittorb.floor(source)
+    np.testing.assert_array_equal(jittorb.numpy(result), [-2.0, 0.0])
+    assert jittorb.device(result) == jittorb.device(source) == expected
+    host = jittorb.device_move(result, "cpu")
+    host.sync()
+    assert jittorb.device(host) == "cpu"
+    imported = jittorb.from_dlpack(np.arange(3, dtype=np.float32))
+    assert jittorb.device(imported) == "cpu"
 
 
 def test_same_device_pins_lazy_and_preserves_materialized_identity(

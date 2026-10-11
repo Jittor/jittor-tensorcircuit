@@ -28,15 +28,14 @@ def test_native_generator_opt_in_identity_and_device(jittorb, jittor_device):
     assert generator.initial_seed() == 17
 
 
-def test_native_generator_warning_contract(jittorb, jittor_device):
-    if jittor_device == "cuda":
-        with pytest.warns(RuntimeWarning, match="float64.*nonzero state.*NumPy"):
-            _generator(jittorb)
-    else:
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            _generator(jittorb)
-        assert not any(issubclass(item.category, RuntimeWarning) for item in caught)
+def test_native_generator_creation_does_not_warn(jittorb):
+    # CPU and CUDA nonzero-state restore replay exactly; see the checkpoint
+    # regressions below. Creating or reusing a Generator needs no caveat.
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        generator = _generator(jittorb)
+        jittorb.set_random_state(generator, get_only=True, native=True)
+    assert not any(issubclass(item.category, RuntimeWarning) for item in caught)
 
 
 def test_native_state_advances_before_fetch_and_replays_mixed_draws(jittorb):
@@ -234,7 +233,7 @@ def test_native_choice_distribution_large_weights_and_replay(jittorb):
         generator.manual_seed(59)
         result = jittorb.stateful_randc(generator, 3, 65536, p=weights)
         # Seed replay remains supported on CUDA; restoring a nonzero f64
-        # offset has its own exact, strict-xfail regression below.
+        # offset has its own exact regression below.
         generator.manual_seed(59)
         replay = jittorb.stateful_randc(generator, 3, 65536, p=weights)
         data = jittorb.numpy(result)
@@ -247,19 +246,11 @@ def test_native_choice_distribution_large_weights_and_replay(jittorb):
 @pytest.mark.parametrize("dtype", ["float32", "float64"])
 @pytest.mark.parametrize("distribution", ["uniform", "normal"])
 def test_native_large_nonzero_state_restore(
-    jittorb, jittor_device, request, dtype, distribution
+    jittorb, jittor_device, dtype, distribution
 ):
-    if jittor_device == "cuda" and (dtype == "float64" or distribution == "normal"):
-        request.node.add_marker(
-            pytest.mark.xfail(
-                strict=True,
-                raises=AssertionError,
-                reason="Jittor CUDA float64/normal large-stream nonzero RNG state restore",
-            )
-        )
     generator = _generator(jittorb, 59)
     # Pure core reproduction: adapter scans/indexing/lazy output expressions
-    # are not involved. Preserve the CPU counterpart as a normal regression.
+    # are not involved.
     warm = jt.random((65536,), dtype, distribution, generator=generator)
     warm.sync()
     saved = generator.get_state()

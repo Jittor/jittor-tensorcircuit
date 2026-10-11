@@ -3,11 +3,11 @@
 本文件由 `python tools/backend_capabilities.py generate` 自动生成。
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
-评估基线：`063531e5` 历史记录，加 09-24 对新缺陷的定向收紧；不表示 `refactor-2.0` 已全面验收。
-定向结果见 [开发记录](development-plan.md)；`refactor-2.0@e40cb0db` 已注册原生 complex128，
-CPU/CUDA complex128 profile 全面验收仍待完成；混合精度执行依赖 09-24 本地 operand-cast 修补。
-具体 CPU/CUDA 定向证据见开发记录，不能将含本地修补的结果等同于裸上游提交。
-复数 linalg 高阶 AD 仍受不透明 numpy_code backward 回调限制；历史状态不自动升级。
+评估基线：`063531e5` 历史记录，按 2026-10-10 在 `refactor-2.0@34441610` 上的复验与对齐审计定向修订；
+不表示 `refactor-2.0` 已全面验收。定向结果见 [开发记录](development-plan.md)，
+剩余对齐缺陷见 [core-gaps](jittor-core-gaps.md)。原生 complex128 已注册，CPU/CUDA
+complex128 profile 全面验收仍待完成；复数 inv/QR 的二阶导数已与 PyTorch 一致，
+SVD/eigh 的高阶 AD 未复验。历史状态不自动升级。
 
 - 合同方法数：180
 - PyTorch 有具体路径、Jittor 仍为 stub 的差距：0
@@ -71,9 +71,9 @@ CPU/CUDA complex128 profile 全面验收仍待完成；混合精度执行依赖 
 | backend.exp | concrete | concrete | unverified |  |
 | backend.expand_dims | concrete | concrete | unverified |  |
 | backend.expm | concrete | concrete | functional-fallback | P2 |
-| backend.eye | concrete | concrete | unverified |  |
+| backend.eye | concrete | concrete | verified-pass | P1 |
 | backend.floor | concrete | concrete | verified-pass | P2 |
-| backend.floor_divide | concrete | concrete | partial | P1 |
+| backend.floor_divide | concrete | concrete | verified-pass | P1 |
 | backend.from_dlpack | concrete | concrete | partial | P1 |
 | backend.gather1d | generic_fallback | generic_fallback | unverified |  |
 | backend.get_random_state | generic_fallback | generic_fallback | functional-fallback | P2 |
@@ -108,9 +108,9 @@ CPU/CUDA complex128 profile 全面验收仍待完成；混合精度执行依赖 
 | backend.mean | concrete | concrete | verified-pass | P1 |
 | backend.meshgrid | concrete | concrete | verified-pass | P2 |
 | backend.min | concrete | concrete | verified-pass | P2 |
-| backend.mod | concrete | concrete | partial | P1 |
+| backend.mod | concrete | concrete | verified-pass | P1 |
 | backend.multiply | concrete | concrete | unverified |  |
-| backend.norm | concrete | concrete | unverified |  |
+| backend.norm | concrete | concrete | verified-pass | P0 |
 | backend.numpy | concrete | concrete | unverified |  |
 | backend.one_hot | generic_fallback | generic_fallback | unverified |  |
 | backend.onehot | concrete | concrete | verified-pass | P2 |
@@ -159,7 +159,7 @@ CPU/CUDA complex128 profile 全面验收仍待完成；混合精度执行依赖 
 | backend.sort | concrete | concrete | verified-pass | P2 |
 | backend.sparse_csr_from_coo | concrete | concrete | partial | P2 |
 | backend.sparse_dense_matmul | concrete | concrete | partial | P2 |
-| backend.sparse_shape | concrete | concrete | unverified |  |
+| backend.sparse_shape | concrete | concrete | verified-pass | P1 |
 | backend.special_jv | abstract_stub | abstract_stub | missing |  |
 | backend.sqrt | concrete | concrete | unverified |  |
 | backend.sqrtmh | generic_fallback | generic_fallback | unverified |  |
@@ -176,7 +176,7 @@ CPU/CUDA complex128 profile 全面验收仍待完成；混合精度执行依赖 
 | backend.tan | concrete | concrete | verified-pass | P2 |
 | backend.tanh | concrete | concrete | verified-pass | P2 |
 | backend.tensordot | concrete | concrete | verified-pass | P1 |
-| backend.tile | concrete | concrete | unverified |  |
+| backend.tile | concrete | concrete | verified-pass | P1 |
 | backend.to_dense | concrete | concrete | partial | P2 |
 | backend.to_dlpack | concrete | concrete | partial | P1 |
 | backend.top_k | concrete | concrete | verified-pass | P2 |

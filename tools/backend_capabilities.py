@@ -364,35 +364,33 @@ def build_matrix() -> Dict[str, Any]:
         "schema_version": 1,
         "backend": "jittor",
         "assessment_baseline": (
-            "063531e5 historical assessments with scoped 2026-09-24 revisions "
-            "against refactor-2.0@e40cb0db with integration fixes "
-            "d698dded85b1245d3301a98e4580102a1d4262b5 "
-            "plus the scoped 2026-09-26 native DLPack export guard "
-            "98a76e04d10a8d90bb1bcfe67167fbbc9aa5f5b0"
+            "063531e5 historical assessments with scoped revisions through "
+            "2026-10-10 against refactor-2.0@34441610"
         ),
         "verification_notes": (
             "Most per-method assessments are historical, with scoped revisions "
-            "for newly confirmed gaps, not acceptance of refactor-2.0. "
-            "Native complex128 is registered on refactor-2.0@e40cb0db, but full "
-            "profile parity has not been reverified. See development-plan.md "
-            "and jittor-core-gaps.md for scoped evidence and remaining gaps."
+            "for newly confirmed gaps and the 2026-10-10 PyTorch parity audit on "
+            "refactor-2.0@34441610, not acceptance of refactor-2.0. Native "
+            "complex128 is registered, but full profile parity has not been "
+            "reverified. See development-plan.md and jittor-core-gaps.md for "
+            "scoped evidence and remaining gaps."
         ),
         "profiles": list(PROFILES),
         "profile_constraints": {
             "cpu-complex128-eager": (
                 "Native complex128 is registered upstream; full profile acceptance "
-                "remains pending. Mixed-precision execution requires the 2026-09-24 "
-                "local operand-cast fix; see development-plan.md for scoped CPU/CUDA "
-                "evidence. Complex linalg higher-order AD still depends on opaque "
-                "numpy_code backward callbacks. Historical assessments do not "
+                "remains pending; see development-plan.md for scoped CPU/CUDA "
+                "evidence. Mixed-precision operand casts are upstream. Complex "
+                "inv/QR second derivatives match PyTorch; SVD/eigh higher-order "
+                "AD has not been reverified. Historical assessments do not "
                 "establish support."
             ),
             "cuda-complex128-eager": (
                 "Native complex128 is registered upstream; full profile acceptance "
-                "remains pending. Mixed-precision execution requires the 2026-09-24 "
-                "local operand-cast fix; see development-plan.md for scoped CPU/CUDA "
-                "evidence. Complex linalg higher-order AD still depends on opaque "
-                "numpy_code backward callbacks. Historical assessments do not "
+                "remains pending; see development-plan.md for scoped CPU/CUDA "
+                "evidence. Mixed-precision operand casts are upstream. Complex "
+                "inv/QR second derivatives match PyTorch; SVD/eigh higher-order "
+                "AD has not been reverified. Historical assessments do not "
                 "establish support."
             ),
         },
@@ -415,11 +413,11 @@ def _markdown(matrix: Mapping[str, Any]) -> str:
         "本文件由 `python tools/backend_capabilities.py generate` 自动生成。",
         "`resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。",
         "",
-        "评估基线：`063531e5` 历史记录，加 09-24 对新缺陷的定向收紧；不表示 `refactor-2.0` 已全面验收。",
-        "定向结果见 [开发记录](development-plan.md)；`refactor-2.0@e40cb0db` 已注册原生 complex128，",
-        "CPU/CUDA complex128 profile 全面验收仍待完成；混合精度执行依赖 09-24 本地 operand-cast 修补。",
-        "具体 CPU/CUDA 定向证据见开发记录，不能将含本地修补的结果等同于裸上游提交。",
-        "复数 linalg 高阶 AD 仍受不透明 numpy_code backward 回调限制；历史状态不自动升级。",
+        "评估基线：`063531e5` 历史记录，按 2026-10-10 在 `refactor-2.0@34441610` 上的复验与对齐审计定向修订；",
+        "不表示 `refactor-2.0` 已全面验收。定向结果见 [开发记录](development-plan.md)，",
+        "剩余对齐缺陷见 [core-gaps](jittor-core-gaps.md)。原生 complex128 已注册，CPU/CUDA",
+        "complex128 profile 全面验收仍待完成；复数 inv/QR 的二阶导数已与 PyTorch 一致，",
+        "SVD/eigh 的高阶 AD 未复验。历史状态不自动升级。",
         "",
         f"- 合同方法数：{summary['contract_methods']}",
         f"- PyTorch 有具体路径、Jittor 仍为 stub 的差距：{summary['pytorch_parity_gaps']}",

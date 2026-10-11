@@ -109,9 +109,7 @@ def test_mod_weighted_two_input_gradients(jittorb, jittor_device, dtype, layout)
 @pytest.mark.parametrize("dtype", ["float32", "float64"])
 @pytest.mark.parametrize("operation", ["floor_divide", "mod"])
 @pytest.mark.parametrize("case", ["signed-zero", "finite-over-inf", "decimal-divisor"])
-def test_float_division_special_values(
-    jittorb, jittor_device, request, dtype, operation, case
-):
+def test_float_division_special_values(jittorb, jittor_device, dtype, operation, case):
     # Separate rounding/IEEE probes: exactly representable binary inputs do not
     # establish decimal-divisor, zero-sign or infinite-divisor behavior.
     if case == "signed-zero":
@@ -130,14 +128,14 @@ def test_float_division_special_values(
     actual = getattr(jittorb, operation)(
         jittorb.convert_to_tensor(left), jittorb.convert_to_tensor(right)
     )
-    if case != "signed-zero" or operation == "mod":
-        # Reproduced without marks on both CPU and CUDA. Keep floor-divide
-        # signed-zero as a passing control, and never mask metadata failures.
-        request.node.add_marker(
-            pytest.mark.xfail(
-                strict=True,
-                raises=AssertionError,
-                reason="Jittor floating division/remainder rounding and IEEE boundaries",
-            )
-        )
     _check_pairs(jittorb, [(actual, expected)], jittor_device, signed_zero=True)
+
+
+@pytest.mark.parametrize("operation", ["floor_divide", "mod"])
+def test_integer_division_by_zero_raises_like_pytorch(jittorb, operation):
+    # A native integer division by zero raises SIGFPE and kills the process;
+    # PyTorchBackend raises RuntimeError("ZeroDivisionError") instead.
+    x = jittorb.convert_to_tensor(np.asarray([7, 8], dtype=np.int64))
+    y = jittorb.convert_to_tensor(np.asarray([2, 0], dtype=np.int64))
+    with pytest.raises(RuntimeError, match="ZeroDivisionError"):
+        getattr(jittorb, operation)(x, y)

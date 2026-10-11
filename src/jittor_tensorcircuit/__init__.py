@@ -21,7 +21,33 @@ def enable() -> Any:
         if registry._BACKENDS.get("jittor") is not JittorBackend:
             registry._BACKENDS["jittor"] = JittorBackend
             registry._INSTANTIATED_BACKENDS.pop("jittor", None)
+    _register_interfaces()
+    _register_autoray()
     return JittorBackend
+
+
+def _register_interfaces() -> None:
+    """Let ``tc.interfaces`` map Jittor tensors to this backend."""
+    from tensorcircuit.interfaces import tensortrans
+
+    # Var reports module "jittor" (older cores: "jittor_core"); BatchedVar
+    # lives in jittor.vmap. which_backend keys on the top-level module name.
+    for module in ("jittor", "jittor_core"):
+        tensortrans.module2backend[module] = "jittor"
+
+
+def _register_autoray() -> None:
+    """Fill autoray gaps used by cotengra's exponent-stripping contraction."""
+    try:
+        import autoray
+    except ImportError:
+        return
+    import math
+
+    import jittor as jt
+
+    autoray.register_function("jittor", "log10", lambda x: jt.log(x) / math.log(10))
+    autoray.register_function("jittor", "log2", lambda x: jt.log(x) / math.log(2))
 
 
 __all__ = ["enable", "__version__"]
