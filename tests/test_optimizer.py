@@ -104,8 +104,17 @@ def test_optimizer_steps_match_pytorch(
 
 
 @pytest.mark.parametrize("kind", ["sgd", "adam"])
-def test_optimizer_factory_restores_native_state(jittorb, kind):
+def test_optimizer_factory_restores_native_state(jittorb, jittor_device, kind, request):
     """The native factory can restore a copied state; no wrapper checkpoint API."""
+    if kind == "sgd" and jittor_device == "cuda":
+        request.node.add_marker(
+            pytest.mark.xfail(
+                strict=True,
+                raises=AssertionError,
+                reason="Jittor 2.0.0@659e6a47 CUDA fused SGD corrupts state restored "
+                "by load_state_dict; see jittor-core-gaps.md §3.9",
+            )
+        )
     Pair = namedtuple("Pair", "vector scalar")
     params = OrderedDict(
         [

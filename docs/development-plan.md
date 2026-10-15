@@ -35,13 +35,15 @@
 
 ### 2.1 固定基线
 
-- Jittor：`514flowey/jittor`，后续实验统一使用 `refactor-2.0`；2026-09-24 同步提交为 [`e40cb0db`](https://github.com/514flowey/jittor/commit/e40cb0db7150ce2ab7eef8af3ae0b73a3dd15844)。每批验证前同步该远端分支并记录实际 SHA；旧 `063531e5` 分支保留用于历史对照，不继续作为默认实验基线
+- Jittor：自 2026-10-13 起固定为上游 [`Jittor/jittor`](https://github.com/Jittor/jittor) `2.0-refactor` 分支的 [`659e6a47`](https://github.com/Jittor/jittor/commit/659e6a47f42466ba407f2d453c0d1224ba5ca0c6)（“Refactor 2.0 (#18042)”），包版本 `2.0.0`。不再跟随分支头：升级基线需要重新执行 §6 并在 §3 记录。此前使用 `514flowey/jittor` 的 `refactor-2.0`（最后验证的提交为 `34441610`）；旧 `063531e5` 分支仅保留用于历史对照
 - TensorCircuit-NG：工作区本地源码，版本 `1.8.0`
 - TensorNetwork-NG：`0.5.1`
 - PyTorch 参考环境：`2.5.1+cpu`
 - Python：`3.11.13`
 
-新分支源码包版本为 `1.3.11.0`，不能由分支名或版本号判断具体能力。开发环境必须 editable 安装本地 Jittor、TensorCircuit-NG 和插件；核心按新分支环境指引使用 `editable_mode=compat`，避免可选 compat 包的 namespace 遮蔽。更新源码后应重新安装 editable 元数据，避免残留旧版本依赖信息。
+`659e6a47` 的包版本为 `2.0.0`，插件依赖相应声明为 `jittor==2.0.0`。旧 fork 声明的 `1.3.11.0` 与 PyPI 发布版同名，而 PyPI 版缺少插件需要的 `jittor.autograd` 等接口，导入即失败；按旧声明安装插件时，pip 还会用 PyPI 版替换本地 editable 核心。`2.0.0` 尚未发布到 PyPI，安装必须先从固定提交安装核心。开发环境 editable 安装本地 Jittor、TensorCircuit-NG 和插件；核心仍使用 `editable_mode=compat`，避免可选 compat 包的 namespace 遮蔽。更新源码后应重新安装 editable 元数据，避免残留旧版本依赖信息。
+
+Jittor 2.0 的构建配置改用 `JT_BUILD_*` 环境变量，运行时开关改用 `JT_*`，例如 `JT_BUILD_NVCC_PATH`、`JT_BUILD_CONV_OPT`、`JT_LOG_SILENT`。旧的无前缀名（`nvcc_path`、`conv_opt`、`log_silent`）仍然有效，但每个进程会给出一次 `DeprecationWarning`。`scripts/activate_*.sh` 已改为只设置带前缀的名字。
 
 ### 2.2 代码所在层级
 
@@ -111,7 +113,7 @@ beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 nati
 | --- | --- | --- |
 | `vmap` | 默认 pytree-aware Python loop；`native=True` 显式选择核心 transform | native 算子覆盖仍有限，不失败后自动重试；循环版耗时和内存随批量线性增长（§3.15） |
 | `vectorized_value_and_grad` | 对 batched value 求和后一次反向；支持 `native=True` | 默认仍使用循环式 vmap，native 模式保留 alias 隔离与共享参数梯度求和 |
-| `jit` | 默认返回原函数 | 与 PyTorch 默认 eager 行为兼容；`jit_compile=True` fail-fast |
+| `jit` | 默认返回原函数 | 与 PyTorch 默认 eager 行为兼容；`jit_compile=True` 同 NumPy/CuPy 后端一样被忽略（TC 的 `PauliStringSum2COO` 会请求它） |
 | `expm` | eager scaling-and-squaring/Taylor | 非原生优化实现 |
 | `lobpcg_standard` | dense `eigh` fallback | 不具备迭代稀疏复杂度 |
 | `eigsh_lanczos` | Python eager Lanczos | 非编译变换 |
@@ -497,6 +499,40 @@ CPU/CUDA 继续使用分离缓存，Jittor 数值链串行执行。原始日志�
 **循环 vmap 的规模问题**：修好 `tile`/interfaces 后，`test_noisemodel`（`nmc=100000`）进入插件默认的循环 vmap，82 分钟后占用 95 GB，被手动终止；单独测量 `sample_expectation_ps_noisfy` 每条轨迹约 4.5 ms、每 1000 条约 0.24 GB，结果正确（约 −0.13，期望 −0.12）。classical shadows 的 `test_jit` 也需数百秒。PyTorch 在这些用例上因 `torch.func.vmap` 不允许 `.item()` 而失败，不计入对齐差距；重跑差分时排除了 `test_noisemodel` 与 `test_general_noisemodel`。
 
 **能力矩阵**：`mod`、`floor_divide` 由 partial 改为 verified-pass；新增 `norm`、`tile`、`sparse_shape`/`eye` 的 verified-pass 条目；修正 `searchsorted`（原标 verified-pass 但列表输入失败）、`qr`/`rq`（原标 verified-pass 但秩亏求导失败）和 `device` 的说明；基线改为 `34441610`。生成文件只按 override 与工具文字的变化打补丁（理由同 §3.14）；`tests/test_capabilities.py` 同步新基线与状态，其除 `check` 子进程以外的断言已对补丁后的 JSON 验证通过。上一轮改动工具文字时删掉了该测试断言的 `e40cb0db`、`local operand-cast fix` 与 `development-plan.md`，本轮一并修正。
+
+### 3.16 切换到上游 Jittor 2.0.0（`659e6a47`）
+
+2026-10-13：基线由 `514flowey/jittor` 的 `refactor-2.0` 改为上游 `Jittor/jittor` 的 `2.0-refactor@659e6a47`（包版本 `2.0.0`）。核心从该提交构建 wheel，装入独立 venv（Python 3.11.13、NumPy 1.26.4、SciPy 1.13.1、TensorCircuit-NG 1.8.0（PyPI）、TensorNetwork-NG 0.5.1、CuPy 13.6.0），不使用工作区里的核心源码树。验证期间该源码树先后经历两次提交和一次带冲突的合并，因此当天在它上面得到的结果不作为证据。另外用 `editable_mode=compat` 做了 editable 安装，确认 README 的开发环境流程可用。
+
+**适配结论**：插件源码无需改动即可导入并运行，`example.py` 的值与梯度与上一基线逐位一致。需要跟进的是以下几处：
+- **依赖声明**：`jittor==1.3.11.0` 改为 `jittor==2.0.0`。旧声明与 PyPI 发布版同名：在干净环境中安装插件 wheel 会得到 PyPI 的 1.3.11.0，导入时报 `No module named 'jittor.autograd'`；对已经 editable 安装 2.0.0 的环境执行 `pip install -e jittor-tensorcircuit`，pip 会把核心替换成 PyPI 版。改为新声明后，editable 核心保持不变。
+- **环境变量**：核心改为 `JT_BUILD_*`/`JT_*` 命名空间，无前缀名每个进程给出一次 `DeprecationWarning`。三个激活脚本改为设置 `JT_BUILD_NVCC_PATH`、`JT_BUILD_CONV_OPT`，并清除旧名。
+- **梯度警告**：`jt.grad` 现在对每个与 loss 无关的目标发出 `UserWarning`。插件合同允许未使用和 stop-grad 的输入并返回零梯度，因此 `_gradients_for_args` 只过滤这一条消息。代价见 core-gaps §5：经插件求秩亏 QR 正则化路径的二阶导时，看不到核心的这条提示。
+- **新核心缺陷**：CUDA 默认的 fused SGD 在 `load_state_dict` 恢复状态后静默算错，并改坏源 optimizer，独立复现见 core-gaps §3.9。`fused=False` 与 CPU 结果正确，Adam 不受影响。`test_optimizer_factory_restores_native_state[sgd]` 在 CUDA 上标为 strict xfail。
+
+**测试**（未安装 PyTorch 参考环境，差分用例跳过）：CPU **518 passed、1 failed、175 skipped**；CUDA **521 passed、1 failed、170 skipped、2 xfailed**。失败只有能力矩阵 `check`，它需要同级 TC 源码。xfail 为 CuPy 负 stride 与上述 SGD 缺陷。修改前在同一提交上，CUDA 的 SGD 用例是真实失败，两个 profile 都会出现 `jt.grad` 与无前缀环境变量的警告；修改后二者都消失。`black --check` 通过；`mypy` 报告 `tile` 中一个已有的标注错误（`backend.py:994`），在原始源码和上一基线上同样存在，与本次迁移无关。
+
+**core-gaps 复验**：§3 的脚本在 CPU 与 CUDA 上逐项重跑，结果与 `34441610` 相同：`jt.Function` 二阶导仍为 0（新增 `UserWarning`）；整数 `fmod` 零除数在 CPU 上 SIGFPE、在 CUDA 上得 `4294967295`；`numpy()` 读回与 `.cpu()` 仍不可区分；sparse 仍限二维；SGD 对缺席参数仍得 0.84；仍无 `jt.compile`。
+
+**工作流探针**：8 比特 VQE 能量与 numpy 后端一致（误差 6e-7），梯度与有限差分一致（1e-6）；Adam 50 步把能量从 −2.09 降到 −9.61；DMCircuit 噪声信道、MPSCircuit 截断、采样统计、complex128、`scipy_optimize_interface`、`numpy_interface` 均通过。在本基线上仍可复现、并已登记到 core-gaps §5 的有两项：`PauliStringSum2Dense` 因 `jit_compile=True` 报错；CPU 上 15 比特起每次求值约 0.6 s 的固定开销。
+
+**能力矩阵**：基线文字加入 `659e6a47`，`optimizer` 的说明加入 CUDA SGD 恢复缺陷，状态不变（仍为 partial）。工作区没有生成当前矩阵所用的那份 TensorCircuit-NG 源码：v1.8.0 与当天的 master 都会引入无关差异，例如 master 新增的 `fft` 缺口。因此生成文件只按工具文字和 override 的变化打补丁。补丁内容取自同一份 TC 源码上修改前后两次生成的差异，修改过的字段与工具输出逐字一致。`tests/test_capabilities.py` 增加对 `659e6a47` 的断言，除 `check` 子进程外的断言已对补丁后的 JSON 验证通过。
+
+### 3.17 插件侧修复：Pauli 串哈密顿量、复数 `power` 与 CPU 线程
+
+2026-10-13，环境同 §3.16。
+
+**Pauli 串哈密顿量**：`PauliStringSum2COO`/`PauliStringSum2Dense`，以及依赖它们的 `templates.hamiltonians`、`heisenberg_hamiltonian(sparse=True)`、`applications.vqes`，原先都失败，原因有两层：
+- TC 用 `backend.jit(PauliString2COO, jit_compile=True)` 包装构造函数，而插件对 `jit_compile=True` fail-fast。现改为与 NumPy/CuPy 后端一致：忽略该参数，返回原函数。Jittor 没有函数级 compile，`jit` 本来就总是 eager。
+- 绕过上一层后，TC 的 `ps2coo_core` 计算 `num_to_tensor(-1j) ** num_to_tensor(ny)`，而核心没有复数 `pow` kernel（core-gaps §3.10）。这是 Var 运算符，不经过 backend，插件无法拦截。`enable()` 现在把 `src/jittor_tensorcircuit/_quantum.py` 的 `pauli_string_to_coo` 注册为 TC 的 `quantum.PauliString2COO_jit["jittor"]`。TC 只在后端没有条目时才创建 jitted `ps2coo_core`。新函数在 host 上用整数位运算算出索引和符号，Y 的相位用 `(-1j)**k` 查表，结果精确。TC 在这条路径上会立刻 `backend.numpy()` 结果，所以不损失设备驻留或可微性。TC 的 `num_to_tensor` 把 Pauli 编码转成复数默认 dtype，函数先取实部，避免 `ComplexWarning`。直接调用 `tc.quantum.PauliString2COO` 仍会遇到核心缺口（core-gaps §5）。
+
+**复数 `power`**：原实现是 `a**b`，在复数上同样失败（核心只把 `**2` 改写成 `sqr`，`**3` 及以上都会报错）。现在：实数操作数仍走原生 kernel；复数底配 Python 整数指数时用二进制幂（精确，保留高阶 AD，负指数用复数除法）；其余复数情形用主分支 `exp(b·log a)`。零底按 `torch.pow` 处理：`0**0 = 1`，`Re(b) > 0` 时为 0，否则非有限。类型提升与 PyTorch 一致（complex64 与 float64 得 complex128）。PyTorchBackend 本身没有实现 `power`，所以这是扩展，不是对齐项；能力矩阵中 CPU/CUDA complex64 改为 verified-pass。
+
+**CPU“15 比特性能断崖”的结论**：按 tensordot 调用逐个计时，15 比特时 CNOT `(2,2,2,2)` 与 13 维态的一次收缩耗时 456 ms，14 比特时只要 0.25 ms。纯 Jittor 复现（core-gaps §3.11）表明：输出达到 2^15 个元素后，每次调用都有约 0.5 s 的固定开销，float32 同样如此；没有新的 JIT 文件；设置 `OMP_NUM_THREADS ≤ 32` 后降到 0.4 ms。测量时机器为 128 核、load average 约 150，原因应是 OpenMP 默认启动全部核心数的线程导致超订。§3.16 和 2026-10-13 早先评估中的 CPU 耗时都是在这种负载、默认线程数下测得的，不代表正常性能。`OMP_NUM_THREADS=8` 时：16 比特 TFIM 能量 0.09 s、value_and_grad 0.13 s，NumPy 后端 0.07 s；20 比特能量 0.82 s，NumPy 0.72 s；batch 256 的 native `vvag` warm 0.14 s。插件不修改进程级线程设置，README 增加了说明。
+
+**其他**：`tile` 的 `rep` 标注改为 `Union[Tensor, Sequence[int]]`，并通过 `self.numpy` 转换，消除 §3.16 中提到的那个早已存在的 mypy 错误。`mypy` 与 `black --check` 均通过。
+
+**测试**：新增 `tests/test_pauli_power.py`（16 个用例）。Pauli 和与独立的 Kronecker 积参考比较，覆盖 Y 个数模 4 的所有情形；Heisenberg 模板与稀疏期望值的梯度与有限差分比较；复数 `power` 的值、广播、类型提升、整数指数和零底与 NumPy 比较；底数和指数的梯度与有限差分比较。`test_plugin.py` 的 `jit_compile=True` 断言改为返回原函数。全量：CPU **534 passed、1 failed、175 skipped**；CUDA **537 passed、1 failed、170 skipped、2 xfailed**。失败仍只有需要同级 TC 源码的能力矩阵检查。用户工作流探针在 CPU 上 15/15 通过；之前失败的一项正是 `PauliStringSum2Dense`。
 
 ## 4. 正确性策略
 

@@ -23,6 +23,7 @@ def enable() -> Any:
             registry._INSTANTIATED_BACKENDS.pop("jittor", None)
     _register_interfaces()
     _register_autoray()
+    _register_quantum()
     return JittorBackend
 
 
@@ -34,6 +35,17 @@ def _register_interfaces() -> None:
     # lives in jittor.vmap. which_backend keys on the top-level module name.
     for module in ("jittor", "jittor_core"):
         tensortrans.module2backend[module] = "jittor"
+
+
+def _register_quantum() -> None:
+    """Route ``PauliStringSum2COO`` around Jittor's missing complex pow."""
+    from tensorcircuit import quantum
+
+    from ._quantum import pauli_string_to_coo
+
+    # PauliStringSum2COO looks up its per-backend builder in this table and
+    # only creates a jitted ps2coo_core when the backend has no entry.
+    quantum.PauliString2COO_jit["jittor"] = pauli_string_to_coo
 
 
 def _register_autoray() -> None:

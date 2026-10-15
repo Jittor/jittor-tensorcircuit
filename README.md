@@ -2,11 +2,27 @@
 
 TensorCircuit-NG 的 Jittor 后端插件。
 
+## Jittor 版本
+
+插件固定使用上游 [`Jittor/jittor`](https://github.com/Jittor/jittor) 的
+`2.0-refactor` 分支提交
+[`659e6a47`](https://github.com/Jittor/jittor/commit/659e6a47f42466ba407f2d453c0d1224ba5ca0c6)
+（2026-10-13），其包版本为 `2.0.0`，`pyproject.toml` 相应声明 `jittor==2.0.0`。
+不跟随分支头；升级基线需要重新执行完整验证，并在
+[开发记录](docs/development-plan.md) 中记录。
+
+`2.0.0` 尚未发布到 PyPI，必须先从这个提交安装核心。PyPI 上的
+`jittor==1.3.11.0` 不能使用：它缺少插件需要的 `jittor.autograd` 等接口，导入
+插件时直接失败。
+
 ## 开发环境
 
-从三个仓库的共同父目录创建 uv 环境，并全部使用本地 editable 安装：
+在三个仓库的共同父目录下检出固定提交、创建 uv 环境，并全部使用本地 editable 安装：
 
 ```bash
+git clone https://github.com/Jittor/jittor.git
+git -C jittor checkout 659e6a47f42466ba407f2d453c0d1224ba5ca0c6
+
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python \
   --config-setting editable_mode=compat -e ./jittor
@@ -15,13 +31,15 @@ uv pip install --python .venv/bin/python \
   -e './jittor-tensorcircuit[dev,gpu]'
 ```
 
-实验基于 [`514flowey/jittor`](https://github.com/514flowey/jittor) 的
-`refactor-2.0` 分支，当前验证提交为 `6a850ea5`（2026-10-09）。每批验证前同步该
-远端分支并记录实际 SHA。该分支源码声明的包版本仍为 `1.3.11.0`，分支名称不等于
-包版本，必须同时核对本地提交和 editable 安装来源。核心采用
-`editable_mode=compat`，避免与可选的 compat 包并存时产生空 namespace 遮蔽；
-不要让 `pip` 从 PyPI 替换本地 Jittor 或 TensorCircuit-NG，也不要在主环境安装
-独立 PyTorch。
+安装后用 `pip list` 核对 `jittor 2.0.0` 指向本地 `./jittor`，同时核对本地检出
+的提交。核心采用 `editable_mode=compat`，避免与可选的 compat 包并存时产生空
+namespace 遮蔽。不要让 `pip` 从 PyPI 替换本地 Jittor 或 TensorCircuit-NG，也不要
+在主环境安装独立 PyTorch。
+
+Jittor 2.0 的构建配置使用 `JT_BUILD_*` 环境变量（如 `JT_BUILD_NVCC_PATH`、
+`JT_BUILD_CONV_OPT`），运行时开关使用 `JT_*`（如 `JT_LOG_SILENT`）。旧的无前缀名
+`nvcc_path`、`conv_opt`、`log_silent` 仍然有效，但会触发 `DeprecationWarning`。
+下面的 profile 脚本只设置带前缀的名字。
 
 CPU 默认 `use_mkl` 配置下，如果机器没有 cmake、也没有现成的 oneDNN，Jittor 会
 警告一次并改用通用 CPU kernel，结果不受影响。
@@ -32,7 +50,7 @@ CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程�
 `jittor-lab/_state/tensorcircuit-refactor-2.0/`，可通过 `JTTC_CACHE_BASE`
 覆盖。完整 GPU profile 同时设置 `CUDA_PATH` 并将所选 toolkit 的 `lib64` 放在
 动态库搜索路径前部，确保 Jittor 与 CuPy 的 cuBLAS/cuSOLVER 来自同一版本。
-仅指定 `nvcc_path` 不能避免系统 CUDA 动态库混入。
+仅指定 `JT_BUILD_NVCC_PATH` 不能避免系统 CUDA 动态库混入。
 
 ```bash
 cd jittor-tensorcircuit
@@ -89,11 +107,19 @@ python tools/backend_capabilities.py check
 
 ## 当前状态
 
-2026-10-10 在 Jittor `34441610` 上的结果（详见
-[开发记录 §3.15](docs/development-plan.md#315-插件对齐修复与-34441610-复验)）：
+2026-10-13 在 Jittor 2.0.0（`659e6a47`）上重跑插件测试（详见
+[开发记录 §3.16](docs/development-plan.md#316-切换到上游-jittor-200659e6a47)）。
+这次没有 PyTorch 参考环境，差分用例被跳过：
 
-- 插件测试：CPU 686 通过、CUDA 688 通过，剩余失败均为环境问题，不再有指向
-  Jittor 数值缺陷的 xfail。
+- 插件测试：CPU 534 通过，CUDA 537 通过。唯一的失败是能力矩阵检查，它需要同级
+  TensorCircuit-NG 源码。CUDA 上有 2 个 strict xfail：CuPy 负 stride 导出，以及
+  核心 fused SGD 的状态恢复缺陷（见下）。
+- `PauliStringSum2COO`/`PauliStringSum2Dense`、`heisenberg_hamiltonian(sparse=True)`
+  和稀疏期望值（含梯度）在 CPU/CUDA 上可用，结果与独立的 Kronecker 积参考一致。
+
+下面几项是 2026-10-10 在 Jittor `34441610` 上的结果（详见
+[开发记录 §3.15](docs/development-plan.md#315-插件对齐修复与-34441610-复验)），
+尚未在新基线上重做：
 - Circuit、DMCircuit、MPSCircuit、U1Circuit 的 state、expectation、一阶梯度、
   `measure`/`sample` 在 CPU/CUDA 上可用；稠密线路已验证到 20 比特（Jittor 张量
   上限为 32 维）。
@@ -104,16 +130,33 @@ python tools/backend_capabilities.py check
 仍未对齐的主要问题（完整清单、优先级与独立复现见
 [core-gaps](docs/jittor-core-gaps.md)）：
 
-- **核心**：自定义 `jt.Function` 的二阶导数静默为 0（因此秩亏 QR 的正则化反向
+- **核心**：CUDA 上默认的 fused SGD 从 `load_state_dict` 恢复状态后会静默算错，
+  并连带改坏源 optimizer；在 CUDA 上恢复 SGD 状态时请传 `fused=False`（CPU 与
+  Adam 不受影响）。自定义 `jt.Function` 的二阶导数为 0（因此秩亏 QR 的正则化反向
   只有一阶导）；整数除以零在 CPU 上使进程退出、在 CUDA 上返回垃圾值（插件已
-  提前检查并抛出与 PyTorch 相同的 `RuntimeError`）；张量没有持久的逻辑设备；
-  sparse 仅支持二维；无函数级 compile。
+  提前检查并抛出与 PyTorch 相同的 `RuntimeError`）；复数 `pow` 没有 kernel
+  （插件 `power` 与 Pauli 串哈密顿量构造已绕开，但直接对复数 Var 使用 `**`、或
+  直接调用 `tc.quantum.PauliString2COO` 仍会报错）；张量没有持久的逻辑设备；
+  sparse 仅支持二维；无函数级 compile（`jit` 总是 eager，`jit_compile=True` 被忽略）。
 - **插件**：默认 `vmap`/`vvag` 是 Python 循环，耗时和内存随批量线性增长，大批量
-  蒙特卡洛（如 10 万条噪声轨迹）不可用；需要时使用 `native=True`。
+  蒙特卡洛（如 10 万条噪声轨迹）不可用，需要时使用 `native=True`。
 
 `grad/value_and_grad` 按参数位置隔离重复 Var 和 pytree 叶子，要求目标输出为
 实标量；`vvag` 同样要求每个样本返回实标量。optimizer 更新要求参数 Var 身份和
-顺序稳定；SGD/Adam 常用配置可多步训练并恢复原生状态。
+顺序稳定；SGD/Adam 常用配置可多步训练并恢复原生状态（CUDA 上的 SGD 恢复需要
+`fused=False`，见上）。
+
+### CPU 线程数
+
+Jittor 的 CPU kernel 在张量达到约 2^15 个元素后改用 OpenMP 并行，默认线程数等于
+核心数。在已有负载的共享机器上，这会让每次大一点的运算多出约 0.5 s：在一台
+128 核、load average 约 150 的机器上，16 比特能量求值要 10 s，而
+`OMP_NUM_THREADS=8` 时只要 0.09 s，与 NumPy 后端持平。插件不修改进程级的线程
+设置；在共享或高负载机器上，请在启动 Python 前设置 `OMP_NUM_THREADS`：
+
+```bash
+export OMP_NUM_THREADS=8
+```
 
 ## 使用
 

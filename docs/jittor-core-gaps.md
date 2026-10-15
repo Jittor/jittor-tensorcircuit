@@ -1,10 +1,10 @@
 # TensorCircuit PyTorch 对标所需的 Jittor 核心能力
 
-状态：2026-10-10 在 `refactor-2.0@34441610` 上修复插件侧对齐缺陷后复验，并重新完成 TensorCircuit 官方测试的全量差分
+状态：2026-10-13 切换到 Jittor 2.0.0（`Jittor/jittor` 的 `2.0-refactor@659e6a47`），在 CPU/CUDA 上重跑插件测试与 §3 的全部复现；§2 的已有缺口均未变化，新增 §3.9–§3.11。TensorCircuit 官方测试差分仍是 2026-10-10 在 `refactor-2.0@34441610` 上的结果，未在新基线上重做
 
-更新日期：2026-10-10
+更新日期：2026-10-13
 
-基线：`514flowey/jittor` 的 `refactor-2.0@34441610a2294f02f7e505e68768f4c11cba36ae`（在 `6a850ea5` 上提交，上游说明见 Jittor 仓库 `refactor-wip/results/2026-10-09-downstream-p1-allocator-protocol-transpose.md`）。对照为 TensorCircuit-NG 1.8.0（PyPI）`PyTorchBackend` + PyTorch 2.5.1 CPU，运行在独立进程/环境中。设备为 RTX 4090（CUDA 12.2）；CPU 使用默认 `use_mkl` 配置。原始日志与探针脚本在同级 `jittor-lab/_state/tc-eval-20261010/`，不纳入版本控制。
+基线：`Jittor/jittor` 的 `2.0-refactor@659e6a47f42466ba407f2d453c0d1224ba5ca0c6`（2026-10-13，“Refactor 2.0 (#18042)”），包版本 `2.0.0`。此前的基线是 `514flowey/jittor` 的 `refactor-2.0@34441610a2294f02f7e505e68768f4c11cba36ae`，§1.1 第 1–3 项的数字来自那次审计。对照为 TensorCircuit-NG 1.8.0（PyPI）`PyTorchBackend` + PyTorch 2.5.1 CPU，运行在独立进程/环境中。设备为 RTX 4090（CUDA 12.2）；CPU 使用默认 `use_mkl` 配置。原始日志与探针脚本不纳入版本控制。
 
 ## 1. 边界与记录口径
 
@@ -19,6 +19,7 @@
 1. **官方测试差分**：取 TensorCircuit-NG v1.8.0 `tests/` 中使用 `tfb`/`jaxb`/`torchb` fixture 的用例，把三个 fixture 都映射到同一个目标后端，分别在 PyTorch 环境和 Jittor 环境运行，按用例 ID 对比。本轮排除 10 个在 PyTorch 上同样失败、而在 Jittor 上被默认循环 vmap 拖到数十分钟以上的用例（`test_noisemodel`、`test_general_noisemodel` 与 classical shadows 的 `test_jit`/`test_state`/`test_ent`，见 §5），按测试文件分 4 组并行运行，比较 963 个用例：都通过 690、都失败 106、Jittor 通过而 PyTorch 失败 92、**PyTorch 通过而 Jittor 未通过 12**（10-09 审计为 68）。这 12 个中：6 个 `torch_interface` 因 Jittor 环境按项目规则不装 torch 而跳过；3 个 `test_optimizers` 来自测试本身；3 个是分组运行时各组首次 `import jittor` 触发解释器重启（`SystemExit: 3`），先 import jittor 再启动 pytest 单独重跑后全部通过。**没有剩余的功能性差距。** 30 比特 `test_large_scale_sample` 通过（969 s），qudit 版与 PyTorch 以同一断言失败。Jittor 通过而 PyTorch 失败的 92 个中，多数是 `torch.func.vmap` 不允许映射函数内 `.item()`/`requires_grad_()`，以及 PyPI TC 1.8.0 的 PyTorchBackend 缺少 `log`；它们不计为 Jittor 缺陷，也不能当作 native vmap 能力的证据。
 2. **核心复验**：§2 的每一项都用下文的独立脚本在 CPU 与 CUDA 上运行；参考值来自独立 PyTorch 进程或解析值。
 3. **插件全量测试**：CPU 686 通过，CUDA 688 通过；剩余失败只有能力矩阵工具需要同级 TC 源码、PyPI TC 1.8.0 中 PyTorch `softmax` 的参考端 bug，以及 CUDA 上 CuPy 负 stride 生产端的 strict xfail。
+4. **2026-10-13 `659e6a47` 复验**：不含 PyTorch 参考环境（差分用例跳过）。CPU 518 通过；CUDA 521 通过，另有 CuPy 负 stride 的 strict xfail。两边唯一的非环境失败是 CUDA 上的 SGD 状态恢复，原因见 §3.9，现已标为 strict xfail；能力矩阵检查仍需同级 TC 源码。§3 的每个脚本都在 CPU 与 CUDA 上重跑过，结果与上一基线一致。唯一的变化是 §3.1 现在会发出 `UserWarning`，但结果仍然错误。
 
 **复现脚本注意事项**：`jt.array(numpy_array)` 不传 `dtype` 时会把 int64 收窄为 int32、float64 收窄为 float32（Jittor 的默认行为，插件 `convert_to_tensor` 总是显式传 dtype）。下文脚本都显式传 dtype；忽略这一点会得到"64 位运算出错"的假象，本轮审计就曾因此误判过一次 `fmod`。
 
@@ -26,14 +27,17 @@
 
 | 优先级 | 问题 | 当前证据 |
 | --- | --- | --- |
-| P1 | 自定义 `jt.Function` 的二阶导数静默为 0 | §3.1 脚本 CPU/CUDA 均得 0（应为 12）；PyTorch `autograd.Function` 在反向由可微运算写成时支持二阶导 |
+| P0 | CUDA fused SGD 在 `load_state_dict` 恢复状态后静默算错，并连带改坏源 optimizer | §3.9 脚本：CUDA 默认路径得 `[0.1137, -0.1325]`，CPU 与 `fused=False` 得 `[0.3514, 0.0675]` |
+| P1 | 自定义 `jt.Function` 的二阶导数为 0（`659e6a47` 起附带 `UserWarning`，结果仍错） | §3.1 脚本 CPU/CUDA 均得 0（应为 12）；PyTorch `autograd.Function` 在反向由可微运算写成时支持二阶导 |
 | P1 | 整数 `fmod`/`mod`/`floor_divide` 除以零：CPU 进程收到 SIGFPE 退出，CUDA 静默返回垃圾值 | §3.2 脚本；PyTorch 抛可捕获的 `RuntimeError: ZeroDivisionError` |
+| P1 | 复数 `pow` 没有 kernel（只有 `**2` 被改写为 `sqr`） | §3.10 脚本：`a ** 3` 报 `Op 'pow' is not supported for dtype(s): {complex64}`；阻塞 TC 的 `ps2coo_core` |
 | P2 | `Var` 没有持久的逻辑设备，`numpy()` 读回后与 `.cpu()` 结果无法区分 | §3.3 脚本：两者的 `location()`、`device`、`device_id`、`placement_backend` 完全相同 |
 | P2 | sparse 的 coalesce/CSR/spmm 只支持二维矩阵 | §3.4 |
 | P2 | DLPack 非连续导出、消费前输入校验与异常时的 ownership 清理 | §3.5 |
 | P2 | 未参与 loss 的参数在 SGD 中按零梯度处理，提前开始 momentum buffer | §3.6 脚本：Jittor 0.84，PyTorch 0.8 |
 | P2 | native vmap 缺少 sparse 与自定义 `numpy_code` 的 batching rule | §3.7，明确拒绝，不静默错误 |
 | P2 | 函数级 compile/图缓存合同 | §3.8 |
+| P2 | 高负载机器上，CPU 并行区按全部核心数启动 OpenMP 线程，单次调用多出约 0.5 s | §3.11 脚本；`OMP_NUM_THREADS=8` 后与 NumPy 后端持平 |
 
 ## 3. 需要核心处理的问题
 
@@ -41,7 +45,7 @@
 
 ### 3.1 `jt.Function` 不支持高阶导数
 
-优先级：P1。结果静默错误，不报错。
+优先级：P1。结果错误且不报错；自 `659e6a47` 起 `jt.grad` 会发出 `UserWarning: jt.grad: target 0 ... does not depend on the loss through a differentiable path`，设置 `jt.flags.missing_grad_error=1` 可改为抛错。
 
 Owner：`python/jittor/_core/function.py`（`Function._run_call` 与 tape）、`jittor_core` 的 tape/grad 实现。
 
@@ -155,7 +159,76 @@ Owner：`python/jittor/vmap.py`、`python/jittor/sparse/`、`src/ops/composite/n
 
 优先级：P2；不阻塞 eager 正确性。
 
-`refactor-2.0` 已移除 `jittor.vcompiler`，没有 `jt.compile`（`hasattr(jt, "compile")` 为 False）。PyTorchBackend 在 `jit_compile=True` 时调用 `torch.compile`；插件 `jit_compile=False` 返回原函数，`jit_compile=True` fail-fast。
+`refactor-2.0` 已移除 `jittor.vcompiler`，没有 `jt.compile`（`hasattr(jt, "compile")` 为 False）。PyTorchBackend 在 `jit_compile=True` 时调用 `torch.compile`。插件的 `jit` 总是返回原函数；对 `jit_compile=True` 也同 NumPy/CuPy 后端一样直接忽略。之前插件对它 fail-fast，结果 TC 自己请求 `jit_compile=True` 的 `PauliStringSum2COO` 直接报错。
+
+### 3.9 CUDA fused SGD 破坏恢复的状态
+
+优先级：P0。结果静默错误，没有报错或警告。
+
+Owner：`python/jittor/optim/algorithms/sgd.py`（`optim.sgd_fused` 的 CUDA kernel 原地写入输入）、`python/jittor/optim/base.py::load_state_dict`（对每个状态 Var 调用 `clone()`）。
+
+```python
+import sys
+import numpy as np
+import jittor as jt
+
+jt.flags.use_cuda = int(sys.argv[1] == "cuda")
+fused = None if sys.argv[2] == "None" else False
+a = jt.array(np.array([1.0, -0.5], "float32"))
+oa = jt.optim.SGD([a], lr=0.06, momentum=0.8, fused=fused)
+for _ in range(2):
+    oa.step(((a - 0.2) ** 2).sum())
+b = jt.array(np.array([3.0, 2.0], "float32"))
+ob = jt.optim.SGD([b], lr=0.06, momentum=0.8, fused=fused)
+ob.load_state_dict(oa.state_dict())
+for _ in range(2):
+    oa.step(((a - 0.2) ** 2).sum())
+    ob.step(((b - 0.2) ** 2).sum())
+print(a.numpy())
+# cpu None / cpu False / cuda False: [0.35142088 0.06750667]
+# cuda None (default fused):           [ 0.11368501 -0.13247438]
+```
+
+只有一个 optimizer 时，CUDA fused SGD 的结果正确（nesterov、weight_decay 也与解析参考一致到 1e-7）。错误只在“从另一个 optimizer 的 `state_dict` 恢复后再交替 step”时出现。`load_state_dict` 已经对 Var 做了 `clone()`，所以表现为 fused kernel 的原地写入穿透了克隆、作用到共享存储上。源 optimizer 的结果也会被改坏，因此断点续训后两条轨迹都不可信。Adam 不受影响（插件 Adam 恢复测试在 CUDA 上通过）。插件测试 `tests/test_optimizer.py::test_optimizer_factory_restores_native_state[sgd]` 在 CUDA 上标为 strict xfail。用户侧规避：构造 SGD 时传 `fused=False`。验收：上面的脚本在 CUDA 默认路径下得到与 CPU 相同的结果，并移除该 xfail。
+
+### 3.10 复数 `pow` 没有 kernel
+
+优先级：P1。明确报错，不会静默出错。
+
+Owner：`python/jittor/_core/ops/`（`pow` 的 Python 入口只对 `y == 2` 改写为 `sqr`）与 binary op 的 dtype 注册。
+
+```python
+import numpy as np
+import jittor as jt
+
+a = jt.array(np.array([1 + 1j, -2j], "complex64"), dtype="complex64")
+print((a ** 2).numpy())  # [0.+2.j -4.+0.j], rewritten to sqr
+a ** 3                   # Op 'pow' is not supported for dtype(s): {complex64}
+a ** jt.array(np.array([0.5, 2.0], "float32"))  # same error
+```
+
+complex128、实数底复数指数、`jt.pow` 都一样失败（CPU/CUDA）。`log`、`exp`、乘除在复数上都可用。影响：TensorCircuit 的 `ps2coo_core` 计算 `num_to_tensor(-1j) ** num_to_tensor(ny)`，因此 `tc.quantum.PauliString2COO` 直接调用会失败。插件的 `power` 改用二进制幂（整数指数，精确）或 `exp(b·log a)` 主分支，`enable()` 为 `PauliStringSum2COO` 注册了不经过复数幂的构造函数（见 §5）。用户代码直接对复数 Var 使用 `**` 仍会遇到这个错误。验收：复数 `pow` 的值、广播、类型提升和梯度与 PyTorch 一致，零底语义与 `torch.pow` 相同。
+
+### 3.11 CPU 并行阈值以上的 OpenMP 超订
+
+优先级：P2；与机器负载有关，未在空闲机器上验证。
+
+Owner：CPU codegen 的并行策略（默认线程数）。
+
+```python
+import time
+import numpy as np
+import jittor as jt
+
+a = jt.array(np.ones((2, 2, 2, 2), "complex64"), dtype="complex64")
+for nb in (12, 13):
+    b = jt.array(np.ones((2,) * nb, "complex64"), dtype="complex64")
+    for _ in range(3):
+        t = time.time(); jt.nn.tensordot(a, b, dims=[[3], [1]]).sync()
+    print(nb, f"{(time.time() - t) * 1e3:.1f} ms")
+```
+
+2026-10-13 在一台 128 核、load average 约 150 的共享机器上测得：默认设置下，输出达到 2^15 个元素后，每次调用都有约 0.5–0.6 s 的固定开销（float32 与 complex64 相同，不产生新的 JIT 文件，2^15 与 2^16 耗时相同）。设置 `OMP_NUM_THREADS=1/8/32` 后，同一调用为 0.4–1.5 ms。端到端结果（`OMP_NUM_THREADS=8`，在同一负载下）：16 比特 TFIM 能量 0.09 s、value_and_grad 0.13 s，NumPy 后端为 0.07 s；默认线程数时分别为 10.1 s 和 25.4 s。原因应是 OpenMP 默认启动全部 128 个线程，在已有负载时同步开销失控；CUDA 不受影响。插件不修改进程级线程设置，README 说明了 `OMP_NUM_THREADS` 的用法。验收：默认线程策略在高负载时不再出现数量级的退化，或者文档化推荐设置。
 
 ## 4. 反馈与关闭条件
 
@@ -168,7 +241,8 @@ Owner：`python/jittor/vmap.py`、`python/jittor/sparse/`、`src/ops/composite/n
 | 优先级 | 问题 | 说明 |
 | --- | --- | --- |
 | P1 | 默认 `vmap`/`vvag` 是 Python 循环，耗时和内存都随批量线性增长 | `sample_expectation_ps_noisfy` 每条轨迹约 4.5 ms、每 1000 条约 0.24 GB；官方 `test_noisemodel` 的 `nmc=100000` 跑 82 分钟、占用 95 GB 后被终止，classical shadows 的 `test_jit` 单个用例也要数百秒。结果正确，PyTorch 在这些用例上因 `torch.func.vmap` 不允许 `.item()` 而失败，所以不计入对齐差距。`native=True` 在支持的算子上与 PyTorch 持平；需要扩大 native 覆盖后设为默认，或让循环分块物化 |
-| P2 | 秩亏 QR/RQ 正则化路径只有一阶导 | 受 §3.1 限制；良态输入走原生路径，高阶导正常 |
+| P2 | 直接调用 `tc.quantum.PauliString2COO` 仍然失败 | 受 §3.10 限制。`PauliStringSum2COO`/`PauliStringSum2Dense`、`heisenberg_hamiltonian(sparse=True)` 等走插件注册到 `PauliString2COO_jit["jittor"]` 的构造函数，不受影响 |
+| P2 | 秩亏 QR/RQ 正则化路径只有一阶导 | 受 §3.1 限制；良态输入走原生路径，高阶导正常。插件 `grad`/`value_and_grad` 会过滤 Jittor 2.0 的“target does not depend on the loss”警告（未参与 loss 的输入按合同返回零梯度），所以经插件求的这条路径的二阶导仍是静默的 0 |
 | P2 | 整数除法的零除数检查需要一次标量同步 | 绕过 §3.2；核心修复后可去掉 |
 | P2 | 原生 `.cpu()` 放置不被 `device()` 识别 | 见 §3.3；经插件 `device_move` 放置的张量正确 |
 | P2 | `torch_interface` 系列未测 | Jittor 主环境按项目规则不装 torch；转换路径依赖已注册的 interfaces 与 DLPack |
@@ -177,8 +251,9 @@ Owner：`python/jittor/vmap.py`、`python/jittor/sparse/`、`src/ops/composite/n
 
 ## 6. 本轮及上一轮关闭的问题
 
-证据见 `development-plan.md` §3.14、§3.15。
+证据见 `development-plan.md` §3.14–§3.17。
 
+- 插件（2026-10-13，`659e6a47`）：`PauliStringSum2COO`/`PauliStringSum2Dense` 及依赖它们的哈密顿量模板恢复可用（`jit` 忽略 `jit_compile=True`，并注册不经复数幂的 Pauli 串构造函数）；`power` 支持复数操作数。原先记为插件侧的“CPU 15 比特性能断崖”查明是 §3.11 的线程超订，不是插件问题。
 - `34441610`：分配器并存 block 上限（30 比特 1024 次张量网络采样现在通过，969 s）；`Var.__complex__`（`complex(v)`、`np.asarray([复数 Var])`）；`Var @ ndarray` 与外部对象 `__rmatmul__` 回退；transpose 置换改为运行时参数（随机 12 维置换热身后 +0 编译、约 1 ms），DMCircuit 不再每次重编译。
 - `6a850ea5`：张量维度上限 10 → 32；复数 `jt.norm`；二元数字协议槽返回 `NotImplemented`；秩亏 QR 在 CUDA 上不再静默产生 NaN；无 cmake 时 oneDNN 回退。
 - `316e1fe7`：CUDA 原生 RNG 非零状态恢复；浮点 `floor_divide`/`fmod` 边界；DLPack 零元素 CUDA buffer；SGD 首次 momentum；native vmap 共享 target 与 `solve`；复数 inv/QR 二阶导；COO 设备内 coalesce。

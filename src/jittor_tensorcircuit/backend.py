@@ -4,6 +4,7 @@ from functools import reduce
 import io
 from operator import index as integer_index, mul
 from typing import Any, Callable, List, Optional, Sequence, Tuple, Type, Union
+import warnings
 
 import jittor as jt
 import numpy as np
@@ -84,6 +85,26 @@ def _tensor_input_dtype(value: Any) -> Optional[str]:
         floats = [dtype for dtype in dtypes if dtype.kind == "f"]
         return str(np.result_type(*(floats or dtypes)))
     return None
+
+
+def _is_complex_operand(value: Any) -> bool:
+    if isinstance(value, _JITTOR_TENSOR_TYPES):
+        return "complex" in str(value.dtype)
+    return bool(np.iscomplexobj(value))
+
+
+def _complex_integer_power(base: Tensor, exponent: int) -> Tensor:
+    """``base ** exponent`` by binary exponentiation; Jittor only squares natively."""
+    if exponent < 0:
+        return jt.ones_like(base) / _complex_integer_power(base, -exponent)
+    result = None
+    while exponent:
+        if exponent & 1:
+            result = base if result is None else result * base
+        exponent >>= 1
+        if exponent:
+            base = base * base
+    return jt.ones_like(base) if result is None else result
 
 
 def _reduction_axes(tensor: Tensor, axis: Any) -> Tuple[int, ...]:
@@ -858,7 +879,39 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return positive - (tensor < 0).cast(dtype)
 
     def power(self, a: Tensor, b: Union[Tensor, float]) -> Tensor:
-        return a**b
+        if not (_is_complex_operand(a) or _is_complex_operand(b)):
+            return a**b
+        if (
+            self.is_tensor(a)
+            and isinstance(b, (int, np.integer))
+            and not isinstance(b, (bool, np.bool_))
+        ):
+            # Repeated multiplication is exact and keeps higher-order AD.
+            return _complex_integer_power(a, int(b))
+        # Jittor has no complex pow kernel. Use the principal branch
+        # exp(b * log(a)), as torch.pow does for complex operands.
+        base = self.convert_to_tensor(a)
+        exponent = self.convert_to_tensor(b)
+        wide = {"float64", "complex128"}
+        target = (
+            "complex128"
+            if wide & {self.dtype(base), self.dtype(exponent)}
+            else "complex64"
+        )
+        shape = tuple(np.broadcast_shapes(tuple(base.shape), tuple(exponent.shape)))
+        base = self.cast(base, target).broadcast(shape)
+        exponent = self.cast(exponent, target).broadcast(shape)
+        zero = base == 0
+        result = jt.exp(exponent * jt.log(jt.where(zero, jt.ones_like(base), base)))
+        # Torch semantics at a zero base: 0**0 == 1, 0**b == 0 for Re(b) > 0,
+        # and a non-finite value otherwise.
+        nan = jt.array(np.full(shape, complex(np.nan, np.nan), target), dtype=target)
+        at_zero = jt.where(
+            exponent == 0,
+            jt.ones_like(base),
+            jt.where(exponent.real > 0, jt.zeros_like(base), nan),
+        )
+        return jt.where(zero, at_zero, result)
 
     def item(self, tensor: Tensor) -> Union[float, int, complex]:
         return tensor.item()
@@ -987,10 +1040,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def concat(self, a: Sequence[Tensor], axis: int = 0) -> Tensor:
         return jt.concat(a, dim=axis)
 
-    def tile(self, a: Tensor, rep: Sequence[int]) -> Tensor:
+    def tile(self, a: Tensor, rep: Union[Tensor, Sequence[int]]) -> Tensor:
         a = self.convert_to_tensor(a)
         if self.is_tensor(rep):
-            rep = rep.numpy().tolist()
+            rep = self.numpy(rep).tolist()
         reps = tuple(int(item) for item in rep)
         shape = tuple(int(item) for item in a.shape)
         ndim = max(len(shape), len(reps))
@@ -1648,7 +1701,16 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             target_specs.append(spec)
             target_sizes.append(len(leaves))
 
-        flat_gradients = list(jt.grad(value, flat_targets))
+        # Unused and stopped leaves are part of the gradient contract and get
+        # zeros, as in the other TensorCircuit backends. Jittor 2.0 warns for
+        # each such target; keep that warning out of user code.
+        with warnings.catch_warnings():
+            warnings.filterwarnings(
+                "ignore",
+                message=r"jt\.grad: target .* does not depend on the loss",
+                category=UserWarning,
+            )
+            flat_gradients = list(jt.grad(value, flat_targets))
         gradients = []
         offset = 0
         for spec, size in zip(target_specs, target_sizes):
@@ -1710,11 +1772,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         jit_compile: Optional[bool] = None,
         **kwargs: Any,
     ) -> Callable[..., Any]:
-        del static_argnums, kwargs
-        if jit_compile:
-            raise NotImplementedError(
-                "JittorBackend does not support function-level `jit_compile=True`."
-            )
+        # Jittor has no function-level compile, so every request runs eagerly.
+        # TensorCircuit itself asks for jit_compile=True (PauliStringSum2COO);
+        # like the NumPy and CuPy backends, ignore the flag instead of failing.
+        del static_argnums, jit_compile, kwargs
         return f
 
     def vmap(

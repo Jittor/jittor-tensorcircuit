@@ -23,8 +23,10 @@ def test_capability_matrix_is_complete_and_current():
     capabilities = matrix["capabilities"]
     assert "063531e5" in matrix["assessment_baseline"]
     assert "34441610" in matrix["assessment_baseline"]
+    assert "659e6a47" in matrix["assessment_baseline"]
     assert "historical" in matrix["verification_notes"]
     assert "34441610" in matrix["verification_notes"]
+    assert "659e6a47" in matrix["verification_notes"]
     assert "scoped revisions" in matrix["verification_notes"]
     by_id = {item["id"]: item for item in capabilities}
     for profile in ("cpu-complex64-eager", "cuda-complex64-eager"):

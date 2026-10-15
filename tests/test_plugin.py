@@ -473,8 +473,9 @@ class TestPlugin:
         else:
             with pytest.raises((IndexError, RuntimeError)):
                 backend.device_move(tensor, other_device)
-        with pytest.raises(NotImplementedError, match="jit_compile=True"):
-            backend.jit(lambda x: x, jit_compile=True)
+        # Like the NumPy and CuPy backends, a compile request runs eagerly.
+        function = lambda x: x  # noqa: E731
+        assert backend.jit(function, jit_compile=True) is function
 
     def test_stateful_random_choice_accepts_python_sequences(self, jittorb):
         backend = jittorb

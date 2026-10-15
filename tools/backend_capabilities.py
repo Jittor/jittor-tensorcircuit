@@ -365,12 +365,15 @@ def build_matrix() -> Dict[str, Any]:
         "backend": "jittor",
         "assessment_baseline": (
             "063531e5 historical assessments with scoped revisions through "
-            "2026-10-10 against refactor-2.0@34441610"
+            "2026-10-10 against refactor-2.0@34441610; plugin suite re-run "
+            "2026-10-13 on Jittor 2.0.0 (Jittor/jittor 2.0-refactor@659e6a47)"
         ),
         "verification_notes": (
             "Most per-method assessments are historical, with scoped revisions "
             "for newly confirmed gaps and the 2026-10-10 PyTorch parity audit on "
-            "refactor-2.0@34441610, not acceptance of refactor-2.0. Native "
+            "refactor-2.0@34441610, not acceptance of refactor-2.0. The plugin "
+            "suite was re-run on Jittor 2.0.0@659e6a47 without repeating the "
+            "PyTorch differential audit. Native "
             "complex128 is registered, but full profile parity has not been "
             "reverified. See development-plan.md and jittor-core-gaps.md for "
             "scoped evidence and remaining gaps."
@@ -414,6 +417,7 @@ def _markdown(matrix: Mapping[str, Any]) -> str:
         "`resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。",
         "",
         "评估基线：`063531e5` 历史记录，按 2026-10-10 在 `refactor-2.0@34441610` 上的复验与对齐审计定向修订；",
+        "2026-10-13 在 Jittor 2.0.0（`Jittor/jittor` 的 `2.0-refactor@659e6a47`）上重跑插件测试，未重做 PyTorch 差分；",
         "不表示 `refactor-2.0` 已全面验收。定向结果见 [开发记录](development-plan.md)，",
         "剩余对齐缺陷见 [core-gaps](jittor-core-gaps.md)。原生 complex128 已注册，CPU/CUDA",
         "complex128 profile 全面验收仍待完成；复数 inv/QR 的二阶导数已与 PyTorch 一致，",

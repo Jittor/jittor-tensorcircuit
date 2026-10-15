@@ -14,6 +14,7 @@ fi
 
 JTTC_CACHE_BASE="${JTTC_CACHE_BASE:-${JITTOR_LAB_ROOT:-$(cd .. && pwd)/jittor-lab}/_state/tensorcircuit-refactor-2.0}"
 export JITTOR_HOME="$JTTC_CACHE_BASE/gpu-system-smoke"
-export nvcc_path="$JTTC_NVCC_PATH"
-export conv_opt=1
+export JT_BUILD_NVCC_PATH="$JTTC_NVCC_PATH"
+export JT_BUILD_CONV_OPT=1
+unset nvcc_path conv_opt
 unset JTCUDA_VERSION

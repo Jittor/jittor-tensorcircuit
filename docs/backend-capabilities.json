@@ -1,5 +1,5 @@
 {
-  "assessment_baseline": "063531e5 historical assessments with scoped revisions through 2026-10-10 against refactor-2.0@34441610",
+  "assessment_baseline": "063531e5 historical assessments with scoped revisions through 2026-10-10 against refactor-2.0@34441610; plugin suite re-run 2026-10-13 on Jittor 2.0.0 (Jittor/jittor 2.0-refactor@659e6a47)",
   "backend": "jittor",
   "capabilities": [
     {
@@ -3297,7 +3297,7 @@
         }
       ],
       "id": "backend.jit",
-      "note": "Returns the original callable for eager use and fails explicitly when jit_compile=True is requested.",
+      "note": "Returns the original callable for eager use. jit_compile=True is ignored like the NumPy and CuPy backends, because Jittor has no function-level compile and TensorCircuit's own PauliStringSum2COO requests it.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -4197,7 +4197,7 @@
         }
       ],
       "id": "backend.optimizer",
-      "note": "Historical regressions cover six-step SGD/Adam trajectories for float32/64 quadratic and float32 circuit objectives, stable parameter identities, gradient detach, atomic validation, multiple groups and factory-based native state replay. Ordinary SGD dampening has a fixed-momentum isolated PyTorch regression. Jittor 316e1fe7 seeds each momentum buffer from its first real gradient via per-parameter flags; enabling momentum mid-training and late-unfrozen parameters now match PyTorch on CPU/CUDA probes. A parameter absent from the first loss still receives a zero gradient and starts its buffer, unlike PyTorch's skipped None gradient. ACL and FSDP paths are unverified. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope.",
+      "note": "Historical regressions cover six-step SGD/Adam trajectories for float32/64 quadratic and float32 circuit objectives, stable parameter identities, gradient detach, atomic validation, multiple groups and factory-based native state replay. Ordinary SGD dampening has a fixed-momentum isolated PyTorch regression. Jittor 316e1fe7 seeds each momentum buffer from its first real gradient via per-parameter flags; enabling momentum mid-training and late-unfrozen parameters now match PyTorch on CPU/CUDA probes. A parameter absent from the first loss still receives a zero gradient and starts its buffer, unlike PyTorch's skipped None gradient. On Jittor 2.0.0@659e6a47 the default fused CUDA SGD step silently corrupts momentum state restored by load_state_dict (fused=False and CPU are correct; Adam is unaffected), so CUDA SGD state replay is a strict xfail. ACL and FSDP paths are unverified. Complex parameters, other optimizers and cross-device/framework checkpoints remain outside verified scope.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -4346,13 +4346,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -4363,6 +4363,7 @@
         }
       ],
       "id": "backend.power",
+      "note": "Real operands use the native kernel. Jittor 2.0.0@659e6a47 has no complex pow kernel (only x**2 is special-cased), so complex operands use exact binary exponentiation for Python integer exponents and the principal branch exp(b*log(a)) otherwise, with torch.pow's zero-base results (0**0 = 1, 0**b = 0 for Re(b) > 0, non-finite otherwise). Values, broadcasting, PyTorch dtype promotion (complex64 with float64 gives complex128) and base/exponent gradients match NumPy and finite differences on CPU and CUDA. PyTorchBackend leaves power abstract, so this is an extension, not a parity item. The raw ** operator on complex Vars still reaches the missing core kernel.",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -4375,7 +4376,10 @@
           "kind": "inherited",
           "owner": "AbstractBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_pauli_power.py"
+      ]
     },
     {
       "assessment": {
@@ -7419,8 +7423,8 @@
         "functional-fallback": 16,
         "missing": 6,
         "partial": 31,
-        "unverified": 68,
-        "verified-pass": 59
+        "unverified": 67,
+        "verified-pass": 60
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
@@ -7435,8 +7439,8 @@
         "functional-fallback": 16,
         "missing": 6,
         "partial": 31,
-        "unverified": 68,
-        "verified-pass": 59
+        "unverified": 67,
+        "verified-pass": 60
       }
     },
     "pytorch_gap_priorities": {
@@ -7452,5 +7456,5 @@
       "generic_fallback": 25
     }
   },
-  "verification_notes": "Most per-method assessments are historical, with scoped revisions for newly confirmed gaps and the 2026-10-10 PyTorch parity audit on refactor-2.0@34441610, not acceptance of refactor-2.0. Native complex128 is registered, but full profile parity has not been reverified. See development-plan.md and jittor-core-gaps.md for scoped evidence and remaining gaps."
+  "verification_notes": "Most per-method assessments are historical, with scoped revisions for newly confirmed gaps and the 2026-10-10 PyTorch parity audit on refactor-2.0@34441610, not acceptance of refactor-2.0. The plugin suite was re-run on Jittor 2.0.0@659e6a47 without repeating the PyTorch differential audit. Native complex128 is registered, but full profile parity has not been reverified. See development-plan.md and jittor-core-gaps.md for scoped evidence and remaining gaps."
 }

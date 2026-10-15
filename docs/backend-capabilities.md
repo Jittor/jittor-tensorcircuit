@@ -4,6 +4,7 @@
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
 评估基线：`063531e5` 历史记录，按 2026-10-10 在 `refactor-2.0@34441610` 上的复验与对齐审计定向修订；
+2026-10-13 在 Jittor 2.0.0（`Jittor/jittor` 的 `2.0-refactor@659e6a47`）上重跑插件测试，未重做 PyTorch 差分；
 不表示 `refactor-2.0` 已全面验收。定向结果见 [开发记录](development-plan.md)，
 剩余对齐缺陷见 [core-gaps](jittor-core-gaps.md)。原生 complex128 已注册，CPU/CUDA
 complex128 profile 全面验收仍待完成；复数 inv/QR 的二阶导数已与 PyTorch 一致，
@@ -120,7 +121,7 @@ SVD/eigh 的高阶 AD 未复验。历史状态不自动升级。
 | backend.outer_product | concrete | concrete | verified-pass | P0 |
 | backend.pivot | generic_fallback | generic_fallback | unverified |  |
 | backend.popc | concrete | concrete | partial | P2 |
-| backend.power | concrete | abstract_stub | unverified |  |
+| backend.power | concrete | abstract_stub | verified-pass |  |
 | backend.probability_sample | generic_fallback | generic_fallback | unverified |  |
 | backend.prod | concrete | concrete | unverified |  |
 | backend.qr | concrete | concrete | verified-pass | P0 |
