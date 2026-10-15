@@ -6,7 +6,7 @@
 
 基线：Jittor `73bffaed`，源码 tree `e0d9446` 与上游 `Jittor/jittor` 的 `2.0-refactor@659e6a47` 完全相同，包版本 `2.0.0`；TensorCircuit-NG 固定为 `e606e50b`。插件整合候选 `1079f70`、`a11f8fe` 并保留 `27593ac` 的回归覆盖。本轮证据见 [development-plan.md §3.16](development-plan.md#316-候选分支整合与-jittor-200-复验)。
 
-基础 eager complex64 CPU/CUDA beta 已通过声明范围内的功能验收，当前无已确认的核心 P0。最终插件 CPU 为 777 passed、9 skipped，CUDA 为 784 passed、1 skipped、1 strict xfailed；两个 profile 均完整收集 786 项，保留原 703 项并新增 83 项，完整性检查通过。官方 core 双会话合计 322 passed、42 skipped、1 xfailed，两个完成标记及退出码均已核对。skip/xfail 不计为功能通过，也不将本轮结论扩展为全 API、完整 complex128 或所有变换组合支持。以下按 P1/P2 列出当前未解决的核心边界，实测范围与扩展合同分别说明。
+基础 eager complex64 CPU/CUDA beta 已通过声明范围内的功能验收，当前无已确认的核心 P0。源码 CPU/CUDA 与官方 core 双会话结果见 §3.16；独立安装 beta wheel CUDA 全量为 **785 passed、1 strict xfailed、0 skipped**，786 节点完整性及退出码 0 均已核对，见 [§3.17](development-plan.md#317-独立安装-cuda-验收与-v010b1-发布)。skip/xfail 不计为功能通过，也不将本轮结论扩展为全 API、完整 complex128 或所有变换组合支持。以下按 P1/P2 列出当前未解决的核心边界，实测范围与扩展合同分别说明。
 
 下文明确区分本轮实测、候选作者报告和源码审查。历史 CPU/CUDA 全量及硬件边界见开发记录 §3.15，不将其他机器或旧基线结果充作本轮验收。源码路径均相对 Jittor 仓库；插件路径另行注明。
 

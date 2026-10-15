@@ -23,42 +23,47 @@ uv pip install --python .venv/bin/python \
 数值回归通过显式 `PYTHONPATH` 加载隔离工作树，未改变共享环境旧 editable 安装。
 另在全新 venv 完成三个项目的 editable 安装、`pip check` 和 CPU smoke，
 确认 Jittor distribution metadata 为 `2.0.0`；随后插件 wheel 构建、安装和
-CPU smoke 也通过。独立安装环境补齐 cotengra 后，插件 wheel 的 autoray
-strip-exponent 收缩测试为 **1 passed，41.54 秒**；主全量环境未安装 cotengra，
-仍保留对应 skip，此独立 CPU 结果不外推 CUDA。
+CPU smoke 也通过。独立安装环境随后安装 `0.1.0b1` wheel，完成 CUDA 全量
+**785 passed、1 strict xfailed、0 skipped**（11350.82 秒），包括 cotengra/autoray
+strip-exponent 收缩和读取结果前的真实 CUDA 驻留检查。
 核心和 TensorCircuit 仍为 editable，不代表 Jittor wheel
 或 PyPI 安装已经验收。正式安装核心时采用 `editable_mode=compat`，避免与可选的
 compat 包并存时产生空 namespace 遮蔽；不要让 `pip` 从 PyPI 替换本地 Jittor
 或 TensorCircuit-NG，也不要在主环境安装独立 PyTorch。
 
-**基础 eager complex64 CPU/CUDA beta 功能验收通过，进入发布准备。**
-代码冻结于本地提交 `67c98560`；最终结果如下，所有会话均退出 0：
+**基础 eager complex64 CPU/CUDA beta 功能及插件 wheel 安装验收通过。**
+`v0.1.0b1` 使用 GitHub 预发布分发，固定源码依赖与安装方法见
+[发布说明](docs/releases/0.1.0b1.md)；本次不上传 PyPI，不改变私有仓库可见性。
+计算实现冻结于 `67c98560`，发行版仅同步版本 fallback 为 `0.1.0b1`；结果如下，所有会话均退出 0：
 
 | 验证 | 最终结果 | 耗时 |
 | --- | --- | --- |
 | 插件 CPU 全量 | 777 passed、9 skipped、2 warnings | 1789.66 秒 |
 | 插件 CUDA 全量 | 784 passed、1 skipped、1 strict xfailed、2 warnings | 10230.99 秒 |
+| 独立安装 beta wheel CUDA 全量 | 785 passed、1 strict xfailed、0 skipped、2 warnings | 11350.82 秒 |
 | 官方 core 双会话合计 | 322 passed、42 skipped、1 xfailed | 664.99 + 1260.74 秒 |
 
 两个插件 profile 的 XML 均为 786 节点，保留原 703 项并新增 83 项；
 `completeness.log` 已记录 `BETA_INTEGRATION_COMPLETENESS_OK`。
-CPU 跳过的八项 CUDA 专用测试全部在 CUDA 通过。唯一环境 skip 为 cotengra，
-已在独立 wheel CPU 环境补验，CUDA 未单独补验；CUDA 唯一严格 xfail 是
+CPU 跳过的八项 CUDA 专用测试全部在 CUDA 通过。源码环境的唯一环境 skip 为 cotengra，
+已在独立 wheel CPU 和 CUDA 补验；安装后 CUDA 全量保留全部 786 节点，
+`INSTALLED_BETA_CUDA_COMPLETENESS_OK` 确认无遗漏。CUDA 唯一严格 xfail 是
 CuPy 13.6 负 stride producer 限制，不计为通过。官方 core 有两个完整会话标记；
 旧三节点按上游新断言通过，不表示旧调度/内存阈值重新满足。
 
 验收限定为已声明的基础电路、测量/采样、稳定 rank 截断、一阶梯度和真实设备合同，
 不是全 API、完整 complex128、ACL、函数级 compile 或 native vmap 性能等价。
-数值全量使用共享解释器加载隔离源码；独立 editable/wheel 安装验证仅覆盖 CPU，
-不外推已安装包的完整 CUDA 验收。Black、mypy、能力矩阵与 diff 检查均通过，
-测试完整性及证据归档已完成；目前未推送、打 tag 或发布 PyPI。
+源码全量使用共享解释器加载隔离源码；新增安装后 CUDA 全量清除 `PYTHONPATH`，
+确认加载 site-packages 中的插件 wheel，五个模块与发布源码逐字节一致。
+Jittor 和 TensorCircuit 仍为固定源码 editable 安装，不外推三项目的 PyPI/wheel 全链路验收。
+Black、mypy、能力矩阵与 diff 检查均通过，测试完整性与原始证据单独归档。
 
 历史 `316e1fe79` 的 10-02 完整 CPU 为 **698 passed、5 skipped**，完整 CUDA 为
 **702 passed、1 xfailed**；CPU 跳过的五项 CUDA 专用测试均在 CUDA 通过，
 唯一 xfail 是已知的 CuPy 13.6 负 stride 导出限制。插件基础功能回归通过，
 但当时官方 core native 会话有三项失败；旧结果不能外推新基线。
 历史完整性证据见 [开发记录 §3.15](docs/development-plan.md#315-基础-complex64-beta-完整验收)，
-本轮进展见 [开发记录 §3.16](docs/development-plan.md#316-候选分支整合与-jittor-200-复验)
+本轮整合与安装验收见 [开发记录 §3.16–§3.17](docs/development-plan.md#316-候选分支整合与-jittor-200-复验)
 和 [core-gaps](docs/jittor-core-gaps.md)。能力矩阵保留未覆盖合同的历史证据，
 不自动升级整个 profile。较大的核心修改继续只记录问题，等待上游。
 
@@ -145,8 +150,8 @@ native vmap 仅支持上述整数值标量路径，通用分支明确拒绝；�
 高维 lexsort 已改为设备内排序。原生 CUDA cumsum 的旧 float64 多行错误
 此前已通过定向前向和梯度复验；插件默认保留已有可微扫描 fallback，
 仅显式 native vmap 的 BatchedVar 输入接入原生扫描规则，不承诺其高阶 AD。
-后续优先推进已有 partial/unverified 的 dtype、pytree 与控制流差分，补充独立安装的
-CUDA/cotengra 验证，再扩展 complex128 和性能测试。核心尚未闭合的 P1 包括
+独立安装的 CUDA/cotengra 验证已完成；后续优先推进已有 partial/unverified 的
+dtype、pytree 与控制流差分，再扩展 complex128 和性能测试。核心尚未闭合的 P1 包括
 自定义 Function 高阶 AD、原生复数 pow 和 CPU 整数零除异常；P2 包括原生 SGD
 缺席梯度、DLPack/逻辑设备及 batching/compile 边界。ACL 风险不属于本轮设备范围，
 未实测的 CUDA 边界不能从 CPU 外推；较大核心改动仍交上游。

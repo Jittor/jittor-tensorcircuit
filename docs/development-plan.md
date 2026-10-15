@@ -67,7 +67,7 @@ TensorNetwork-NG 是直接依赖。插件需要同时注册 TensorCircuit 和 Te
 
 这不代表 parity 已完成。§3.15 对应的历史 CPU complex64 矩阵为 53 项 targeted verified-pass、72 项 unverified、33 项 partial、16 项 functional fallback 和 6 项 missing。当前新增 norm/tile/sparse_shape/eye/power 仅作保守定向声明，实际计数以重新生成的矩阵为准，不复用候选远端统计作为本轮结果。混合类型、空 shape 和异常合同仍需扩围；inv/det 的精确定向 HVP 引用保持，但不称完整高阶 parity。后续重点是验证和收紧可观察语义。
 
-当前阶段：**基础 eager complex64 CPU/CUDA beta 功能验收通过，进入发布准备**。Jittor 2.0.0 官方 core 双会话合计 322 passed、42 skipped、1 xfailed，两个完成标记及退出码均已核对；旧三节点仅按上游新断言通过，不外推旧调度/内存阈值。冻结代码的最终 CPU 为 777 passed、9 skipped，CUDA 为 784 passed、1 skipped、1 strict xfailed，均退出 0。两 profile 同为 786 节点，旧 703 项全部保留、新增 83 项，完整性检查通过。最终静态一致性检查与证据归档已完成，目前未推送、打 tag 或发布 PyPI。验收范围以本轮线路、一阶 AD、真实设备及 linalg/sparse 证据为准，不自动扩为全 API 或完整 complex128 支持。
+当前阶段：**基础 eager complex64 CPU/CUDA beta 功能及插件 wheel 安装验收通过，v0.1.0b1 以 GitHub 预发布分发**。Jittor 2.0.0 官方 core 双会话合计 322 passed、42 skipped、1 xfailed，两个完成标记及退出码均已核对；旧三节点仅按上游新断言通过，不外推旧调度/内存阈值。冻结代码的源码 CPU 为 777 passed、9 skipped，源码 CUDA 为 784 passed、1 skipped、1 strict xfailed；独立安装 beta wheel CUDA 全量为 785 passed、1 strict xfailed、0 skipped，均退出 0。三个插件会话同为 786 节点，旧 703 项全部保留、新增 83 项，完整性检查通过。安装边界和发布范围见 §3.17；本次不上传 PyPI、不改变仓库可见性，也不合并默认 main。验收范围以本轮线路、一阶 AD、真实设备及 linalg/sparse 证据为准，不自动扩为全 API 或完整 complex128 支持。
 
 本项目 beta 的验收范围固定为“基础、普遍的电路构建和运行”：
 
@@ -598,6 +598,22 @@ CPU 修复前定向收集 52 项，结果 **45 passed、3 failed、4 skipped**�
 
 本地整合分支为 `xiazhuo/beta-upstream-integration-20261015`，位于隔离 worktree `jittor-lab/worktrees/beta-20261015.lndasg/integration-plugin`，未切换原工作区或共享安装环境，尚未推送、打 tag 或发布 PyPI。历史 §3.15 保持原记录，当前未解决的 P1/P2 以 core-gaps 为准，不把已闭合问题继续列作活动阻塞。
 
+### 3.17 独立安装 CUDA 验收与 v0.1.0b1 发布
+
+2026-10-15：用户选择 `v0.1.0b1` GitHub prerelease，不上传 PyPI、不改变仓库可见性。GitHub 仓库当前为私有，发布内容只对有权限的用户可见。发布必须使用整合分支的显式 tag，不能从尚未包含整合的默认 main 自动创建 tag。
+
+验收继续使用独立 venv 的插件 wheel，清除 `PYTHONPATH`，逐模块核对五个 Python 文件与发布源码完全一致，并检查 distribution metadata、wheel 安装来源及真实 CUDA。Jittor 2.0.0 与 TensorCircuit-NG 仍为固定源码的 editable 安装，不外推三项目的 PyPI/wheel 全链路验收。复用既有 CUDA JIT 缓存；新解释器首次启动实际触发 JIT 工具重建并退出 3，未执行测试，保留原日志后按提示重启，不能计为通过。
+
+初始已安装 `0.1.0` wheel 的 CUDA 定向回归为 **16 passed**（107.98 秒），覆盖 cotengra strip-exponent 和真实设备迁移。cotengra 测试新增读取结果前的 scalar shape、float32 dtype、真实设备驻留断言。随后安装 `0.1.0b1` 候选 wheel，CPU 受影响回归为 **2 passed**（9.66 秒），含 cotengra 与 capability 一致性。
+
+beta wheel CUDA 全量最终为 **785 passed、1 strict xfailed、0 skipped、2 warnings**（11350.82 秒），退出 0。`INSTALLED_CUDA_SESSION_COMPLETE collected=786 failed=0 exit=0` 与 `INSTALLED_BETA_CUDA_COMPLETENESS_OK` 均存在；XML 节点集合与 §3.16 的 786 项完全相同。cotengra、重复 lazy MPS 测量/采样、RNG 大样本状态恢复、复杂 pytree/aliasing 和 SGD/Adam checkpoint 等回归在安装环境通过；唯一 xfail 仍为 CuPy 13.6.0 负 stride producer，warning 来自 NumPy 空输入参考计算。没有添加 skip/xfail 或修改运行时计算实现来放行验收。
+
+独立环境检查发现两个发布工具问题并已安全修正：能力矩阵原先将 venv/checkout 绝对路径写入 `sources`，造成换环境就误报过期；现使用稳定的项目内路径，验证共享环境、独立 venv 以及 venv 嵌套于源码目录的映射。上一轮收尾的说明文字还漏掉一致性测试要求的 `historical`/`scoped revisions` 标记，已恢复其历史证据含义，定向回归通过。没有因此升级任何接口能力状态，也没有改 Jittor 核心。
+
+发布包版本及源码 fallback 同步为 `0.1.0b1`，运行时计算实现不变。补 Apache-2.0 标准 LICENSE 与 MANIFEST.in，确保源码包包含 conftest、独立 PyTorch oracle、脚本、能力矩阵数据与文档。发布附件为 beta wheel、源码包和 SHA256SUMS；发布前检查 metadata、许可证、五模块一致性及源码包内容，并重装最终附件进行 CPU/CUDA 定向复验。最终附件的 Python 模块必须与完整 CUDA 验收的 beta wheel 逐字节相同；打包日志、哈希和定向结果单独归档，不能上传旧 `0.1.0` 验收 wheel。
+
+PyPI 尚无 `jittor==2.0.0`，且 TensorCircuit-NG 的 PyPI 1.8.0 与实测 `e606e50b` 并非相同源码；安装说明因此固定两个公开源码提交，不放宽依赖冒充兼容。具体安装配方与发布范围见 [v0.1.0b1 说明](releases/0.1.0b1.md)。本轮运行目录为 `/tmp/jttc-wheel-cuda-20261015.pHZWVg/`，持久证据归档为 `jittor-lab/_state/tensorcircuit-beta-20261015/installed-wheel-cuda/`。本轮无 Jittor 核心修改，原工作区及三个暂缓提交的核心文档保持原状。
+
 ## 4. 正确性策略
 
 ### 4.1 不在同一进程加载 Jittor 与 PyTorch
@@ -652,7 +668,7 @@ functional fallback 可以作为阶段性结果，但不能标记为原生性能
 
 ### 阶段 B：解除 Jittor 核心阻塞
 
-当前 §3.16 已完成新基线的最终 CPU/CUDA 全量、官方 core 双会话、完整性与静态检查，文档/能力说明和证据归档均已收尾。基础 eager complex64 beta 功能验收通过，无仍未闭合的该范围 P0，下一步进入发布准备；未执行推送、tag 或 PyPI 发布。独立安装 CUDA profile 与 cotengra CUDA 补验作为后续安装覆盖，不将源码路径全量冒充安装包验收。
+当前 §3.16 已完成新基线的源码 CPU/CUDA 全量及官方 core 双会话；§3.17 又完成独立安装 beta wheel 的 786 节点 CUDA 全量、cotengra CPU/CUDA 补验和完整性检查。基础 eager complex64 beta 验收通过，无仍未闭合的该范围 P0，发行版采用 `v0.1.0b1` GitHub prerelease，不上传 PyPI。核心与 TensorCircuit 固定源码 editable 安装的边界继续保留，不把插件 wheel 验收扩为三个项目的 wheel/PyPI 验收。
 
 当前核心未解决事项按优先级继续推进：P1 为自定义 Function 二阶断链、原生 complex pow 缺 kernel、CPU 已实测的整数零除异常，以及不属于本轮 CPU/CUDA 范围的 ACL fused SGD 风险；P2 为 SGD 自动收集缺席梯度、DLPack stride/stream、持久逻辑设备、sparse/custom batching、通用 callback/legacy 高阶 AD、函数级 compile 和 sparse 批处理。CPU 证据不外推未测 CUDA，源码风险不冒充真机缺陷；问题明细与关闭条件只在 core-gaps 维护。它们不扩大本轮基础 beta 的支持声明。
 
