@@ -53,7 +53,7 @@ id = "backend.qr"
 priority = "P0"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Historical complex64 square/tall/wide QR forward/backward and phase regressions are retained, as are the precise native tall complex64 single/batched HVP tests. Ordinary differentiable eager Vars now check tiny R diagonals with one scalar synchronization; a detected rank-deficient input executes QR again through the regularized first-order branch. Targeted CUDA regressions pass for finite first derivatives and explicit higher-order rejection through identity/reshape/clone and nested backend grad. Native-vmap BatchedVar inputs bypass this check and regularization, so their rank-deficient backward is not covered. Current Jittor 2.0.0 full-profile verification remains pending. Full complex128, degenerate-spectrum and arbitrary transform support is not implied; see development-plan.md."
+note = "Complex64 square/tall/wide QR forward/backward and phase regressions pass in the completed CPU/CUDA suites, as do the precise native tall complex64 single/batched HVP tests. Ordinary differentiable eager Vars check tiny R diagonals with one scalar synchronization; a detected rank-deficient input executes QR again through the regularized first-order branch. CPU/CUDA regressions pass for finite first derivatives and explicit higher-order rejection through identity/reshape/clone and nested backend grad. Native-vmap BatchedVar inputs bypass this check and regularization, so their rank-deficient backward is not covered. Full complex128, degenerate-spectrum and arbitrary transform support is not implied; see development-plan.md."
 tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward", "tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product", "tests/test_pytorch_parity.py::test_rank_deficient_qr_gradient_matches_pytorch", "tests/test_pytorch_parity.py::test_regularized_qr_backward_matches_native_when_well_conditioned", "tests/test_upstream_integration.py::test_rank_deficient_qr_rejects_unsupported_second_order", "tests/test_upstream_integration.py::test_nested_backend_grad_rejects_rank_deficient_qr"]
 
 [[capability]]
@@ -61,7 +61,7 @@ id = "backend.rq"
 priority = "P0"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Historical complex64 rectangular RQ and phase-normalization regressions are retained. The regularized rank-deficient path delegates to QR and is first-order only. Ordinary differentiable eager Vars incur a scalar rank check and, when deficient, a second QR; native-vmap BatchedVar inputs bypass regularization. Targeted CUDA regressions pass for finite first derivatives and explicit higher-order rejection through views and nested backend grad; full-profile verification remains pending. Nondegenerate historical complex128 probes do not establish full high-precision acceptance or rank-deficient native-vmap support."
+note = "Complex64 rectangular RQ and phase-normalization regressions pass in the completed CPU/CUDA suites. The regularized rank-deficient path delegates to QR and is first-order only. Ordinary differentiable eager Vars incur a scalar rank check and, when deficient, a second QR; native-vmap BatchedVar inputs bypass regularization. CPU/CUDA regressions pass for finite first derivatives and explicit higher-order rejection through views and nested backend grad. Nondegenerate complex128 probes do not establish full high-precision acceptance or rank-deficient native-vmap support."
 tests = ["tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal", "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction", "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward", "tests/test_pytorch_parity.py::test_rank_deficient_qr_gradient_matches_pytorch", "tests/test_upstream_integration.py::test_rank_deficient_qr_rejects_unsupported_second_order", "tests/test_upstream_integration.py::test_nested_backend_grad_rejects_rank_deficient_qr"]
 
 [[capability]]
@@ -141,7 +141,7 @@ id = "backend.device_move"
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Same-device identity is preserved for materialized Vars; lazy tensors may need a copy to pin the requested device. Independent CPU/GPU tensor migration and gradients have bounded coverage; invalid or unavailable GPU targets fail explicitly. Targeted CUDA integration regressions pass for physical host-to-CUDA migration after NumPy fetch, native cpu() and backend CPU moves, while preserving the host source. Full-profile verification remains pending. Multi-GPU checks cover lazy placement pinning and mixed-device rejection, not GPU-to-GPU transfer, gradients or stream interoperability. See development-plan for profile-specific evidence."
+note = "Same-device identity is preserved for materialized Vars; lazy tensors may need a copy to pin the requested device. Independent CPU/GPU tensor migration and gradients have bounded coverage; invalid or unavailable GPU targets fail explicitly. The completed CUDA suite passes physical host-to-CUDA migration after NumPy fetch, native cpu() and backend CPU moves, while preserving the host source. All eight CUDA-only cases skipped in the CPU suite pass on CUDA. Multi-GPU checks cover lazy placement pinning and mixed-device rejection, not GPU-to-GPU transfer, gradients or stream interoperability. See development-plan for profile-specific evidence."
 tests = ["tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract", "tests/test_refactor_device.py", "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical"]
 
 [[capability]]
@@ -197,7 +197,7 @@ id = "backend.optimizer"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Historical multi-step SGD/Adam, stable identities, validation, checkpoint and isolated PyTorch lifecycle regressions are retained. Missing-gradient lifecycle cases provide explicit None to native SGD; they do not certify automatic collection for parameters absent from loss. Native clone is a storage view, not an independent checkpoint. Jittor 73bffaed CUDA fused/default and portable probes preserve independent trajectories with materialized copy/deepcopy snapshots; direct state_dict sharing also occurs in real PyTorch and is not a confirmed core defect. Updated SGD/Adam factory checkpoint tests pass on CUDA (2 passed, 66.18s), using real copies, strict synchronization, independent host snapshots and physical residency checks; SGD asserts 22 parameter entries dispatched to fused kernels. The adapter clears first-order-only guards on new detached gradient Vars without clearing the caller's guard; its targeted CUDA regression also passes. Full-profile verification remains pending. ACL is unverified; legacy checkpoint initialization is an explicit policy, not reconstructed history. Complex and cross-device/framework checkpoints remain outside the verified scope."
+note = "Multi-step SGD/Adam, stable identities, validation, checkpoint and isolated PyTorch lifecycle regressions pass in the completed CPU/CUDA suites. Missing-gradient lifecycle cases provide explicit None to native SGD; they do not certify automatic collection for parameters absent from loss, which has a separately confirmed native CPU gap. Native clone is a storage view, not an independent checkpoint. Jittor 73bffaed CUDA fused/default and portable probes preserve independent trajectories with materialized copy/deepcopy snapshots; direct state_dict sharing also occurs in real PyTorch. This corrects the test's snapshot assumption, not Jittor core. Updated SGD/Adam factory checkpoint tests use real copies, strict synchronization, independent host snapshots and physical residency checks; SGD asserts 22 CUDA parameter entries dispatched to fused kernels. The adapter clears first-order-only guards on new detached gradient Vars without clearing the caller's guard, with CPU/CUDA regressions passing. ACL is unverified; legacy checkpoint initialization is an explicit policy, not reconstructed history. Complex and cross-device/framework checkpoints remain outside the verified scope."
 tests = ["tests/test_optimizer.py", "tests/test_optimizer_lifecycle.py", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer", "tests/test_upstream_integration.py::test_optimizer_consumes_first_order_gradient_without_mutating_it"]
 
 [[capability_group]]
@@ -205,7 +205,7 @@ ids = ["backend.device", "backend._dev2str", "backend._str2dev"]
 priority = "P2"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Physical CPU/GPU residency and pending-copy targets remain authoritative. The candidate's ambient-CUDA logical-device heuristic is not adopted: a host-fetched CPU buffer must actually migrate before reporting GPU residency. Targeted CUDA integration regressions pass after NumPy fetch, native cpu() and backend CPU moves. Jittor lacks a persistent logical-device contract. Existing bounded multi-GPU tests cover lazy placement pinning and mixed-device rejection, not complete GPU-to-GPU transfer, gradients or streams. Full-profile verification remains pending."
+note = "Physical CPU/GPU residency and pending-copy targets remain authoritative. The candidate's ambient-CUDA logical-device heuristic is not adopted: a host-fetched CPU buffer must actually migrate before reporting GPU residency. The completed CUDA suite passes migration after NumPy fetch, native cpu() and backend CPU moves. Jittor lacks a persistent logical-device contract. Bounded multi-GPU tests pass for lazy placement pinning and mixed-device rejection, not complete GPU-to-GPU transfer, gradients or streams. Suite completion does not broaden these placement guarantees."
 tests = ["tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract", "tests/test_refactor_device.py", "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical"]
 
 [[capability]]
@@ -293,7 +293,7 @@ id = "backend.mod"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The adapter directly calls native fmod to match TensorCircuit PyTorchBackend. Existing IEEE, broadcast, weighted two-input and native-vmap shared-divisor gradient regressions are retained. The candidate adds a synchronized zero-divisor check for ordinary integer Vars to avoid native process-level failures; this does not certify all transformed integer paths. Mixed promotion, empty shapes and invalid inputs keep the contract partial; current integration verification is pending."
+note = "The adapter directly calls native fmod to match TensorCircuit PyTorchBackend. IEEE, broadcast, weighted two-input and native-vmap shared-divisor gradient regressions pass in the completed CPU/CUDA suites. A synchronized zero-divisor check for ordinary integer Vars avoids native process-level failures, with CPU/CUDA rejection tests passing; this does not certify all transformed integer paths. Mixed promotion, empty shapes and invalid inputs keep the contract partial."
 tests = ["tests/test_refactor_division.py", "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
 
 [[capability]]
@@ -301,7 +301,7 @@ id = "backend.floor_divide"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Historical remainder-aware floating quotient, IEEE, integer-sign and large-int64 regressions are retained. The adapter adds an ordinary integer Var zero-divisor check with one scalar synchronization. Independent native CPU int64 probes confirm signal 8 termination for zero divisors, unlike PyTorch's catchable exception; native CUDA error semantics remain unverified. Mixed promotion, empty shapes and transformed/error boundaries keep this partial; current full-profile integration verification is pending."
+note = "Remainder-aware floating quotient, IEEE, integer-sign and large-int64 regressions pass in the completed CPU/CUDA suites. The adapter's ordinary integer Var zero-divisor check incurs one scalar synchronization, with CPU/CUDA rejection tests passing. Independent native CPU int64 probes confirm signal 8 termination for zero divisors, unlike PyTorch's catchable exception; native CUDA error semantics remain unverified. Mixed promotion, empty shapes and transformed/error boundaries keep this partial."
 tests = ["tests/test_refactor_division.py", "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops", "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"]
 
 [[capability_group]]
@@ -405,7 +405,7 @@ ids = ["backend.to_dlpack", "backend.from_dlpack"]
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Historical contiguous aliasing, scalar/empty/singleton, versioned-copy, source-release and single-consumption regressions are retained. Noncontiguous imports copy on the same device; exports still reject even copy=True. CuPy 13.6 negative-stride production remains a separate strict xfail, with signed-stride consumer tests kept. Existing metadata/span checks and ownership cleanup do not prove all malformed-capsule or exception paths; additional candidate concerns are source-review leads, not newly verified leaks. No general stride-export, stream or multi-GPU contract is claimed. Current integration verification is pending."
+note = "Contiguous aliasing, scalar/empty/singleton, versioned-copy, source-release and single-consumption regressions pass in the completed CPU/CUDA suites. Noncontiguous imports copy on the same device; exports still reject even copy=True. CuPy 13.6.0 negative-stride production is the sole strict xfail in the complete CUDA suite; signed-stride consumer tests remain covered. Existing metadata/span checks and ownership cleanup do not prove all malformed-capsule or exception paths; additional candidate concerns are source-review leads, not newly verified leaks. No general stride-export, stream or multi-GPU contract is claimed."
 tests = ["tests/test_dlpack_layouts.py", "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop", "tests/test_native_ops.py::test_dlpack_protocol_roundtrip"]
 
 [[capability_group]]
@@ -421,7 +421,7 @@ id = "backend.norm"
 priority = "P0"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The candidate flattens all axes before jt.norm, fixing row-wise matrix norms used by MPS initialization and projected_subsystem. CPU targeted cases pass for real/complex values, scalar shape, result dtype and zero/nonzero gradients. CUDA and complete norm boundary verification remain pending; this is not full contract acceptance."
+note = "The adapter flattens all axes before jt.norm, fixing row-wise matrix norms used by MPS initialization and projected_subsystem. The completed CPU/CUDA suites pass real/complex values, scalar shape, result dtype, zero/nonzero gradients and associated MPS workflows. Complete norm boundary semantics and arbitrary transforms remain outside this scoped evidence; overall status stays partial."
 tests = ["tests/test_pytorch_parity.py::test_norm_flattens_every_axis", "tests/test_pytorch_parity.py::test_projected_subsystem_is_normalized", "tests/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"]
 
 [[capability]]
@@ -429,7 +429,7 @@ id = "backend.tile"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The candidate composes reshape/broadcast for NumPy/PyTorch-style alignment, zero repeats and gradient accumulation; its CPU targeted cases pass. Repetition validation now uses the integer protocol and rejects negative counts; the two invalid-repeat CUDA regressions pass. Broader CUDA parity and full-profile verification remain pending. Arbitrary transforms are not certified."
+note = "The adapter composes reshape/broadcast for NumPy/PyTorch-style alignment, zero repeats and gradient accumulation, with linked cases passing in the completed CPU/CUDA suites. Repetition validation uses the integer protocol and rejects negative counts; the invalid-repeat regressions also pass on both profiles. Arbitrary transforms and broader alignment/error semantics are not certified."
 tests = ["tests/test_pytorch_parity.py::test_tile_matches_numpy_alignment", "tests/test_pytorch_parity.py::test_tile_gradient_accumulates_copies", "tests/test_pytorch_parity.py::test_sample_expectation_uses_tile", "tests/test_upstream_integration.py::test_tile_rejects_invalid_repeats"]
 
 [[capability_group]]
@@ -437,7 +437,7 @@ ids = ["backend.sparse_shape", "backend.eye"]
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The candidate returns Python-int sparse shapes and accepts integer-like eye dimensions for TensorNetwork FiniteMPS environments. CPU targeted cases pass; CUDA verification and broader dimension/error semantics remain pending."
+note = "The adapter returns Python-int sparse shapes and accepts integer-like eye dimensions for TensorNetwork FiniteMPS environments. Linked sparse-shape and MPS initialization/operator cases pass in the completed CPU/CUDA suites; broader dimension/error semantics remain outside the verified scope."
 tests = ["tests/test_pytorch_parity.py::test_sparse_shape_is_python_ints_for_tensornetwork_eye", "tests/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"]
 
 [[capability]]
@@ -445,7 +445,7 @@ id = "backend.power"
 priority = "P1"
 status = "partial"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The adapter composes complex power while raw Var pow remains unsupported in core. Integer-valued real scalar exponents, including Python float 1.0, use binary exponentiation and preserve the zero-base scalar-one derivative; targeted CUDA complex64/complex128 regressions pass. The general exp/log branch preserves zero-base forward values but explicitly rejects backward whenever a zero base is present, instead of silently supplying an incorrect zero gradient. Each differentiable general call synchronizes one scalar zero-base check; nonzero inputs retain the original higher-order graph, with targeted CUDA second-derivative tests passing. General complex power inside native vmap is explicitly rejected; the integer-scalar branch remains available. The zero-base/native-vmap boundary cases and their enclosing power/Pauli CUDA batch pass (29 passed, 491.66s); final full-profile verification remains pending. Broader promotion, branch cuts, zero-base general derivatives and arbitrary transforms remain partial, separately from the native complex-pow core gap."
+note = "The adapter composes complex power while raw Var pow remains unsupported in core. Integer-valued real scalar exponents, including Python float 1.0, use binary exponentiation and preserve the zero-base scalar-one derivative; scoped complex64/complex128 regressions pass in the completed CPU/CUDA suites. The general exp/log branch preserves zero-base forward values but explicitly rejects backward whenever a zero base is present; this is a safe rejection boundary, not implementation of general zero-base AD. Each differentiable general call synchronizes one scalar zero-base check; nonzero inputs retain the original higher-order graph, with linked second-derivative tests passing on CPU/CUDA. General complex power inside native vmap is explicitly rejected; the integer-scalar branch remains available. Power/Pauli forward, gradient and boundary cases pass on both profiles. Broader promotion, branch cuts, zero-base general derivatives and arbitrary transforms remain partial, separately from the native complex-pow core gap."
 tests = ["tests/test_pauli_power.py", "tests/test_upstream_integration.py::test_complex_power_scalar_one_preserves_zero_gradient", "tests/test_upstream_integration.py::test_complex_power_zero_logarithmic_gradient_fails_explicitly", "tests/test_upstream_integration.py::test_native_vmap_complex_power_keeps_integer_path_only", "tests/test_upstream_integration.py::test_nonzero_complex_power_preserves_second_order"]
 
 [[capability]]
@@ -453,5 +453,5 @@ id = "backend.stop_gradient"
 priority = "P1"
 status = "unverified"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The adapter detaches a new Var and clears its first-order-only guard, allowing that detached value in a new differentiable objective without mutating the source's guard or gradient state. Targeted CUDA ordinary-Var and native-vmap regressions pass, including preservation of the source's first-order-only guard and stop-gradient state. Full-profile verification and broader transform assessment remain pending; the existing overall unverified status is retained. This does not certify arbitrary transform composition."
+note = "The adapter detaches a new Var and clears its first-order-only guard, allowing that detached value in a new differentiable objective without mutating the source's guard or gradient state. Ordinary-Var and native-vmap regressions pass in the completed CPU/CUDA suites, including preservation of the source's first-order-only guard and stop-gradient state. This scoped evidence does not certify arbitrary transform composition; the existing overall unverified status is retained pending broader per-method scope assessment, not a pending rerun of these regressions."
 tests = ["tests/test_upstream_integration.py::test_rank_deficient_qr_rejects_unsupported_second_order", "tests/test_upstream_integration.py::test_stop_gradient_inside_native_vmap_preserves_source"]

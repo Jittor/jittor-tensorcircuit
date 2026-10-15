@@ -31,12 +31,27 @@ strip-exponent 收缩测试为 **1 passed，41.54 秒**；主全量环境未安�
 compat 包并存时产生空 namespace 遮蔽；不要让 `pip` 从 PyPI 替换本地 Jittor
 或 TensorCircuit-NG，也不要在主环境安装独立 PyTorch。
 
-当前正在对新核心和整合后的插件复验，**尚不能宣布正式 beta 验收通过**。
-官方 core 双会话已完成，合计 **322 passed、42 skipped、1 xfailed**，退出 0；
-旧三节点在上游新断言下通过，不表示旧调度/内存阈值重新满足。
-CUDA 整合定向 **27 passed**、SGD/Adam checkpoint **2 passed**、power/Pauli
-定向 **29 passed**。最终版本共 786 项的插件 CPU/CUDA 全量仍在执行，
-不能用先前 777 项开发回归或上述定向批次代替最终验收。
+**基础 eager complex64 CPU/CUDA beta 功能验收通过，进入发布准备。**
+代码冻结于本地提交 `67c98560`；最终结果如下，所有会话均退出 0：
+
+| 验证 | 最终结果 | 耗时 |
+| --- | --- | --- |
+| 插件 CPU 全量 | 777 passed、9 skipped、2 warnings | 1789.66 秒 |
+| 插件 CUDA 全量 | 784 passed、1 skipped、1 strict xfailed、2 warnings | 10230.99 秒 |
+| 官方 core 双会话合计 | 322 passed、42 skipped、1 xfailed | 664.99 + 1260.74 秒 |
+
+两个插件 profile 的 XML 均为 786 节点，保留原 703 项并新增 83 项；
+`completeness.log` 已记录 `BETA_INTEGRATION_COMPLETENESS_OK`。
+CPU 跳过的八项 CUDA 专用测试全部在 CUDA 通过。唯一环境 skip 为 cotengra，
+已在独立 wheel CPU 环境补验，CUDA 未单独补验；CUDA 唯一严格 xfail 是
+CuPy 13.6 负 stride producer 限制，不计为通过。官方 core 有两个完整会话标记；
+旧三节点按上游新断言通过，不表示旧调度/内存阈值重新满足。
+
+验收限定为已声明的基础电路、测量/采样、稳定 rank 截断、一阶梯度和真实设备合同，
+不是全 API、完整 complex128、ACL、函数级 compile 或 native vmap 性能等价。
+数值全量使用共享解释器加载隔离源码；独立 editable/wheel 安装验证仅覆盖 CPU，
+不外推已安装包的完整 CUDA 验收。Black、mypy、能力矩阵与 diff 检查均通过，
+测试完整性及证据归档已完成；目前未推送、打 tag 或发布 PyPI。
 
 历史 `316e1fe79` 的 10-02 完整 CPU 为 **698 passed、5 skipped**，完整 CUDA 为
 **702 passed、1 xfailed**；CPU 跳过的五项 CUDA 专用测试均在 CUDA 通过，
@@ -84,10 +99,10 @@ python scripts/gpu_smoke.py
 ```
 
 基础 `measure/sample` 已覆盖 Circuit、DMCircuit、MPSCircuit 和 U1Circuit，
-CPU 四类工作流均已有回归。开发记录 §3.9 的 CUDA MPSCircuit 生命周期修复批次已通过
-2、3、5 比特的重复 lazy 构图、measure/sample、实现概率和设备驻留验收，
-已撤掉该路径的 skip；这解除原来的直接 beta 阻塞，不代表任意模型或完整
-complex128 profile 都已验收。上述为历史结果，新基线进展见开发记录 §3.16。
+本轮 CPU/CUDA 全量均包含四类工作流。CUDA MPSCircuit 保留并通过
+2、3、5 比特的重复 lazy 构图、measure/sample、实现概率和设备驻留验收；
+截断覆盖绝对/相对阈值、最大 rank 组合及稳定 rank 区间梯度。
+这不代表任意模型或完整 complex128 profile 都已验收，精确范围见开发记录 §3.16。
 
 `grad/value_and_grad` 按参数位置隔离重复 Var 和 pytree 叶子，要求目标输出为
 实标量；`vvag` 同样要求每个样本返回实标量。float64/complex128 的多目标梯度
@@ -130,6 +145,11 @@ native vmap 仅支持上述整数值标量路径，通用分支明确拒绝；�
 高维 lexsort 已改为设备内排序。原生 CUDA cumsum 的旧 float64 多行错误
 此前已通过定向前向和梯度复验；插件默认保留已有可微扫描 fallback，
 仅显式 native vmap 的 BatchedVar 输入接入原生扫描规则，不承诺其高阶 AD。
+后续优先推进已有 partial/unverified 的 dtype、pytree 与控制流差分，补充独立安装的
+CUDA/cotengra 验证，再扩展 complex128 和性能测试。核心尚未闭合的 P1 包括
+自定义 Function 高阶 AD、原生复数 pow 和 CPU 整数零除异常；P2 包括原生 SGD
+缺席梯度、DLPack/逻辑设备及 batching/compile 边界。ACL 风险不属于本轮设备范围，
+未实测的 CUDA 边界不能从 CPU 外推；较大核心改动仍交上游。
 增强能力的现有支持与上游缺口见
 [新核心验收记录](docs/development-plan.md#37-新核心验收与显式原生路径)和
 [core-gaps](docs/jittor-core-gaps.md)。

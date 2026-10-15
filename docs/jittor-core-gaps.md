@@ -1,12 +1,12 @@
 # TensorCircuit PyTorch 对标所需的 Jittor 核心能力
 
-状态：Jittor 2.0.0 候选整合中的未闭合问题；本轮复验尚未完成，不代表 beta 已通过
+状态：Jittor 2.0.0 基础 eager complex64 CPU/CUDA beta 功能验收已通过（限声明范围）；本文仅保留未解决的核心边界
 
 更新日期：2026-10-15
 
 基线：Jittor `73bffaed`，源码 tree `e0d9446` 与上游 `Jittor/jittor` 的 `2.0-refactor@659e6a47` 完全相同，包版本 `2.0.0`；TensorCircuit-NG 固定为 `e606e50b`。插件整合候选 `1079f70`、`a11f8fe` 并保留 `27593ac` 的回归覆盖。本轮证据见 [development-plan.md §3.16](development-plan.md#316-候选分支整合与-jittor-200-复验)。
 
-当前未确认基础 eager complex64 CPU/CUDA beta 范围内仍有核心 P0；插件最终 CPU/CUDA 全量复验尚待完成，不能据此宣称 beta 已通过。以下按 P1/P2 列出当前未解决的核心边界，实测范围与扩展合同分别说明。
+基础 eager complex64 CPU/CUDA beta 已通过声明范围内的功能验收，当前无已确认的核心 P0。最终插件 CPU 为 777 passed、9 skipped，CUDA 为 784 passed、1 skipped、1 strict xfailed；两个 profile 均完整收集 786 项，保留原 703 项并新增 83 项，完整性检查通过。官方 core 双会话合计 322 passed、42 skipped、1 xfailed，两个完成标记及退出码均已核对。skip/xfail 不计为功能通过，也不将本轮结论扩展为全 API、完整 complex128 或所有变换组合支持。以下按 P1/P2 列出当前未解决的核心边界，实测范围与扩展合同分别说明。
 
 下文明确区分本轮实测、候选作者报告和源码审查。历史 CPU/CUDA 全量及硬件边界见开发记录 §3.15，不将其他机器或旧基线结果充作本轮验收。源码路径均相对 Jittor 仓库；插件路径另行注明。
 
@@ -46,7 +46,7 @@ Owner：`python/jittor/_core/function.py` 与 tape/grad；另有 `src/ops/compos
 
 本轮 CPU/CUDA 独立复现：自定义 Cube 的 execute 为 `x*x*x`，grad 为 `3*self.x*self.x*g`，在 `x=2` 求一阶、二阶导均得到 `12,0`，解析值应为 `12,12`。核心会提示目标不存在可微路径，但结果仍为零；CUDA 日志确认真实设备路径。即使 backward 用可微原语实现，也不能据此认为 Function 已支持高阶。
 
-插件秩亏 QR/RQ 正则化路径限定一阶并已对高阶显式拒绝，CUDA targeted 回归已通过；这项安全边界不代替核心补齐 Function 的高阶计算图。完整插件验证记录见 development-plan §3.16，良态 native QR 与既有 complex HVP 不属于本缺口。以下为历史源码审查，未在本轮扩展为完整 callback 高阶验收：
+插件秩亏 QR/RQ 正则化路径限定一阶并已对高阶显式拒绝，定向及完整 CPU/CUDA 回归均已覆盖；这项安全边界不代替核心补齐 Function 的高阶计算图。完整插件验证记录见 development-plan §3.16，良态 native QR 与既有 complex HVP 不属于本缺口。以下为历史源码审查，未在本轮扩展为完整 callback 高阶验收：
 
 - 通用 `NumpyCodeOp::grad` 用回调构造的新 op 没有自动继续注册 backward，再次求导会明确报错。
 - 通用 `CodeOp` 的 backward 创建空 grad-source 的新 op；继续求导可返回空梯度，不能笼统描述为所有 callback 都明确报错。
@@ -68,7 +68,7 @@ Owner：`python/jittor/_core/function.py` 与 tape/grad；另有 `src/ops/compos
 
 本轮在 `73bffaed` 源码、独立 editable Jittor 2.0.0 环境的真实 CPU 复现：显式 int64 输入 `x=[7,9]`、`y=[0,2]`，分别调用 `jt.fmod(x,y)`、`jt.mod(x,y)`、`jt.floor_divide(x,y)` 并严格同步。三个独立子进程均出现 `Get signal 8, exit`，由核心 signal handler 以退出码 1 终止，未被 Python `RuntimeError/ZeroDivisionError` 捕获；binary JIT 栈分别指向对应整数运算。独立真实 PyTorch 2.5.1 CPU 的三条路径均抛可捕获的 `RuntimeError: ZeroDivisionError`。本轮未运行原生 CUDA 零除；候选作者的 CUDA 错误值报告仍非本轮复验证据，不从 CPU 外推。
 
-复现脚本为 `native_boundaries_probe.py`，由 `run_native_boundaries.py` 为每个 backend/operation 启动独立进程，显式禁用 CUDA，并限制 core dump。证据为 `/tmp/jttc-beta-20261015.zXqJFs/native-boundaries-cpu.log` 与 `.done`，将持久化到共同父目录的 `jittor-lab/_state/tensorcircuit-beta-20261015/`。主进程退出 0 及 `NATIVE_BOUNDARIES_PROBE_COMPLETED` 只说明完成了隔离复现，不代表三个原生运算通过。
+复现脚本为 `native_boundaries_probe.py`，由 `run_native_boundaries.py` 为每个 backend/operation 启动独立进程，显式禁用 CUDA，并限制 core dump。脚本及 `native-boundaries-cpu.log`、`native-boundaries-cpu.done` 已归档到共同父目录的 `jittor-lab/_state/tensorcircuit-beta-20261015/`，原运行目录为 `/tmp/jttc-beta-20261015.zXqJFs/`。主进程退出 0 及 `NATIVE_BOUNDARIES_PROBE_COMPLETED` 只说明完成了隔离复现，不代表三个原生运算通过。
 
 插件目前对普通整数除数同步检查零值并抛 `RuntimeError("ZeroDivisionError")`，这是安全适配及一次标量同步的代价，不代表核心已修复，也不自动覆盖 native vmap 的所有整数除法路径。本轮未修改核心；验收要求明确异常/结果合同且进程不崩溃，并分别验证 CPU/CUDA。
 
@@ -102,7 +102,7 @@ Owner：`python/jittor/_core/var.py::from_dlpack`、`src/bindings/pyjt/dlpack.cc
 
 原生仍缺少持久 logical-device 合同：host fetch 后的 CPU 驻留与显式 host 放置不能可靠区分，仅添加 Python 实例标记不能覆盖 clone、算术输出、导入与 AD 变换。该合同需上游设计，当前不承诺 PyTorch 式 sticky placement。
 
-整合版按真实 `location()`/待执行 copy 目标报告设备；host fetch 后必须实际迁移才算驻留 GPU。NumPy fetch、原生 `.cpu()` 与 backend CPU move 三种来源的真实 CUDA 迁回 targeted 测试均已通过（`integration-cuda-targeted.log`，所在批次 27 passed、308.30 秒），不是当前核心阻塞。完整证据见 development-plan §3.16。后续核心验收需区分逻辑归属和物理驻留，覆盖 host fetch、显式复制、多 GPU 及梯度。
+整合版按真实 `location()`/待执行 copy 目标报告设备；host fetch 后必须实际迁移才算驻留 GPU。NumPy fetch、原生 `.cpu()` 与 backend CPU move 三种来源的真实 CUDA 迁回定向及全量测试均已通过，不是当前核心阻塞。证据为已归档的 `integration-cuda-targeted.log`（所在批次 27 passed、308.30 秒）与 `integration-cuda-full-final.log`/XML，完整记录见 development-plan §3.16。后续核心验收需区分逻辑归属和物理驻留，覆盖 host fetch、显式复制、多 GPU 及梯度。
 
 ### 3.7 SGD 对未参与 loss 的参数
 

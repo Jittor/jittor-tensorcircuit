@@ -3,11 +3,14 @@
 本文件由 `python tools/backend_capabilities.py generate` 自动生成。
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
-评估基线保留 `063531e5` 与 `316e1fe79` 的历史证据；当前整合目标为 Jittor 2.0.0@`73bffaed`。
-其源码 tree `e0d9446` 与上游 `659e6a47` 相同，TC 固定 `e606e50b`；CUDA 整合保护、power/Pauli 定向已通过，最终全量复验尚未完成。
-CUDA SGD/Adam 独立 copy 快照恢复已通过；native clone 是共享 view，不是独立快照，不能据此列作核心缺陷。
-官方 core 双会话按上游当前断言为 322 passed、42 skipped、1 xfailed；新增功能保持保守声明，最终完整 profile 尚待闭合，不能宣称 beta 已通过。
-历史 703 项完整验收及本轮边界见 [开发记录](development-plan.md) §3.15–§3.16。
+评估基线保留 `063531e5` 与 `316e1fe79` 的历史证据；本轮冻结插件源码 `67c98560`，使用 Jittor 2.0.0@`73bffaed`。
+核心源码 tree `e0d9446` 与上游 `659e6a47` 相同，TC 固定 `e606e50b`；最终 CPU/CUDA XML 均为 786 项，保留原 703 项并新增 83 项。
+CPU：777 passed、9 skipped（1789.66 秒）；CUDA：784 passed、1 skipped、1 strict xfailed（10230.99 秒）；两次完整会话均退出 0。
+CPU 跳过的 8 项 CUDA 专用测试均在 CUDA 通过；另一项为主环境缺少 cotengra，其独立 wheel CPU 测试 1 passed（41.54 秒），不算 optional CUDA 验收。
+CUDA 唯一 strict xfail 是 CuPy 13.6.0 负 stride producer，不豁免 Jittor consumer；官方 core 按当前断言为 322 passed、42 skipped、1 xfailed，两会话退出 0 且完整性标记齐全。
+当前套件及上述排除范围内，基础 eager complex64 CPU/CUDA beta 验收通过；不据此升级全部 API、任意变换或完整 complex128 的能力声明。
+SGD 独立 copy 快照修正的是测试假设而非核心；一般复数零底反向和秩亏 QR 高阶为明确拒绝边界，不是已实现相应导数。
+历史记录、本轮完整性核对及范围说明见 [开发记录](development-plan.md) §3.15–§3.16。
 原生 complex128 已注册且 operand-cast 修复已合入，但完整 CPU/CUDA complex128 profile 仍待验收。
 新增 complex64 linalg 高阶 AD 回归不代表退化谱、任意 callback 或 complex128 高阶已全面通过。
 
