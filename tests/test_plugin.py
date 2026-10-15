@@ -526,7 +526,7 @@ class TestPlugin:
         else:
             with pytest.raises((IndexError, RuntimeError)):
                 backend.device_move(tensor, other_device)
-        with pytest.raises(NotImplementedError, match="jit_compile=True"):
+        with pytest.raises(NotImplementedError, match="function-level"):
             backend.jit(lambda x: x, jit_compile=True)
 
     def test_stateful_random_choice_accepts_python_sequences(self, jittorb):

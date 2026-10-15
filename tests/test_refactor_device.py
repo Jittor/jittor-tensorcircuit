@@ -37,6 +37,24 @@ def test_device_reads_tensor_properties_not_ambient_device(
     assert jittorb.device(tensor) == expected
 
 
+def test_host_read_reports_actual_device(jittorb, jittor_device):
+    # Unlike PyTorch, native numpy() migrates the buffer itself to the host.
+    # Do not let an ambient CUDA flag turn that physical buffer into a GPU label.
+    expected = "gpu:0" if jittor_device == "cuda" else "cpu"
+    source = jittorb.convert_to_tensor(np.asarray([-1.7, 0.2], dtype=np.float32))
+    result = jittorb.floor(source)
+    result.sync()
+    assert jittorb.device(result) == expected
+    np.testing.assert_array_equal(jittorb.numpy(result), [-2.0, 0.0])
+    assert result.location() == "cpu"
+    assert jittorb.device(result) == "cpu"
+    host = jittorb.device_move(result, "cpu")
+    host.sync()
+    assert jittorb.device(host) == "cpu"
+    imported = jittorb.from_dlpack(np.arange(3, dtype=np.float32))
+    assert jittorb.device(imported) == "cpu"
+
+
 def test_same_device_pins_lazy_and_preserves_materialized_identity(
     jittorb, jittor_device
 ):

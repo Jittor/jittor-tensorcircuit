@@ -1,14 +1,14 @@
 # TensorCircuit PyTorch 对标所需的 Jittor 核心能力
 
-状态：refactor-2.0 插件完整 CPU/CUDA 回归及官方 core 门禁后的未闭合问题；不代表全量接口审计
+状态：Jittor 2.0.0 候选整合中的未闭合问题；本轮复验尚未完成，不代表 beta 已通过
 
-更新日期：2026-10-02
+更新日期：2026-10-15
 
-基线：`514flowey/jittor` 的 `refactor-2.0@316e1fe792af92ea041575553b432b8efebdcdf4`，已合入 PR #6。本轮只补强插件验收测试，没有新增核心源码补丁；精确验收范围由 [development-plan.md §3.15](development-plan.md#315-基础-complex64-beta-完整验收) 记录。
+基线：Jittor `73bffaed`，源码 tree `e0d9446` 与上游 `Jittor/jittor` 的 `2.0-refactor@659e6a47` 完全相同，包版本 `2.0.0`；TensorCircuit-NG 固定为 `e606e50b`。插件整合候选 `1079f70`、`a11f8fe` 并保留 `27593ac` 的回归覆盖。本轮证据见 [development-plan.md §3.16](development-plan.md#316-候选分支整合与-jittor-200-复验)。
 
-最高优先级是通用 core 验收门禁：10-02 的 native CPU 会话仍为 **95 passed、3 failed、41 skipped、1 xfailed**。`test_node_order` 首个更新序号为 35（阈值 14），随后 `test_number_of_hold_vars` 得 42（应为 0），`test_relu_memopt` 得 75（上限 33）。当前 `use_mkl=0`；前者断言绝对执行队列序号，后者统计非空 mem_ptr 的 Var 数而非独立分配数，不能直接断言调度退化或内存泄漏。10-01 同基线分别在全新进程复验，node-order 仍为 35 > 14，relu 为 43 > 33，hold-vars 单项通过；完整因果尚未闭合，未放宽断言。
+当前未确认基础 eager complex64 CPU/CUDA beta 范围内仍有核心 P0；插件最终 CPU/CUDA 全量复验尚待完成，不能据此宣称 beta 已通过。以下按 P1/P2 列出当前未解决的核心边界，实测范围与扩展合同分别说明。
 
-10-01 验证设备名为 NVIDIA L20Z，driver 550.127.08、CUDA 12.2.140；NVML 报 compute capability 8.9，Jittor 日志探测为 90 并使用 sm90 构建。运行时证据与该环境绑定，不仅凭设备名推定物理架构，也不直接替代其他机器的验收。源码路径均相对同级 `jittor/` 仓库；插件路径另行注明。
+下文明确区分本轮实测、候选作者报告和源码审查。历史 CPU/CUDA 全量及硬件边界见开发记录 §3.15，不将其他机器或旧基线结果充作本轮验收。源码路径均相对 Jittor 仓库；插件路径另行注明。
 
 ## 1. 边界与记录口径
 
@@ -24,31 +24,55 @@
 
 | 优先级 | 问题 | 当前证据 |
 | --- | --- | --- |
-| P0（验收前置） | 官方 core 门禁未闭合 | 10-02 native CPU 仍有上述三项失败；Torch 兼容会话 212 passed、3 skipped，双会话已完整执行，需区分执行计划、存储 view 与失败帧保留的影响 |
-| P1（非 CPU/CUDA 前置） | ACL fused SGD 暂停动量覆盖已有 buffer | 当前源码在 momentum=0 时仍写 velocity；恢复后使用被覆盖值，未做 ACL 真机复验 |
-| P2 | DLPack 非连续导出与 stream 合同 | 非连续导出含 copy=True 仍明确拒绝；没有细粒度 stream-event 合同 |
+| P1 | 自定义 `jt.Function` 的二阶导断开 | 本轮 CPU/CUDA Cube 一阶/二阶均为 `12/0`，应为 `12/12`；二阶返回错误零并发出警告，见 §3.1 |
+| P1 | 原生复数 `pow` 缺少 kernel | 本轮 CPU/CUDA complex64/complex128 均报 unsupported dtype；插件 power 组合实现不能修复原生 `**`，见 §3.2 |
+| P1 | 原生整数零除数异常合同 | 本轮 CPU int64 的 fmod/mod/floor_divide 均触发 signal 8 并由 handler 退出 1，真实 PyTorch 均抛可捕获异常；原生 CUDA 未复验，见 §3.3 |
+| P1（非 CPU/CUDA 前置） | ACL fused SGD 暂停动量覆盖已有 buffer | 旧基线源码审查风险，当前仍无 ACL 真机复验，见 §3.4 |
+| P2 | DLPack 非连续导出、stream 与输入校验边界 | 已有拒绝和部分校验不等于完整布局/ownership 合同；额外风险区分源码审查与实测，见 §3.5 |
+| P2 | 持久逻辑设备缺失 | host fetch 与显式 host 放置不能可靠区分；插件继续报告实际 residency，见 §3.6 |
+| P2 | SGD 对未参与 loss 的参数初始化动量 | 本轮 CPU 自动求导把缺席参数补零并提前初始化，b 得 0.84 而 PyTorch 为 0.8；显式零梯度和 None 对照均对齐，见 §3.7 |
 | P2 | native vmap 的 sparse/custom batching | 相应 batching rule 未实现，自定义 numpy_code 明确拒绝 |
-| P2 | 通用 callback 与 legacy ComplexNumber 高阶 AD | 通用 backward 回调链没有自动注册继续求导实现 |
+| P2 | 通用 callback 与 legacy ComplexNumber 高阶 AD | 历史源码审查显示通用 backward 回调链没有自动注册继续求导实现，不能外推所有 native complex 算子 |
 | P2 | 函数级 compile/图缓存合同 | vcompiler 已退役且无直接替代 |
 | P2 | sparse 矩阵批处理范围 | CSR、coalesce/to_csr 与 spmm 的二维矩阵限制仍存在 |
 
 ## 3. 需要继续处理的问题
 
-### 3.1 官方 core 验收门禁
+### 3.1 自定义 Function、通用 callback 与 legacy 高阶 AD
 
-优先级：P0（验收前置）；不能将失败门禁作为 beta 已重新通过。
+优先级：自定义 `jt.Function` 二阶返回错误零并发出警告为 P1；其余通用 callback/legacy 扩展为 P2。不将它们套用于所有原生 complex 算子。
 
-Owner：`tests/core/test_core.py`、`src/core/` 执行与图生命周期；需要结合 portable matmul/storage view 的实际执行计划判断。
+Owner：`python/jittor/_core/function.py` 与 tape/grad；另有 `src/ops/composite/{numpy_code_op,code_op}.cc` 和 `python/jittor/linalg/complex.py` 的 legacy 路径。
 
-复现：CPU profile、`use_mkl=0`，执行 `python tools/run_test_suite.py --tier core -- --capture=sys --tb=short -ra`；10-02 native 会话的三项失败及数值见开头。Torch 兼容会话完成 **212 passed、3 skipped**；两会话均有 `JITTOR-SESSION-COMPLETE`，整体 exit 1 来自 native 三项失败。Torch 的三项 skip 包括一项 CUDA 条件和两项上游声明的 dtype/promotion 差异，不能计作通过，也不能仅凭 skip 注释新增已确认核心错误。
+本轮 CPU/CUDA 独立复现：自定义 Cube 的 execute 为 `x*x*x`，grad 为 `3*self.x*self.x*g`，在 `x=2` 求一阶、二阶导均得到 `12,0`，解析值应为 `12,12`。核心会提示目标不存在可微路径，但结果仍为零；CUDA 日志确认真实设备路径。即使 backward 用可微原语实现，也不能据此认为 Function 已支持高阶。
 
-10-01 同基线三个全新 CPU 进程分别执行 `tests/core/test_core.py::TestCore::test_node_order`、`test_number_of_hold_vars`、`test_relu_memopt`：结果依次为 **1 failed**（35 > 14）、**1 passed**、**1 failed**（43 > 33），均无 skip。因此 hold-vars 的整批失败不能直接认定为独立泄漏；node-order 与 relu 则不依赖此前测试失败也能复现。
+插件秩亏 QR/RQ 正则化路径限定一阶并已对高阶显式拒绝，CUDA targeted 回归已通过；这项安全边界不代替核心补齐 Function 的高阶计算图。完整插件验证记录见 development-plan §3.16，良态 native QR 与既有 complex HVP 不属于本缺口。以下为历史源码审查，未在本轮扩展为完整 callback 高阶验收：
 
-`test_node_order` 比较绝对执行队列序号；`test_relu_memopt` 计数的是持有非空存储指针的 Var，同指针 view 可能重复计数。前一失败的 traceback 也可能保留图对象；这些是需要区分的机制，不是已经确认的完整原因。
+- 通用 `NumpyCodeOp::grad` 用回调构造的新 op 没有自动继续注册 backward，再次求导会明确报错。
+- 通用 `CodeOp` 的 backward 创建空 grad-source 的新 op；继续求导可返回空梯度，不能笼统描述为所有 callback 都明确报错。
+- legacy ComplexNumber 的部分 linalg 回调仍有该限制；自定义 backward 需要继续注册高阶规则，或改写为可微原语。
 
-上游需在独立进程与完整门禁中定位失败，区分实际调度/生命周期错误和重构后失效的测试假设；若需改断言，必须提供与原优化目标等价的新指标和回归，而非单纯提高阈值。涉及执行器/存储体系的大改不在插件层绕过。
+逐算子验收 gradgrad/HVP 及 JVP/VJP/vmap 组合，覆盖 dtype、batch 和真实设备；重根/零奇异值等数学不可微边界需与实现缺失分开。不能通过静默 CPU 回退或逐样本重跑掩盖变换限制。
 
-### 3.2 ACL fused SGD 的动量暂停/恢复
+### 3.2 原生复数 pow
+
+优先级：P1。Owner：原生 binary pow 的 dtype 注册和 Python 运算符入口。
+
+本轮 CPU/CUDA 中 complex64、complex128 的一般复数 `**` 均报缺少 kernel；CUDA 明确在 binary.pow 编译阶段报 `Op 'pow' is not supported for dtype(s)`。平方特例不能证明一般幂已支持。直接 `tc.quantum.PauliString2COO` 内部使用 Var 运算符，因此仍受限制；新插件通过 registry 单独支持 Pauli sum builder，但不拦截任意用户 `Var ** exponent`。
+
+验收需覆盖整数/非整数/复数指数、广播、精度、零底和 branch cut、底数/指数梯度。插件 `power` 的组合实现与显式支持边界不等于原生 kernel 已具备该合同。尤其 Python 标量指数和张量指数在 PyTorch 零底梯度处并不等价，需分别比较。
+
+### 3.3 原生整数零除数
+
+优先级：P1。Owner：`src/ops/binary_op.cc` 的整数 `fmod/mod/floor_divide` 入口及对应 CPU binary JIT kernel；CUDA kernel 合同需另行复验。
+
+本轮在 `73bffaed` 源码、独立 editable Jittor 2.0.0 环境的真实 CPU 复现：显式 int64 输入 `x=[7,9]`、`y=[0,2]`，分别调用 `jt.fmod(x,y)`、`jt.mod(x,y)`、`jt.floor_divide(x,y)` 并严格同步。三个独立子进程均出现 `Get signal 8, exit`，由核心 signal handler 以退出码 1 终止，未被 Python `RuntimeError/ZeroDivisionError` 捕获；binary JIT 栈分别指向对应整数运算。独立真实 PyTorch 2.5.1 CPU 的三条路径均抛可捕获的 `RuntimeError: ZeroDivisionError`。本轮未运行原生 CUDA 零除；候选作者的 CUDA 错误值报告仍非本轮复验证据，不从 CPU 外推。
+
+复现脚本为 `native_boundaries_probe.py`，由 `run_native_boundaries.py` 为每个 backend/operation 启动独立进程，显式禁用 CUDA，并限制 core dump。证据为 `/tmp/jttc-beta-20261015.zXqJFs/native-boundaries-cpu.log` 与 `.done`，将持久化到共同父目录的 `jittor-lab/_state/tensorcircuit-beta-20261015/`。主进程退出 0 及 `NATIVE_BOUNDARIES_PROBE_COMPLETED` 只说明完成了隔离复现，不代表三个原生运算通过。
+
+插件目前对普通整数除数同步检查零值并抛 `RuntimeError("ZeroDivisionError")`，这是安全适配及一次标量同步的代价，不代表核心已修复，也不自动覆盖 native vmap 的所有整数除法路径。本轮未修改核心；验收要求明确异常/结果合同且进程不崩溃，并分别验证 CPU/CUDA。
+
+### 3.4 ACL fused SGD 的动量暂停/恢复
 
 优先级：P1；ACL 数值语义问题，不是当前 CPU/CUDA beta 的前置。
 
@@ -60,7 +84,7 @@ Owner：`python/jittor/optim/algorithms/sgd.py`、`backends/acl/kernels/ops/fuse
 
 验收需真实 ACL fused 开/关与隔离进程真实 PyTorch 对齐，逐步检查参数及 buffer，覆盖暂停/恢复、first-touch、Nesterov 和状态恢复；CPU/CUDA 结果不能外推。由上游 ACL 维护者处理，本轮不做未验证的跨后端状态修改。
 
-### 3.3 DLPack 的非连续导出与 stream 合同
+### 3.5 DLPack 的非连续导出、stream 与消费边界
 
 优先级：P2。
 
@@ -68,10 +92,31 @@ Owner：`python/jittor/_core/var.py::from_dlpack`、`src/bindings/pyjt/dlpack.cc
 
 - 非连续导出尚未实现：原生与插件入口均要求连续布局，非连续输入明确拒绝并提示先 `.contiguous()`，包含原生 `copy=True`。正确拒绝不等于支持 stride 导出或 strided copy；`fill_dl_tensor` 仍输出 `strides=nullptr`。
 - 非连续导入是 flat-span 加设备内 gather，并在返回前同步，不能称共享原生 view。导出不使用消费者 stream，导入仅保守同步设备，尚无细粒度 stream-event 合同。
+- 既有 metadata/span 校验与 ownership 清理已有历史回归，不能倒退描述为完全没有校验。候选审查另外提出 Python 整数转换异常、shape/stride/span 溢出以及 capsule 改名/构造失败的清理边界；这些尚未在本轮逐项注入非法 capsule 验证，不作为已确认的新崩溃或泄漏结论。需以当前源码和独立子进程复现决定是否追加具体缺陷。
 
 后续存储/布局支持交上游。插件保留同步后的布局检查和 native vmap 导出拒绝，不静默复制。验收包括正/负/零 stride、offset、真实设备、`copy=False` 别名或明确拒绝、`copy=True` 独立存储、跨 stream 和多 GPU；不能由连续单设备回归外推完整互操作合同。
 
-### 3.4 native vmap 的 sparse/custom batching
+### 3.6 持久逻辑设备
+
+优先级：P2。Owner：`Var` placement、host fetch、CPU/device copy。
+
+原生仍缺少持久 logical-device 合同：host fetch 后的 CPU 驻留与显式 host 放置不能可靠区分，仅添加 Python 实例标记不能覆盖 clone、算术输出、导入与 AD 变换。该合同需上游设计，当前不承诺 PyTorch 式 sticky placement。
+
+整合版按真实 `location()`/待执行 copy 目标报告设备；host fetch 后必须实际迁移才算驻留 GPU。NumPy fetch、原生 `.cpu()` 与 backend CPU move 三种来源的真实 CUDA 迁回 targeted 测试均已通过（`integration-cuda-targeted.log`，所在批次 27 passed、308.30 秒），不是当前核心阻塞。完整证据见 development-plan §3.16。后续核心验收需区分逻辑归属和物理驻留，覆盖 host fetch、显式复制、多 GPU 及梯度。
+
+### 3.7 SGD 对未参与 loss 的参数
+
+优先级：P2。Owner：`python/jittor/optim/base.py::Optimizer.backward`、`src/core/grad.cc` 的 missing-gradient materialization，以及 `python/jittor/optim/algorithms/sgd.py::SGD.step` 的 active 参数筛选与初始化标记。
+
+本轮与整数零除探针使用同一 `73bffaed` 独立 editable Jittor 2.0.0 CPU 环境及真实 PyTorch 2.5.1 子进程：`a=b=1`、`lr=0.1,momentum=0.8,dampening=0.2`，分别测试 `fused=False/None`。首步 loss 为 `2*a`，第二步为 `2*a+2*b` 时，Jittor 首步 `momentum_initialized=[True,True]`、第二步 b 为 `0.84`；PyTorch 首步仅 a 有 buffer，即 `[True,False]`、第二步 b 为 `0.8`。两种 fused 配置的结果相同；CPU 的默认配置不证明实际执行 CUDA fused kernel。
+
+控制组区分缺席和零梯度：首步显式包含 `0*b` 时，两者均为 `[True,True]`、最终 b 为 `0.84`；首步显式给 b 的梯度 `None` 时，两者均为 `[True,False]`、最终 b 为 `0.8`。因此不应将其描述为 SGD 首次动量公式错误。
+
+源码因果：`Optimizer.backward` 约第 404 行调用 `jt.grad(loss, params_has_grad, retain_graph)`；核心默认 `materialize_grads=True`，对不依赖 loss 的 target 发出警告并补同 shape 的零梯度。该梯度随后写入参数组，满足 `_grad_matches_param` 的类型/shape 检查而进入 SGD `active_index`，在非零 momentum 更新后标记为已初始化。下一次真正参与 loss 时因此进入带 dampening 的后续递推。显式 `None` 不满足 active 筛选，正确保留未初始化状态。
+
+精确脚本、日志及完整性标记见 §3.3 整数零除条目的 `native_boundaries_probe.py` / `native-boundaries-cpu.log`，其中 SGD 两种配置 × 三种场景完整结束；主脚本退出 0 不是 PyTorch parity 全部通过的标记。本轮未改核心、未对该自动收集路径做 CUDA 复验。它不同于插件传入显式梯度的 optimizer 工作流，也不同于既有 `test_optimizer_lifecycle.py` 显式 `grads=None` 的 native 分支；这些回归通过不能关闭本项。验收应同时覆盖缺席参数、显式 None 与真实零梯度，并逐步比较 buffer 初始化时机；插件显式梯度合同不扩张为接受任意 None 叶子。
+
+### 3.8 native vmap 的 sparse/custom batching
 
 优先级：P2。
 
@@ -81,19 +126,7 @@ SparseVar 尚无相应 batching rule；自定义 `numpy_code` 在 native vmap �
 
 验收覆盖非默认批轴、nested、输出 pytree、shared/alias 和梯度。插件默认 pytree-aware loop 与显式 native 路径必须区分；未支持路径稳定 fail-fast，不在执行失败后重跑可能有副作用的函数。
 
-### 3.5 通用 callback 与 legacy ComplexNumber 的高阶 AD
-
-优先级：P2；不将通用 callback 的限制套用于所有原生 complex 算子。
-
-Owner：`src/ops/composite/{numpy_code_op,code_op}.cc` 与 `python/jittor/linalg/complex.py` 的 legacy 路径。
-
-- 通用 `NumpyCodeOp::grad` 用回调构造的新 op 没有自动继续注册 backward，再次求导会明确报错。
-- 通用 `CodeOp` 的 backward 创建空 grad-source 的新 op；继续求导可返回空梯度，不能笼统描述为所有 callback 都明确报错。
-- legacy ComplexNumber 的部分 linalg 回调仍有该限制；自定义 backward 需要继续注册高阶规则，或改写为可微原语。
-
-逐算子验收 gradgrad/HVP 及 JVP/VJP/vmap 组合，覆盖 dtype、batch 和真实设备；重根/零奇异值等数学不可微边界需与实现缺失分开。不能通过静默 CPU 回退或逐样本重跑掩盖变换限制。
-
-### 3.6 函数级 compile/图缓存合同
+### 3.9 函数级 compile/图缓存合同
 
 优先级：P2；不阻塞 eager correctness。
 
@@ -101,9 +134,9 @@ Owner：原生图执行及公开 compile API；可选 Torch 门面在 `compat/to
 
 `refactor-2.0` 已移除 `jittor.vcompiler`，`docs/releases/2.0.md` 明确说明其静态图装饰器没有直接替代品。可选 Torch 的 `compile` 仍返回 eager callable，不能描述为默认原生 `jt.compile` 已支持函数编译。
 
-插件 `jit_compile=False` 返回原函数，显式 `jit_compile=True` 仍 fail-fast。后续需要稳定的函数 trace/cache、static arguments、shape/recompile、随机状态和 grad/vmap/control-flow 合同，并以 TensorCircuit expectation/value-and-grad 验收；算子级 JIT 或 no-op wrapper 不等于函数级 compile。
+插件默认返回 eager callable，显式 `jit_compile=True` 维持 fail-fast；未采纳候选静默忽略该请求的改动。Pauli sum 的 registry 适配已绕过原调用方请求 compile 的路径，不需要放宽全局合同。后续需要稳定的函数 trace/cache、static arguments、shape/recompile、随机状态和 grad/vmap/control-flow 合同，并以 TensorCircuit expectation/value-and-grad 验收；算子级 JIT 或 no-op wrapper 不等于函数级 compile。
 
-### 3.7 sparse 矩阵批处理范围
+### 3.10 sparse 矩阵批处理范围
 
 优先级：P2；由实际 Hamiltonian/稀疏模拟 workload 决定扩展顺序。
 

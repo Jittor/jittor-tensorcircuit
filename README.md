@@ -15,25 +15,35 @@ uv pip install --python .venv/bin/python \
   -e './jittor-tensorcircuit[dev,gpu]'
 ```
 
-后续实验统一基于 [`514flowey/jittor`](https://github.com/514flowey/jittor)
-的 `refactor-2.0` 分支；2026-10-02 同步确认提交仍为
-[`316e1fe79`](https://github.com/514flowey/jittor/commit/316e1fe792af92ea041575553b432b8efebdcdf4)。
-每批验证前同步该远端分支并记录实际 SHA，不再以 `master` 或
-`xiazhuo/scalar-array-jit-key` 作为默认实验基线；旧分支保留用于历史对照。
-该分支源码声明的包版本仍为 `1.3.11.0`，分支名称不等于包版本，必须同时核对
-本地提交和 editable 安装来源。核心采用 `editable_mode=compat`，避免与可选的
+2026-10-15 的候选复验使用 Jittor `73bffaed`，源码 tree `e0d9446` 与
+上游 `Jittor/jittor` 的 `2.0-refactor@659e6a47` 完全相同，包版本为 `2.0.0`。
+插件整合 `514flowey/jittor-backend-fix` 的 `1079f70`、`a11f8fe`，同时保留
+本地已完成验收的 `27593ac` 测试。TensorCircuit-NG 固定为 `e606e50b`。
+每批验证记录实际 SHA、源码 tree 与加载来源；旧 `316e1fe79` 结果只作历史对照。
+数值回归通过显式 `PYTHONPATH` 加载隔离工作树，未改变共享环境旧 editable 安装。
+另在全新 venv 完成三个项目的 editable 安装、`pip check` 和 CPU smoke，
+确认 Jittor distribution metadata 为 `2.0.0`；随后插件 wheel 构建、安装和
+CPU smoke 也通过。独立安装环境补齐 cotengra 后，插件 wheel 的 autoray
+strip-exponent 收缩测试为 **1 passed，41.54 秒**；主全量环境未安装 cotengra，
+仍保留对应 skip，此独立 CPU 结果不外推 CUDA。
+核心和 TensorCircuit 仍为 editable，不代表 Jittor wheel
+或 PyPI 安装已经验收。正式安装核心时采用 `editable_mode=compat`，避免与可选的
 compat 包并存时产生空 namespace 遮蔽；不要让 `pip` 从 PyPI 替换本地 Jittor
 或 TensorCircuit-NG，也不要在主环境安装独立 PyTorch。
 
-迁移状态：上游已合入 PR #6，并补充浮点除法、SGD 动量状态、CUDA RNG、
-DLPack 空存储/消费校验、native vmap 共享输入、复数高阶 AD 和设备内 coalesce。
-插件已接入原生 `fmod` 并补充独立差分；本轮只补强验收测试，不新增核心补丁。
-10-02 完整 CPU 为 **698 passed、5 skipped**，完整 CUDA 为
+当前正在对新核心和整合后的插件复验，**尚不能宣布正式 beta 验收通过**。
+官方 core 双会话已完成，合计 **322 passed、42 skipped、1 xfailed**，退出 0；
+旧三节点在上游新断言下通过，不表示旧调度/内存阈值重新满足。
+CUDA 整合定向 **27 passed**、SGD/Adam checkpoint **2 passed**、power/Pauli
+定向 **29 passed**。最终版本共 786 项的插件 CPU/CUDA 全量仍在执行，
+不能用先前 777 项开发回归或上述定向批次代替最终验收。
+
+历史 `316e1fe79` 的 10-02 完整 CPU 为 **698 passed、5 skipped**，完整 CUDA 为
 **702 passed、1 xfailed**；CPU 跳过的五项 CUDA 专用测试均在 CUDA 通过，
 唯一 xfail 是已知的 CuPy 13.6 负 stride 导出限制。插件基础功能回归通过，
-但官方 core native 会话仍有三项失败，**尚不能宣布正式 beta 验收通过**。
-精确范围、完整性核对和剩余边界见
-[开发记录 §3.15](docs/development-plan.md#315-基础-complex64-beta-完整验收)
+但当时官方 core native 会话有三项失败；旧结果不能外推新基线。
+历史完整性证据见 [开发记录 §3.15](docs/development-plan.md#315-基础-complex64-beta-完整验收)，
+本轮进展见 [开发记录 §3.16](docs/development-plan.md#316-候选分支整合与-jittor-200-复验)
 和 [core-gaps](docs/jittor-core-gaps.md)。能力矩阵保留未覆盖合同的历史证据，
 不自动升级整个 profile。较大的核心修改继续只记录问题，等待上游。
 
@@ -44,7 +54,8 @@ CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程�
 覆盖；显式 `JITTOR_HOME` 不再改写共享配置，旧配置竞争问题已关闭。
 完整 GPU profile 同时设置 `CUDA_PATH` 并将所选 toolkit 的 `lib64` 放在
 动态库搜索路径前部，确保 Jittor 与 CuPy 的 cuBLAS/cuSOLVER 来自同一版本。
-仅指定 `nvcc_path` 不能避免系统 CUDA 动态库混入。
+Jittor 2.0 的脚本使用 `JT_BUILD_NVCC_PATH`；仅指定编译器路径不能避免
+系统 CUDA 动态库混入。
 
 ```bash
 cd jittor-tensorcircuit
@@ -76,7 +87,7 @@ python scripts/gpu_smoke.py
 CPU 四类工作流均已有回归。开发记录 §3.9 的 CUDA MPSCircuit 生命周期修复批次已通过
 2、3、5 比特的重复 lazy 构图、measure/sample、实现概率和设备驻留验收，
 已撤掉该路径的 skip；这解除原来的直接 beta 阻塞，不代表任意模型或完整
-complex128 profile 都已验收。最新基线的完整复验范围见开发记录 §3.15。
+complex128 profile 都已验收。上述为历史结果，新基线进展见开发记录 §3.16。
 
 `grad/value_and_grad` 按参数位置隔离重复 Var 和 pytree 叶子，要求目标输出为
 实标量；`vvag` 同样要求每个样本返回实标量。float64/complex128 的多目标梯度
@@ -88,11 +99,32 @@ vmap/VVAG 以显式可选入口提供，见下方说明。
 Python 数值创建及 sum/mean 的 dtype、标量和空维度语义已补充差分；std 使用
 设备内 FP64 缩放和中心化，改善 float32/complex64 极端幅值的稳定性。
 optimizer 更新要求参数 Var 身份和顺序稳定，支持 SGD/Adam 常用配置的多步训练及
-factory 恢复原生状态；上游新增逐参数动量初始化与兼容状态处理，本轮补充
-暂停/恢复、延迟参数、零梯度、新参数组和 Nesterov 生命周期差分。
-实际 CPU/CUDA 结果和旧 checkpoint 迁移策略见
-[开发记录 §3.14](docs/development-plan.md#314-上游合入后的集成复验)；
-ACL fused 动量暂停语义仍需完善，复数参数和跨设备 checkpoint 尚未验证。
+factory 恢复原生状态；暂停/恢复、延迟参数、零梯度、新参数组和 Nesterov
+生命周期差分保持在测试集中。直接将一个 optimizer 的 `state_dict()` 传给
+另一个时，真实 PyTorch 2.5.1 也共享 momentum；独立快照需另行复制。
+Jittor native `clone` 是共享 storage 的 view，不等同于 PyTorch 的独立 clone；
+应使用 `.copy()` 或 `copy.deepcopy` 创建快照。原生 CUDA 默认 fused 与
+`fused=False` 的 copy/deepcopy 隔离探针均通过，不再将此列为核心缺陷。
+插件 SGD/Adam checkpoint 回归已采用真正复制、严格同步、独立 CPU 观察和
+真实设备断言，在 CUDA 两项均通过；SGD 还确认 22 个参数更新条目实际走 fused
+dispatch。这关闭原快照 xfail，不外推跨设备或任意 lazy checkpoint 合同。
+历史 CPU/CUDA 结果和旧 checkpoint 迁移策略见
+[开发记录 §3.14](docs/development-plan.md#314-上游合入后的集成复验)，本轮快照复验见
+[§3.16](docs/development-plan.md#316-候选分支整合与-jittor-200-复验)；
+ACL fused 动量暂停仍为历史源码审查风险，未做 ACL 真机验证；复数参数和
+跨设备 checkpoint 尚未验证。
+
+`jit` 默认返回 eager callable，显式 `jit_compile=True` 仍 fail-fast；
+Pauli sum 的 registry 适配不需要放宽该合同。设备接口报告张量实际 residency；
+`.numpy()` 读回后若数据已在 CPU，重新用于 CUDA 前必须实际迁移，不把 host
+存储仅按全局 CUDA flag 标为 GPU。原候选在 host fetch/原生 `.cpu()` 后确实
+发生“报告 GPU、迁移原样返回而存储仍为 CPU”的错误，该启发式不纳入整合。
+修补后的三种 host 来源迁回 CUDA 定向回归已通过；核心尚无持久逻辑设备合同。
+
+复数 `power` 的 Python 整数及整数值实数标量指数走可微乘法组合。
+普通 eager 输入的通用 exp/log 分支在可求导时增加一次零值标量检查；含零底时
+前向保留原定义，求导明确拒绝，不返回错误零梯度。非零二阶导已有定向回归。
+native vmap 仅支持上述整数值标量路径，通用分支明确拒绝；仍不宣称完整 pow parity。
 
 此前批次补充张量收缩前向与梯度差分，修复轴规范化、矩阵 rank 合同和 CUDA 空收缩；
 高维 lexsort 已改为设备内排序。原生 CUDA cumsum 的旧 float64 多行错误

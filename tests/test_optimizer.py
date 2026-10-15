@@ -1,5 +1,6 @@
 """Explicit-gradient optimizer trajectories and adapter state boundaries."""
 
+import importlib
 from collections import OrderedDict, namedtuple
 from functools import partial
 
@@ -104,16 +105,62 @@ def test_optimizer_steps_match_pytorch(
 
 
 @pytest.mark.parametrize("kind", ["sgd", "adam"])
-def test_optimizer_factory_restores_native_state(jittorb, kind):
+def test_optimizer_factory_restores_native_state(
+    jittorb, jittor_device, kind, monkeypatch
+):
     """The native factory can restore a copied state; no wrapper checkpoint API."""
+    target = "gpu:0" if jittor_device == "cuda" else "cpu"
+    location = "device" if jittor_device == "cuda" else "cpu"
+
+    def parameter(data):
+        value = jittorb.device_move(jittorb.convert_to_tensor(data), target)
+        value.sync(device_sync=True, weak_sync=False)
+        return value
+
+    def host_snapshot(value):
+        value.sync(device_sync=True, weak_sync=False)
+        assert value.location() == location
+        result = jittorb.device_move(value, "cpu")
+        result.sync(device_sync=True, weak_sync=False)
+        array = jittorb.numpy(result).copy()
+        assert value.location() == location
+        return array
+
+    def state_snapshot(value):
+        if not isinstance(value, jt.Var):
+            return value
+        # Native clone is a storage view, unlike Torch clone. Materialize a
+        # genuine copy before either optimizer can mutate the source buffer.
+        result = value.copy().stop_grad()
+        result.sync(device_sync=True, weak_sync=False)
+        assert result.location() == location
+        return result
+
+    dispatched = []
+    if kind == "sgd":
+        module = importlib.import_module("jittor.optim.algorithms.sgd")
+        original_select = module.select_kernel
+
+        def select(*args, **kwargs):
+            kernel = original_select(*args, **kwargs)
+            if kernel is None:
+                return None
+
+            def execute(entries, *args, **kwargs):
+                dispatched.append(len(entries))
+                return kernel(entries, *args, **kwargs)
+
+            return execute
+
+        monkeypatch.setattr(module, "select_kernel", select)
     Pair = namedtuple("Pair", "vector scalar")
     params = OrderedDict(
         [
             (
                 "trainable",
                 Pair(
-                    jittorb.convert_to_tensor(np.array([0.8, -0.6], np.float32)),
-                    jittorb.convert_to_tensor(np.asarray(0.4, np.float32)),
+                    parameter(np.array([0.8, -0.6], np.float32)),
+                    parameter(np.asarray(0.4, np.float32)),
                 ),
             ),
             ("empty", [None, {}]),
@@ -126,9 +173,9 @@ def test_optimizer_factory_restores_native_state(jittorb, kind):
     for _ in range(3):
         _, grads = value_and_grad(params)
         params = optimizer.update(grads, params)
-    saved_params = jittorb.tree_map(lambda x: jittorb.numpy(x).copy(), params)
+    saved_params = jittorb.tree_map(host_snapshot, params)
     saved_state = jittorb.tree_map(
-        lambda x: x.clone().stop_grad() if isinstance(x, jt.Var) else x,
+        state_snapshot,
         optimizer.optimizer.state_dict(),
     )
     saved_step = optimizer.optimizer.n_step
@@ -142,7 +189,7 @@ def test_optimizer_factory_restores_native_state(jittorb, kind):
         return native
 
     restored = jittorb.optimizer(restore_factory)
-    restored_params = jittorb.tree_map(jittorb.convert_to_tensor, saved_params)
+    restored_params = jittorb.tree_map(parameter, saved_params)
     for step in range(3, 7):
         _, grads = value_and_grad(params)
         params = optimizer.update(grads, params)
@@ -154,8 +201,12 @@ def test_optimizer_factory_restores_native_state(jittorb, kind):
         assert restored_params["empty"] == [None, {}]
         for original, resumed in zip(params["trainable"], restored_params["trainable"]):
             np.testing.assert_allclose(
-                jittorb.numpy(original), jittorb.numpy(resumed), atol=2e-6
+                host_snapshot(original), host_snapshot(resumed), atol=2e-6
             )
+    if kind == "sgd" and jittor_device == "cuda":
+        # Three initial updates, then four updates for each optimizer, with
+        # two parameters per update: prove the default fused path really ran.
+        assert sum(dispatched) == (3 + 4 * 2) * 2
 
 
 def test_optimizer_invalid_first_call_does_not_initialize(jittorb):

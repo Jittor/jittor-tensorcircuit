@@ -163,3 +163,13 @@ def test_native_vmap_mod_shared_divisor_gradients(jittorb, jittor_device, dtype)
         ],
         jittor_device,
     )
+
+
+@pytest.mark.parametrize("operation", ["floor_divide", "mod"])
+def test_integer_division_by_zero_raises_like_pytorch(jittorb, operation):
+    # A native integer division by zero raises SIGFPE and kills the process;
+    # PyTorchBackend raises RuntimeError("ZeroDivisionError") instead.
+    x = jittorb.convert_to_tensor(np.asarray([7, 8], dtype=np.int64))
+    y = jittorb.convert_to_tensor(np.asarray([2, 0], dtype=np.int64))
+    with pytest.raises(RuntimeError, match="ZeroDivisionError"):
+        getattr(jittorb, operation)(x, y)

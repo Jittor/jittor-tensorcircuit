@@ -3,9 +3,11 @@
 本文件由 `python tools/backend_capabilities.py generate` 自动生成。
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
-评估基线：`063531e5` 历史记录，加 10-01 对上游 `refactor-2.0@316e1fe79` 的定向复验。
-本轮没有额外本地核心源码补丁；范围和实际 CPU/CUDA 结果见 [开发记录](development-plan.md)。
-这不是整分支重新验收，历史状态不自动升级；官方 core 门禁仍需闭合。
+评估基线保留 `063531e5` 与 `316e1fe79` 的历史证据；当前整合目标为 Jittor 2.0.0@`73bffaed`。
+其源码 tree `e0d9446` 与上游 `659e6a47` 相同，TC 固定 `e606e50b`；CUDA 整合保护、power/Pauli 定向已通过，最终全量复验尚未完成。
+CUDA SGD/Adam 独立 copy 快照恢复已通过；native clone 是共享 view，不是独立快照，不能据此列作核心缺陷。
+官方 core 双会话按上游当前断言为 322 passed、42 skipped、1 xfailed；新增功能保持保守声明，最终完整 profile 尚待闭合，不能宣称 beta 已通过。
+历史 703 项完整验收及本轮边界见 [开发记录](development-plan.md) §3.15–§3.16。
 原生 complex128 已注册且 operand-cast 修复已合入，但完整 CPU/CUDA complex128 profile 仍待验收。
 新增 complex64 linalg 高阶 AD 回归不代表退化谱、任意 callback 或 complex128 高阶已全面通过。
 
@@ -71,7 +73,7 @@
 | backend.exp | concrete | concrete | unverified |  |
 | backend.expand_dims | concrete | concrete | unverified |  |
 | backend.expm | concrete | concrete | functional-fallback | P2 |
-| backend.eye | concrete | concrete | unverified |  |
+| backend.eye | concrete | concrete | partial | P1 |
 | backend.floor | concrete | concrete | verified-pass | P2 |
 | backend.floor_divide | concrete | concrete | partial | P1 |
 | backend.from_dlpack | concrete | concrete | partial | P1 |
@@ -110,7 +112,7 @@
 | backend.min | concrete | concrete | verified-pass | P2 |
 | backend.mod | concrete | concrete | partial | P1 |
 | backend.multiply | concrete | concrete | unverified |  |
-| backend.norm | concrete | concrete | unverified |  |
+| backend.norm | concrete | concrete | partial | P0 |
 | backend.numpy | concrete | concrete | unverified |  |
 | backend.one_hot | generic_fallback | generic_fallback | unverified |  |
 | backend.onehot | concrete | concrete | verified-pass | P2 |
@@ -120,10 +122,10 @@
 | backend.outer_product | concrete | concrete | verified-pass | P0 |
 | backend.pivot | generic_fallback | generic_fallback | unverified |  |
 | backend.popc | concrete | concrete | partial | P2 |
-| backend.power | concrete | abstract_stub | unverified |  |
+| backend.power | concrete | abstract_stub | partial | P1 |
 | backend.probability_sample | generic_fallback | generic_fallback | unverified |  |
 | backend.prod | concrete | concrete | unverified |  |
-| backend.qr | concrete | concrete | verified-pass | P0 |
+| backend.qr | concrete | concrete | partial | P0 |
 | backend.randn | concrete | concrete | partial | P1 |
 | backend.random_split | generic_fallback | generic_fallback | unverified |  |
 | backend.random_uniform | concrete | concrete | partial | P1 |
@@ -136,7 +138,7 @@
 | backend.reshapem | generic_fallback | generic_fallback | unverified |  |
 | backend.reverse | generic_fallback | concrete | unverified |  |
 | backend.right_shift | concrete | concrete | verified-pass | P2 |
-| backend.rq | concrete | concrete | verified-pass | P0 |
+| backend.rq | concrete | concrete | partial | P0 |
 | backend.scan | generic_fallback | generic_fallback | unverified |  |
 | backend.scatter | concrete | concrete | verified-pass | P2 |
 | backend.schur | abstract_stub | abstract_stub | missing |  |
@@ -159,7 +161,7 @@
 | backend.sort | concrete | concrete | verified-pass | P2 |
 | backend.sparse_csr_from_coo | concrete | concrete | partial | P2 |
 | backend.sparse_dense_matmul | concrete | concrete | partial | P2 |
-| backend.sparse_shape | concrete | concrete | unverified |  |
+| backend.sparse_shape | concrete | concrete | partial | P1 |
 | backend.special_jv | abstract_stub | abstract_stub | missing |  |
 | backend.sqrt | concrete | concrete | unverified |  |
 | backend.sqrtmh | generic_fallback | generic_fallback | unverified |  |
@@ -168,7 +170,7 @@
 | backend.stateful_randn | concrete | concrete | functional-fallback | P1 |
 | backend.stateful_randu | concrete | concrete | functional-fallback | P1 |
 | backend.std | concrete | concrete | partial | P2 |
-| backend.stop_gradient | concrete | concrete | unverified |  |
+| backend.stop_gradient | concrete | concrete | unverified | P1 |
 | backend.subtraction | concrete | concrete | unverified |  |
 | backend.sum | concrete | concrete | verified-pass | P1 |
 | backend.svd | concrete | concrete | verified-pass | P0 |
@@ -176,7 +178,7 @@
 | backend.tan | concrete | concrete | verified-pass | P2 |
 | backend.tanh | concrete | concrete | verified-pass | P2 |
 | backend.tensordot | concrete | concrete | verified-pass | P1 |
-| backend.tile | concrete | concrete | unverified |  |
+| backend.tile | concrete | concrete | partial | P1 |
 | backend.to_dense | concrete | concrete | partial | P2 |
 | backend.to_dlpack | concrete | concrete | partial | P1 |
 | backend.top_k | concrete | concrete | verified-pass | P2 |

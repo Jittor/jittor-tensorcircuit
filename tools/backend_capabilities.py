@@ -364,16 +364,25 @@ def build_matrix() -> Dict[str, Any]:
         "schema_version": 1,
         "backend": "jittor",
         "assessment_baseline": (
-            "063531e5 historical assessments with scoped 2026-10-01 revisions "
-            "against upstream refactor-2.0@316e1fe792af92ea041575553b432b8efebdcdf4; "
-            "no additional local core source patches"
+            "063531e5 historical assessments and scoped 316e1fe79 revisions; "
+            "2026-10-15 integration targets Jittor 2.0.0@73bffaed, tree e0d9446 "
+            "identical to upstream 659e6a47, with TensorCircuit-NG e606e50b; "
+            "scoped CUDA integration and copied-checkpoint regressions pass; "
+            "official core double-session gate passes; full-profile verification "
+            "is still pending"
         ),
         "verification_notes": (
-            "Most per-method assessments are historical, with scoped revisions "
-            "for upstream fixes and remaining gaps, not acceptance of refactor-2.0. "
-            "Native complex128 is registered on refactor-2.0@316e1fe79, but full "
-            "profile parity has not been reverified. See development-plan.md "
-            "and jittor-core-gaps.md for scoped evidence and remaining gaps."
+            "Most per-method assessments are historical, with scoped revisions; "
+            "the 2026-10-02 full 703-case profiles used 316e1fe79, not the current "
+            "Jittor 2.0.0 candidate integration. New functionality retains "
+            "conservative assessments. Scoped CUDA guard/device regressions "
+            "and both SGD/Adam copied-checkpoint tests pass; native clone is "
+            "a shared storage view, not an independent snapshot. The 29-case "
+            "CUDA power/Pauli batch and official core double-session gate pass; "
+            "the latter reports 322 passed, 42 skipped and 1 xfailed under "
+            "upstream's current assertions. Full profiles still require completion. "
+            "See development-plan.md section 3.16 and jittor-core-gaps.md; "
+            "neither old results nor candidate xfails establish beta acceptance."
         ),
         "profiles": list(PROFILES),
         "profile_constraints": {
@@ -413,9 +422,11 @@ def _markdown(matrix: Mapping[str, Any]) -> str:
         "本文件由 `python tools/backend_capabilities.py generate` 自动生成。",
         "`resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。",
         "",
-        "评估基线：`063531e5` 历史记录，加 10-01 对上游 `refactor-2.0@316e1fe79` 的定向复验。",
-        "本轮没有额外本地核心源码补丁；范围和实际 CPU/CUDA 结果见 [开发记录](development-plan.md)。",
-        "这不是整分支重新验收，历史状态不自动升级；官方 core 门禁仍需闭合。",
+        "评估基线保留 `063531e5` 与 `316e1fe79` 的历史证据；当前整合目标为 Jittor 2.0.0@`73bffaed`。",
+        "其源码 tree `e0d9446` 与上游 `659e6a47` 相同，TC 固定 `e606e50b`；CUDA 整合保护、power/Pauli 定向已通过，最终全量复验尚未完成。",
+        "CUDA SGD/Adam 独立 copy 快照恢复已通过；native clone 是共享 view，不是独立快照，不能据此列作核心缺陷。",
+        "官方 core 双会话按上游当前断言为 322 passed、42 skipped、1 xfailed；新增功能保持保守声明，最终完整 profile 尚待闭合，不能宣称 beta 已通过。",
+        "历史 703 项完整验收及本轮边界见 [开发记录](development-plan.md) §3.15–§3.16。",
         "原生 complex128 已注册且 operand-cast 修复已合入，但完整 CPU/CUDA complex128 profile 仍待验收。",
         "新增 complex64 linalg 高阶 AD 回归不代表退化谱、任意 callback 或 complex128 高阶已全面通过。",
         "",
