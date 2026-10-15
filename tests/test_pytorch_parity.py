@@ -214,7 +214,7 @@ def test_interfaces_recognize_jittor_tensors(jittorb):
 @pytest.mark.skipif(
     importlib.util.find_spec("cotengra") is None, reason="cotengra not installed"
 )
-def test_strip_exponent_contraction_through_autoray(jittorb):
+def test_strip_exponent_contraction_through_autoray(jittorb, jittor_device):
     # Mirrors TensorCircuit's test_strip_exponent underflow case: cotengra asks
     # autoray for log10, which the jittor module does not provide.
     import tensornetwork as tn
@@ -226,5 +226,9 @@ def test_strip_exponent_contraction_through_autoray(jittorb):
         result, exponent = tc.cons.contractor(nodes)
     finally:
         tc.cons._set_global_contractor(old_contractor)
+    result.tensor.sync(device_sync=True, weak_sync=False)
+    assert tuple(result.tensor.shape) == ()
+    assert str(result.tensor.dtype) == "float32"
+    assert result.tensor.location() == ("device" if jittor_device == "cuda" else "cpu")
     np.testing.assert_allclose(jittorb.numpy(result.tensor), 1.0, atol=1e-5)
     np.testing.assert_allclose(float(exponent), -400.0, atol=1e-4)

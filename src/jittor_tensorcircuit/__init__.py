@@ -6,7 +6,7 @@ from typing import Any
 try:
     __version__ = version("jittor-tensorcircuit")
 except PackageNotFoundError:
-    __version__ = "0.1.0"
+    __version__ = "0.1.0b1"
 
 
 def enable() -> Any:

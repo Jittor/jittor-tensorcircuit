@@ -7414,11 +7414,11 @@
   ],
   "schema_version": 1,
   "sources": {
-    "jittor_backend": "integration-plugin/src/jittor_tensorcircuit/backend.py",
-    "tensorcircuit_extended": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
-    "tensorcircuit_pytorch": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/pytorch_backend.py",
-    "tensornetwork_abstract": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/.venv/lib/python3.11/site-packages/tensornetwork/backends/abstract_backend.py",
-    "tensornetwork_pytorch": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/.venv/lib/python3.11/site-packages/tensornetwork/backends/pytorch/pytorch_backend.py"
+    "jittor_backend": "jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+    "tensorcircuit_extended": "tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+    "tensorcircuit_pytorch": "tensorcircuit-ng/tensorcircuit/backends/pytorch_backend.py",
+    "tensornetwork_abstract": "tensornetwork-ng/tensornetwork/backends/abstract_backend.py",
+    "tensornetwork_pytorch": "tensornetwork-ng/tensornetwork/backends/pytorch/pytorch_backend.py"
   },
   "status_definitions": {
     "blocked-upstream": "Completion currently requires a Jittor core capability.",
@@ -7482,5 +7482,5 @@
       "generic_fallback": 25
     }
   },
-  "verification_notes": "Historical 703-case evidence used 316e1fe79. The final current CPU/CUDA XMLs each contain 786 cases: all 703 original cases retained and 83 added, with no failures or errors and both runs exiting 0. CPU reports 777 passed and 9 skipped in 1789.66s; CUDA reports 784 passed, 1 skipped and 1 strict xfailed in 10230.99s. All eight CUDA-only CPU skips pass on CUDA. Optional cotengra is absent in both main profiles; its separate installed-wheel CPU test passes (1 passed, 41.54s), not CUDA optional acceptance. The sole CUDA xfail is CuPy 13.6.0 negative-stride production. Official core reports 322 passed, 42 skipped and 1 xfailed under upstream's current assertions, with two completion markers and both sessions exiting 0. The completeness audit passes. Basic eager complex64 CPU/CUDA beta acceptance is complete within these test and exclusion boundaries, not all-API or full-complex128 certification; per-method status grades remain conservative. SGD copy snapshots correct a test assumption, not a core fix: native clone remains a shared view. General zero-base complex power backward and rank-deficient QR higher derivatives are explicitly rejected, not implemented. See development-plan.md section 3.16 and jittor-core-gaps.md for evidence and open boundaries."
+  "verification_notes": "The historical 703-case evidence and scoped revisions used 316e1fe79. The final current CPU/CUDA XMLs each contain 786 cases: all 703 original cases retained and 83 added, with no failures or errors and both runs exiting 0. CPU reports 777 passed and 9 skipped in 1789.66s; CUDA reports 784 passed, 1 skipped and 1 strict xfailed in 10230.99s. All eight CUDA-only CPU skips pass on CUDA. Optional cotengra is absent in both main profiles; its separate installed-wheel CPU test passes (1 passed, 41.54s), not CUDA optional acceptance. The sole CUDA xfail is CuPy 13.6.0 negative-stride production. Official core reports 322 passed, 42 skipped and 1 xfailed under upstream's current assertions, with two completion markers and both sessions exiting 0. The completeness audit passes. Basic eager complex64 CPU/CUDA beta acceptance is complete within these test and exclusion boundaries, not all-API or full-complex128 certification; per-method status grades remain conservative. SGD copy snapshots correct a test assumption, not a core fix: native clone remains a shared view. General zero-base complex power backward and rank-deficient QR higher derivatives are explicitly rejected, not implemented. See development-plan.md section 3.16 and jittor-core-gaps.md for evidence and open boundaries."
 }

@@ -194,10 +194,18 @@ def _overrides() -> Dict[str, Dict[str, Any]]:
 
 
 def _relative(path: Path) -> str:
-    try:
-        return str(path.resolve().relative_to(ROOT.parent.resolve()))
-    except ValueError:
-        return str(path.resolve())
+    # Artifact identity must not depend on the checkout name, symlinks or venv.
+    for name, root in (
+        ("jittor-tensorcircuit", ROOT),
+        ("tensorcircuit-ng", TC_ROOT),
+        ("tensornetwork-ng", TN_ROOT),
+    ):
+        try:
+            relative = path.resolve().relative_to(root.resolve())
+        except ValueError:
+            continue
+        return f"{name}/{relative.as_posix()}"
+    raise ValueError(f"source is outside the known project roots: {path}")
 
 
 def build_matrix() -> Dict[str, Any]:
@@ -372,7 +380,8 @@ def build_matrix() -> Dict[str, Any]:
             "within the documented basic eager complex64 beta scope"
         ),
         "verification_notes": (
-            "Historical 703-case evidence used 316e1fe79. The final current "
+            "The historical 703-case evidence and scoped revisions used "
+            "316e1fe79. The final current "
             "CPU/CUDA XMLs each contain 786 cases: all 703 original cases "
             "retained and 83 added, with no failures or errors and both runs "
             "exiting 0. CPU reports 777 passed and 9 skipped in 1789.66s; "

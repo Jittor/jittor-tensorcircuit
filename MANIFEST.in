@@ -1,0 +1,9 @@
+include LICENSE
+include README.md
+include example.py
+include backend-capabilities.overrides.toml
+recursive-include docs *.md *.json
+recursive-include scripts *.sh *.py
+recursive-include tests *.py
+recursive-include tools *.py *.toml *.lock *.md
+global-exclude __pycache__ *.py[cod]

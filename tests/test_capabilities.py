@@ -20,6 +20,21 @@ def test_capability_matrix_is_complete_and_current():
     matrix = json.loads(
         (ROOT / "docs/backend-capabilities.json").read_text(encoding="utf-8")
     )
+    assert matrix["sources"] == {
+        "jittor_backend": "jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "tensorcircuit_extended": (
+            "tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py"
+        ),
+        "tensorcircuit_pytorch": (
+            "tensorcircuit-ng/tensorcircuit/backends/pytorch_backend.py"
+        ),
+        "tensornetwork_abstract": (
+            "tensornetwork-ng/tensornetwork/backends/abstract_backend.py"
+        ),
+        "tensornetwork_pytorch": (
+            "tensornetwork-ng/tensornetwork/backends/pytorch/pytorch_backend.py"
+        ),
+    }
     capabilities = matrix["capabilities"]
     assert "063531e5" in matrix["assessment_baseline"]
     assert "historical" in matrix["verification_notes"]
