@@ -26,6 +26,7 @@
 
 | 优先级 | 问题 | 当前证据 |
 | --- | --- | --- |
+| P1 | CUDA GEMM 绕过 transpose 中间节点的梯度 | float32/float64 左右转置输入均返回错误零梯度；base/另一输入正确，插件保留 einsum 避免引入该回归，见 §3.12 |
 | P1 | 自定义 `jt.Function` 的二阶导断开 | 本轮 CPU/CUDA Cube 一阶/二阶均为 `12/0`，应为 `12/12`；二阶返回错误零并发出警告，见 §3.1 |
 | P1 | 原生复数 `pow` 缺少 kernel | 本轮 CPU/CUDA complex64/complex128 均报 unsupported dtype；插件 power 组合实现不能修复原生 `**`，见 §3.2 |
 | P1 | 原生整数零除数异常合同 | 本轮 CPU int64 的 fmod/mod/floor_divide 均触发 signal 8 并由 handler 退出 1，真实 PyTorch 均抛可捕获异常；原生 CUDA 未复验，见 §3.3 |
@@ -159,13 +160,50 @@ SparseCSR、spmm、COO coalesce/to_csr 仍限制二维矩阵；不要扩大为 C
 
 Owner：`python/jittor/nn/functional/matrix.py` 的 kernel 注册与 dispatch、`python/jittor/linalg/contractions.py`，以及 `backends/cuda/kernels/cublas/{cublas_matmul_op,cublas_batched_matmul_op}.cc` 和 CPU 复数 BLAS 接入。
 
-固定核心的源码事实：CUDA cuBLAS relay 仅注册 float16/bfloat16/float32/float64，CPU MKL relay 仅 float32；对应 cuBLAS C++ op 也要求 `dtype().is_float()`。complex64/complex128 因而进入广播、乘法和归约的通用路径。插件 `matmul` 的 einsum 规划最终调用 `jt.matmul`，`tensordot` 也依赖矩阵收缩，因此仅减少 adapter 包装不能补出原生 complex GEMM。CPU profile 禁用 MKL 不是复数未接入的唯一原因：即使启用，现有 MKL 注册也不含 complex dtype。
+固定核心的源码事实：CUDA cuBLAS relay 仅注册 float16/bfloat16/float32/float64，CPU MKL relay 仅 float32；对应 cuBLAS C++ op 也要求 `dtype().is_float()`。complex64/complex128 因而进入广播、乘法和归约的通用路径。插件 `matmul` 的直接路径与 einsum 规划最终均调用 `jt.matmul`，`tensordot` 也依赖矩阵收缩，因此减少 adapter 包装不能补出原生 complex GEMM。CPU profile 禁用 MKL 不是复数未接入的唯一原因：即使启用，现有 MKL 注册也不含 complex dtype。
 
 本轮先用 `tools/performance/run.py` 对比相同输入的 CPU complex64 `matmul` 和稠密 TFIM 工作流；数值/shape/dtype/完整梯度通过才给性能比，实测与限制见 [性能基线](performance.md)。源码证明缺少相应库加速路径，不证明所有线路的时间都耗在 GEMM，也不从 CPU 推断 CUDA 的慢速倍数或中间张量峰值内存。
 
 同线程、同输入的 CPU 独立矩阵测试：64×64 两轮 p50 为 Jittor 2.874–2.878 ms、PyTorch 0.0466–0.0474 ms，慢 60.66–61.78 倍；256×256 单轮为 176.632/1.182 ms，慢 149.48 倍。全部数值门禁通过，最大绝对误差低于 `3.1e-7`。计时包含 adapter/原生构图与同步，不是独立 cuBLAS/MKL kernel profile；更大矩阵、batched/非连续、backward 和 CUDA 性能仍待扩围。
 
+随后插件 guarded matmul 减少了普通二维输入的规划开销：两轮 2×2/4×4 complex64 前向加速 3.61–3.87 倍，但 64×64 单轮候选仍为 2.789 ms、约为同轮 PyTorch 的 54.88 倍；256×256 未重测。最终源码、完整数值门禁及前后表格见 performance.md §6。这证明插件仍有局部优化空间，但不能关闭本项原生库加速需求，也不能据此推断所有线路的主要耗时。
+
 上游需求为可微的 complex64 GEMM 与 batched GEMM（complex128 后续扩围），正确处理共轭梯度、transpose/adjoint、batch 和 singleton contracted-axis 广播、非连续输入与空维，且维持真实设备。应同时测小型门收缩与中大型矩阵，避免只优化一种 shape。涉及 dispatch、kernel、布局和复数 backward，不做未经完整回归的大补丁，也不在插件中以 host NumPy/CuPy round-trip 伪装原生加速。
+
+### 3.12 CUDA GEMM 对 transpose 中间节点的求导
+
+优先级：P1。插件快速路径已排除两侧 transpose view，继续使用原有 einsum，因此不是新增的基础 beta P0；原生 `jt.matmul` 仍需上游修复。
+
+Owner：`python/jittor/nn/functional/matrix.py::_transpose_base_last2/matmul` 与 `src/core/var_holder.cc::transpose_view_base`。二维加速 dispatch 将转置输入替换为 base 并设置 GEMM transpose flag，计算图绕过原来的中间 Var；`grad.cc` 按节点可达性求导，无法从 base 的正确梯度补回该中间节点。
+
+2026-10-16，在上述固定 Jittor 2.0.0 源码、NVIDIA L20Z、CUDA 12.2/cuDNN 8 profile 实测：以 `A.shape=(2,3)`、`B.shape=(3,4)`，分别把左/右输入构造为 `base.transpose((1,0))`，保留 base 活跃，损失为 `sum((A@B)**2)`（实际用乘法构造平方）。直接 `jt.grad(loss, [A, B, base])` 中，转置中间节点的梯度错误为零并发出 missing-path 警告；另一输入和 base 梯度正确，前向也正确。**显式 float32、float64 均复现**，不是只测转置前的叶子，也不是非连续 storage 才触发：默认转置 `_storage_is_contiguous()` 与 `_is_last2_transpose_view()` 均为 True。解析参考为 `dA=2*(A@B)@B.T`、`dB=2*A.T@(A@B)`；本组输入中错误梯度的最大绝对误差分别为约 `0.4072/0.059876`。
+
+相同 CUDA 输入经 `K.einsum("...ab,...bc->...ac", A, B)` 及加保护后的 `K.matmul`，三路梯度均正确；complex64 原生控制组也正确，不能外推为所有 dtype 的 GEMM 都断链。CPU 禁用 MKL 的三种 dtype/左右输入/三条调用路径控制组共 18 项均正确，不以该配置推定 CPU MKL 加速路径正确。插件 `K.grad` 会准备 clone 目标，可能掩盖这一问题，因此新增回归直接调用 `jt.grad`，覆盖左右输入、float32/64、真实设备与 base 梯度。
+
+复现脚本 `probe_transpose_ad.py`、最终显式 dtype 的 `transpose-ad-final-{cpu,cuda}` 日志/JSON 位于 `jittor-lab/_state/tensorcircuit-plugin-perf-20261016/`。初轮诊断脚本的 float64 数组未显式传 dtype，被原生 array 默认转换为 float32；该轮不算 float64 证据，以最终脚本的运行时 dtype 断言为准。探针退出 0 仅表示完成复现，不表示原生梯度正确。
+
+不加载插件的独立最小复现（在上述 CUDA profile 实测）：
+
+```python
+import jittor as jt
+import numpy as np
+
+jt.flags.use_cuda = 1
+jt.flags.transpose_storage_view = 0
+base = jt.array(np.ones((3, 2)), dtype="float64")
+t = base.transpose((1, 0))
+assert t._storage_is_contiguous() and t._is_last2_transpose_view()
+b = jt.array(np.ones((3, 4)), dtype="float64")
+y = jt.matmul(t, b)
+gt, gb, gbase = jt.grad((y * y).sum(), [t, b, base])
+jt.sync([gt, gb, gbase], device_sync=True, weak_sync=False)
+assert all(g.location() == "device" for g in (gt, gb, gbase))
+print([np.unique(g.numpy()).tolist() for g in (gt, gb, gbase)])
+```
+
+实际输出 `[[0.0], [12.0], [24.0]]`，并警告 target 0 缺少可微路径；正确结果应为 `[[24.0], [12.0], [24.0]]`。归档中的 `repro_native_transpose_matmul.py` / `native-transpose-minimal.log` 保留该次独立复现，不能用 base 梯度正确代替对转置中间节点的检查。
+
+上游修复需同时保留中间节点和 base 的一阶/二阶 AD，覆盖左右/双侧 transpose、lazy/已物化输入、batch、真实设备及未来 complex GEMM；不能仅用对 base 的梯度正确关闭本项。本轮不改核心 AD/view 体系，也不通过去掉目标 clone 或增加 host 同步绕过问题。
 
 ## 4. 反馈与关闭条件
 

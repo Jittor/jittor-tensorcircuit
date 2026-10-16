@@ -34,6 +34,7 @@ source checks match the beta release (Jittor tree
 `659e6a47f42466ba407f2d453c0d1224ba5ca0c6`. Source overrides are explicit CLI
 options and are recorded in the result; they do not imply beta verification.
 Uncommitted changes in the imported framework source directories are rejected.
+This core/TensorCircuit check also applies to candidate plugin measurements.
 
 Activate the appropriate Jittor profile before running the harness. Use a
 fresh output directory and explicit interpreter paths, for example:
@@ -74,6 +75,39 @@ fresh process per backend/workload. Thread limits and CPU affinity are recorded;
 Jittor's profile/cache settings are inherited, while its compatibility shim and
 toolkit environment are excluded from the PyTorch worker. Avoid competing jobs
 when collecting results, repeat whole runs, and vary thread counts explicitly.
+
+### Candidate plugin source comparisons
+
+For plugin development, add `--plugin-source /path/to/jittor-tensorcircuit`
+to the same command and use a new output directory. The path must be the Git
+checkout root containing `src/jittor_tensorcircuit`. Only the Jittor worker
+receives this source path; the PyTorch interpreter and the pinned Jittor core
+checks remain unchanged. The imported plugin and its loaded submodules must
+actually reside in the selected package directory. No installation is changed.
+
+Candidate mode allows uncommitted plugin changes and records the repository
+path, Git HEAD/tree, dirty status, and SHA256 of each Python source file,
+including nested modules. The worker rejects plugin provenance changes during
+measurement. Results explicitly identify `plugin_mode: source-candidate`;
+they are development comparisons, **not installed-wheel beta acceptance**.
+The reported plugin version alone cannot identify a candidate: an unchanged
+installed distribution may still supply that version, so use the source hashes
+and Git metadata. Without `--plugin-source`, the original noneditable
+`0.1.0b1` wheel requirement remains strict; source fallback is never automatic.
+
+Measure baseline and candidate with otherwise identical inputs, interpreters,
+profile settings, workload arguments, and repeat counts. Use separate source
+checkouts or finish one run before editing the candidate. Retain both result
+directories and compare source provenance as well as full correctness checks;
+do not overwrite the release baseline with candidate results.
+
+For the guarded-matmul measurements in performance.md section 6, set
+`JT_USE_PARALLEL_OP_COMPILER=0` for both modes and use `--workloads matmul`,
+`--matrix-size 2` (then 4 and 16), `--warmup 5 --repeat 100`. Repeat each whole
+baseline/candidate pair twice, reversing their order in the second round.
+The 64-by-64 and five-workload VQE control pair uses `--warmup 3 --repeat 30`.
+Compile parallelism is distinct from the `--threads 1` numerical thread limit;
+the recorded first-call numbers are still not guaranteed cold-cache times.
 
 ## Reading the result
 

@@ -10,10 +10,11 @@
 
 - **优先反馈上游：complex64 GEMM/batched GEMM。** 固定 Jittor 2.0.0 基线的 CPU MKL/CUDA cuBLAS dispatch 未接入复数。CPU 64×64、256×256 矩阵测试的 Jittor/PyTorch p50 耗时比分别约 61–62、149；这些是包含 adapter、构图和同步的接口时间，不是纯 kernel 或 CUDA 倍数。原因、owner 和关闭条件见 [core-gaps §3.11](jittor-core-gaps.md#311-原生-complex-gemmbatched-gemm-加速)。
 - **插件现在就能推进：native `vmap/vvag` 扩围与集成。** 现有显式 `native=True` 在本轮小型 CPU TFIM 中比 Jittor 默认 loop 快 1.45–1.52 倍，完整值/梯度对齐；还需扩大 batch、线路和 CUDA 覆盖，不能直接改默认路径。这是已有入口的实测收益，不是本批新增运行时优化。
-- **插件可以试验、收益尚未验证：确定性整步重放与包装层优化。** 已有 `capture_step` 的内部 value-and-grad 小探针正确，可继续测试完整 VQE step；另外可 profile 后评估矩阵调用快速路径、AD wrapper 预构造和 pytree 处理，保留广播、空维、alias 与梯度合同，不提前宣称收益。
+- **插件本批优化：guarded 二维 `matmul`。** 对满足条件的普通稠密矩阵省去 einsum 解析和 reshape 规划；转置 view 等边界保留原路径。发布后源码候选的验证口径见 §6，不将该改动归为上游 complex GEMM 修复。
+- **插件可以试验、收益尚未验证：确定性整步重放与 AD 包装层优化。** 已有 `capture_step` 的内部 value-and-grad 小探针正确，可继续测试完整 VQE step；另外可 profile 后评估 AD wrapper 预构造和 pytree 处理，保留 positional alias、闭包与重复叶子的合同，不提前宣称收益。
 - **另行反馈上游：图重放输出的外部求导合同。** CPU capture/replay 后外部求导错误为零，因此不能直接接成通用 `K.jit`，见 [core-gaps §3.9](jittor-core-gaps.md#39-图重放输出的外部-ad-合同)。这不阻止插件试验内部已完成 AD 的确定性整步；首次调用的开销也仍需分层 profile，不能全部归因于核心编译。
 
-本批提交基准工具、工具测试、文档验收记录与性能需求，不改插件/Jittor 运行时、不切换默认实现、不扩大 beta 支持声明。TensorCircuit-NG 的上手文档源码仍单独留在本地，未随插件分支推送或上线。
+首批基线提交仅包含工具和记录；后续源码优化单独列在 §6。本阶段不改 Jittor 核心、不切换默认 vmap/jit、不扩大 beta 支持声明。TensorCircuit-NG 的上手文档源码仍单独留在本地，未随插件分支推送或上线；已发布 `v0.1.0b1` wheel 不包含发布后的源码优化。
 
 ## 1. 基准口径
 
@@ -61,7 +62,7 @@ VQE 为 **4 qubit、2 layer、batch 2**，矩阵为 **64×64**。以下为两轮
 
 | 优先顺序 | 接口/机制 | 当前可以推进的工作 | 是否需要上游 |
 | --- | --- | --- | --- |
-| 1 | `matmul/einsum/tensordot` 的复数收缩 | 测量不同矩阵与门收缩形状；profile 解析、构图、执行成本；评估保留广播/空维合同的 guarded fast path | 原生 complex GEMM/batched GEMM 加速需要核心 dispatch、kernel 和复数 backward，见 core-gaps §3.11 |
+| 1 | `matmul/einsum/tensordot` 的复数收缩 | 本批新增 guarded 二维 matmul；继续扩展矩阵/门收缩形状及 profile，不扩张到未经验证的布局和广播路径 | 原生 complex GEMM/batched GEMM 加速仍需核心支持（§3.11）；CUDA transpose 中间节点 AD 另见 core-gaps §3.12 |
 | 2 | `vmap/vvag` 批量电路 | 本轮小型 CPU TFIM 的 `native=True` 已通过；扩到 batch 1/2/4/8 和 CUDA，保留 loop/PyTorch 双重参考 | 稠密基础算子已有规则，不必等待 sparse；SparseVar/custom callback 等缺规则的路径另记 core-gaps §3.8 |
 | 3 | 重复 `value_and_grad` 的 Python 构图 | 试验已有 `capture_step` 捕获内部已完成 AD 的确定性整步，检查新输入、重捕获和 stats/refused | 外部 AD 链尚不保留，不能直接替换 `K.jit`；精确边界见 core-gaps §3.9 |
 | 4 | AD 包装与 pytree 处理 | profile 后再考虑预构造 wrapper、同调用内复用结构；保留 positional alias/closure/重复叶子合同 | 这些局部整理可由插件完成；准备梯度目标的 clone 是共享 storage 的独立图节点，不能当作大块复制删除 |
@@ -78,3 +79,39 @@ VQE 为 **4 qubit、2 layer、batch 2**，矩阵为 **64×64**。以下为两轮
 任何运行时优化先跑受影响接口的差分和负向测试，再执行 CPU 全量及 CUDA 定向；影响线路构图、AD、device、batching 或生命周期时，重新执行完整 CUDA profile。保留 beta 的 786 个既有节点及其严格 xfail 边界，不删除失败或降低容差换取速度。
 
 性能扩围包括矩阵尺寸与非连续布局、qubit/depth/batch 扫描、不同线程、独立 CUDA oracle、first-call 与稳定重复运行、峰值内存、kernel launch/同步次数。先按 workload 给出结论，再讨论总体对标；不设置未经测量的“所有接口都必须更快”保证。较大的核心修改继续只提交精确需求与验收标准，等待上游。
+
+## 6. 插件二维 matmul 快速路径
+
+2026-10-16，发布后源码候选只在 `JittorBackend.matmul` 增加小范围分流：两输入均为普通二维 Var、相同 float32/float64/complex64/complex128、收缩维相等、各轴非空、storage 连续且无 live last-two-axis transpose view 时，直接调用 `jt.matmul`。其余情况仍使用原有 einsum。检查只读取 metadata，不增加同步、host fetch 或逐样本循环；没有删去 AD 的目标 clone，也没有改默认 native vmap/jit 策略。
+
+初步 cProfile 定位到小矩阵调用中的表达式解析、标签规划和 reshape 开销，因此优化目标是接口包装成本，而非替换核心 kernel。新增转置保护来自独立 CUDA 复现：原生 GEMM 的 transpose-base 替换会丢失对中间节点的梯度，见 [core-gaps §3.12](jittor-core-gaps.md#312-cuda-gemm-对-transpose-中间节点的求导)。保留原有路径后该梯度正确，不能仅检查最终数值或 base 梯度。
+
+基准新增显式 `--plugin-source`，只把候选代码注入 Jittor 子进程，记录实际加载路径、Git HEAD/tree/dirty 状态和各 Python 文件 SHA256，并核对计时前后源码未变。默认模式仍严格要求已安装的 beta wheel，真实 PyTorch、固定核心/TC 和设备检查不放宽。下述源码对比不是新的 wheel 安装验收，也不更新既有 release。
+
+仍使用 §2 的固定核心/TC、独立 beta wheel 环境和真实 PyTorch CPU oracle，数值计算单线程、相同 affinity、相同输入及同步口径。本组性能和定向测试显式设置 `JT_USE_PARALLEL_OP_COMPILER=0`（记录在脚本与 Jittor worker 日志）；它控制编译并行度，不是数值计算线程数。基线为已发布 wheel，候选仅 `backend.py` 的运行时内容改变（SHA256 `8228bdba780a3e8c5cbe4f3865b25cac04eec3549807240cc59b548c0db506f3`）；其余四个模块哈希相同。小矩阵每项 warmup 5/repeat 100，完整执行两轮，第二轮交换基线/候选顺序。下表为两轮 p50 范围，单位 ms；加速比为同轮基线/候选，不是置信区间：
+
+| complex64 matmul | 基线 p50 | 候选 p50 | 加速比 | 候选/PyTorch |
+| --- | ---: | ---: | ---: | ---: |
+| 2×2 | 0.07727–0.07804 | 0.02016–0.02032 | 3.80–3.87 | 0.91–0.92 |
+| 4×4 | 0.07517–0.07527 | 0.02050–0.02082 | 3.61–3.67 | 0.94–0.95 |
+| 16×16 | 0.10164–0.10293 | 0.04692–0.04701 | 2.17–2.19 | 1.99–2.04 |
+
+完整输出最大绝对误差分别小于 `6.0e-8`、`2.4e-7`、`1.8e-7`。以上只计前向 matmul；梯度正确性由差分回归覆盖，不代表矩阵 backward 吞吐已测。2×2/4×4 在这两轮与 PyTorch 接近并略快，但不推广为更大矩阵或总体后端性能对等。
+
+另做一轮 §2 同配置的 64×64 与 4 qubit/2 layer/batch 2 控制组（warmup 3/repeat 30），全部值、shape、dtype、完整梯度和设备检查通过：
+
+| workload | 基线 p50 ms | 候选 p50 ms | 基线/候选 |
+| --- | ---: | ---: | ---: |
+| complex64 64×64 matmul | 2.840 | 2.789 | 1.018 |
+| VQE forward | 8.599 | 8.760 | 0.982 |
+| VQE value-and-grad | 10.783 | 10.985 | 0.982 |
+| VQE 默认 VVAG | 21.918 | 22.159 | 0.989 |
+| VQE native VVAG | 14.566 | 14.382 | 1.013 |
+
+VQE 的四项前后差异约 1–2%，其中前三项候选略慢；只有一轮控制，不据此认定端到端收益或对变化作因果归因，本批不宣称 VQE 加速。最大绝对误差仍为单样本梯度 `2.39e-7`、批量损失 `4.77e-7`、批量梯度 `3.58e-7` 以下。64×64 候选仍比同轮 PyTorch 慢约 **54.88 倍**，说明减少包装开销没有解决 §3.11 的复数 GEMM 加速缺口。256×256 未在本批重测，§2 的数字仍是发布 wheel 的历史基线。没有 CUDA 性能 oracle，不将 CUDA 正确性回归写成 CUDA 加速证据。
+
+本轮原始证据目录为 `jittor-lab/_state/tensorcircuit-plugin-perf-20261016/`，最终对比采用 `final-matrix-*`、`final-workflow-*` 及 `results-summary.json`，保留逐次计时、log/JSON/NPZ、完成标记和源码哈希。未带 `final-` 的早期性能试验没有最终 transpose 保护，只作为诊断记录，不混入上述表格。
+
+完整 CPU 回归为 **870 passed、8 skipped**（4301.48 秒），8 项为物理 CUDA 设备测试，正常退出且运行时源码哈希一致。完整回归采用默认 16 路 op 编译，数值线程仍为 1；测试总耗时含编译与独立参考进程启动，不作为上表的性能计时。
+
+完整 CUDA 回归为 **877 passed、1 strict xfailed、0 skipped**（2038.10 秒），唯一 xfail 是既有 CuPy 13.6.0 负步长 DLPack 导出。两端各 878 个节点，原 beta 的 786 项全部保留；skip/xfail 集合未放宽。数值回归与最终 14 组性能记录的运行时源码哈希一致，退出码、完成标记和 XML 核验均通过。CPU/CUDA 定向回归各 74 passed，独立纯工具回归 56 passed；Black、mypy、capability check 和 diff check 通过。

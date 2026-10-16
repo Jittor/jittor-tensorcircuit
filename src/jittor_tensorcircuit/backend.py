@@ -849,11 +849,34 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return tensor.sum(axes, keepdims=keepdims)
 
     def matmul(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
-        if len(tensor1.shape) < 2 or len(tensor2.shape) < 2:
+        shape1, shape2 = tensor1.shape, tensor2.shape
+        if len(shape1) < 2 or len(shape2) < 2:
             raise ValueError("inputs to matmul must have rank >= 2")
+        # Skip generic einsum parsing/reshape planning for ordinary dense
+        # matrices. Layout checks inspect metadata without materializing Vars.
+        # BatchedVar is not a jt.Var: keep native vmap on its einsum rule,
+        # including mixed logical ranks and nested transforms.
+        if (
+            isinstance(tensor1, jt.Var)
+            and isinstance(tensor2, jt.Var)
+            and len(shape1) == len(shape2) == 2
+            and shape1[-1] == shape2[-2]
+            and 0 not in shape1
+            and 0 not in shape2
+            and tensor1.dtype == tensor2.dtype
+            and str(tensor1.dtype) in ("float32", "float64", "complex64", "complex128")
+            and tensor1._storage_is_contiguous()
+            and tensor2._storage_is_contiguous()
+            # Native GEMM can bypass a transpose's graph node, losing AD
+            # with respect to that intermediate even when storage is dense.
+            and not tensor1._is_last2_transpose_view()
+            and not tensor2._is_last2_transpose_view()
+        ):
+            return jt.matmul(tensor1, tensor2)
         # TensorNetwork's contract is matrix-matrix multiplication, and its
         # PyTorch implementation uses einsum (including singleton contraction
-        # broadcasting), not torch.matmul's vector promotion rules.
+        # broadcasting), not torch.matmul's vector promotion rules. Keep all
+        # empty/mixed-dtype/batched/strided/transpose cases on that path.
         return self.einsum("...ab,...bc->...ac", tensor1, tensor2)
 
     def diagflat(self, tensor: Tensor, k: int = 0) -> Tensor:

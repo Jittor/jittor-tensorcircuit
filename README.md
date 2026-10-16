@@ -74,7 +74,9 @@ wheel 验证；静态页面及导航有效、相较原版无新增诊断，但�
 性能工具、结果口径和接口优化优先级见 [性能开发](docs/performance.md)；不把
 已通过的功能验收解释为 PyTorch 性能对等。复数 GEMM 加速优先反馈上游，
 插件仍可推进 native 批处理、确定性整步重放与包装层开销分析，不必整体等待。
-本批仅交付插件仓库内的工具和记录；TensorCircuit-NG 文档源码仍留在本地，
+发布后的源码候选增加 guarded 二维 `matmul` 快速路径，保留转置 view、空维、
+广播和非连续输入的原有路径；范围与验证见 [性能优化记录](docs/performance.md#6-插件二维-matmul-快速路径)。
+它不在已发布的 `v0.1.0b1` wheel 内。TensorCircuit-NG 文档源码仍留在本地，
 未推送或上线，既有 beta release 不变。
 
 CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程第一次

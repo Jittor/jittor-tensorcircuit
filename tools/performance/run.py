@@ -34,6 +34,11 @@ def parse_args(argv=None):
     parser.add_argument("--torch-python", required=True, type=Path)
     parser.add_argument("--tensorcircuit-source", type=Path)
     parser.add_argument(
+        "--plugin-source",
+        type=Path,
+        help="Explicit candidate plugin checkout (not installed-wheel beta acceptance)",
+    )
+    parser.add_argument(
         "--output", required=True, type=Path, help="New result directory"
     )
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
@@ -233,6 +238,8 @@ def main(argv=None):
     }
     if args.tensorcircuit_source:
         config["tensorcircuit_source"] = str(args.tensorcircuit_source.resolve())
+    if args.plugin_source:
+        config["plugin_source"] = str(args.plugin_source.resolve())
     args.output.mkdir(parents=True, exist_ok=False)
     directory = args.output.resolve()
     input_path = directory / "inputs.npz"
@@ -254,6 +261,11 @@ def main(argv=None):
             "timed_region": "Python dispatch/graph construction + device compute + synchronization",
             "excluded": "import/setup/input transfer/output host fetch; no optimizer step",
             "ratio": "Jittor / PyTorch; >1 means Jittor is slower",
+            "plugin": (
+                "candidate source; not installed-wheel beta acceptance"
+                if args.plugin_source
+                else "installed 0.1.0b1 wheel"
+            ),
         },
         "workloads": {},
     }

@@ -113,6 +113,86 @@ def validate_pytorch(framework):
         )
 
 
+def configure_plugin_source(name, source):
+    """Inject an explicitly selected candidate only into the Jittor worker."""
+    if name != "jittor" or source is None:
+        return None
+    root = Path(source).resolve()
+    if not (root / "src/jittor_tensorcircuit/__init__.py").is_file():
+        raise RuntimeError("--plugin-source must contain src/jittor_tensorcircuit")
+    sys.path.insert(0, str(root / "src"))
+    return root
+
+
+def validate_plugin_modules(plugin, directory):
+    directory = directory.resolve()
+    if Path(plugin.__file__).resolve() != directory / "__init__.py":
+        raise RuntimeError("Plugin runtime does not match its selected source")
+    for name, module in tuple(sys.modules.items()):
+        if name == "jittor_tensorcircuit" or name.startswith("jittor_tensorcircuit."):
+            path = getattr(module, "__file__", None)
+            if path is None or not Path(path).resolve().is_relative_to(directory):
+                raise RuntimeError(f"Plugin module outside selected source: {name}")
+
+
+def plugin_provenance(plugin, source=None):
+    if source is None:
+        distribution = importlib.metadata.distribution("jittor-tensorcircuit")
+        direct = json.loads(distribution.read_text("direct_url.json") or "{}")
+        if (
+            distribution.version != "0.1.0b1"
+            or "archive_info" not in direct
+            or "dir_info" in direct
+            or distribution.read_text("WHEEL") is None
+        ):
+            raise RuntimeError("Jittor benchmark requires the installed 0.1.0b1 wheel")
+        directory = (
+            Path(distribution.locate_file("jittor_tensorcircuit/__init__.py"))
+            .resolve()
+            .parent
+        )
+        if (
+            Path(plugin.__file__).resolve() != directory / "__init__.py"
+            or plugin.__version__ != distribution.version
+        ):
+            raise RuntimeError("Plugin runtime does not match its installed wheel")
+        provenance = {"plugin_mode": "installed-wheel", "plugin_install": direct}
+    else:
+        source = Path(source).resolve()
+        directory = source / "src/jittor_tensorcircuit"
+
+        def git(*args):
+            return subprocess.check_output(
+                ["git", "-C", str(source), *args], text=True
+            ).strip()
+
+        if Path(git("rev-parse", "--show-toplevel")).resolve() != source:
+            raise RuntimeError("--plugin-source must be the plugin Git checkout root")
+        status = git("status", "--porcelain", "--untracked-files=all")
+        provenance = {
+            "plugin_mode": "source-candidate",
+            "plugin_source": {
+                "path": str(source),
+                "revision": git("rev-parse", "HEAD"),
+                "tree": git("rev-parse", "HEAD^{tree}"),
+                "dirty": bool(status),
+                "status": status.splitlines(),
+            },
+        }
+    validate_plugin_modules(plugin, directory)
+    provenance.update(
+        plugin_version=plugin.__version__,
+        plugin_file=plugin.__file__,
+        plugin_source_sha256={
+            file.relative_to(directory)
+            .as_posix(): hashlib.sha256(file.read_bytes())
+            .hexdigest()
+            for file in sorted(directory.rglob("*.py"))
+        },
+    )
+    return provenance
+
+
 def vqe_transform(backend, name, workload, value):
     if workload == "vqe_value_and_grad":
         return backend.value_and_grad(value)
@@ -133,27 +213,12 @@ def main():
     started = time.perf_counter()
     if config["tensorcircuit_source"]:
         sys.path.insert(0, config["tensorcircuit_source"])
+    plugin_source = configure_plugin_source(name, config.get("plugin_source"))
     if name == "jittor":
         import jittor as framework
         import jittor_tensorcircuit as plugin
 
-        distribution = importlib.metadata.distribution("jittor-tensorcircuit")
-        direct = json.loads(distribution.read_text("direct_url.json") or "{}")
-        if (
-            distribution.version != "0.1.0b1"
-            or "archive_info" not in direct
-            or "dir_info" in direct
-            or distribution.read_text("WHEEL") is None
-        ):
-            raise RuntimeError("Jittor benchmark requires the installed 0.1.0b1 wheel")
-        expected_plugin = Path(
-            distribution.locate_file("jittor_tensorcircuit/__init__.py")
-        ).resolve()
-        if (
-            Path(plugin.__file__).resolve() != expected_plugin
-            or plugin.__version__ != distribution.version
-        ):
-            raise RuntimeError("Plugin runtime does not match its installed wheel")
+        provenance = plugin_provenance(plugin, plugin_source)
         if framework.__version__ != "2.0.0":
             raise RuntimeError("Expected Jittor 2.0.0")
         core_source = source_info(framework, tree=config["jittor_tree"])
@@ -163,16 +228,7 @@ def main():
         if config["device"] == "cuda":
             framework.set_device(0)
         plugin.enable()
-        provenance = {
-            "plugin_version": distribution.version,
-            "plugin_file": plugin.__file__,
-            "plugin_install": direct,
-            "core_source": core_source,
-            "plugin_source_sha256": {
-                file.name: hashlib.sha256(file.read_bytes()).hexdigest()
-                for file in Path(plugin.__file__).parent.glob("*.py")
-            },
-        }
+        provenance["core_source"] = core_source
     else:
         import torch as framework
 
@@ -274,6 +330,10 @@ def main():
     )
     # A host fetch of an output must not silently migrate persistent timed inputs.
     check_device((left, right) if workload == "matmul" else params)
+    if name == "jittor":
+        final_plugin = plugin_provenance(plugin, plugin_source)
+        if any(final_plugin[key] != provenance[key] for key in final_plugin):
+            raise RuntimeError("Plugin source/provenance changed during measurement")
     expected_dtype = np.dtype("complex64" if workload == "matmul" else "float32")
     if any(array.dtype != expected_dtype for array in arrays.values()):
         raise RuntimeError(f"Unexpected output dtype; expected {expected_dtype}")

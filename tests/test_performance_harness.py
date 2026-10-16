@@ -1,6 +1,8 @@
 """Framework-free tests; also runnable with pytest --noconftest."""
 
 import importlib.util
+import hashlib
+import json
 from pathlib import Path
 import sys
 import subprocess
@@ -20,6 +22,15 @@ def load_tool(name):
 
 runner = load_tool("run")
 worker = load_tool("worker")
+
+
+@pytest.fixture
+def isolated_plugin_modules(monkeypatch):
+    # Full backend suites may have already imported the real plugin. These
+    # provenance tests use fake modules and must not inspect that unrelated copy.
+    for name in tuple(sys.modules):
+        if name == "jittor_tensorcircuit" or name.startswith("jittor_tensorcircuit."):
+            monkeypatch.delitem(sys.modules, name)
 
 
 def test_performance_imports_do_not_load_frameworks():
@@ -165,6 +176,160 @@ def test_performance_native_vvag_is_explicit_opt_in():
     assert runner.parse_args(
         arguments + ["--workloads", "vqe_vvag_native"]
     ).workloads == ["vqe_vvag_native"]
+
+
+def test_performance_candidate_source_is_explicit_opt_in(tmp_path):
+    arguments = [
+        "--jittor-python",
+        "jpython",
+        "--torch-python",
+        "tpython",
+        "--output",
+        "results",
+    ]
+    assert runner.parse_args(arguments).plugin_source is None
+    config = runner.parse_args(arguments + ["--plugin-source", str(tmp_path)])
+    assert config.plugin_source == tmp_path
+    assert config.jittor_tree == runner.JITTOR_TREE
+    assert config.tensorcircuit_revision == runner.TC_REVISION
+
+
+def test_performance_candidate_source_only_injected_into_jittor(tmp_path, monkeypatch):
+    package = tmp_path / "src/jittor_tensorcircuit"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("# candidate\n")
+    monkeypatch.setattr(worker.sys, "path", ["original"])
+    assert worker.configure_plugin_source("pytorch", tmp_path) is None
+    assert worker.configure_plugin_source("jittor", None) is None
+    assert worker.sys.path == ["original"]
+    assert worker.configure_plugin_source("jittor", tmp_path) == tmp_path
+    assert worker.sys.path == [str(tmp_path / "src"), "original"]
+
+
+def test_performance_candidate_source_rejects_missing_package(tmp_path, monkeypatch):
+    monkeypatch.setattr(worker.sys, "path", ["original"])
+    with pytest.raises(RuntimeError, match="must contain"):
+        worker.configure_plugin_source("jittor", tmp_path)
+    assert worker.sys.path == ["original"]
+
+
+@pytest.mark.parametrize("dirty", [False, True])
+def test_performance_candidate_source_records_identity_and_contents(
+    tmp_path, monkeypatch, dirty, isolated_plugin_modules
+):
+    package = tmp_path / "src/jittor_tensorcircuit"
+    package.mkdir(parents=True)
+    init = package / "__init__.py"
+    init.write_text("# candidate\n")
+    nested = package / "nested/helper.py"
+    nested.parent.mkdir()
+    nested.write_text("# nested\n")
+    module = SimpleNamespace(__file__=str(init), __version__="candidate")
+    status = " M src/jittor_tensorcircuit/__init__.py" if dirty else ""
+
+    def git(command, **kwargs):
+        assert command[:3] == ["git", "-C", str(tmp_path)]
+        return {
+            ("rev-parse", "--show-toplevel"): str(tmp_path),
+            ("rev-parse", "HEAD"): "candidate-commit",
+            ("rev-parse", "HEAD^{tree}"): "candidate-tree",
+            ("status", "--porcelain", "--untracked-files=all"): status,
+        }[tuple(command[3:])]
+
+    monkeypatch.setattr(worker.subprocess, "check_output", git)
+    monkeypatch.setattr(
+        worker.importlib.metadata,
+        "distribution",
+        lambda name: pytest.fail(
+            "Candidate mode must not claim installed-wheel identity"
+        ),
+    )
+    result = worker.plugin_provenance(module, tmp_path)
+    assert result["plugin_mode"] == "source-candidate"
+    assert result["plugin_source"] == {
+        "path": str(tmp_path),
+        "revision": "candidate-commit",
+        "tree": "candidate-tree",
+        "dirty": dirty,
+        "status": [status.strip()] if dirty else [],
+    }
+    assert result["plugin_source_sha256"] == {
+        "__init__.py": hashlib.sha256(init.read_bytes()).hexdigest(),
+        "nested/helper.py": hashlib.sha256(nested.read_bytes()).hexdigest(),
+    }
+    init.write_text("# changed candidate\n")
+    assert (
+        worker.plugin_provenance(module, tmp_path)["plugin_source_sha256"]
+        != result["plugin_source_sha256"]
+    )
+
+
+def test_performance_candidate_source_requires_checkout_root(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        worker.subprocess, "check_output", lambda *args, **kwargs: str(tmp_path.parent)
+    )
+    module = SimpleNamespace(__file__=str(tmp_path / "__init__.py"))
+    with pytest.raises(RuntimeError, match="Git checkout root"):
+        worker.plugin_provenance(module, tmp_path)
+
+
+def test_performance_candidate_source_rejects_wrong_module_path(tmp_path):
+    module = SimpleNamespace(__file__=str(tmp_path / "installed/__init__.py"))
+    with pytest.raises(RuntimeError, match="selected source"):
+        worker.validate_plugin_modules(module, tmp_path / "candidate")
+
+
+def test_performance_candidate_source_rejects_mixed_submodules(tmp_path, monkeypatch):
+    package = tmp_path / "candidate"
+    module = SimpleNamespace(__file__=str(package / "__init__.py"))
+    monkeypatch.setitem(
+        worker.sys.modules,
+        "jittor_tensorcircuit.backend",
+        SimpleNamespace(__file__=str(tmp_path / "installed/backend.py")),
+    )
+    with pytest.raises(RuntimeError, match="outside selected source"):
+        worker.validate_plugin_modules(module, package)
+
+
+@pytest.mark.parametrize(
+    "invalid", [None, "version", "editable", "wheel", "runtime_path", "runtime_version"]
+)
+def test_performance_default_plugin_still_requires_installed_beta_wheel(
+    tmp_path, monkeypatch, invalid, isolated_plugin_modules
+):
+    package = tmp_path / "jittor_tensorcircuit"
+    package.mkdir()
+    init = package / "__init__.py"
+    init.write_text("# installed wheel\n")
+    direct = (
+        {"dir_info": {"editable": True}}
+        if invalid == "editable"
+        else {"archive_info": {"hash": "sha256=wheel"}}
+    )
+    distribution = SimpleNamespace(
+        version="0.1.0" if invalid == "version" else "0.1.0b1",
+        locate_file=lambda relative: tmp_path / relative,
+        read_text=lambda name: {
+            "direct_url.json": json.dumps(direct),
+            "WHEEL": None if invalid == "wheel" else "Wheel-Version: 1.0",
+        }[name],
+    )
+    monkeypatch.setattr(
+        worker.importlib.metadata, "distribution", lambda name: distribution
+    )
+    module = SimpleNamespace(
+        __file__=(
+            str(tmp_path / "candidate/__init__.py")
+            if invalid == "runtime_path"
+            else str(init)
+        ),
+        __version__="0.1.0" if invalid == "runtime_version" else "0.1.0b1",
+    )
+    if invalid is None:
+        assert worker.plugin_provenance(module)["plugin_mode"] == "installed-wheel"
+    else:
+        with pytest.raises(RuntimeError, match="installed.*wheel"):
+            worker.plugin_provenance(module)
 
 
 @pytest.mark.parametrize(

@@ -640,6 +640,24 @@ PyPI 尚无 `jittor==2.0.0`，且 TensorCircuit-NG 的 PyPI 1.8.0 与实测 `e60
 
 明确上游/插件性能责任与 worktree 用途后，提交前再次运行工具回归：**42 passed（2.87 秒）**；Black、mypy、capability check 与 diff check 均通过。此次仅补充说明并提交已验证工具，未重跑性能基准或全量 backend 回归，不产生新的运行时性能结论。
 
+### 3.19 插件二维 matmul 优化与正确性回归
+
+2026-10-16：在固定 Jittor 2.0.0 / TC-NG 基线上优化插件层。profile 确认普通小矩阵的 einsum 解析与 reshape 规划有可削减开销，因此只为同 dtype、连续、非空、收缩维相等的二维浮点/复数 Var 增加直接 matmul 路径。BatchedVar、高秩、混合 dtype、singleton 收缩广播、空维和 strided 输入不改变实现，AD wrapper/pytree/alias clone 不改；具体性能口径见 performance.md §6。
+
+源码审查与独立 CUDA 复现发现：核心 matmul 用 transpose base 与 GEMM flag 绕过中间 Var，导致直接对转置输入求导为零，而对 base 求导仍正确。插件额外排除双侧 live transpose view，不修改核心；未解决的原生缺口记录在 core-gaps §3.12。显式 float32/64 的 CUDA 原生路径左右各复现一次；同输入的旧 einsum 与加保护后的插件三路梯度全部正确，CPU 禁用 MKL 的 18 个控制场景均正确。complex64 控制不受影响，不从本组结果外推 CPU MKL 或其他 dtype。
+
+新增 `test_matmul_fastpath.py` 36 项，覆盖四种 dtype、普通矩阵、连续/strided 转置及 base 已释放的转置、前向与两路 PyTorch 梯度、双侧原生中间节点/base 梯度、二阶导、单侧 strided、shared/mixed-rank/nested native vmap，以及必须保留 einsum 的异常边界。前两轮测试构造纠正均保留诊断记录：默认 transpose 是连续拷贝，必须显式选择 storage-view flag 才能测试 strided；base 的弱引用释放后不再有 live transpose metadata，必须同时测试保留/释放 base。未改数值容差或删除既有用例来消除失败。
+
+性能工具新增显式源码候选模式和 14 项纯工具回归，默认 installed-wheel 限制不变。候选源码身份以模块哈希确认，不仅依赖仍为 `0.1.0b1` 的版本号。预保护条件的性能试验仅作诊断保留；最终性能和 CPU/CUDA 回归必须全部对应加保护后的相同运行时源码。
+
+最终 CPU/CUDA 定向回归各 **74 passed**（477.11/489.28 秒），包含新增 36 项和既有 38 项收缩测试。纯工具回归 **56 passed**。最终性能两轮小矩阵均通过数值与来源门禁：2×2/4×4 complex64 matmul 加速 **3.61–3.87 倍**，16×16 加速 **2.17–2.19 倍**；一轮 VQE 控制组前后约 1–2% 差异，前三项候选略慢，不宣称整线路加速。64×64 候选仍明显落后于真实 PyTorch，不能关闭核心 complex GEMM 需求。原始数据与精确表格见 performance.md §6。
+
+完整 CPU 回归 **870 passed、8 skipped**（4301.48 秒），8 项均要求物理 CUDA 设备；已安装 cotengra 的集成节点实际通过。正常退出及候选运行时源码哈希检查通过。完整回归使用默认 16 路 op 编译、数值线程仍为 1，其总耗时不是性能基准。
+
+完整 CUDA 回归 **877 passed、1 strict xfailed、0 skipped**（2038.10 秒）；唯一 xfail 仍是 CuPy 13.6.0 负步长 DLPack 导出，未扩大边界。包括 MPSCircuit measure/sample、跨 GPU lazy 放置及真实 CPU/GPU 拷贝在内的既有用例均通过。两端各收集 878 项，自动核验原 beta 的 786 个节点全部保留，新增 92 项包含上一批 42 项工具用例及本批 14 项工具/36 项 matmul 用例。退出码、完成标记、XML、skip/xfail 集合及运行时源码哈希全部核验通过。
+
+Black（52 文件）、mypy（5 个源文件）、capability check 与 diff check 通过。原始证据归档到 `jittor-lab/_state/tensorcircuit-plugin-perf-20261016/`。首次 CPU import 的退出 3 是核心要求重启进程的 bootstrap 路径；另一个使用串行编译的未完成 CPU 轮为主动中断，均单独保留且不计入验收。独立原生 CUDA 最小复现得到中间节点/另一输入/base 梯度 `0/12/24`，正确应为 `24/12/24`，核心问题仍开放。本轮不改核心、TC 运行时或 release，也不升级能力状态。
+
 ## 4. 正确性策略
 
 ### 4.1 不在同一进程加载 Jittor 与 PyTorch
