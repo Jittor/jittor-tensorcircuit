@@ -2,7 +2,7 @@
 
 状态：按 TensorCircuit PyTorchBackend 对标
 
-更新日期：2026-10-15
+更新日期：2026-10-16
 
 ## 1. 目标与范围
 
@@ -614,6 +614,32 @@ beta wheel CUDA 全量最终为 **785 passed、1 strict xfailed、0 skipped、2 
 
 PyPI 尚无 `jittor==2.0.0`，且 TensorCircuit-NG 的 PyPI 1.8.0 与实测 `e606e50b` 并非相同源码；安装说明因此固定两个公开源码提交，不放宽依赖冒充兼容。具体安装配方与发布范围见 [v0.1.0b1 说明](releases/0.1.0b1.md)。本轮运行目录为 `/tmp/jttc-wheel-cuda-20261015.pHZWVg/`，持久证据归档为 `jittor-lab/_state/tensorcircuit-beta-20261015/installed-wheel-cuda/`。本轮无 Jittor 核心修改，原工作区及三个暂缓提交的核心文档保持原状。
 
+### 3.18 上手文档验收与性能阶段启动
+
+2026-10-16：按用户优先级，先直接修改 TensorCircuit-NG 的 `docs/source`，沿用原英文 RST 格式与语气，不重新实现或修改其线路代码。新增 `jittor.rst` 上手指南和 `api/backends/jittor_backend.rst` 插件参考，并在 index、quickstart、infras、FAQ、sharpbits、advance、backend 索引及 platform 入口补充相关内容；与后端无关的页面和原历史性能图表不改。
+
+指南覆盖固定源码依赖与 beta wheel 安装、私有仓库访问、显式注册、complex64 Bell 态、实标量损失/梯度、批处理、可复现采样、MPS 截断与 CUDA 真实设备检查。明确 identity jit、默认 loop/native opt-in、host fetch、complex128/高阶 AD 的边界，不把性能目标写成发布承诺。
+
+新增 `tools/check_documentation.py` 从实际 RST 提取具名 Python 代码，在独立安装的 `0.1.0b1` wheel 环境串行验证：CPU **6 个代码块、15 项数值/合同检查**，CUDA **7 个代码块、17 项检查**，均退出 0。覆盖 Bell 解析态/范数/ZZ、解析 energy/gradient、两样本完整值和梯度、采样 shape/dtype/支撑与同 seed 重放、MPS 状态/bond rank，以及 host fetch 前 CUDA value/gradient 的真实驻留。最终只修正了一处 RST 标题下划线；源码哈希审计确认执行过的具名代码与最终文档完全一致。这是文档示例验收，不代替或扩展 §3.17 的全量 beta 证据。
+
+按用户选择新建独立临时文档环境，未向共享/Jittor 验收环境安装 Sphinx 依赖。使用 Sphinx 9.0.4、nbsphinx 0.9.8、furo 和临时 Pandoc，禁用 Notebook 执行，对修改前 `e606e50b` 快照和最终文档执行相同的 `-E -a -n -W --keep-going` HTML 构建。两次均因既有 **6095 WARNING + 57 ERROR** 退出 1；归一化源码路径、行号及 property 对象地址后，完整诊断记录相同，**新增 0、减少 0**。两个新 HTML、首页/quickstart/API/platform 导航和最后的 FAQ/API/登录说明检查通过。结论是“增量无新增诊断、页面和入口有效”，不是全站严格构建通过；已有可选框架 autodoc、docstring 和引用等问题不在本轮扩成无关文档整修。
+
+性能工具位于 `tools/performance/`，参考 TC-NG 的 TFIM VQE 示例，用相同 Pauli 项求和与固定 `plain` 收缩顺序，隔离真实 PyTorch 与已安装 beta wheel。CPU 先测 complex64 matmul、VQE forward/value-and-grad、默认及显式 native VVAG；记录完整值/梯度正确性、同步 first-call 和稳态分位数。结果及下一批优先级以 [性能基线](performance.md) 为准，不将 CPU 数字外推 CUDA，也不与原 sparse/OMECO 示例直接比较。
+
+五项 CPU 对比完成两轮，每项 warmup 3/repeat 30，全部通过完整数值门禁。4 qubit/2 layer/batch 2 的稳态 Jittor/PyTorch p50 比：forward 1.05–1.10、value-and-grad 0.68–0.74、默认 VVAG 1.16–1.23、显式 native VVAG 0.81–0.82。64×64 complex matmul 慢 60.66–61.78 倍，256×256 单轮补测慢 149.48 倍。first-call 另行记录，不把稳定迭代收益外推短任务。诊断首轮前三项因工具路径名字误判真实 PyTorch，未给比值；修正安装来源核验并补回归后才执行上述两轮，不混用诊断数据。
+
+源码审计并以 CPU 小探针确认：核心已有 `capture_step`，内部完成 value-and-grad 可重放新输入，但返回后的外部 AD 链断开，不能直接替换插件 `jit`；core-gaps §3.9 已删除“没有图缓存能力”的过时概括并记录精确复现。另记录当前复数 GEMM/batched GEMM 未接入 MKL/cuBLAS 的上游性能需求（§3.11）。普通稠密 TFIM native batching 可继续验证，不因 sparse/custom batching 不完整而整体等待。
+
+本轮没有修改插件运行时或 Jittor 核心，没有更改能力矩阵状态；原三个暂缓的 Jittor 文档不动。工具测试、文档构建、运行示例、性能原始 JSON/NPZ 和独立探针归档到共同父目录的 `jittor-lab/_state/tensorcircuit-docs-perf-20261016/`。用户最初选择先修改和验收，随后授权仅提交、推送 `jittor-tensorcircuit` 的工具与记录；TensorCircuit-NG 文档源码仍不提交、不推送，不更新已有 release。
+
+性能结论不是“插件暂无优化项”：当前最明确需要上游的是复数 GEMM 加速与可组合图重放的外部 AD 合同。插件可继续扩大 native VVAG 覆盖（本轮比默认 loop 快 1.45–1.52 倍），试验内部完成 AD 的确定性整步，以及 profile 包装/规划开销。后两项尚无整线路收益结论，不能把首次调用时间全部归为核心编译，详见 performance.md。
+
+工作区说明：`jittor-lab/worktrees/beta-20261015.lndasg/integration-plugin` 是原 `jittor-tensorcircuit` 仓库的 Git worktree，分支为 `xiazhuo/beta-upstream-integration-20261015`，与原工作目录共享 Git 对象和 `origin`。它用于隔离整合与 beta 验收，不是独立项目；提交后推送该分支即可，无需上传整个 worktree、编译缓存或实验日志。原工作目录的 `xiazhuo/jittor-backend-p2` 分支不自动切换或合并。
+
+最终新增工具回归 **42 passed（2.69 秒）**；Black 检查 50 个文件、mypy 5 个运行时源码文件、capability check 和两仓 diff check 均通过，固定 Jittor 核心 worktree 保持干净。没有重新运行全部 786 个 backend 节点；本轮运行时计算代码不变，新增证据限于文档示例、工具与性能 workload。CUDA 示例使用 NVIDIA L20Z 的设备 0、驱动 550.127.08、CUDA 12.2/cuDNN 8 profile，不将本机结果推广为所有 GPU。
+
+明确上游/插件性能责任与 worktree 用途后，提交前再次运行工具回归：**42 passed（2.87 秒）**；Black、mypy、capability check 与 diff check 均通过。此次仅补充说明并提交已验证工具，未重跑性能基准或全量 backend 回归，不产生新的运行时性能结论。
+
 ## 4. 正确性策略
 
 ### 4.1 不在同一进程加载 Jittor 与 PyTorch
@@ -670,15 +696,17 @@ functional fallback 可以作为阶段性结果，但不能标记为原生性能
 
 当前 §3.16 已完成新基线的源码 CPU/CUDA 全量及官方 core 双会话；§3.17 又完成独立安装 beta wheel 的 786 节点 CUDA 全量、cotengra CPU/CUDA 补验和完整性检查。基础 eager complex64 beta 验收通过，无仍未闭合的该范围 P0，发行版采用 `v0.1.0b1` GitHub prerelease，不上传 PyPI。核心与 TensorCircuit 固定源码 editable 安装的边界继续保留，不把插件 wheel 验收扩为三个项目的 wheel/PyPI 验收。
 
-当前核心未解决事项按优先级继续推进：P1 为自定义 Function 二阶断链、原生 complex pow 缺 kernel、CPU 已实测的整数零除异常，以及不属于本轮 CPU/CUDA 范围的 ACL fused SGD 风险；P2 为 SGD 自动收集缺席梯度、DLPack stride/stream、持久逻辑设备、sparse/custom batching、通用 callback/legacy 高阶 AD、函数级 compile 和 sparse 批处理。CPU 证据不外推未测 CUDA，源码风险不冒充真机缺陷；问题明细与关闭条件只在 core-gaps 维护。它们不扩大本轮基础 beta 的支持声明。
+当前核心未解决事项按优先级继续推进：P1 为自定义 Function 二阶断链、原生 complex pow 缺 kernel、CPU 已实测的整数零除异常，以及不属于本轮 CPU/CUDA 范围的 ACL fused SGD 风险；P2 为复数 GEMM 加速、step-replay 外部 AD、SGD 自动收集缺席梯度、DLPack stride/stream、持久逻辑设备、sparse/custom batching、通用 callback/legacy 高阶 AD 和 sparse 批处理。CPU 证据不外推未测 CUDA，源码风险不冒充真机缺陷；问题明细与关闭条件只在 core-gaps 维护。它们不扩大本轮基础 beta 的支持声明。
 
 §3.13 起，涉及跨层状态、存储体系或 checkpoint 迁移的较大核心修改交由上游；本地仅保留独立可验收的小修复及明确拒绝保护。等待期间继续推进插件差分、完整 profile 回归和已有 fallback 的语义验收，不把未验证接口都归类为核心阻塞。
 
-native `vmap` 和 device RNG 保留显式入口；默认 loop、NumPy RNG 和设备扫描 fallback 不因源码出现新实现就机械删除。后续可继续推进无需核心大改的测试：SGD 大于 80 个参数的 fused 分块与 lazy 保存/快照别名、native vmap 非默认轴与 kwargs 旧函数引用、complex wide QR/RQ 的独立 HVP 参考、complex128 全 profile，以及 sparse 空输入和 dtype 扩围。这些尚未确认缺陷，不作为已知 core-gap。互操作 stream/多 GPU 和 batched sparse 按实际 workload 推进；`vcompiler` 已退役，后续需明确函数级 compile 合同，而不是接入旧入口。活动问题只在 `jittor-core-gaps.md` 中维护。
+native `vmap` 和 device RNG 保留显式入口；默认 loop、NumPy RNG 和设备扫描 fallback 不因源码出现新实现就机械删除。后续可继续推进无需核心大改的测试：SGD 大于 80 个参数的 fused 分块与 lazy 保存/快照别名、native vmap 非默认轴与 kwargs 旧函数引用、complex wide QR/RQ 的独立 HVP 参考、complex128 全 profile，以及 sparse 空输入和 dtype 扩围。这些尚未确认缺陷，不作为已知 core-gap。互操作 stream/多 GPU 和 batched sparse 按实际 workload 推进；不接入已退役的 `vcompiler`，先验证当前已有 `capture_step` 的确定性内部 AD 整步，不将它等同于完整函数级 compile。活动问题只在 `jittor-core-gaps.md` 中维护。
 
 生命周期另做独立进程探针：重复高阶求导后释放用户引用、执行回收并观察 held/lived Var、op 与 allocator 指标是否持续增长，区分固定缓存、失败帧保留与真正的不可回收引用。§3.14 的文件末计数变化只是审计线索，不据此新增“已确认泄漏”的 core-gap。
 
 ### 阶段 C：替换性能 fallback
+
+当前优先顺序已转为：先完成 TC-NG 用户文档的增量 beta 验收，再以固定基线性能工具定位瓶颈。上手示例 CPU/CUDA 结果与静态构建限制见 §3.18，实测与接口优化清单见 [performance.md](performance.md)。任何性能改动仍以前述数值、梯度、设备及完整性回归为前提。
 
 在语义差分稳定后，逐步替换 Python loop、NumPy round-trip 和 dense fallback：
 
@@ -686,7 +714,7 @@ native `vmap` 和 device RNG 保留显式入口；默认 loop、NumPy RNG 和设
 - 原生或编译式 matrix exponential、Lanczos/LOBPCG
 - prefix scan 等组合式 fallback 的原生替换（高维 lexsort 已移除 host round-trip）
 - 更完整 sparse kernel
-- 函数级 compile
+- 先验证已有 `capture_step` 的内部 AD 整步重放；完整函数级 compile 的外部 AD/RNG 合同单独推进
 
 阶段出口：代表性 Circuit/VQE/batched workload 与 PyTorchBackend 做性能对比，且性能优化不改变阶段 A 的结果。
 

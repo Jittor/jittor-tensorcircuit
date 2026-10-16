@@ -2,7 +2,7 @@
 
 状态：Jittor 2.0.0 基础 eager complex64 CPU/CUDA beta 功能验收已通过（限声明范围）；本文仅保留未解决的核心边界
 
-更新日期：2026-10-15
+更新日期：2026-10-16
 
 基线：Jittor `73bffaed`，源码 tree `e0d9446` 与上游 `Jittor/jittor` 的 `2.0-refactor@659e6a47` 完全相同，包版本 `2.0.0`；TensorCircuit-NG 固定为 `e606e50b`。插件整合候选 `1079f70`、`a11f8fe` 并保留 `27593ac` 的回归覆盖。本轮证据见 [development-plan.md §3.16](development-plan.md#316-候选分支整合与-jittor-200-复验)。
 
@@ -18,6 +18,8 @@
 
 推进边界：仅在本地处理范围小、可独立验证的核心修补。涉及存储体系、跨优化器/兼容层/FSDP 状态合同或 checkpoint 迁移的较大修改，只记录复现、原因和验收条件，等待上游修复；不在插件中绕过这些合同。
 
+性能责任边界：当前最明确的上游加速需求为 §3.11 的 complex GEMM；这不意味着插件层没有优化空间，也尚未证明它占据所有线路的主要耗时。native 批处理扩围、已有 capture_step 的内部 AD 整步集成、包装层 profile 等可独立推进，见 [性能开发的责任划分](performance.md#3-优化顺序与责任划分)。这些插件待办不列为新的 core-gap。
+
 优先级：P0 为当前 complex64 beta 的正确性阻塞或未闭合验收前置；P1 为其他数值错误及必要能力缺口；P2 为原生性能与扩展合同。同级按 TensorCircuit 工作流影响排序。源码核对与实测证据分开记录，不将旧失败冒充为新基线运行结果。
 
 ## 2. 当前未闭合清单
@@ -28,12 +30,13 @@
 | P1 | 原生复数 `pow` 缺少 kernel | 本轮 CPU/CUDA complex64/complex128 均报 unsupported dtype；插件 power 组合实现不能修复原生 `**`，见 §3.2 |
 | P1 | 原生整数零除数异常合同 | 本轮 CPU int64 的 fmod/mod/floor_divide 均触发 signal 8 并由 handler 退出 1，真实 PyTorch 均抛可捕获异常；原生 CUDA 未复验，见 §3.3 |
 | P1（非 CPU/CUDA 前置） | ACL fused SGD 暂停动量覆盖已有 buffer | 旧基线源码审查风险，当前仍无 ACL 真机复验，见 §3.4 |
+| P2（性能优先） | complex GEMM/batched GEMM 加速路径缺失 | 当前 MKL/cuBLAS dispatch 不注册复数，complex64/128 走广播乘法加归约；CPU 性能基线与源码原因分开记录，见 §3.11 |
+| P2 | 图重放输出的外部 AD 合同 | 已有 `jt.capture_step`，但本轮 CPU capture/replay 后从外部求导为零；内部完成 value-and-grad 的控制组正确，见 §3.9 |
 | P2 | DLPack 非连续导出、stream 与输入校验边界 | 已有拒绝和部分校验不等于完整布局/ownership 合同；额外风险区分源码审查与实测，见 §3.5 |
 | P2 | 持久逻辑设备缺失 | host fetch 与显式 host 放置不能可靠区分；插件继续报告实际 residency，见 §3.6 |
 | P2 | SGD 对未参与 loss 的参数初始化动量 | 本轮 CPU 自动求导把缺席参数补零并提前初始化，b 得 0.84 而 PyTorch 为 0.8；显式零梯度和 None 对照均对齐，见 §3.7 |
 | P2 | native vmap 的 sparse/custom batching | 相应 batching rule 未实现，自定义 numpy_code 明确拒绝 |
 | P2 | 通用 callback 与 legacy ComplexNumber 高阶 AD | 历史源码审查显示通用 backward 回调链没有自动注册继续求导实现，不能外推所有 native complex 算子 |
-| P2 | 函数级 compile/图缓存合同 | vcompiler 已退役且无直接替代 |
 | P2 | sparse 矩阵批处理范围 | CSR、coalesce/to_csr 与 spmm 的二维矩阵限制仍存在 |
 
 ## 3. 需要继续处理的问题
@@ -126,15 +129,19 @@ SparseVar 尚无相应 batching rule；自定义 `numpy_code` 在 native vmap �
 
 验收覆盖非默认批轴、nested、输出 pytree、shared/alias 和梯度。插件默认 pytree-aware loop 与显式 native 路径必须区分；未支持路径稳定 fail-fast，不在执行失败后重跑可能有副作用的函数。
 
-### 3.9 函数级 compile/图缓存合同
+### 3.9 图重放输出的外部 AD 合同
 
 优先级：P2；不阻塞 eager correctness。
 
-Owner：原生图执行及公开 compile API；可选 Torch 门面在 `compat/torch/installers/compiler.py`。
+Owner：`python/jittor/_runtime/step_capture.py::_results`、`src/core/var_holder.cc::copy_into`；可选 Torch 门面在 `compat/torch/installers/compiler.py`。
 
-`refactor-2.0` 已移除 `jittor.vcompiler`，`docs/releases/2.0.md` 明确说明其静态图装饰器没有直接替代品。可选 Torch 的 `compile` 仍返回 eager callable，不能描述为默认原生 `jt.compile` 已支持函数编译。
+当前固定核心已经公开 `jt.capture_step`。Torch 门面的 `compile` 在 `reduce-overhead`、`max-autotune` 或 `options.triton.cudagraphs` 模式会使用 GraphReplay/StepCapture，其他模式才返回原 callable。因此这里不再将“没有任何图缓存/重放能力”列为核心缺口，也不要求上游从零实现这一能力。
 
-插件默认返回 eager callable，显式 `jit_compile=True` 维持 fail-fast；未采纳候选静默忽略该请求的改动。Pauli sum 的 registry 适配已绕过原调用方请求 compile 的路径，不需要放宽全局合同。后续需要稳定的函数 trace/cache、static arguments、shape/recompile、随机状态和 grad/vmap/control-flow 合同，并以 TensorCircuit expectation/value-and-grad 验收；算子级 JIT 或 no-op wrapper 不等于函数级 compile。
+2026-10-16 在 `73bffaed`、独立 Jittor 2.0.0 环境 CPU 实测：`f(x)=sum(x*x)`，`step=jt.capture_step(f, record=False)`，依次传入新的 float32 `[2]`、`[3]`、`[4]`。value 为 `4/9/16`，但 `jt.grad(step(x), x)` 为 `4/0/0`，应为 `4/6/8`；后两次发出缺少可微路径警告。计数确认为一次 eager、一次 captured、一次 replayed，并非三次普通 eager。将 value 和 `jt.grad` 都放入捕获函数内部的控制组得到正确的 `4/6/8` 梯度，且输入变化生效。
+
+原因：`StepCapture._results` 为返回值分配新 buffer，经 `_copy_into` 执行原始 storage copy，没有建立返回值到输入的外部 AD 边。这是整体 step replay 与可组合 differentiable function 的合同差异，不能把前者直接替换为插件的 `K.jit`。本轮仅 CPU 确认，未外推 CUDA/复杂 pytree/二阶组合。探针、完成标记与日志保存在 `jittor-lab/_state/tensorcircuit-docs-perf-20261016/`；探针退出 0 只表示完成复现，不表示外部求导正确。
+
+插件继续保留 identity `jit` 和显式 `jit_compile=True` 拒绝，不改变 beta 合同。已有 step capture 可先用于“内部完成 value-and-grad 的确定性整步”性能实验，逐次检查新输入、stats/refused、shape/dtype 重捕获和真实设备；这类插件集成验证不算新的上游阻塞。上游若要支持可组合函数 compile，需保留外部 VJP/JVP/高阶链或明确拒绝，而不是返回错误零。随机合同也不能机械继承：源码中的显式 CUDA capture 可换用独立 Philox 流，`exact_random` 会拒绝换流，host RNG 不可直接进入 CUDA graph；这些是源码边界，尚非本轮 RNG 重放实测。
 
 ### 3.10 sparse 矩阵批处理范围
 
@@ -145,6 +152,20 @@ Owner：`python/jittor/sparse/{coo,csr}.py`。
 SparseCSR、spmm、COO coalesce/to_csr 仍限制二维矩阵；不要扩大为 COO 不能存储高维坐标或 to_dense 不支持高维。动态 nnz 与不同 batch 稀疏结构需要明确表示合同，不能用逐样本 Python loop 冒充原生批处理。
 
 验收包括重复索引、zero-nnz、空行、非方阵、大 shape 不 densify、values/RHS 梯度、dtype/device 保持，以及 batched sparse 的明确 layout 合同。
+
+### 3.11 原生 complex GEMM/batched GEMM 加速
+
+优先级：P2，下一阶段性能工作优先；不是新的 eager 数值正确性 P0。
+
+Owner：`python/jittor/nn/functional/matrix.py` 的 kernel 注册与 dispatch、`python/jittor/linalg/contractions.py`，以及 `backends/cuda/kernels/cublas/{cublas_matmul_op,cublas_batched_matmul_op}.cc` 和 CPU 复数 BLAS 接入。
+
+固定核心的源码事实：CUDA cuBLAS relay 仅注册 float16/bfloat16/float32/float64，CPU MKL relay 仅 float32；对应 cuBLAS C++ op 也要求 `dtype().is_float()`。complex64/complex128 因而进入广播、乘法和归约的通用路径。插件 `matmul` 的 einsum 规划最终调用 `jt.matmul`，`tensordot` 也依赖矩阵收缩，因此仅减少 adapter 包装不能补出原生 complex GEMM。CPU profile 禁用 MKL 不是复数未接入的唯一原因：即使启用，现有 MKL 注册也不含 complex dtype。
+
+本轮先用 `tools/performance/run.py` 对比相同输入的 CPU complex64 `matmul` 和稠密 TFIM 工作流；数值/shape/dtype/完整梯度通过才给性能比，实测与限制见 [性能基线](performance.md)。源码证明缺少相应库加速路径，不证明所有线路的时间都耗在 GEMM，也不从 CPU 推断 CUDA 的慢速倍数或中间张量峰值内存。
+
+同线程、同输入的 CPU 独立矩阵测试：64×64 两轮 p50 为 Jittor 2.874–2.878 ms、PyTorch 0.0466–0.0474 ms，慢 60.66–61.78 倍；256×256 单轮为 176.632/1.182 ms，慢 149.48 倍。全部数值门禁通过，最大绝对误差低于 `3.1e-7`。计时包含 adapter/原生构图与同步，不是独立 cuBLAS/MKL kernel profile；更大矩阵、batched/非连续、backward 和 CUDA 性能仍待扩围。
+
+上游需求为可微的 complex64 GEMM 与 batched GEMM（complex128 后续扩围），正确处理共轭梯度、transpose/adjoint、batch 和 singleton contracted-axis 广播、非连续输入与空维，且维持真实设备。应同时测小型门收缩与中大型矩阵，避免只优化一种 shape。涉及 dispatch、kernel、布局和复数 backward，不做未经完整回归的大补丁，也不在插件中以 host NumPy/CuPy round-trip 伪装原生加速。
 
 ## 4. 反馈与关闭条件
 

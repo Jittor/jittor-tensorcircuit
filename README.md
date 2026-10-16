@@ -67,6 +67,16 @@ Black、mypy、能力矩阵与 diff 检查均通过，测试完整性与原始�
 和 [core-gaps](docs/jittor-core-gaps.md)。能力矩阵保留未覆盖合同的历史证据，
 不自动升级整个 profile。较大的核心修改继续只记录问题，等待上游。
 
+下一阶段以文档交付和正确性约束下的性能对标为主线。TensorCircuit-NG 的
+`docs/source/jittor.rst` 已补充安装与 CPU/CUDA 上手指南，具名示例通过独立 beta
+wheel 验证；静态页面及导航有效、相较原版无新增诊断，但全站已有告警仍使严格
+构建失败。具体边界见 [文档验收记录](docs/development-plan.md#318-上手文档验收与性能阶段启动)。
+性能工具、结果口径和接口优化优先级见 [性能开发](docs/performance.md)；不把
+已通过的功能验收解释为 PyTorch 性能对等。复数 GEMM 加速优先反馈上游，
+插件仍可推进 native 批处理、确定性整步重放与包装层开销分析，不必整体等待。
+本批仅交付插件仓库内的工具和记录；TensorCircuit-NG 文档源码仍留在本地，
+未推送或上线，既有 beta release 不变。
+
 CPU 和 GPU 使用独立的 Jittor 编译缓存。必须在当前 Python 进程第一次
 `import jittor` 之前选择 profile，并且切换 profile 后启动新进程。CPU/GPU
 首次 JIT 编译按核心仓库要求串行执行。缓存默认位于同级
@@ -150,8 +160,8 @@ native vmap 仅支持上述整数值标量路径，通用分支明确拒绝；�
 高维 lexsort 已改为设备内排序。原生 CUDA cumsum 的旧 float64 多行错误
 此前已通过定向前向和梯度复验；插件默认保留已有可微扫描 fallback，
 仅显式 native vmap 的 BatchedVar 输入接入原生扫描规则，不承诺其高阶 AD。
-独立安装的 CUDA/cotengra 验证已完成；后续优先推进已有 partial/unverified 的
-dtype、pytree 与控制流差分，再扩展 complex128 和性能测试。核心尚未闭合的 P1 包括
+独立安装的 CUDA/cotengra 验证已完成；后续以文档和性能基线为优先，继续保留
+partial/unverified 的 dtype、pytree、控制流及 complex128 差分扩围。核心尚未闭合的 P1 包括
 自定义 Function 高阶 AD、原生复数 pow 和 CPU 整数零除异常；P2 包括原生 SGD
 缺席梯度、DLPack/逻辑设备及 batching/compile 边界。ACL 风险不属于本轮设备范围，
 未实测的 CUDA 边界不能从 CPU 外推；较大核心改动仍交上游。
