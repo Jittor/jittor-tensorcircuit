@@ -36,7 +36,7 @@
 ### 2.1 固定基线
 
 - Jittor：自 2026-10-13 起固定为上游 [`Jittor/jittor`](https://github.com/Jittor/jittor) `2.0-refactor` 分支的 [`659e6a47`](https://github.com/Jittor/jittor/commit/659e6a47f42466ba407f2d453c0d1224ba5ca0c6)（“Refactor 2.0 (#18042)”），包版本 `2.0.0`。不再跟随分支头：升级基线需要重新执行 §6 并在 §3 记录。此前使用 `514flowey/jittor` 的 `refactor-2.0`（最后验证的提交为 `34441610`）；旧 `063531e5` 分支仅保留用于历史对照
-- TensorCircuit-NG：工作区本地源码，版本 `1.8.0`
+- TensorCircuit-NG：工作区本地源码 `/home/flowey/Code/tensorcircuit-ng`，自 2026-10-15 起为 `bc71d663`（版本 1.10.0），插件依赖声明为 `>=1.8,<1.11`；此前为 1.8.0
 - TensorNetwork-NG：`0.5.1`
 - PyTorch 参考环境：`2.5.1+cpu`
 - Python：`3.11.13`
@@ -534,6 +534,44 @@ CPU/CUDA 继续使用分离缓存，Jittor 数值链串行执行。原始日志�
 
 **测试**：新增 `tests/test_pauli_power.py`（16 个用例）。Pauli 和与独立的 Kronecker 积参考比较，覆盖 Y 个数模 4 的所有情形；Heisenberg 模板与稀疏期望值的梯度与有限差分比较；复数 `power` 的值、广播、类型提升、整数指数和零底与 NumPy 比较；底数和指数的梯度与有限差分比较。`test_plugin.py` 的 `jit_compile=True` 断言改为返回原函数。全量：CPU **534 passed、1 failed、175 skipped**；CUDA **537 passed、1 failed、170 skipped、2 xfailed**。失败仍只有需要同级 TC 源码的能力矩阵检查。用户工作流探针在 CPU 上 15/15 通过；之前失败的一项正是 `PauliStringSum2Dense`。
 
+### 3.18 conda 版 PyTorch 参考环境与差分复验
+
+2026-10-15：工作区没有 uv，新增 `scripts/setup_torch_conda.sh`，从 `tools/torch-reference/uv.lock` 读取版本约束，建立 conda 环境 `torch_tensorcircuit`：Python 3.11.13、`torch==2.5.1+cpu`、NumPy 1.26.4、SciPy 1.17.1、NetworkX 3.6.1、SymPy 1.13.1、TensorNetwork-NG 0.5.1，以及同级 `tensorcircuit-ng` 的 editable 安装（`bc71d663`，版本 1.10.0）。脚本生成的约束与锁文件中 registry 包的版本逐一一致。
+
+**隔离**：该环境中无法导入 `jittor`/`jittor_tensorcircuit`，Jittor venv 中无法导入 `torch`；环境内不含 CuPy 和 NVIDIA 运行库，`torch.cuda.is_available()` 为 False。差分仍按 §4.1 在独立子进程中运行，通过 `JTTC_TORCH_PYTHON` 指定解释器。
+
+**冒烟**：4 比特线路的值与 NumPy 后端一致；PyTorch 后端的 `value_and_grad` 与有限差分相差 4.5e-10；`PyTorchBackend.softmax` 正常（PyPI 1.8.0 中有缺陷）。
+
+**差分**：在 `659e6a47`（CPU、`OMP_NUM_THREADS=16`）上运行 `-m reference`：**169 passed**，没有失败或跳过，用时 11 分钟。唯一的 warning 是参考端 NumPy 对空切片求 std 的 `RuntimeWarning`。
+
+**版本不一致**：参考端是 TensorCircuit-NG 1.10.0 源码，而本轮 Jittor 侧的 venv 装的是 PyPI 1.8.0，插件依赖也声明为 `tensorcircuit-ng>=1.8,<1.9`。差分测试主要比较后端原语和固定线路，这次两边一致；但要做严格的同源对比，需要决定插件支持的 TC 版本范围，并让 Jittor 侧也使用同一份源码。
+
+### 3.19 TC 1.10 兼容、性能环境与官方基准对比
+
+2026-10-15，全部在 Slurm 计算节点上运行。
+
+**环境**（全部放在 NFS 上的稳定位置）：
+- 上游 `659e6a47` 检出到 `jittor-lab/_state/src/jittor-659e6a47`，构建出的 wheel 放在同目录的 `dist/`。
+- conda 环境 `jittor_tensorcircuit`：jittor 2.0.0 wheel、TC 1.10 源码（editable）、本插件（editable），其他版本与 uv.lock 一致，另有 cupy-cuda12x 13.6.0。
+- conda 环境 `torch_tensorcircuit_perf`：由 `scripts/setup_torch_conda.sh` 新增的 `JTTC_TORCH_VARIANT=cu121` 建立，即 torch 2.5.1+cu121 加 py-cpuinfo。
+- 隔离检查：在计算节点上，两个环境都导入不了对方的框架。
+- 访问方式：没有作业时 ssh 到计算节点会被拒绝；`srun --jobid` 可以在已分配的节点上执行命令。
+
+**TC 1.10 兼容验证**（作业 26893/26894，qh04，`jittor-lab/slurm/jttc_tests.sbatch`）：
+- CPU 534 passed；CUDA 535 passed、2 xfailed（CuPy 负 stride、CUDA SGD）；PyTorch 差分 169 passed。
+- CUDA 多出 2 个 skipped，原因是作业只分配了 1 块 GPU，跳过了双卡用例。
+- 唯一的失败是能力矩阵 `check`：同级的 TC 源码已是 1.10，旧矩阵因此过期。用 TC 1.10 重新生成后，合同方法数为 182，PyTorch 对齐缺口为 1（`fft`，P2）；新增的 `special_ive` 在两个后端都缺失；PyTorch 侧的 `sqrtmh` 变为专门实现。重新生成后测试通过。
+- 依赖范围随之改为 `tensorcircuit-ng>=1.8,<1.11`。
+
+**性能对比**：以官方 `benchmarks/scripts_v2` 为主体，`benchmarks/run_official.py` 只处理以下 4 处：启用 Jittor、设备同步、GPU 放置断言、固定 `-jit_compile 0`。参数网格见 `benchmarks/grid.py`，汇总由 `benchmarks/compare.py` 生成。结果与方法写在 `performance-comparison.md`（`RUN_ID=official-20261015b`，作业 26931–26940）。
+
+过程中的发现：
+- **官方 CLI 的计时**：只把第一次调用记为构造时间。而 Jittor 第二次调用通常仍比稳态慢（空闲节点上约 2.5 倍，期间没有产生新的 JIT 文件），带噪声的线路逐次波动约 2 倍，共享节点上尖峰更大，所以官方平均值会高估 Jittor 的稳态时间（本次数据中最多约 14 倍，出现在共享的 GPU 节点上）。最初在登录节点上看到的“第二次调用约 1 s”“噪声线路 9–24 s 尖峰”，在空闲节点上都没有复现。启动器因此逐次记录每次调用的耗时，报告同时列出官方迭代时间和稳态中位数。第一批作业（`official-20261015`）没有逐次记录，已取消重跑。
+- **官方 CLI 不支持 complex128**：`dtype.replace("complex", "float")` 得到 longdouble，两个后端都无法转换。
+- **PyTorch 后端的限制**：GPU 上的 `sample` 因随机数生成器在 CPU 上而报错；MPSCircuit 求梯度时，`svd_backward` 认为复数 SVD 的损失依赖相位而拒绝计算。这两个场景只有 Jittor 能完成。
+- **两个核心性能缺口**（core-gaps §3.12、§3.13）：GPU 复数矩阵乘法不走 cuBLAS（complex64 2048³ 慢 43 倍）；CPU 矩阵乘法没有 BLAS（float32 2048³ 慢 421 倍）。这解释了 2D 格点、MPS 和 CPU `state()` 的大幅落后。
+- **集群限制**：每块 GPU 最多配 120 GiB 内存，用户给的 128G 模板会被拒绝；qh04 只在 `s1` 分区。
+
 ## 4. 正确性策略
 
 ### 4.1 不在同一进程加载 Jittor 与 PyTorch
@@ -632,4 +670,4 @@ python -m pytest -q -m reference --jittor-device=cpu
 - 能在插件中用 Jittor 原语正确表达的功能，优先在插件实现和测试。
 - 只有涉及 Var/dtype、autograd graph、batch transform、kernel、allocator、device 或 DLPack 生命周期时才修改 Jittor 核心。
 - 遇到大面积核心改动时先形成最小复现、源码定位和验收测试，再反馈维护者。
-- capability matrix 当前的 `pytorch_parity_gaps = 0` 只代表同名实现路径齐备；大量 partial/unverified 语义仍未完成。
+- capability matrix 当前的 `pytorch_parity_gaps = 1`：唯一的缺口是 TC 1.10 新增的 `fft`。即使缺口为 0，也只代表同名实现路径齐备，大量 partial/unverified 语义仍未完成。

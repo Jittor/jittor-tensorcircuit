@@ -10,8 +10,8 @@
 complex128 profile 全面验收仍待完成；复数 inv/QR 的二阶导数已与 PyTorch 一致，
 SVD/eigh 的高阶 AD 未复验。历史状态不自动升级。
 
-- 合同方法数：180
-- PyTorch 有具体路径、Jittor 仍为 stub 的差距：0
+- 合同方法数：182
+- PyTorch 有具体路径、Jittor 仍为 stub 的差距：1
 
 | 能力 | Jittor resolution | PyTorch resolution | CPU complex64 | 优先级 |
 | --- | --- | --- | --- | --- |
@@ -73,6 +73,7 @@ SVD/eigh 的高阶 AD 未复验。历史状态不自动升级。
 | backend.expand_dims | concrete | concrete | unverified |  |
 | backend.expm | concrete | concrete | functional-fallback | P2 |
 | backend.eye | concrete | concrete | verified-pass | P1 |
+| backend.fft | abstract_stub | concrete | missing | P2 |
 | backend.floor | concrete | concrete | verified-pass | P2 |
 | backend.floor_divide | concrete | concrete | verified-pass | P1 |
 | backend.from_dlpack | concrete | concrete | partial | P1 |
@@ -161,9 +162,10 @@ SVD/eigh 的高阶 AD 未复验。历史状态不自动升级。
 | backend.sparse_csr_from_coo | concrete | concrete | partial | P2 |
 | backend.sparse_dense_matmul | concrete | concrete | partial | P2 |
 | backend.sparse_shape | concrete | concrete | verified-pass | P1 |
+| backend.special_ive | abstract_stub | abstract_stub | missing |  |
 | backend.special_jv | abstract_stub | abstract_stub | missing |  |
 | backend.sqrt | concrete | concrete | unverified |  |
-| backend.sqrtmh | generic_fallback | generic_fallback | unverified |  |
+| backend.sqrtmh | generic_fallback | concrete | unverified |  |
 | backend.stack | concrete | concrete | unverified |  |
 | backend.stateful_randc | concrete | concrete | functional-fallback | P1 |
 | backend.stateful_randn | concrete | concrete | functional-fallback | P1 |

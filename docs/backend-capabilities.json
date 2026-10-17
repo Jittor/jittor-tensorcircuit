@@ -2377,6 +2377,44 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.fft",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
           "status": "unverified"
         },
         "cpu-complex64-eager": {
@@ -5990,6 +6028,43 @@
         {
           "layer": "tensorcircuit",
           "owner": "ExtendedBackend",
+          "signature": "(self: Any, v: int, x: Tensor, M: int)"
+        }
+      ],
+      "id": "backend.special_ive",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
           "signature": "(self: Any, v: int, z: Tensor, M: int)"
         }
       ],
@@ -6076,9 +6151,9 @@
           "owner": "ExtendedBackend"
         },
         "pytorch": {
-          "implementation": "generic_fallback",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
         }
       }
     },
@@ -7391,8 +7466,8 @@
     "jittor_backend": "jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
     "tensorcircuit_extended": "tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
     "tensorcircuit_pytorch": "tensorcircuit-ng/tensorcircuit/backends/pytorch_backend.py",
-    "tensornetwork_abstract": ".venv/lib/python3.11/site-packages/tensornetwork/backends/abstract_backend.py",
-    "tensornetwork_pytorch": ".venv/lib/python3.11/site-packages/tensornetwork/backends/pytorch/pytorch_backend.py"
+    "tensornetwork_abstract": "/home/flowey/miniconda3/envs/jittor_tensorcircuit/lib/python3.11/site-packages/tensornetwork/backends/abstract_backend.py",
+    "tensornetwork_pytorch": "/home/flowey/miniconda3/envs/jittor_tensorcircuit/lib/python3.11/site-packages/tensornetwork/backends/pytorch/pytorch_backend.py"
   },
   "status_definitions": {
     "blocked-upstream": "Completion currently requires a Jittor core capability.",
@@ -7403,9 +7478,9 @@
     "verified-pass": "Targeted tests pass for this profile."
   },
   "summary": {
-    "contract_methods": 180,
+    "contract_methods": 182,
     "jittor_resolution": {
-      "abstract_stub": 6,
+      "abstract_stub": 8,
       "concrete": 145,
       "generic_fallback": 29
     },
@@ -7413,7 +7488,7 @@
       "cpu-complex128-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 0,
-        "missing": 6,
+        "missing": 8,
         "partial": 0,
         "unverified": 173,
         "verified-pass": 1
@@ -7421,7 +7496,7 @@
       "cpu-complex64-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 16,
-        "missing": 6,
+        "missing": 8,
         "partial": 31,
         "unverified": 67,
         "verified-pass": 60
@@ -7429,7 +7504,7 @@
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 0,
-        "missing": 6,
+        "missing": 8,
         "partial": 0,
         "unverified": 173,
         "verified-pass": 1
@@ -7437,7 +7512,7 @@
       "cuda-complex64-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 16,
-        "missing": 6,
+        "missing": 8,
         "partial": 31,
         "unverified": 67,
         "verified-pass": 60
@@ -7446,14 +7521,14 @@
     "pytorch_gap_priorities": {
       "P0": 0,
       "P1": 0,
-      "P2": 0,
+      "P2": 1,
       "P3": 0
     },
-    "pytorch_parity_gaps": 0,
+    "pytorch_parity_gaps": 1,
     "pytorch_resolution": {
-      "abstract_stub": 9,
-      "concrete": 146,
-      "generic_fallback": 25
+      "abstract_stub": 10,
+      "concrete": 148,
+      "generic_fallback": 24
     }
   },
   "verification_notes": "Most per-method assessments are historical, with scoped revisions for newly confirmed gaps and the 2026-10-10 PyTorch parity audit on refactor-2.0@34441610, not acceptance of refactor-2.0. The plugin suite was re-run on Jittor 2.0.0@659e6a47 without repeating the PyTorch differential audit. Native complex128 is registered, but full profile parity has not been reverified. See development-plan.md and jittor-core-gaps.md for scoped evidence and remaining gaps."

@@ -8,6 +8,8 @@
 
 ## 1. 边界与记录口径
 
+需要提交给 Jittor 维护者的正确性问题（结果错误或进程崩溃）已整理为独立文档 [`jittor-correctness-report.md`](jittor-correctness-report.md)，性能问题整理为 [`jittor-performance-report.md`](jittor-performance-report.md)，都附有可直接运行的复现与实测输出。
+
 本文记录 JittorBackend 与 TensorCircuit PyTorchBackend 之间**仍未对齐的功能缺陷**。§2–§3 是需要 Jittor 核心处理的问题，每项都附有**只依赖 Jittor 与 NumPy、不导入本插件或 TensorCircuit 的复现**；§5 是插件或集成层的剩余问题。已关闭问题的证据在 `development-plan.md`，本文只在 §6 留索引。
 
 以下不算核心阻塞：插件缺少薄包装或差分测试、可由现有可微原语正确组合的算法，以及 PyTorchBackend 自身未实现的接口。只有涉及 dtype、计算图、batching rule、kernel、device、allocator、Python 协议或生命周期，或插件只能通过错误降精度、不可接受的 host round-trip/densify/逐样本循环才能实现时，才升级为核心问题。
@@ -19,7 +21,7 @@
 1. **官方测试差分**：取 TensorCircuit-NG v1.8.0 `tests/` 中使用 `tfb`/`jaxb`/`torchb` fixture 的用例，把三个 fixture 都映射到同一个目标后端，分别在 PyTorch 环境和 Jittor 环境运行，按用例 ID 对比。本轮排除 10 个在 PyTorch 上同样失败、而在 Jittor 上被默认循环 vmap 拖到数十分钟以上的用例（`test_noisemodel`、`test_general_noisemodel` 与 classical shadows 的 `test_jit`/`test_state`/`test_ent`，见 §5），按测试文件分 4 组并行运行，比较 963 个用例：都通过 690、都失败 106、Jittor 通过而 PyTorch 失败 92、**PyTorch 通过而 Jittor 未通过 12**（10-09 审计为 68）。这 12 个中：6 个 `torch_interface` 因 Jittor 环境按项目规则不装 torch 而跳过；3 个 `test_optimizers` 来自测试本身；3 个是分组运行时各组首次 `import jittor` 触发解释器重启（`SystemExit: 3`），先 import jittor 再启动 pytest 单独重跑后全部通过。**没有剩余的功能性差距。** 30 比特 `test_large_scale_sample` 通过（969 s），qudit 版与 PyTorch 以同一断言失败。Jittor 通过而 PyTorch 失败的 92 个中，多数是 `torch.func.vmap` 不允许映射函数内 `.item()`/`requires_grad_()`，以及 PyPI TC 1.8.0 的 PyTorchBackend 缺少 `log`；它们不计为 Jittor 缺陷，也不能当作 native vmap 能力的证据。
 2. **核心复验**：§2 的每一项都用下文的独立脚本在 CPU 与 CUDA 上运行；参考值来自独立 PyTorch 进程或解析值。
 3. **插件全量测试**：CPU 686 通过，CUDA 688 通过；剩余失败只有能力矩阵工具需要同级 TC 源码、PyPI TC 1.8.0 中 PyTorch `softmax` 的参考端 bug，以及 CUDA 上 CuPy 负 stride 生产端的 strict xfail。
-4. **2026-10-13 `659e6a47` 复验**：不含 PyTorch 参考环境（差分用例跳过）。CPU 518 通过；CUDA 521 通过，另有 CuPy 负 stride 的 strict xfail。两边唯一的非环境失败是 CUDA 上的 SGD 状态恢复，原因见 §3.9，现已标为 strict xfail；能力矩阵检查仍需同级 TC 源码。§3 的每个脚本都在 CPU 与 CUDA 上重跑过，结果与上一基线一致。唯一的变化是 §3.1 现在会发出 `UserWarning`，但结果仍然错误。
+4. **2026-10-13 `659e6a47` 复验**：不含 PyTorch 参考环境（差分用例跳过）；2026-10-15 补跑插件的 PyTorch 差分（`-m reference`，CPU），169 个全部通过，见 `development-plan.md` §3.18。CPU 518 通过；CUDA 521 通过，另有 CuPy 负 stride 的 strict xfail。两边唯一的非环境失败是 CUDA 上的 SGD 状态恢复，原因见 §3.9，现已标为 strict xfail；能力矩阵检查仍需同级 TC 源码。§3 的每个脚本都在 CPU 与 CUDA 上重跑过，结果与上一基线一致。唯一的变化是 §3.1 现在会发出 `UserWarning`，但结果仍然错误。
 
 **复现脚本注意事项**：`jt.array(numpy_array)` 不传 `dtype` 时会把 int64 收窄为 int32、float64 收窄为 float32（Jittor 的默认行为，插件 `convert_to_tensor` 总是显式传 dtype）。下文脚本都显式传 dtype；忽略这一点会得到"64 位运算出错"的假象，本轮审计就曾因此误判过一次 `fmod`。
 
@@ -38,6 +40,8 @@
 | P2 | native vmap 缺少 sparse 与自定义 `numpy_code` 的 batching rule | §3.7，明确拒绝，不静默错误 |
 | P2 | 函数级 compile/图缓存合同 | §3.8 |
 | P2 | 高负载机器上，CPU 并行区按全部核心数启动 OpenMP 线程，单次调用多出约 0.5 s | §3.11 脚本；`OMP_NUM_THREADS=8` 后与 NumPy 后端持平 |
+| P1 | GPU 上的复数矩阵乘法不走 cuBLAS，complex64 2048³ 比 PyTorch 慢 43 倍 | §3.12；2D 格点 n = 20 的期望值因此慢 15 倍，带梯度慢 30 倍 |
+| P1 | CPU 上的矩阵乘法没有 BLAS，float32 2048³ 比 PyTorch 慢 421 倍 | §3.13；CPU 2D 格点 n = 20 慢 80 倍，1D `state()` n = 22 慢 9.5 倍 |
 
 ## 3. 需要核心处理的问题
 
@@ -229,6 +233,63 @@ for nb in (12, 13):
 ```
 
 2026-10-13 在一台 128 核、load average 约 150 的共享机器上测得：默认设置下，输出达到 2^15 个元素后，每次调用都有约 0.5–0.6 s 的固定开销（float32 与 complex64 相同，不产生新的 JIT 文件，2^15 与 2^16 耗时相同）。设置 `OMP_NUM_THREADS=1/8/32` 后，同一调用为 0.4–1.5 ms。端到端结果（`OMP_NUM_THREADS=8`，在同一负载下）：16 比特 TFIM 能量 0.09 s、value_and_grad 0.13 s，NumPy 后端为 0.07 s；默认线程数时分别为 10.1 s 和 25.4 s。原因应是 OpenMP 默认启动全部 128 个线程，在已有负载时同步开销失控；CUDA 不受影响。插件不修改进程级线程设置，README 说明了 `OMP_NUM_THREADS` 的用法。验收：默认线程策略在高负载时不再出现数量级的退化，或者文档化推荐设置。
+
+### 3.12 GPU 复数矩阵乘法没有使用 cuBLAS
+
+优先级：P1（严重性能退化）。
+
+```python
+import time
+import numpy as np
+import jittor as jt
+
+jt.flags.use_cuda = 1
+r = np.random.default_rng(0)
+for dt in ("float32", "complex64"):
+    a = (r.normal(size=(2048, 2048)) + (1j * r.normal(size=(2048, 2048)) if dt == "complex64" else 0)).astype(dt)
+    A = jt.array(a, dtype=dt); B = jt.array(a, dtype=dt); A.sync(); B.sync()
+    for _ in range(2):
+        jt.matmul(A, B).sync()
+    t = time.perf_counter(); jt.matmul(A, B).sync(); jt.sync_all(True)
+    print(dt, f"{(time.perf_counter() - t) * 1e3:.2f} ms")
+```
+
+上面是简化的复现脚本，只计时一次。下表来自同样测法的基准脚本（预热 2 次后取 5 次的中位数，PyTorch 2.5.1+cu121 作对照），2026-10-15 在 `659e6a47`、RTX 4090 上测得：
+
+| 规模 | Jittor float32 | PyTorch float32 | Jittor complex64 | PyTorch complex64 |
+| --- | --- | --- | --- | --- |
+| 1024³ | 0.082 ms | 0.056 ms | 3.68 ms | 0.191 ms |
+| 2048³ | 0.363 ms | 0.333 ms | 60.4 ms | 1.39 ms |
+
+实数矩阵乘法与 PyTorch 持平，complex64 则慢 19–43 倍，说明复数没有走 cuBLAS 的 `cgemm`。
+
+影响（官方 `scripts_v2` 基准，见 `performance-comparison.md`）：
+- 1D 线路的张量收缩维度只有 2–4，几乎不受影响；
+- 2D 格点 n = 20 的期望值慢 15 倍，带梯度慢 30 倍；
+- MPSCircuit 慢约 2 倍。
+
+验收：complex64/complex128 的 matmul 和 tensordot 在 CUDA 上与 cuBLAS 相差不超过 2 倍。
+
+### 3.13 CPU 矩阵乘法没有 BLAS
+
+优先级：P1（严重性能退化）。
+
+用上一节的脚本，在 CPU（`jt.flags.use_cuda = 0`，16 线程，qh04 空闲节点）上测得：
+
+| 规模 | Jittor float32 | PyTorch float32 | Jittor complex64 | PyTorch complex64 |
+| --- | --- | --- | --- | --- |
+| 1024³ | 655 ms | 2.30 ms | 657 ms | 7.19 ms |
+| 2048³ | 6.28 s | 14.9 ms | 6.12 s | 55.7 ms |
+
+这个构建在 CPU 上没有可用的 oneDNN/MKL（README 中提到：没有 cmake 时会警告一次，然后回退到通用 CPU kernel），连 float32 都走“广播乘法 + 归约”的融合 kernel。在 1D 线路 n = 22 的 `state()` 中，这个 kernel 占了 97% 的时间（415 ms，106 次调用）。
+
+这与 §3.11 的线程超订是两回事：本节的数据来自空闲节点，并且已经设置了 `OMP_NUM_THREADS=16`。
+
+影响：
+- CPU 2D 格点 n = 20 的期望值慢 80 倍，带梯度超过 900 s；
+- 1D `state()` 的差距随规模增大，n = 22 时慢 9.5 倍。
+
+验收：CPU 上 float32/complex64 的 matmul 与 BLAS 相差不超过 2–3 倍；或者明确记录如何在构建中启用 BLAS。
 
 ## 4. 反馈与关闭条件
 

@@ -93,6 +93,20 @@ SciPy 1.17.1 和 TensorNetwork-NG 0.5.1；TensorCircuit-NG 使用本地 editable
 通过 JSON 请求和禁用 pickle 的 NPZ 交换数据，Jittor 与 PyTorch 不会进入同一
 解释器。
 
+没有 uv 时，也可以用同一个锁文件建一个 conda 环境（默认名为
+`torch_tensorcircuit`，TensorCircuit-NG 源码默认取同级的 `../tensorcircuit-ng`），
+然后用 `JTTC_TORCH_PYTHON` 指定参考解释器：
+
+```bash
+scripts/setup_torch_conda.sh
+export JTTC_TORCH_PYTHON="$(conda run -n torch_tensorcircuit python -c 'import sys; print(sys.executable)')"
+source scripts/activate_cpu.sh
+python -m pytest -q -m reference --jittor-device=cpu
+```
+
+这个环境只装 CPU 版 PyTorch，不含 Jittor、插件、CuPy 或 CUDA 库。不要把它
+与 Jittor 环境同时激活，也不要在其中安装 Jittor。
+
 能力矩阵由两层抽象接口、PyTorchBackend 和 JittorBackend 的源码生成，需要同级
 `../tensorcircuit-ng` 源码：
 
@@ -109,11 +123,14 @@ python tools/backend_capabilities.py check
 
 2026-10-13 在 Jittor 2.0.0（`659e6a47`）上重跑插件测试（详见
 [开发记录 §3.16](docs/development-plan.md#316-切换到上游-jittor-200659e6a47)）。
-这次没有 PyTorch 参考环境，差分用例被跳过：
+结果如下：
 
-- 插件测试：CPU 534 通过，CUDA 537 通过。唯一的失败是能力矩阵检查，它需要同级
-  TensorCircuit-NG 源码。CUDA 上有 2 个 strict xfail：CuPy 负 stride 导出，以及
-  核心 fused SGD 的状态恢复缺陷（见下）。
+- 插件测试（未配置 PyTorch 参考环境时，差分用例会被跳过）：CPU 534 通过，CUDA
+  537 通过。唯一的失败是能力矩阵检查，它需要同级 TensorCircuit-NG 源码。CUDA 上
+  有 2 个 strict xfail：CuPy 负 stride 导出，以及核心 fused SGD 的状态恢复缺陷
+  （见下）。
+- PyTorch 差分（2026-10-15，conda 环境 `torch_tensorcircuit`，参考端使用本地
+  TensorCircuit-NG 1.10.0 源码）：`-m reference` 在 CPU 上 169 个全部通过。
 - `PauliStringSum2COO`/`PauliStringSum2Dense`、`heisenberg_hamiltonian(sparse=True)`
   和稀疏期望值（含梯度）在 CPU/CUDA 上可用，结果与独立的 Kronecker 积参考一致。
 
@@ -157,6 +174,28 @@ Jittor 的 CPU kernel 在张量达到约 2^15 个元素后改用 OpenMP 并行�
 ```bash
 export OMP_NUM_THREADS=8
 ```
+
+## 性能对比
+
+2026-10-15 在 Slurm 计算节点上，用 TensorCircuit 官方的 `benchmarks/scripts_v2` 对比了 Jittor 与 PyTorch 两个后端的 eager 性能（16 核 CPU、单卡 RTX 4090；两边都使用 TensorCircuit-NG 1.10 源码）。完整方法、数据和根因见 [性能对比报告](docs/performance-comparison.md)。概括如下（比值为 Jittor ÷ PyTorch 的稳态时间）：
+
+- **GPU，1D 线路和带噪声的 DMCircuit**：Jittor 更快。期望值约为 0.8 倍，带梯度约为 0.5 倍。
+- **GPU，2D 格点 n = 20 和 MPS**：Jittor 慢 2–30 倍。原因是复数矩阵乘法没有走 cuBLAS。
+- **CPU**：Jittor 带梯度时略快（0.75–0.8 倍），其余情况大多慢 1.4–2.3 倍；`state()` 和 2D 格点随规模严重变差（最多 80 倍）。原因是 CPU 上的矩阵乘法没有 BLAS。
+- **vmap**：默认实现是 Python 循环，慢 8–280 倍。
+- **只有 Jittor 能完成的场景**：MPSCircuit 求梯度（PyTorch 的复数 SVD 反向报错），以及 GPU 上的 `sample`（PyTorch 后端的随机数生成器在 CPU 上）。
+
+性能测试使用两个独立的 conda 环境：
+
+```bash
+# Jittor 侧：jittor 2.0.0 wheel（659e6a47）+ TC 源码 + 本插件
+#   conda 环境 jittor_tensorcircuit
+# PyTorch 侧：与参考环境同版本的 CUDA 构建，外加官方 CLI 需要的 py-cpuinfo
+JTTC_TORCH_CONDA_ENV=torch_tensorcircuit_perf JTTC_TORCH_VARIANT=cu121 \
+    JTTC_TORCH_EXTRA_PACKAGES=py-cpuinfo scripts/setup_torch_conda.sh
+```
+
+作业脚本在 `benchmarks/slurm/`，提交方式见报告中的“复现”一节。集群限制每块 GPU 最多配 120 GiB 内存；纯 CPU 作业也要申请 1 块 GPU（作业内会屏蔽 GPU）。
 
 ## 使用
 
