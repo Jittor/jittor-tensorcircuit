@@ -2,17 +2,17 @@
 
 状态：Jittor 2.0.0 基础 eager complex64 CPU/CUDA beta 功能验收已通过（限声明范围）；本文仅保留未解决的核心边界
 
-更新日期：2026-10-16
+更新日期：2026-10-17；最近实测截止 2026-10-16，未据文档更新推定上游已修复。
 
-基线：Jittor `73bffaed`，源码 tree `e0d9446` 与上游 `Jittor/jittor` 的 `2.0-refactor@659e6a47` 完全相同，包版本 `2.0.0`；TensorCircuit-NG 固定为 `e606e50b`。插件整合候选 `1079f70`、`a11f8fe` 并保留 `27593ac` 的回归覆盖。本轮证据见 [development-plan.md §3.16](development-plan.md#316-候选分支整合与-jittor-200-复验)。
+基线：Jittor `73bffaed`，源码 tree `e0d9446` 与上游 `Jittor/jittor` 的 `2.0-refactor@659e6a47` 完全相同，包版本 `2.0.0`；TensorCircuit-NG 固定为 `e606e50b`。插件源码为 `02c68b1`，验证范围见[当前验收](development-plan.md#当前验收)。
 
-基础 eager complex64 CPU/CUDA beta 已通过声明范围内的功能验收，当前无已确认的核心 P0。源码 CPU/CUDA 与官方 core 双会话结果见 §3.16；独立安装 beta wheel CUDA 全量为 **785 passed、1 strict xfailed、0 skipped**，786 节点完整性及退出码 0 均已核对，见 [§3.17](development-plan.md#317-独立安装-cuda-验收与-v010b1-发布)。skip/xfail 不计为功能通过，也不将本轮结论扩展为全 API、完整 complex128 或所有变换组合支持。以下按 P1/P2 列出当前未解决的核心边界，实测范围与扩展合同分别说明。
+基础 eager complex64 CPU/CUDA beta 已通过声明范围内的功能验收，当前无已确认的核心 P0。发布 wheel 与后续源码的证据分开记录，见[发布说明](releases/0.1.0b1.md)和[当前验收](development-plan.md#当前验收)。skip/xfail 不计为功能通过，不将结论扩展为全 API、完整 complex128 或所有变换组合支持。以下按 P1/P2 列出未解决的核心边界。
 
-下文明确区分本轮实测、候选作者报告和源码审查。历史 CPU/CUDA 全量及硬件边界见开发记录 §3.15，不将其他机器或旧基线结果充作本轮验收。源码路径均相对 Jittor 仓库；插件路径另行注明。
+下文的“本轮”均指 2026-10-15 至 10-16 的固定基线验证；历史源码风险与未经本地复验的作者报告单独标注，不将其他机器或旧基线结果充作当前验收。源码路径均相对 Jittor 仓库；插件路径另行注明。
 
 ## 1. 边界与记录口径
 
-本文只记录阻碍 JittorBackend 对齐 TensorCircuit PyTorchBackend 的未解决核心问题。已闭环的问题及完整验收记录放在 `development-plan.md`，不在这里保留修复历史。
+本文只记录阻碍 JittorBackend 对齐 TensorCircuit PyTorchBackend 的未解决核心问题。已解决条目删除，证据留在回归测试、对应提交和实验归档中；当前整体范围见 `development-plan.md`，不在这里保留修复历史。
 
 以下不算核心阻塞：插件缺少薄包装或差分测试、可由现有可微原语正确组合的算法，以及 PyTorchBackend 自身未实现的接口。只有涉及 dtype、计算图、batching rule、kernel、device、allocator 或生命周期，或插件只能通过错误降精度、不可接受的 host round-trip/densify/逐样本循环才能实现时，才升级为核心问题。
 
@@ -50,7 +50,7 @@ Owner：`python/jittor/_core/function.py` 与 tape/grad；另有 `src/ops/compos
 
 本轮 CPU/CUDA 独立复现：自定义 Cube 的 execute 为 `x*x*x`，grad 为 `3*self.x*self.x*g`，在 `x=2` 求一阶、二阶导均得到 `12,0`，解析值应为 `12,12`。核心会提示目标不存在可微路径，但结果仍为零；CUDA 日志确认真实设备路径。即使 backward 用可微原语实现，也不能据此认为 Function 已支持高阶。
 
-插件秩亏 QR/RQ 正则化路径限定一阶并已对高阶显式拒绝，定向及完整 CPU/CUDA 回归均已覆盖；这项安全边界不代替核心补齐 Function 的高阶计算图。完整插件验证记录见 development-plan §3.16，良态 native QR 与既有 complex HVP 不属于本缺口。以下为历史源码审查，未在本轮扩展为完整 callback 高阶验收：
+插件秩亏 QR/RQ 正则化路径限定一阶并对高阶显式拒绝；这项安全边界不代替核心补齐 Function 的高阶计算图。良态 native QR 与既有 complex HVP 不属于本缺口。以下为历史源码审查，未扩展为完整 callback 高阶验收：
 
 - 通用 `NumpyCodeOp::grad` 用回调构造的新 op 没有自动继续注册 backward，再次求导会明确报错。
 - 通用 `CodeOp` 的 backward 创建空 grad-source 的新 op；继续求导可返回空梯度，不能笼统描述为所有 callback 都明确报错。
@@ -106,7 +106,7 @@ Owner：`python/jittor/_core/var.py::from_dlpack`、`src/bindings/pyjt/dlpack.cc
 
 原生仍缺少持久 logical-device 合同：host fetch 后的 CPU 驻留与显式 host 放置不能可靠区分，仅添加 Python 实例标记不能覆盖 clone、算术输出、导入与 AD 变换。该合同需上游设计，当前不承诺 PyTorch 式 sticky placement。
 
-整合版按真实 `location()`/待执行 copy 目标报告设备；host fetch 后必须实际迁移才算驻留 GPU。NumPy fetch、原生 `.cpu()` 与 backend CPU move 三种来源的真实 CUDA 迁回定向及全量测试均已通过，不是当前核心阻塞。证据为已归档的 `integration-cuda-targeted.log`（所在批次 27 passed、308.30 秒）与 `integration-cuda-full-final.log`/XML，完整记录见 development-plan §3.16。后续核心验收需区分逻辑归属和物理驻留，覆盖 host fetch、显式复制、多 GPU 及梯度。
+插件报告真实 `location()`/待执行 copy 目标，host fetch 后必须实际迁移才算驻留 GPU；这不是持久逻辑设备的替代实现。核心验收需区分逻辑归属和物理驻留，覆盖 host fetch、显式复制、多 GPU 及梯度。
 
 ### 3.7 SGD 对未参与 loss 的参数
 
@@ -136,7 +136,7 @@ SparseVar 尚无相应 batching rule；自定义 `numpy_code` 在 native vmap �
 
 Owner：`python/jittor/_runtime/step_capture.py::_results`、`src/core/var_holder.cc::copy_into`；可选 Torch 门面在 `compat/torch/installers/compiler.py`。
 
-当前固定核心已经公开 `jt.capture_step`。Torch 门面的 `compile` 在 `reduce-overhead`、`max-autotune` 或 `options.triton.cudagraphs` 模式会使用 GraphReplay/StepCapture，其他模式才返回原 callable。因此这里不再将“没有任何图缓存/重放能力”列为核心缺口，也不要求上游从零实现这一能力。
+固定核心已公开 `jt.capture_step`。Torch 门面的 `compile` 在 `reduce-overhead`、`max-autotune` 或 `options.triton.cudagraphs` 模式使用 GraphReplay/StepCapture，其他模式返回原 callable。缺口是重放结果的外部 AD 合同，而不是缺少图缓存入口。
 
 2026-10-16 在 `73bffaed`、独立 Jittor 2.0.0 环境 CPU 实测：`f(x)=sum(x*x)`，`step=jt.capture_step(f, record=False)`，依次传入新的 float32 `[2]`、`[3]`、`[4]`。value 为 `4/9/16`，但 `jt.grad(step(x), x)` 为 `4/0/0`，应为 `4/6/8`；后两次发出缺少可微路径警告。计数确认为一次 eager、一次 captured、一次 replayed，并非三次普通 eager。将 value 和 `jt.grad` 都放入捕获函数内部的控制组得到正确的 `4/6/8` 梯度，且输入变化生效。
 
@@ -156,15 +156,15 @@ SparseCSR、spmm、COO coalesce/to_csr 仍限制二维矩阵；不要扩大为 C
 
 ### 3.11 原生 complex GEMM/batched GEMM 加速
 
-优先级：P2，下一阶段性能工作优先；不是新的 eager 数值正确性 P0。
+优先级：P2，当前性能阶段优先；不是新的 eager 数值正确性 P0。
 
 Owner：`python/jittor/nn/functional/matrix.py` 的 kernel 注册与 dispatch、`python/jittor/linalg/contractions.py`，以及 `backends/cuda/kernels/cublas/{cublas_matmul_op,cublas_batched_matmul_op}.cc` 和 CPU 复数 BLAS 接入。
 
 固定核心的源码事实：CUDA cuBLAS relay 仅注册 float16/bfloat16/float32/float64，CPU MKL relay 仅 float32；对应 cuBLAS C++ op 也要求 `dtype().is_float()`。complex64/complex128 因而进入广播、乘法和归约的通用路径。插件 `matmul` 的直接路径与 einsum 规划最终均调用 `jt.matmul`，`tensordot` 也依赖矩阵收缩，因此减少 adapter 包装不能补出原生 complex GEMM。CPU profile 禁用 MKL 不是复数未接入的唯一原因：即使启用，现有 MKL 注册也不含 complex dtype。
 
-本轮先用 `tools/performance/run.py` 对比相同输入的 CPU complex64 `matmul` 和稠密 TFIM 工作流；数值/shape/dtype/完整梯度通过才给性能比，实测与限制见 [性能基线](performance.md)。源码证明缺少相应库加速路径，不证明所有线路的时间都耗在 GEMM，也不从 CPU 推断 CUDA 的慢速倍数或中间张量峰值内存。
+2026-10-16 使用 `tools/performance/run.py` 对比相同输入的 CPU complex64 `matmul` 和稠密 TFIM 工作流；数值/shape/dtype/完整梯度通过才给性能比，实测与限制见 [性能基线](performance.md)。源码证明缺少相应库加速路径，不证明所有线路的时间都耗在 GEMM，也不从 CPU 推断 CUDA 的慢速倍数或中间张量峰值内存。
 
-同线程、同输入的 CPU 独立矩阵测试：64×64 两轮 p50 为 Jittor 2.874–2.878 ms、PyTorch 0.0466–0.0474 ms，慢 60.66–61.78 倍；256×256 单轮为 176.632/1.182 ms，慢 149.48 倍。全部数值门禁通过，最大绝对误差低于 `3.1e-7`。计时包含 adapter/原生构图与同步，不是独立 cuBLAS/MKL kernel profile；更大矩阵、batched/非连续、backward 和 CUDA 性能仍待扩围。
+已发布 wheel 的同线程、同输入 CPU 独立矩阵测试：64×64 两轮 p50 为 Jittor 2.874–2.878 ms、PyTorch 0.0466–0.0474 ms，慢 60.66–61.78 倍；256×256 单轮为 176.632/1.182 ms，慢 149.48 倍。全部数值门禁通过，最大绝对误差低于 `3.1e-7`。计时包含 adapter/原生构图与同步，不是独立 cuBLAS/MKL kernel profile；更大矩阵、batched/非连续、backward 和 CUDA 性能仍待扩围。
 
 随后插件 guarded matmul 减少了普通二维输入的规划开销：两轮 2×2/4×4 complex64 前向加速 3.61–3.87 倍，但 64×64 单轮候选仍为 2.789 ms、约为同轮 PyTorch 的 54.88 倍；256×256 未重测。最终源码、完整数值门禁及前后表格见 performance.md §6。这证明插件仍有局部优化空间，但不能关闭本项原生库加速需求，也不能据此推断所有线路的主要耗时。
 
@@ -207,8 +207,8 @@ print([np.unique(g.numpy()).tolist() for g in (gt, gb, gbase)])
 
 ## 4. 反馈与关闭条件
 
-按 §3 的 P0/P1/P2 顺序推进。每个 issue 或关闭结论记录精确 commit 与未提交改动、真实 CPU/CUDA profile/硬件、独立最小复现、实际输出/traceback、参考值/容差、对应 owner，以及验收范围和未覆盖项。
+按 §2 优先级清单推进。每个 issue 或关闭结论记录精确 commit 与未提交改动、真实 CPU/CUDA profile/硬件、独立最小复现、实际输出/traceback、参考值/容差、对应 owner，以及验收范围和未覆盖项。
 
-本地补丁、上游报告、源码中有实现、strict xfail、环境 skip 都不等于验收通过。确认关闭后从本文删除问题，将证据留在 `development-plan.md`；不得通过 silent dtype downgrade、CPU fallback、device no-op 或全局 shape 归一化掩盖核心问题。
+本地补丁、上游报告、源码中有实现、strict xfail、环境 skip 都不等于验收通过。确认关闭后从本文删除问题，将证据留在对应提交、回归测试和实验归档；不得通过 silent dtype downgrade、CPU fallback、device no-op 或全局 shape 归一化掩盖核心问题。
 
 尚未覆盖且没有确认缺陷的测试扩围列在 `development-plan.md`，不作为本清单中的已知核心问题。

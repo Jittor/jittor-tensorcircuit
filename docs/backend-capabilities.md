@@ -3,17 +3,13 @@
 本文件由 `python tools/backend_capabilities.py generate` 自动生成。
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
-评估基线保留 `063531e5` 与 `316e1fe79` 的历史证据；本轮冻结插件源码 `67c98560`，使用 Jittor 2.0.0@`73bffaed`。
-核心源码 tree `e0d9446` 与上游 `659e6a47` 相同，TC 固定 `e606e50b`；最终 CPU/CUDA XML 均为 786 项，保留原 703 项并新增 83 项。
-CPU：777 passed、9 skipped（1789.66 秒）；CUDA：784 passed、1 skipped、1 strict xfailed（10230.99 秒）；两次完整会话均退出 0。
-CPU 跳过的 8 项 CUDA 专用测试均在 CUDA 通过；源码环境缺少的 cotengra 已在独立 wheel CPU 和 CUDA 补验。
-独立安装 0.1.0b1 wheel CUDA 全量：785 passed、1 strict xfailed、0 skipped（11350.82 秒）；保留同一 786 节点、退出 0，安装来源与完整性核对通过。核心和 TC 仍为固定源码 editable，不外推三项目 PyPI/wheel 全链路验收。
-CUDA 唯一 strict xfail 是 CuPy 13.6.0 负 stride producer，不豁免 Jittor consumer；官方 core 按当前断言为 322 passed、42 skipped、1 xfailed，两会话退出 0 且完整性标记齐全。
-当前套件及上述排除范围内，基础 eager complex64 CPU/CUDA beta 验收通过；不据此升级全部 API、任意变换或完整 complex128 的能力声明。
-SGD 独立 copy 快照修正的是测试假设而非核心；一般复数零底反向和秩亏 QR 高阶为明确拒绝边界，不是已实现相应导数。
-历史记录、本轮完整性核对及范围说明见 [开发记录](development-plan.md) §3.15–§3.17。
-原生 complex128 已注册且 operand-cast 修复已合入，但完整 CPU/CUDA complex128 profile 仍待验收。
-新增 complex64 linalg 高阶 AD 回归不代表退化谱、任意 callback 或 complex128 高阶已全面通过。
+接口分级沿用 `063531e5`、`316e1fe79` 的历史证据及后续专项验证，不因整套回归通过而自动升级。
+最近完整源码回归为 `02c68b1`（2026-10-16）：Jittor 2.0.0@`73bffaed`，tree `e0d9446` 与上游 `659e6a47` 相同；TensorCircuit-NG 固定 `e606e50b`。
+CPU：870 passed、8 项 CUDA 专用 skip；CUDA：877 passed、1 strict xfail、0 skip。两端均保留 beta 的全部 786 节点，共 878 项，cotengra 集成通过，两次会话均退出 0。
+唯一 CUDA strict xfail 是 CuPy 13.6.0 负 stride producer，不豁免 Jittor consumer。范围及证据见 [当前验收](development-plan.md#当前验收)。
+
+上述结果属于源码回归，不是新 wheel 的安装验收。已发布的 [0.1.0b1](releases/0.1.0b1.md) 有独立的 786 项验收证据，且不含后续 matmul 优化；Jittor 和 TensorCircuit 均使用固定源码 editable 安装。
+基础 eager complex64 CPU/CUDA 验收不等于全部 API、任意变换或完整 complex128 支持。complex128 全 profile、退化谱及任意 callback 的高阶 AD 不在已验收范围；待完善能力见 [核心缺口](jittor-core-gaps.md)。
 
 - 合同方法数：180
 - PyTorch 有具体路径、Jittor 仍为 stub 的差距：0

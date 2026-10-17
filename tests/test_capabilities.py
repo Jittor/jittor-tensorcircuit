@@ -40,6 +40,12 @@ def test_capability_matrix_is_complete_and_current():
     assert "historical" in matrix["verification_notes"]
     assert "316e1fe79" in matrix["verification_notes"]
     assert "scoped revisions" in matrix["verification_notes"]
+    assert "02c68b1" in matrix["assessment_baseline"]
+    assert "878-case" in matrix["assessment_baseline"]
+    assert "870 passed" in matrix["verification_notes"]
+    assert "877 passed" in matrix["verification_notes"]
+    assert "source regressions, not revalidation" in matrix["verification_notes"]
+    assert "releases/0.1.0b1.md" in matrix["verification_notes"]
     by_id = {item["id"]: item for item in capabilities}
     for profile in ("cpu-complex64-eager", "cuda-complex64-eager"):
         for method in ("mod", "floor_divide"):
