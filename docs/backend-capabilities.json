@@ -1,5 +1,5 @@
 {
-  "assessment_baseline": "063531e5 historical assessments and scoped 316e1fe79 revisions; 2026-10-16 regression uses plugin source 02c68b1 and Jittor 2.0.0@73bffaed, tree e0d9446 identical to upstream 659e6a47, with TensorCircuit-NG e606e50b; complete 878-case CPU/CUDA suite runs retain all 786 beta cases and pass within the documented basic eager complex64 beta scope",
+  "assessment_baseline": "063531e5 historical assessments and scoped 316e1fe79 revisions; 2026-10-17 regression uses P3 source based on b6e54ee (backend.py SHA256 0a7bb9e3cc1966d3194d1ac9ca2da6c5c4e11ccef511c694ada2e674cd37872a) and Jittor 2.0.0@73bffaed, tree e0d9446 identical to upstream 659e6a47, with TensorCircuit-NG e606e50b; complete 927-case CPU/CUDA suite runs retain all 878 previous cases, including 786 beta cases, and pass within the documented basic eager complex64 beta scope",
   "backend": "jittor",
   "capabilities": [
     {
@@ -2650,7 +2650,7 @@
         }
       ],
       "id": "backend.grad",
-      "note": "Per-position aliases match the isolated PyTorch oracle; nested containers, auxiliary structure, stopped/unused inputs and nested differentiation are covered. Invalid argnums and non-real-scalar outputs fail explicitly.",
+      "note": "Per-position aliases match the isolated PyTorch oracle; nested containers, auxiliary structure, stopped/unused inputs and nested differentiation are covered. Invalid argnums and non-real-scalar outputs fail explicitly. The value-and-grad wrapper is constructed once; CPU/CUDA float32/complex64 regressions preserve fresh targets across changing shapes, containers and kwargs, including repeated leaves, positional aliases and closure-captured inputs.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -2667,6 +2667,7 @@
       },
       "tests": [
         "tests/test_autodiff.py",
+        "tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state",
         "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"
       ]
     },
@@ -7127,7 +7128,7 @@
         }
       ],
       "id": "backend.vectorized_value_and_grad",
-      "note": "Default loop and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; unsupported native operators do not trigger loop retries. Native batching remains a bounded deterministic subset, not full transform parity.",
+      "note": "Default loop and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; unsupported native operators do not trigger loop retries. Reused map wrappers retain call-time validation order and fresh target/pytree/kwargs state; CPU/CUDA tests include changed shapes/containers, auxiliary outputs, failure recovery and second-order composition. Native batching remains a bounded deterministic subset, not full transform parity.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -7144,6 +7145,7 @@
       },
       "tests": [
         "tests/test_native_vmap.py",
+        "tests/test_autodiff_wrapper_reuse.py",
         "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad",
         "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition",
         "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"
@@ -7260,7 +7262,7 @@
         }
       ],
       "id": "backend.vvag",
-      "note": "Default loop and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; unsupported native operators do not trigger loop retries. Native batching remains a bounded deterministic subset, not full transform parity.",
+      "note": "Default loop and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; unsupported native operators do not trigger loop retries. Reused map wrappers retain call-time validation order and fresh target/pytree/kwargs state; CPU/CUDA tests include changed shapes/containers, auxiliary outputs, failure recovery and second-order composition. Native batching remains a bounded deterministic subset, not full transform parity.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -7279,6 +7281,7 @@
       },
       "tests": [
         "tests/test_native_vmap.py",
+        "tests/test_autodiff_wrapper_reuse.py",
         "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad",
         "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition",
         "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"
@@ -7482,5 +7485,5 @@
       "generic_fallback": 25
     }
   },
-  "verification_notes": "Per-method grades preserve historical evidence and scoped revisions from 316e1fe79 rather than automatically promoting whole profiles. The 02c68b1 source suite contains 878 cases: CPU reports 870 passed and 8 CUDA-only skips; CUDA reports 877 passed, 1 strict xfailed and no skips. Both sessions exit 0 and include cotengra integration. The sole CUDA xfail is CuPy 13.6.0 negative-stride production. These are source regressions, not revalidation of a newly built wheel. The published 0.1.0b1 wheel has separate 786-case acceptance evidence and does not include the later matmul optimization. Jittor and TensorCircuit use pinned editable sources; neither all-API support nor full complex128 acceptance nor PyPI-only installation is certified. See development-plan.md#\u5f53\u524d\u9a8c\u6536, releases/0.1.0b1.md and jittor-core-gaps.md for scope and open gaps."
+  "verification_notes": "Per-method grades preserve historical evidence and scoped revisions from 316e1fe79 rather than automatically promoting whole profiles. The P3 source suite contains 927 cases: CPU reports 919 passed and 8 CUDA-only skips; CUDA reports 926 passed, 1 strict xfailed and no skips. Both sessions exit 0 and include cotengra integration. All 49 added cases pass; skip/xfail boundaries are unchanged and all eight CPU-skipped cases pass on CUDA. The sole CUDA xfail is CuPy 13.6.0 negative-stride production. These are source regressions, not revalidation of a newly built wheel. The published 0.1.0b1 wheel has separate 786-case acceptance evidence and does not include the later matmul or AD-wrapper optimizations. Jittor and TensorCircuit use pinned editable sources; neither all-API support nor full complex128 acceptance nor PyPI-only installation is certified. See development-plan.md#\u5f53\u524d\u9a8c\u6536, releases/0.1.0b1.md and jittor-core-gaps.md for scope and open gaps."
 }

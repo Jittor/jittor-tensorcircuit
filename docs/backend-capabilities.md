@@ -4,11 +4,11 @@
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
 接口分级沿用 `063531e5`、`316e1fe79` 的历史证据及后续专项验证，不因整套回归通过而自动升级。
-最近完整源码回归为 `02c68b1`（2026-10-16）：Jittor 2.0.0@`73bffaed`，tree `e0d9446` 与上游 `659e6a47` 相同；TensorCircuit-NG 固定 `e606e50b`。
-CPU：870 passed、8 项 CUDA 专用 skip；CUDA：877 passed、1 strict xfail、0 skip。两端均保留 beta 的全部 786 节点，共 878 项，cotengra 集成通过，两次会话均退出 0。
+最近完整源码回归为基于 `b6e54ee` 的 P3 候选（2026-10-17），精确运行时哈希见 [性能 §7](performance.md#7-当前-p3-候选批量线路与-cuda-扩围)：Jittor 2.0.0@`73bffaed`，tree `e0d9446` 与上游 `659e6a47` 相同；TensorCircuit-NG 固定 `e606e50b`。
+CPU：919 passed、8 项 CUDA 专用 skip；CUDA：926 passed、1 strict xfail、0 skip。两端各 927 项，保留上一轮 878 项（含 beta 的全部 786 项），新增 49 项全部通过；skip/xfail 边界未变，八项 CPU skip 均在 CUDA 通过，cotengra 集成通过，两次会话均退出 0。
 唯一 CUDA strict xfail 是 CuPy 13.6.0 负 stride producer，不豁免 Jittor consumer。范围及证据见 [当前验收](development-plan.md#当前验收)。
 
-上述结果属于源码回归，不是新 wheel 的安装验收。已发布的 [0.1.0b1](releases/0.1.0b1.md) 有独立的 786 项验收证据，且不含后续 matmul 优化；Jittor 和 TensorCircuit 均使用固定源码 editable 安装。
+上述结果属于源码回归，不是新 wheel 的安装验收。已发布的 [0.1.0b1](releases/0.1.0b1.md) 有独立的 786 项验收证据，且不含后续 matmul 与 AD 包装优化；Jittor 和 TensorCircuit 均使用固定源码 editable 安装。
 基础 eager complex64 CPU/CUDA 验收不等于全部 API、任意变换或完整 complex128 支持。complex128 全 profile、退化谱及任意 callback 的高阶 AD 不在已验收范围；待完善能力见 [核心缺口](jittor-core-gaps.md)。
 
 - 合同方法数：180

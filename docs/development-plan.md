@@ -8,8 +8,9 @@
 `v0.1.0b1`。当前处于第三阶段（阶段 C / P3）：正确性约束下的性能优化，
 同时补齐用户文档和接口边界测试。前两阶段的回归要求继续作为每项优化的前置条件。
 
-源码 `02c68b1` 已加入带布局与转置梯度保护的二维 `matmul` 快速路径，并完成
-CPU/CUDA 全量回归。该优化尚未进入已发布 wheel；当前包版本号不足以区分两者，
+当前源码在带布局与转置梯度保护的二维 `matmul` 快速路径之上，加入 `grad/vvag`
+包装复用，并完成 CPU/CUDA 全量回归和 native 批处理性能扩围。这些优化尚未进入
+已发布 wheel；当前包版本号不足以区分两者，
 验证和性能报告必须记录源码提交及模块哈希。发布版的固定结果见
 [v0.1.0b1 说明](releases/0.1.0b1.md)，性能数据见[性能开发](performance.md)。
 
@@ -35,13 +36,14 @@ PyTorchBackend 也没有具体实现，保留为 missing，但不阻塞本阶段
 
 | 组件 | 验证版本 |
 | --- | --- |
-| 插件源码 | `02c68b186ba0232a71b94ee726099a7b50503d40` |
+| 插件源码 | 基于 `b6e54ee8ffee457c1da5a3b7b96f1a023618f191` 的 P3 候选；`backend.py` SHA256 `0a7bb9e3cc1966d3194d1ac9ca2da6c5c4e11ccef511c694ada2e674cd37872a`，其余运行时模块未变 |
 | 已发布插件 | `v0.1.0b1` wheel，与上述源码候选分开验证 |
 | Jittor | `2.0.0`；实测 `73bffaed571cd1b734b3cd9577e447f08cb263ea` |
 | Jittor 公共源码 | `2.0-refactor@659e6a47f42466ba407f2d453c0d1224ba5ca0c6`，与实测 tree `e0d9446028b39d63d5028837db4971c89c6686ef` 相同 |
 | TensorCircuit-NG | `e606e50b3b692315ea67f8c9da0378094570e77c` |
-| 依赖与参考 | Python 3.11.13、NumPy 1.26.4、SciPy 1.17.1、TensorNetwork-NG 0.5.1；独立 PyTorch 2.5.1+cpu |
+| 依赖与参考 | Python 3.11.13、NumPy 1.26.4、SciPy 1.17.1、TensorNetwork-NG 0.5.1；独立 PyTorch 2.5.1+cpu 与 2.5.1+cu121 |
 | CUDA 验证环境 | CUDA 12.2.140、cuDNN 8、CuPy 13.6.0、NVIDIA L20Z；Jittor 实际编译目标 sm90 |
+| CUDA 性能参考 | 另建真实 PyTorch CUDA 环境，使用其 wheel 的 CUDA 12.1/cuDNN 9.1；同一物理 GPU、关闭 TF32，不混入 Jittor toolkit |
 
 Jittor 与 TensorCircuit 使用固定源码 editable 安装。源码回归显式选择插件 checkout，
 wheel 验收则清除 `PYTHONPATH` 并核对 site-packages 来源；两者不能混记。
@@ -49,18 +51,23 @@ wheel 验收则清除 `PYTHONPATH` 并核对 site-packages 来源；两者不能
 
 ## 当前验收
 
-2026-10-16 对 `02c68b1` 运行时源码完成以下验证；本次文档整理未重跑这些全量会话。
+2026-10-17 对上述 P3 运行时源码完成以下验证；全量回归与性能扫描使用相同的五个
+运行时模块哈希，精确来源及计时口径见[性能 §7](performance.md#7-当前-p3-候选批量线路与-cuda-扩围)。
 
 | 验证 | 结果 | 范围说明 |
 | --- | --- | --- |
-| 完整 CPU | 870 passed、8 skipped | 878 节点；skip 均要求真实 CUDA 设备 |
-| 完整 CUDA | 877 passed、1 strict xfailed、0 skipped | 878 节点；唯一 xfail 为 CuPy 13.6 负 stride producer |
-| matmul 与收缩定向 | CPU/CUDA 各 74 passed | 值、dtype、shape、梯度与设备 |
-| 纯工具回归 | 56 passed | 文档示例解析、性能工具与来源校验 |
+| 完整 CPU | 919 passed、8 skipped | 927 节点；skip 均要求真实 CUDA 设备 |
+| 完整 CUDA | 926 passed、1 strict xfailed、0 skipped | 927 节点；唯一 xfail 为 CuPy 13.6 负 stride producer |
+| AD 与 native 批处理定向 | CPU/CUDA 各 74 passed | 包装复用、pytree/alias、异常恢复、梯度与设备 |
+| 纯工具回归 | 95 passed | 文档示例解析、性能工具与来源/依赖版本校验 |
+| 性能数值门禁 | CPU 16 项、CUDA 21 项通过 | TFIM 批量值/梯度与 CUDA 连续二维矩阵；不是全接口性能验收 |
 
-两端完整会话均退出 0，原 beta 的 786 个节点全部保留，skip/xfail 范围未放宽；
+两端完整会话均退出 0，上一轮 878 个节点（含原 beta 的 786 项）全部保留；新增
+11 项包装复用测试和 38 项性能工具检查全部通过，skip/xfail 范围未放宽。
 源码哈希、完成标记和 JUnit XML 已核对。CPU 跳过的八项均在 CUDA 通过，
 cotengra 收缩节点实际执行。Black、mypy、capability check 和 diff check 通过。
+完整会话后更新了能力评估元信息及其固定基线断言，随后单独复验全部 95 项纯工具测试；
+运行时源码和数值测试未再改变。
 这些是源码回归，不是优化后新 wheel 的安装验收，也不是性能计时。
 
 支持范围保持为四类基础线路、测量/采样、一阶 AD、真实设备迁移和 complex64 eager：
@@ -85,8 +92,9 @@ CPU complex64 评估为 **51 verified-pass、40 partial、16 functional-fallback
 
 1. **文档交付收口。** TensorCircuit-NG 上手示例的 CPU/CUDA 验证已完成，源码仍按约定
    保留本地，未推送或上线；其全站严格构建尚未通过，不能写成“文档已发布”。详见下节。
-2. **插件性能优化。** 扩大 native `vmap/vvag` 的 batch、线路和 CUDA 覆盖；试验内部
-   完成 AD 的确定性 `capture_step`，分析 AD wrapper/pytree 和收缩规划成本。
+2. **插件性能优化。** 小型 CPU/CUDA batch 1/2/4/8 与 6 比特控制组、AD 包装复用已完成；
+   继续扩大 qubit/depth 和实际线路覆盖，试验内部完成 AD 的确定性 `capture_step`，
+   分解首次调用、pytree 和收缩规划成本，并补矩阵 backward/batched/布局及峰值内存。
    默认 loop、NumPy RNG、eager jit 不自动切换；具体顺序及量化门槛见
    [性能计划](performance.md#3-优化顺序与责任划分)。
 3. **上游协作。** 优先反馈 CUDA GEMM 转置中间节点 AD 和 complex GEMM 加速需求。
@@ -160,6 +168,7 @@ git diff --check
 | `jittor-lab/_state/tensorcircuit-beta-20261015/` | beta 源码、官方 core、独立 wheel 验收与完整性检查 |
 | `jittor-lab/_state/tensorcircuit-docs-perf-20261016/` | TC 文档示例/构建、发布 wheel 性能基线、capture 探针 |
 | `jittor-lab/_state/tensorcircuit-plugin-perf-20261016/` | `02c68b1` 性能对照、CPU/CUDA 全量、转置 AD 复现及源码哈希 |
+| `jittor-lab/_state/tensorcircuit-p3-perf-20261017/` | 包装复用对照、37 项性能比较、CUDA oracle、927 节点 CPU/CUDA 全量与完整性审计 |
 
 旧阶段日志从活动文档中移除，仍可通过 Git 历史和既有归档追溯；不将旧失败或旧 skip
 当作当前状态，也不删除原始实验材料。

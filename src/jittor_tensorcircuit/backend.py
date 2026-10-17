@@ -1790,8 +1790,10 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def grad(
         self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
     ) -> Callable[..., Any]:
+        value_and_grad = self.value_and_grad(f, argnums, has_aux)
+
         def wrapper(*args: Any, **kwargs: Any) -> Any:
-            value, gradients = self.value_and_grad(f, argnums, has_aux)(*args, **kwargs)
+            value, gradients = value_and_grad(*args, **kwargs)
             if has_aux:
                 return gradients, value[1:]
             return gradients
@@ -1916,11 +1918,19 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             _gradient_value(result, has_aux)
             return result
 
+        mapped: Optional[Callable[..., Any]] = None
+
         def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
+            nonlocal mapped
             prepared, indices = self._prepare_gradient_args(args, differentiated)
-            result = self.vmap(checked_f, vectorized_argnums=vectorized, native=native)(
-                *prepared, **kwargs
-            )
+            # Preserve call-time validation after gradient targets are checked.
+            # The transform is reusable; its targets, pytrees and keyword values
+            # remain local to each invocation, including after a failed call.
+            if mapped is None:
+                mapped = self.vmap(
+                    checked_f, vectorized_argnums=vectorized, native=native
+                )
+            result = mapped(*prepared, **kwargs)
             values = result[0] if has_aux else result
             gradients = self._gradients_for_args(self.sum(values), prepared, indices)
             if isinstance(argnums, int):

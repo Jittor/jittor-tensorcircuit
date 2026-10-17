@@ -190,6 +190,22 @@ def compare_results(jittor, pytorch, directory, workload):
     for key in ("input_sha256", "tensorcircuit", "device", "affinity", "threads"):
         if jittor[key] != pytorch[key]:
             return {"status": "incomparable", "reason": f"Mismatched {key}"}
+    for package in ("numpy", "scipy", "tensorcircuit-ng", "tensornetwork-ng"):
+        versions = []
+        for name, result in (("jittor", jittor), ("pytorch", pytorch)):
+            metadata = result.get("versions")
+            version = metadata.get(package) if isinstance(metadata, dict) else None
+            if not isinstance(version, str) or not version.strip():
+                return {
+                    "status": "incomparable",
+                    "reason": f"Missing dependency version: {package} ({name})",
+                }
+            versions.append(version)
+        if versions[0] != versions[1]:
+            return {
+                "status": "incomparable",
+                "reason": f"Mismatched dependency version: {package}",
+            }
     errors = {}
     with (
         np.load(directory / f"{workload}-jittor.npz") as actual,

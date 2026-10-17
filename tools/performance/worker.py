@@ -34,7 +34,7 @@ def source_info(module, revision=None, tree=None):
     root = Path(git("rev-parse", "--show-toplevel"))
     code_paths = [directory]
     if module.__name__ == "jittor":
-        code_paths += [root / "src", root / "python/jittor_utils"]
+        code_paths += [root / "src", root / "python/jittor_utils", root / "backends"]
     if git(
         "status", "--porcelain", "--untracked-files=all", "--", *map(str, code_paths)
     ):

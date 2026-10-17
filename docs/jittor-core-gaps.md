@@ -2,13 +2,13 @@
 
 状态：Jittor 2.0.0 基础 eager complex64 CPU/CUDA beta 功能验收已通过（限声明范围）；本文仅保留未解决的核心边界
 
-更新日期：2026-10-17；最近实测截止 2026-10-16，未据文档更新推定上游已修复。
+更新日期：2026-10-17；正确性缺口的独立复现截止 2026-10-16，性能补测为 2026-10-17，未据文档更新推定上游已修复。
 
-基线：Jittor `73bffaed`，源码 tree `e0d9446` 与上游 `Jittor/jittor` 的 `2.0-refactor@659e6a47` 完全相同，包版本 `2.0.0`；TensorCircuit-NG 固定为 `e606e50b`。插件源码为 `02c68b1`，验证范围见[当前验收](development-plan.md#当前验收)。
+基线：Jittor `73bffaed`，源码 tree `e0d9446` 与上游 `Jittor/jittor` 的 `2.0-refactor@659e6a47` 完全相同，包版本 `2.0.0`；TensorCircuit-NG 固定为 `e606e50b`。转置梯度保护的插件源码为 `02c68b1`；§3.11 的新增 CUDA 对照使用当前 P3 候选，精确哈希见 [性能 §7](performance.md#7-当前-p3-候选批量线路与-cuda-扩围)，验证范围见[当前验收](development-plan.md#当前验收)。
 
 基础 eager complex64 CPU/CUDA beta 已通过声明范围内的功能验收，当前无已确认的核心 P0。发布 wheel 与后续源码的证据分开记录，见[发布说明](releases/0.1.0b1.md)和[当前验收](development-plan.md#当前验收)。skip/xfail 不计为功能通过，不将结论扩展为全 API、完整 complex128 或所有变换组合支持。以下按 P1/P2 列出未解决的核心边界。
 
-下文的“本轮”均指 2026-10-15 至 10-16 的固定基线验证；历史源码风险与未经本地复验的作者报告单独标注，不将其他机器或旧基线结果充作当前验收。源码路径均相对 Jittor 仓库；插件路径另行注明。
+下文未另标日期的“本轮”指 2026-10-15 至 10-16 的固定基线验证；历史源码风险与未经本地复验的作者报告单独标注，不将其他机器或旧基线结果充作当前验收。源码路径均相对 Jittor 仓库；插件路径另行注明。
 
 ## 1. 边界与记录口径
 
@@ -18,7 +18,7 @@
 
 推进边界：仅在本地处理范围小、可独立验证的核心修补。涉及存储体系、跨优化器/兼容层/FSDP 状态合同或 checkpoint 迁移的较大修改，只记录复现、原因和验收条件，等待上游修复；不在插件中绕过这些合同。
 
-性能责任边界：当前最明确的上游加速需求为 §3.11 的 complex GEMM；这不意味着插件层没有优化空间，也尚未证明它占据所有线路的主要耗时。native 批处理扩围、已有 capture_step 的内部 AD 整步集成、包装层 profile 等可独立推进，见 [性能开发的责任划分](performance.md#3-优化顺序与责任划分)。这些插件待办不列为新的 core-gap。
+性能责任边界：当前最明确的上游加速需求为 §3.11 的 complex GEMM，CPU 与 CUDA 的实测差距不同，也尚未证明它占据所有线路的主要耗时。插件已完成小型 CPU/CUDA native 批处理扩围和 AD 包装复用；更大线路、已有 capture_step 的内部 AD 整步集成、包装层 profile 等仍可独立推进，见 [性能开发的责任划分](performance.md#3-优化顺序与责任划分)。这些插件待办不列为新的 core-gap。
 
 优先级：P0 为当前 complex64 beta 的正确性阻塞或未闭合验收前置；P1 为其他数值错误及必要能力缺口；P2 为原生性能与扩展合同。同级按 TensorCircuit 工作流影响排序。源码核对与实测证据分开记录，不将旧失败冒充为新基线运行结果。
 
@@ -31,7 +31,7 @@
 | P1 | 原生复数 `pow` 缺少 kernel | 本轮 CPU/CUDA complex64/complex128 均报 unsupported dtype；插件 power 组合实现不能修复原生 `**`，见 §3.2 |
 | P1 | 原生整数零除数异常合同 | 本轮 CPU int64 的 fmod/mod/floor_divide 均触发 signal 8 并由 handler 退出 1，真实 PyTorch 均抛可捕获异常；原生 CUDA 未复验，见 §3.3 |
 | P1（非 CPU/CUDA 前置） | ACL fused SGD 暂停动量覆盖已有 buffer | 旧基线源码审查风险，当前仍无 ACL 真机复验，见 §3.4 |
-| P2（性能优先） | complex GEMM/batched GEMM 加速路径缺失 | 当前 MKL/cuBLAS dispatch 不注册复数，complex64/128 走广播乘法加归约；CPU 性能基线与源码原因分开记录，见 §3.11 |
+| P2（性能优先） | complex GEMM/batched GEMM 加速路径缺失 | MKL/cuBLAS dispatch 不注册复数；CPU 64 阶候选单轮慢约 54.88 倍，CUDA 256 阶单轮慢约 2.24 倍，CUDA 4–64 阶接近参考，见 §3.11 |
 | P2 | 图重放输出的外部 AD 合同 | 已有 `jt.capture_step`，但本轮 CPU capture/replay 后从外部求导为零；内部完成 value-and-grad 的控制组正确，见 §3.9 |
 | P2 | DLPack 非连续导出、stream 与输入校验边界 | 已有拒绝和部分校验不等于完整布局/ownership 合同；额外风险区分源码审查与实测，见 §3.5 |
 | P2 | 持久逻辑设备缺失 | host fetch 与显式 host 放置不能可靠区分；插件继续报告实际 residency，见 §3.6 |
@@ -164,9 +164,13 @@ Owner：`python/jittor/nn/functional/matrix.py` 的 kernel 注册与 dispatch、
 
 2026-10-16 使用 `tools/performance/run.py` 对比相同输入的 CPU complex64 `matmul` 和稠密 TFIM 工作流；数值/shape/dtype/完整梯度通过才给性能比，实测与限制见 [性能基线](performance.md)。源码证明缺少相应库加速路径，不证明所有线路的时间都耗在 GEMM，也不从 CPU 推断 CUDA 的慢速倍数或中间张量峰值内存。
 
-已发布 wheel 的同线程、同输入 CPU 独立矩阵测试：64×64 两轮 p50 为 Jittor 2.874–2.878 ms、PyTorch 0.0466–0.0474 ms，慢 60.66–61.78 倍；256×256 单轮为 176.632/1.182 ms，慢 149.48 倍。全部数值门禁通过，最大绝对误差低于 `3.1e-7`。计时包含 adapter/原生构图与同步，不是独立 cuBLAS/MKL kernel profile；更大矩阵、batched/非连续、backward 和 CUDA 性能仍待扩围。
+已发布 wheel 的同线程、同输入 CPU 独立矩阵测试：64×64 两轮 p50 为 Jittor 2.874–2.878 ms、PyTorch 0.0466–0.0474 ms，慢 60.66–61.78 倍；256×256 单轮为 176.632/1.182 ms，慢 149.48 倍。全部数值门禁通过，最大绝对误差低于 `3.1e-7`。计时包含 adapter/原生构图与同步，不是独立 cuBLAS/MKL kernel profile；更大矩阵、batched/非连续与 backward 性能仍待扩围，CUDA 前向补测见下。
 
-随后插件 guarded matmul 减少了普通二维输入的规划开销：两轮 2×2/4×4 complex64 前向加速 3.61–3.87 倍，但 64×64 单轮候选仍为 2.789 ms、约为同轮 PyTorch 的 54.88 倍；256×256 未重测。最终源码、完整数值门禁及前后表格见 performance.md §6。这证明插件仍有局部优化空间，但不能关闭本项原生库加速需求，也不能据此推断所有线路的主要耗时。
+随后插件 guarded matmul 减少了普通二维输入的规划开销：两轮 2×2/4×4 complex64 前向加速 3.61–3.87 倍，但 64×64 单轮候选仍为 2.789 ms、约为同轮 PyTorch 的 54.88 倍；CPU 256×256 未重测。最终源码、完整数值门禁及前后表格见 performance.md §6。这证明插件仍有局部优化空间，但不能关闭本项原生库加速需求，也不能据此推断所有线路的主要耗时。
+
+2026-10-17 在同一核心、P3 插件候选和 NVIDIA L20Z 上补测真实 CUDA PyTorch `2.5.1+cu121`：4/16/64 阶连续 complex64 matmul 的 Jittor/PyTorch p50 为 0.83–0.94（64 阶两轮，其余一轮）；256 阶单轮为 **0.11974/0.05342 ms，慢 2.24 倍**，p90 为 0.13716/0.07262 ms。全部输出、dtype、shape 和真实 GPU 检查通过，最大绝对误差低于 `2.41e-7`。这不是 CUDA 全尺寸 parity，也不能把 CPU 数十倍的差距套到 CUDA；Jittor CUDA 12.2/cuDNN 8 与 PyTorch CUDA 12.1/cuDNN 9.1 的栈差异已记录。
+
+同轮小型稠密 TFIM 的 native VVAG 扩围数值通过，batch 8 相对默认 loop 的 p50 在 CPU/CUDA 分别快约 6.10–6.13/6.40–6.60 倍；该结果表明插件可以独立推进批处理使用，不是本项 complex GEMM 已修复。独立 batched GEMM、矩阵 backward、非连续布局、较大线路及峰值内存仍未做该性能扫描。上游可优先关注已量化的 CPU 复数收缩，再以门收缩/较大矩阵 profile 确定 CUDA 加速范围；详细条件、原始归档与逐项结果见 performance.md §7。
 
 上游需求为可微的 complex64 GEMM 与 batched GEMM（complex128 后续扩围），正确处理共轭梯度、transpose/adjoint、batch 和 singleton contracted-axis 广播、非连续输入与空维，且维持真实设备。应同时测小型门收缩与中大型矩阵，避免只优化一种 shape。涉及 dispatch、kernel、布局和复数 backward，不做未经完整回归的大补丁，也不在插件中以 host NumPy/CuPy round-trip 伪装原生加速。
 

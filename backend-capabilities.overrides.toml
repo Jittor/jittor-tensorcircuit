@@ -85,8 +85,8 @@ id = "backend.grad"
 priority = "P1"
 status = "verified-pass"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Per-position aliases match the isolated PyTorch oracle; nested containers, auxiliary structure, stopped/unused inputs and nested differentiation are covered. Invalid argnums and non-real-scalar outputs fail explicitly."
-tests = ["tests/test_autodiff.py", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
+note = "Per-position aliases match the isolated PyTorch oracle; nested containers, auxiliary structure, stopped/unused inputs and nested differentiation are covered. Invalid argnums and non-real-scalar outputs fail explicitly. The value-and-grad wrapper is constructed once; CPU/CUDA float32/complex64 regressions preserve fresh targets across changing shapes, containers and kwargs, including repeated leaves, positional aliases and closure-captured inputs."
+tests = ["tests/test_autodiff.py", "tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state", "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer"]
 
 [[capability]]
 id = "backend.convert_to_tensor"
@@ -165,8 +165,8 @@ ids = ["backend.vectorized_value_and_grad", "backend.vvag"]
 priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Default loop and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; unsupported native operators do not trigger loop retries. Native batching remains a bounded deterministic subset, not full transform parity."
-tests = ["tests/test_native_vmap.py", "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad", "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition", "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"]
+note = "Default loop and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; unsupported native operators do not trigger loop retries. Reused map wrappers retain call-time validation order and fresh target/pytree/kwargs state; CPU/CUDA tests include changed shapes/containers, auxiliary outputs, failure recovery and second-order composition. Native batching remains a bounded deterministic subset, not full transform parity."
+tests = ["tests/test_native_vmap.py", "tests/test_autodiff_wrapper_reuse.py", "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad", "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition", "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"]
 
 [[capability_group]]
 ids = ["backend.set_random_state", "backend.get_random_state"]

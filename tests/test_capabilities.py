@@ -40,10 +40,19 @@ def test_capability_matrix_is_complete_and_current():
     assert "historical" in matrix["verification_notes"]
     assert "316e1fe79" in matrix["verification_notes"]
     assert "scoped revisions" in matrix["verification_notes"]
-    assert "02c68b1" in matrix["assessment_baseline"]
-    assert "878-case" in matrix["assessment_baseline"]
-    assert "870 passed" in matrix["verification_notes"]
-    assert "877 passed" in matrix["verification_notes"]
+    assert "b6e54ee" in matrix["assessment_baseline"]
+    assert (
+        "0a7bb9e3cc1966d3194d1ac9ca2da6c5c4e11ccef511c694ada2e674cd37872a"
+        in matrix["assessment_baseline"]
+    )
+    assert "927-case" in matrix["assessment_baseline"]
+    assert (
+        "878 previous cases, including 786 beta cases" in matrix["assessment_baseline"]
+    )
+    assert "919 passed" in matrix["verification_notes"]
+    assert "926 passed" in matrix["verification_notes"]
+    assert "All 49 added cases pass" in matrix["verification_notes"]
+    assert "skip/xfail boundaries are unchanged" in matrix["verification_notes"]
     assert "source regressions, not revalidation" in matrix["verification_notes"]
     assert "releases/0.1.0b1.md" in matrix["verification_notes"]
     by_id = {item["id"]: item for item in capabilities}

@@ -35,6 +35,11 @@ values, gradients = K.vvag(f, native=True)(x)
 都已原生向量化；共享 target 的核心求导仍可能逐样本执行。
 稀疏/custom callback batching 和 stateful random 不属于这个原生合同。
 
+小型稠密 TFIM 的 CPU/CUDA 完整值/梯度已对照到 batch 1/2/4/8，并包含
+6 比特、3 层的控制组。batch 较大时 native 路径可明显减少 loop 开销，
+但 batch 1 并非更快；请按实际线路测量后显式选用，不自动扩大支持范围。
+条件与数据见[性能扩围](performance.md#7-当前-p3-候选批量线路与-cuda-扩围)。
+
 `K.jit` 默认返回 eager callable，显式 `jit_compile=True` 会拒绝执行。
 Jittor 的算子 JIT 不等于 TensorCircuit 函数级 compile；已有 `capture_step`
 也不能直接代替可在返回值外继续求导的函数，详见 [core-gaps §3.9](jittor-core-gaps.md#39-图重放输出的外部-ad-合同)。

@@ -110,6 +110,12 @@ def result_metadata():
         threads=1,
         p50_s=2,
         p90_s=3,
+        versions={
+            "numpy": "1.26.4",
+            "scipy": "1.17.1",
+            "tensorcircuit-ng": "1.5.0",
+            "tensornetwork-ng": "0.5.1",
+        },
     )
 
 
@@ -149,6 +155,132 @@ def test_performance_device_mismatch_has_no_ratio(tmp_path):
     )
     assert comparison["status"] == "incomparable"
     assert "p50_jittor_over_pytorch" not in comparison
+
+
+@pytest.mark.parametrize(
+    "package", ["numpy", "scipy", "tensorcircuit-ng", "tensornetwork-ng"]
+)
+@pytest.mark.parametrize("side", [0, 1])
+def test_performance_dependency_mismatch_has_no_ratio(tmp_path, package, side):
+    results = [result_metadata(), result_metadata()]
+    results[side]["versions"][package] = "different-version"
+    comparison = runner.compare_results(*results, tmp_path, "matmul")
+    assert comparison == {
+        "status": "incomparable",
+        "reason": f"Mismatched dependency version: {package}",
+    }
+
+
+@pytest.mark.parametrize(
+    "package", ["numpy", "scipy", "tensorcircuit-ng", "tensornetwork-ng"]
+)
+@pytest.mark.parametrize("side", [0, 1, None], ids=["jittor", "pytorch", "both"])
+def test_performance_missing_dependency_has_no_ratio(tmp_path, package, side):
+    results = [result_metadata(), result_metadata()]
+    for index in (0, 1) if side is None else (side,):
+        del results[index]["versions"][package]
+    comparison = runner.compare_results(*results, tmp_path, "matmul")
+    name = "pytorch" if side == 1 else "jittor"
+    assert comparison == {
+        "status": "incomparable",
+        "reason": f"Missing dependency version: {package} ({name})",
+    }
+
+
+@pytest.mark.parametrize("metadata", [None, {}, [], "1.26.4"])
+def test_performance_invalid_version_metadata_has_no_ratio(tmp_path, metadata):
+    result = {**result_metadata(), "versions": metadata}
+    comparison = runner.compare_results(result, result, tmp_path, "matmul")
+    assert comparison == {
+        "status": "incomparable",
+        "reason": "Missing dependency version: numpy (jittor)",
+    }
+
+
+def test_performance_absent_version_metadata_has_no_ratio(tmp_path):
+    result = result_metadata()
+    del result["versions"]
+    comparison = runner.compare_results(result, result, tmp_path, "matmul")
+    assert comparison == {
+        "status": "incomparable",
+        "reason": "Missing dependency version: numpy (jittor)",
+    }
+
+
+@pytest.mark.parametrize("version", [None, "", " ", 1264])
+def test_performance_invalid_dependency_version_has_no_ratio(tmp_path, version):
+    result = result_metadata()
+    result["versions"]["numpy"] = version
+    comparison = runner.compare_results(result, result, tmp_path, "matmul")
+    assert comparison == {
+        "status": "incomparable",
+        "reason": "Missing dependency version: numpy (jittor)",
+    }
+
+
+@pytest.mark.parametrize(
+    "dirty_path",
+    [
+        "python/jittor/runtime.py",
+        "python/jittor_utils/compiler.py",
+        "src/core/op.cc",
+        "backends/cuda/kernels/matmul.cc",
+    ],
+)
+@pytest.mark.parametrize("status", [" M", "??"])
+def test_performance_core_source_rejects_dirty_runtime_paths(
+    tmp_path, monkeypatch, dirty_path, status
+):
+    directory = tmp_path / "python/jittor"
+    module = SimpleNamespace(__name__="jittor", __file__=str(directory / "__init__.py"))
+
+    def git(command, **kwargs):
+        assert command[:3] == ["git", "-C", str(directory)]
+        args = command[3:]
+        if args[0] == "status":
+            assert args[:4] == ["status", "--porcelain", "--untracked-files=all", "--"]
+            dirty_file = tmp_path / dirty_path
+            if any(dirty_file.is_relative_to(Path(path)) for path in args[4:]):
+                return f"{status} {dirty_path}\n"
+            return ""
+        return {
+            ("rev-parse", "HEAD"): "fixed-commit",
+            ("rev-parse", "HEAD^{tree}"): "fixed-tree",
+            ("rev-parse", "--show-toplevel"): str(tmp_path),
+        }[tuple(args)]
+
+    monkeypatch.setattr(worker.subprocess, "check_output", git)
+    with pytest.raises(RuntimeError, match="uncommitted changes"):
+        worker.source_info(module, revision="fixed-commit", tree="fixed-tree")
+
+
+def test_performance_clean_core_source_records_fixed_identity(tmp_path, monkeypatch):
+    directory = tmp_path / "python/jittor"
+    module = SimpleNamespace(__name__="jittor", __file__=str(directory / "__init__.py"))
+
+    def git(command, **kwargs):
+        assert command[:3] == ["git", "-C", str(directory)]
+        args = command[3:]
+        if args[0] == "status":
+            assert args[:4] == ["status", "--porcelain", "--untracked-files=all", "--"]
+            assert set(args[4:]) == {
+                str(directory),
+                str(tmp_path / "python/jittor_utils"),
+                str(tmp_path / "src"),
+                str(tmp_path / "backends"),
+            }
+            return ""
+        return {
+            ("rev-parse", "HEAD"): "fixed-commit",
+            ("rev-parse", "HEAD^{tree}"): "fixed-tree",
+            ("rev-parse", "--show-toplevel"): str(tmp_path),
+        }[tuple(args)]
+
+    monkeypatch.setattr(worker.subprocess, "check_output", git)
+    assert worker.source_info(module, revision="fixed-commit", tree="fixed-tree") == {
+        "revision": "fixed-commit",
+        "tree": "fixed-tree",
+    }
 
 
 @pytest.mark.parametrize("workload", ["vqe_vvag", "vqe_vvag_native"])
