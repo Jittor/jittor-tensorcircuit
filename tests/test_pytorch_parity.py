@@ -175,6 +175,24 @@ def test_regularized_qr_backward_matches_native_when_well_conditioned(
     )
 
 
+def test_tracked_qr_has_no_rank_check_sync_when_function_ad_is_higher_order(
+    jittorb,
+):
+    from unittest.mock import patch
+
+    import jittor as jt
+    from jittor_tensorcircuit import backend as module
+
+    if not module._function_grad_is_differentiable():
+        pytest.skip("this core loses higher-order AD through jt.Function")
+    a = jittorb.convert_to_tensor(np.eye(3, dtype=np.complex64))
+    assert not a.is_stop_grad()
+    # The old rank check read diag(R) back to the host on every tracked QR.
+    with patch.object(jt, "diagonal", side_effect=AssertionError("rank check")):
+        q, r = jittorb.qr(a)
+    np.testing.assert_allclose(jittorb.numpy(q @ r), np.eye(3), atol=1e-6)
+
+
 @pytest.mark.parametrize("qubits", [12, 16])
 def test_dense_circuit_beyond_ten_axes(jittorb, qubits):
     angles = np.linspace(0.1, 1.0, qubits).astype(np.float32)

@@ -7177,7 +7177,7 @@
         }
       ],
       "id": "backend.vectorized_value_and_grad",
-      "note": "Default loop and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; unsupported native operators do not trigger loop retries. Native batching remains a bounded deterministic subset, not full transform parity.",
+      "note": "Default (native with loop fallback), native=False and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; with explicit native=True, unsupported native operators do not trigger loop retries. Native batching remains a bounded deterministic subset, not full transform parity.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -7264,7 +7264,7 @@
         }
       ],
       "id": "backend.vmap",
-      "note": "The default remains a pytree-aware Python loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients, scalar-left arithmetic, nested outer-only outputs and supported AD/linalg combinations have dedicated regressions. Native cumsum values and first derivatives have separate bounded coverage with the required core patches; see development-plan.md for profile-specific evidence. Jittor 6a850ea5 returns per-sample gradients for an unmapped shared target and solves a mapped matrix against a shared RHS (2026-10-09 CPU/CUDA probes; the plugin has no dedicated regression yet). Sparse/custom batching and unsupported AD combinations remain core gaps. Stateful random remains outside the plugin's native transform contract.",
+      "note": "The default tries the core batching transform and falls back to the pytree-aware Python loop when the function uses an operation without a batching rule (.item(), host copies, data-dependent control flow, stateful random, sparse); after one fallback the wrapper keeps the loop, and the failed attempt has run the function once. native=False forces the loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients, scalar-left arithmetic, nested outer-only outputs and supported AD/linalg combinations have dedicated regressions. Native cumsum values and first derivatives have separate bounded coverage with the required core patches; see development-plan.md for profile-specific evidence. Jittor 6a850ea5 returns per-sample gradients for an unmapped shared target and solves a mapped matrix against a shared RHS (2026-10-09 CPU/CUDA probes; the plugin has no dedicated regression yet). Sparse/custom batching and unsupported AD combinations remain core gaps. Stateful random remains outside the plugin's native transform contract.",
       "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
@@ -7308,7 +7308,7 @@
         }
       ],
       "id": "backend.vvag",
-      "note": "Default loop and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; unsupported native operators do not trigger loop retries. Native batching remains a bounded deterministic subset, not full transform parity.",
+      "note": "Default (native with loop fallback), native=False and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; with explicit native=True, unsupported native operators do not trigger loop retries. Native batching remains a bounded deterministic subset, not full transform parity.",
       "priority": "P2",
       "pytorch_gap": false,
       "resolution": {
@@ -7466,8 +7466,8 @@
     "jittor_backend": "jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
     "tensorcircuit_extended": "tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
     "tensorcircuit_pytorch": "tensorcircuit-ng/tensorcircuit/backends/pytorch_backend.py",
-    "tensornetwork_abstract": "/home/flowey/miniconda3/envs/jittor_tensorcircuit/lib/python3.11/site-packages/tensornetwork/backends/abstract_backend.py",
-    "tensornetwork_pytorch": "/home/flowey/miniconda3/envs/jittor_tensorcircuit/lib/python3.11/site-packages/tensornetwork/backends/pytorch/pytorch_backend.py"
+    "tensornetwork_abstract": "site-packages/tensornetwork/backends/abstract_backend.py",
+    "tensornetwork_pytorch": "site-packages/tensornetwork/backends/pytorch/pytorch_backend.py"
   },
   "status_definitions": {
     "blocked-upstream": "Completion currently requires a Jittor core capability.",

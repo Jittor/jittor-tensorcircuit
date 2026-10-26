@@ -4,7 +4,28 @@
 
 本文只收录**结果错误**的问题：静默返回错误数值，或者进程直接崩溃。每一项都附有只依赖 `jittor` 与 `numpy` 的独立复现脚本，不需要本插件或 TensorCircuit；输出是按下文环境实际运行所得。
 
-## 基线与环境
+## 状态更新（2026-10-16）
+
+`514flowey/jittor` 的 `refactor-2.0` 分支提交 `2bf7002e0`（“fix SGD and jt.Function and fmod”，本地 `7512faf8b` 包含此提交，尚未进入上游）修复了本文的 4 个问题。下文的 4 个脚本在 `7512faf8b` 构建的 wheel 上原样运行：
+
+```text
+cpu  fused=default a=[0.35142088 0.06750667] reference=[0.35142094 0.06750669]
+cuda fused=default a=[0.35142094 0.06750667] reference=[0.35142094 0.06750669]
+cpu  first=12.0 second=12.0 (expected 12.0 12.0)
+cuda first=12.0 second=12.0 (expected 12.0 12.0)
+cpu  fmod         exit=0 RESULT [0 1]
+cuda fmod         exit=0 RESULT [0 1]
+cpu  floor_divide exit=0 RESULT [0 4]
+cuda floor_divide exit=0 RESULT [0 4]
+cpu  b=0.8000 (torch.optim.SGD: 0.8000)
+cuda b=0.8000 (torch.optim.SGD: 0.8000)
+```
+
+`mod` 的结果与 `fmod` 相同。整数除以零现在返回 0：既不崩溃，也不再返回垃圾值，但与 PyTorch 抛出 `RuntimeError` 的行为不同；插件仍在调用前检查除数，以保持 PyTorch 语义。
+
+**已查明（2026-10-19）**：插件测试 `tests/test_optimizer.py::test_optimizer_factory_restores_native_state[sgd]` 在 `7512faf8b` 的 CUDA 上仍然失败，是另一个核心问题：`Var.clone()` 与源共享存储，而 fused CUDA SGD 原地写入动量缓冲区，所以用 `clone()` 保存的 checkpoint 会在源 optimizer 继续 step 后被改写。见第 5 项，已在 `refactor-2.0` 上修复。
+
+
 
 | 项目 | 版本 |
 | --- | --- |
@@ -28,6 +49,7 @@ JT_BUILD_NVCC_PATH=/path/to/nvcc python repro_xxx.py cuda
 | 2 | 自定义 `jt.Function` 的二阶导数为 0 | CPU、CUDA | 错误值，仅有 `UserWarning` | 中 |
 | 3 | 整数 `fmod`/`mod`/`floor_divide` 除以零 | CPU：进程退出；CUDA：返回 `4294967295` | 崩溃 / 静默错误 | 中 |
 | 4 | 未参与第一次 loss 的参数被 SGD 提前建立 momentum buffer | CPU、CUDA | 与 `torch.optim.SGD` 结果不同 | 低 |
+| 5 | `Var.clone()` 与源共享存储，fused CUDA SGD 的原地写入会改写用 `clone()` 保存的 checkpoint | CUDA | 静默错误 | 高 |
 
 ---
 
@@ -254,6 +276,66 @@ cuda b=0.8400 (torch.optim.SGD: 0.8000)
 **位置**：`python/jittor/optim/algorithms/sgd.py` 及 Optimizer 的梯度收集。
 
 ---
+
+## 5. `Var.clone()` 共享存储，checkpoint 被 fused SGD 改写
+
+**现象**：在 CUDA 上，用 `clone()` 给 optimizer 状态做快照（例如保存 checkpoint）之后，源 optimizer 每 step 一次，快照就被改写一次。同一个快照用两种方式读取，结果不一致：
+- `snapshot.numpy()` 读到的仍是快照时刻的值；
+- `jt.copy(snapshot.contiguous())` 读到的却是源缓冲区被原地更新之后的值。
+
+`load_state_dict` 正是用后一种方式拷贝状态（第 1 项的修复引入），所以从 `clone()` 快照恢复的 optimizer 会加载到“下一步”的状态，此后两条轨迹都与 PyTorch 不同，没有任何报错。CPU 和 fused Adam 不受影响。
+
+**原因**：`src/ops/composite/clone_op.cc` 中，`CloneOp::infer_shape` 调用 `y->share_with(x)`，所以 `clone()` 的结果与源 Var 共享存储；而 `jt.fused_sgd` 通过裸指针原地写入参数和动量缓冲区（`backends/cuda/kernels/optim/fused_sgd_cuda.py`）。PyTorch 的 `Tensor.clone()` 总是分配新的存储。
+
+**复现**（`repro_clone_alias_fused_sgd.py`，用法：`python repro_clone_alias_fused_sgd.py cpu|cuda`）：
+
+```python
+"""jt.copy() of a clone() reads the clone's source after it was updated in place."""
+import sys
+
+import numpy as np
+import jittor as jt
+
+jt.flags.use_cuda = int(sys.argv[1] == "cuda")
+w = jt.array(np.array([0.8, -0.6], np.float32))
+opt = jt.optim.SGD([w], lr=0.06, momentum=0.8)
+for _ in range(3):
+    opt.step((w ** 2).sum())
+buffer = opt.param_groups[0]["values"][0]
+snapshot = buffer.clone().stop_grad()     # meant to hold the buffer as of now
+opt.step((w ** 2).sum())                  # fused kernel updates `buffer` in place
+seen = snapshot.numpy()                   # what the snapshot itself reports
+copied = jt.copy(snapshot.contiguous()).numpy()
+current = buffer.numpy()
+print(f"{sys.argv[1]:4s} snapshot.numpy()       = {seen}")
+print(f"{sys.argv[1]:4s} jt.copy(snapshot)      = {copied}")
+print(f"{sys.argv[1]:4s} buffer after next step = {current}")
+```
+
+`659e6a47` 与 `7512faf8b` 上的输出相同（CUDA）：
+
+```text
+cuda snapshot.numpy()       = [ 3.23584   -2.4268801]
+cuda jt.copy(snapshot)      = [ 3.2858114 -2.4643586]
+cuda buffer after next step = [ 3.2858114 -2.4643586]
+```
+
+修复后的输出：
+
+```text
+cuda snapshot.numpy()       = [ 3.23584   -2.4268801]
+cuda jt.copy(snapshot)      = [ 3.23584   -2.4268801]
+cuda buffer after next step = [ 3.2858114 -2.4643586]
+```
+
+CPU 上三种版本都正确：`jt.copy(snapshot)` 等于快照时刻的值。
+
+**修复**（`refactor-2.0` 上的提交 `1a2366b4a`）：
+- 用户可见的 `jt.clone` / `Var.clone()` 改为按 PyTorch 语义拷贝：连续存储时用 `copy` op，带步长的视图用 `contiguous` 收集成新的存储；梯度照常传递；
+- C++ 的 `CloneOp` 仍是零拷贝视图，因为 `detach()`、`start_grad` 和 `CloneOp::grad` 都依赖它；
+- 新增回归测试 `tests/ops/test_clone_storage.py`，覆盖：clone 拥有独立存储、带步长视图的 clone、`detach()` 仍为视图，以及 CUDA 上 clone 快照经过 fused SGD 一步后保持不变、从 clone checkpoint 恢复的 optimizer 与源一致。
+
+**仍可能存在的同类风险**：其他直接在共享存储上原地写入的 kernel（以及先 `detach()` 再原地更新的代码）理论上也会改写视图。这次只修复了 `clone()`；`detach()` 按设计仍是视图。
 
 ## 附：相关但不属于正确性的问题
 

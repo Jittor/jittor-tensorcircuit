@@ -27,6 +27,25 @@
 
 ## 2. 当前未闭合清单
 
+**2026-10-16 状态**：`514flowey/jittor` 的 `refactor-2.0@7512faf8b`（本地 `/home/flowey/Code/jittor`，尚未进入上游）修复了以下各项，已用本文与 `jittor-correctness-report.md` 中的复现原样验证，CPU 和 CUDA 均如此：
+
+| 项目 | 修复提交 | 新版本上的结果 |
+| --- | --- | --- |
+| §3.9 fused SGD 恢复状态 | `2bf7002e0` | 与参考值一致 |
+| §3.1 `jt.Function` 二阶导 | `2bf7002e0` | 得到 12 |
+| §3.2 整数除以零 | `2bf7002e0` | 返回 0，不再崩溃或返回垃圾值 |
+| §3.6 未参与 loss 的参数 | `2bf7002e0` | 0.8，与 PyTorch 一致 |
+| §3.12 复数矩阵乘法（GPU） | `d0c7ed163` | complex64 2048³ 为 1.48 ms，PyTorch 1.45 ms |
+| §3.13 复数矩阵乘法（CPU） | `7512faf8b` | complex64 2048³ 为 53.5 ms，PyTorch 55.4 ms |
+| `Var.clone()` 共享存储（正确性报告第 5 项） | `1a2366b4a` | clone 拥有独立存储；从 clone checkpoint 恢复的 fused SGD 与源一致 |
+
+尚未修复的部分：
+- §3.13 的 float32：没有 oneDNN 时，2048³ 仍为 6.29 s；
+- §3.13 的一个复数形状：CPU complex64 64×64 @ 64×16384 在 10-16 为 15.6 ms，PyTorch 2.49 ms；2026-10-25 在 `1a2366b4a`（矩阵乘法代码未变）、独占的 qh04 上复测为 1.06 ms，PyTorch 3.04 ms，差异原因未查明；
+- 插件测试 `test_optimizer_factory_restores_native_state[sgd]` 在 `7512faf8b` 的 CUDA 上仍然失败。2026-10-19 查明是另一个核心问题：`Var.clone()` 与源共享存储，fused CUDA SGD 的原地写入会改写用 `clone()` 保存的 checkpoint（`jittor-correctness-report.md` 第 5 项）。已在 `refactor-2.0` 的提交 `1a2366b4a` 中把 `Var.clone()` 改为真正的拷贝；该测试的 xfail 改为按能力判断：只有 `clone()` 仍共享存储并且运行在 CUDA 上时才会标记。
+
+以上各项要等进入上游、并固定新的基线之后，才从本表删除。
+
 | 优先级 | 问题 | 当前证据 |
 | --- | --- | --- |
 | P0 | CUDA fused SGD 在 `load_state_dict` 恢复状态后静默算错，并连带改坏源 optimizer | §3.9 脚本：CUDA 默认路径得 `[0.1137, -0.1325]`，CPU 与 `fused=False` 得 `[0.3514, 0.0675]` |
@@ -301,9 +320,10 @@ for dt in ("float32", "complex64"):
 
 | 优先级 | 问题 | 说明 |
 | --- | --- | --- |
-| P1 | 默认 `vmap`/`vvag` 是 Python 循环，耗时和内存都随批量线性增长 | `sample_expectation_ps_noisfy` 每条轨迹约 4.5 ms、每 1000 条约 0.24 GB；官方 `test_noisemodel` 的 `nmc=100000` 跑 82 分钟、占用 95 GB 后被终止，classical shadows 的 `test_jit` 单个用例也要数百秒。结果正确，PyTorch 在这些用例上因 `torch.func.vmap` 不允许 `.item()` 而失败，所以不计入对齐差距。`native=True` 在支持的算子上与 PyTorch 持平；需要扩大 native 覆盖后设为默认，或让循环分块物化 |
+| P2 | 默认 `vmap`/`vvag` 遇到无 batching rule 的算子时回退为 Python 循环 | 2026-10-25 起默认先走核心 batching，官方 vmap 基准从慢 8–260 倍变为与 PyTorch 持平或更快（`performance-comparison.md`）。函数内用到 `.item()`、主机拷贝、依赖数据的控制流、stateful random 或 sparse 时，包装器回退为循环并在之后一直用循环；回退前的那次尝试已经执行过一次函数，函数外的副作用会多发生一次。这类用例（如 `sample_expectation_ps_noisfy`）的耗时和内存仍随批量线性增长，需要扩大 native 覆盖 |
+| P2 | 旧核心上秩亏 QR 检测每次都做一次 `.item()` 主机同步 | 2026-10-25 起，插件在 `enable()` 时探测 `jt.Function` 的反向是否可再求导（§3.1）。可以时，带梯度的 QR 一律走正则化一阶反向，`q, r` 仍来自原生 QR，高阶导沿原生图走，不再同步；MPSCircuit n = 40、χ = 64 的 534 次同步降为 0。上游 `659e6a47` 探测为否，保留原来的检测与同步 |
 | P2 | 直接调用 `tc.quantum.PauliString2COO` 仍然失败 | 受 §3.10 限制。`PauliStringSum2COO`/`PauliStringSum2Dense`、`heisenberg_hamiltonian(sparse=True)` 等走插件注册到 `PauliString2COO_jit["jittor"]` 的构造函数，不受影响 |
-| P2 | 秩亏 QR/RQ 正则化路径只有一阶导 | 受 §3.1 限制；良态输入走原生路径，高阶导正常。插件 `grad`/`value_and_grad` 会过滤 Jittor 2.0 的“target does not depend on the loss”警告（未参与 loss 的输入按合同返回零梯度），所以经插件求的这条路径的二阶导仍是静默的 0 |
+| P2 | 秩亏 QR/RQ 的高阶导 | 旧核心受 §3.1 限制，正则化路径的二阶导是静默的 0。新核心上一阶导在秩亏点也走正则化反向（与 PyTorch 一致），二阶导则经过原生 QR 反向，在秩亏点会因奇异 solve 报错，而不是返回错误值；良态输入的二阶导与有限差分及 PyTorch 参考一致 |
 | P2 | 整数除法的零除数检查需要一次标量同步 | 绕过 §3.2；核心修复后可去掉 |
 | P2 | 原生 `.cpu()` 放置不被 `device()` 识别 | 见 §3.3；经插件 `device_move` 放置的张量正确 |
 | P2 | `torch_interface` 系列未测 | Jittor 主环境按项目规则不装 torch；转换路径依赖已注册的 interfaces 与 DLPack |

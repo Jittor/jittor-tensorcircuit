@@ -24,15 +24,24 @@ from typing import Dict, Iterator, List, Tuple
 HERE = Path(__file__).resolve().parent
 LAUNCHER = HERE / "run_official.py"
 CONDA = Path("/home/flowey/miniconda3/envs")
+# JTTC_JITTOR_PYTHON / JTTC_TORCH_PERF_PYTHON select other builds, e.g. a newer
+# Jittor; JTTC_JITTOR_HOME_ROOT then keeps that build's JIT caches separate.
 PYTHON = {
-    "jittor": CONDA / "jittor_tensorcircuit/bin/python",
-    "pytorch": CONDA / "torch_tensorcircuit_perf/bin/python",
+    "jittor": Path(
+        os.environ.get("JTTC_JITTOR_PYTHON", CONDA / "jittor_tensorcircuit/bin/python")
+    ),
+    "pytorch": Path(
+        os.environ.get(
+            "JTTC_TORCH_PERF_PYTHON", CONDA / "torch_tensorcircuit_perf/bin/python"
+        )
+    ),
 }
 LAB = Path("/home/flowey/Code/jittor-lab")
 CUDA_ROOT = Path.home() / ".cache/jittor/jtcuda/cuda12.2_cudnn8_linux"
 # Variables that configure only one framework; never leak them to the other.
 JITTOR_ONLY = ("JITTOR_HOME", "JT_BUILD_NVCC_PATH", "JT_LOG_SILENT", "CUDA_PATH")
 LEGACY = ("nvcc_path", "log_silent", "conv_opt", "JTCUDA_VERSION")
+REBUILT = "rerun the same command"
 
 Combo = Dict[str, object]
 
@@ -153,7 +162,9 @@ def _jittor_home(device: str, dimension: str) -> Path:
 
     Concurrent jobs then never compile into the same cache directory.
     """
-    homes = LAB / "_state/perf/jittor-home"
+    homes = Path(
+        os.environ.get("JTTC_JITTOR_HOME_ROOT", LAB / "_state/perf/jittor-home")
+    )
     if dimension == "smoke":
         return homes / device
     home = homes / f"{device}-{dimension}"
@@ -232,15 +243,22 @@ def main() -> int:
                     ]
                     started = time.time()
                     try:
-                        with open(f"{stem}.log", "w") as log:
-                            subprocess.run(
-                                command,
-                                env=_environment(backend, args.device, cpus, home),
-                                stdout=log,
-                                stderr=subprocess.STDOUT,
-                                timeout=args.timeout,
-                                cwd=out,
-                            )
+                        # Jittor exits once after rebuilding jit_utils for a new
+                        # cache directory and asks for the same command again.
+                        for _ in range(2):
+                            with open(f"{stem}.log", "w") as log:
+                                subprocess.run(
+                                    command,
+                                    env=_environment(backend, args.device, cpus, home),
+                                    stdout=log,
+                                    stderr=subprocess.STDOUT,
+                                    timeout=args.timeout,
+                                    cwd=out,
+                                )
+                            if Path(f"{stem}.json").exists() or REBUILT not in Path(
+                                f"{stem}.log"
+                            ).read_text(errors="replace"):
+                                break
                         entry["status"] = json.load(open(f"{stem}.json"))["status"]
                     except subprocess.TimeoutExpired:
                         entry["status"] = "timeout"

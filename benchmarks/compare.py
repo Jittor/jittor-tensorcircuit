@@ -3,6 +3,10 @@
 Usage::
 
     python benchmarks/compare.py RUN_DIR > report.md
+    python benchmarks/compare.py RUN_DIR --baseline OLD_RUN_DIR > jittor-change.md
+
+With ``--baseline``, the report instead compares the steady state of two Jittor
+builds (the baseline run's and this run's) against this run's PyTorch.
 """
 
 import argparse
@@ -114,16 +118,89 @@ def _cell(summary: Optional[Dict[str, Any]], field: str) -> str:
     return text + (" ⚠" if field == "steady" and summary["drift"] else "")
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("run", type=Path)
-    args = parser.parse_args()
-
+def _grouped(
+    run: Path,
+) -> Dict[Tuple[str, str, str, str], Dict[str, List[Dict[str, Any]]]]:
     groups: Dict[Tuple[str, str, str, str], Dict[str, List[Dict[str, Any]]]] = (
         defaultdict(lambda: defaultdict(list))
     )
-    for entry in _load_entries(args.run):
+    for entry in _load_entries(run):
         groups[_key(entry)][entry["backend"]].append(entry)
+    return groups
+
+
+def _steady(summary: Optional[Dict[str, Any]]) -> Optional[float]:
+    if summary is None or "failed" in summary:
+        return None
+    return summary["steady"]
+
+
+def _baseline_report(groups, base_groups, args) -> int:
+    print(f"新运行：`{args.run.name}`；基线运行：`{args.baseline.name}`。")
+    print()
+    print(
+        "各列均为稳态时间（第一次之后各次调用的中位数，两轮取中位数）。"
+        "加速 = 基线 Jittor ÷ 新 Jittor；J/P = Jittor ÷ 同一运行的 PyTorch，< 1 表示 Jittor 更快。"
+    )
+    current = None
+    for key in sorted(
+        groups, key=lambda k: (k[0], k[1], k[2], json.loads(k[3]).get("n", 0))
+    ):
+        device, dimension, series, combo_text = key
+        new = {
+            b: _summary(groups[key][b]) if groups[key][b] else None for b in BACKENDS
+        }
+        old = {
+            b: (
+                _summary(base_groups[key][b])
+                if base_groups.get(key, {}).get(b)
+                else None
+            )
+            for b in BACKENDS
+        }
+        if (device, dimension) != current:
+            current = (device, dimension)
+            print(f"\n### {device.upper()} · {dimension}\n")
+            print(
+                "| 序列 | n | 基线 Jittor | 新 Jittor | 加速 | PyTorch（新运行） | 新 J/P | 基线 J/P | 新运行结果校验 |"
+            )
+            print("| --- " * 9 + "|")
+        old_j, new_j, new_p, old_p = (
+            _steady(old["jittor"]),
+            _steady(new["jittor"]),
+            _steady(new["pytorch"]),
+            _steady(old["pytorch"]),
+        )
+
+        def cell(summary, value):
+            if summary is not None and "failed" in summary:
+                return summary["failed"]
+            return _seconds(value) if value else "—"
+
+        speedup = f"{old_j / new_j:.2f}" if old_j and new_j else "—"
+        new_ratio = f"{new_j / new_p:.2f}" if new_j and new_p else "—"
+        old_ratio = f"{old_j / old_p:.2f}" if old_j and old_p else "—"
+        check = "—"
+        if new_j and new_p:
+            check = _cross_check(new["jittor"]["first"], new["pytorch"]["first"])
+        print(
+            f"| {series} | {json.loads(combo_text).get('n')} | {cell(old['jittor'], old_j)} | {cell(new['jittor'], new_j)} "
+            f"| {speedup} | {cell(new['pytorch'], new_p)} | {new_ratio} | {old_ratio} | {check} |"
+        )
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("run", type=Path)
+    parser.add_argument(
+        "--baseline", type=Path, help="earlier run to compare Jittor with"
+    )
+    args = parser.parse_args()
+
+    groups = _grouped(args.run)
+    if args.baseline:
+        return _baseline_report(groups, _grouped(args.baseline), args)
 
     hosts, jobs, failures, mismatches = set(), set(), [], []
     lines: List[str] = []

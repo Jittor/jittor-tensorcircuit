@@ -1,4 +1,4 @@
-"""Opt-in native batching: verified subset, pytree bridge and no retries."""
+"""Native batching: the default with a loop fallback, and strict native=True."""
 
 from collections import OrderedDict, defaultdict, namedtuple
 import copy
@@ -44,7 +44,7 @@ def test_native_vmap_parameterized_circuit_and_vvag(jittorb, jittor_device):
     np.testing.assert_allclose(jittorb.numpy(gradients), expected_gradients, atol=2e-6)
 
 
-def test_native_is_opt_in_and_default_keeps_loop(jittorb):
+def test_default_batches_natively_and_false_keeps_loop(jittorb):
     data = np.arange(6, dtype=np.float32).reshape(3, 2)
     calls = []
 
@@ -53,12 +53,52 @@ def test_native_is_opt_in_and_default_keeps_loop(jittorb):
         return x**2
 
     inputs = jittorb.convert_to_tensor(data)
-    default = jittorb.vmap(function)(inputs)
+    loop = jittorb.vmap(function, native=False)(inputs)
     assert calls == [(2,)] * 3
     calls.clear()
-    native = jittorb.vmap(function, native=True)(inputs)
+    default = jittorb.vmap(function)(inputs)
     assert calls == [(2,)]
-    np.testing.assert_allclose(jittorb.numpy(native), jittorb.numpy(default))
+    np.testing.assert_allclose(jittorb.numpy(default), jittorb.numpy(loop))
+
+
+def test_default_falls_back_to_loop_once_and_remembers(jittorb):
+    data = np.asarray([[0.5], [-1.0], [2.0]], np.float32)
+    calls = []
+
+    def function(x):
+        calls.append(tuple(x.shape))
+        # .item() has no batching rule, so the default must use the loop.
+        return x * float(jittorb.numpy(jittorb.sum(x)))
+
+    inputs = jittorb.convert_to_tensor(data)
+    mapped = jittorb.vmap(function)
+    np.testing.assert_allclose(jittorb.numpy(mapped(inputs)), data * data)
+    # One native attempt, then one call per sample.
+    assert calls == [(1,)] * 4
+    assert not is_native_vmap_active()
+    calls.clear()
+    np.testing.assert_allclose(jittorb.numpy(mapped(inputs)), data * data)
+    assert calls == [(1,)] * 3
+
+    calls.clear()
+    values, gradients = jittorb.vvag(lambda x: jittorb.sum(function(x)))(inputs)
+    np.testing.assert_allclose(jittorb.numpy(values), data[:, 0] ** 2)
+    # d/dx of x * float(x) treats the host value as a constant.
+    np.testing.assert_allclose(jittorb.numpy(gradients), data)
+
+
+def test_default_falls_back_for_stateful_random_without_extra_draw(jittorb):
+    generator = jittorb.set_random_state(23, get_only=True)
+    reference = jittorb.set_random_state(23, get_only=True)
+    inputs = jittorb.convert_to_tensor(np.zeros((3, 2), np.float32))
+    result = jittorb.vmap(lambda x: x + jittorb.stateful_randn(generator, (2,)))(
+        inputs
+    )
+    # The rejected native attempt draws nothing; the loop draws per sample.
+    expected = np.stack(
+        [jittorb.numpy(jittorb.stateful_randn(reference, (2,))) for _ in range(3)]
+    )
+    np.testing.assert_allclose(jittorb.numpy(result), expected)
 
 
 @pytest.mark.parametrize("dtype", ["float32", "complex64"])

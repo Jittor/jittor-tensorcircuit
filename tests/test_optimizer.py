@@ -9,6 +9,15 @@ import pytest
 import tensorcircuit as tc
 
 
+def _clone_shares_storage():
+    """Jittor before the clone fix returned a storage view from Var.clone()."""
+    source = jt.array(np.zeros(2, np.float32))
+    copy = source.clone()
+    source.sync()
+    copy.sync()
+    return copy._storage_address == source._storage_address
+
+
 def _factory(kind):
     if kind == "sgd":
         return partial(
@@ -106,13 +115,14 @@ def test_optimizer_steps_match_pytorch(
 @pytest.mark.parametrize("kind", ["sgd", "adam"])
 def test_optimizer_factory_restores_native_state(jittorb, jittor_device, kind, request):
     """The native factory can restore a copied state; no wrapper checkpoint API."""
-    if kind == "sgd" and jittor_device == "cuda":
+    if kind == "sgd" and jittor_device == "cuda" and _clone_shares_storage():
         request.node.add_marker(
             pytest.mark.xfail(
                 strict=True,
                 raises=AssertionError,
-                reason="Jittor 2.0.0@659e6a47 CUDA fused SGD corrupts state restored "
-                "by load_state_dict; see jittor-core-gaps.md §3.9",
+                reason="this Jittor's Var.clone() shares storage, and the fused CUDA "
+                "SGD rewrites the cloned checkpoint in place; see "
+                "jittor-correctness-report.md §5",
             )
         )
     Pair = namedtuple("Pair", "vector scalar")

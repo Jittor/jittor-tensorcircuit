@@ -197,6 +197,11 @@ def _relative(path: Path) -> str:
     try:
         return str(path.resolve().relative_to(ROOT.parent.resolve()))
     except ValueError:
+        pass
+    try:
+        # Installed packages: name them independently of the environment path.
+        return "site-packages/" + str(path.resolve().relative_to(TN_ROOT.resolve()))
+    except ValueError:
         return str(path.resolve())
 
 

@@ -14,7 +14,7 @@ def enable() -> Any:
     from tensornetwork.backends import backend_factory as tn_backend_factory
     from tensorcircuit.backends import backend_factory as tc_backend_factory
 
-    from .backend import JittorBackend
+    from .backend import JittorBackend, _function_grad_is_differentiable
 
     registries = (tc_backend_factory, tn_backend_factory)
     for registry in registries:
@@ -24,6 +24,8 @@ def enable() -> Any:
     _register_interfaces()
     _register_autoray()
     _register_quantum()
+    # Probe outside any traced function; QR picks its backward from it.
+    _function_grad_is_differentiable()
     return JittorBackend
 
 

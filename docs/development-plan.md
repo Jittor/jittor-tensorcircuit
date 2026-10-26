@@ -111,8 +111,8 @@ beta 不要求 PyTorchBackend 自身未实现的六个接口，也不要求 nati
 
 | 能力 | 当前实现 | 主要差距 |
 | --- | --- | --- |
-| `vmap` | 默认 pytree-aware Python loop；`native=True` 显式选择核心 transform | native 算子覆盖仍有限，不失败后自动重试；循环版耗时和内存随批量线性增长（§3.15） |
-| `vectorized_value_and_grad` | 对 batched value 求和后一次反向；支持 `native=True` | 默认仍使用循环式 vmap，native 模式保留 alias 隔离与共享参数梯度求和 |
+| `vmap` | 默认先走核心 batching，遇到无 batching rule 的算子回退为 pytree-aware Python loop；`native=True` 只用核心 transform，`native=False` 只用循环（§3.22） | 回退前的那次尝试会多执行一次函数；回退后的循环版耗时和内存随批量线性增长 |
+| `vectorized_value_and_grad` | 对 batched value 求和后一次反向；`native` 取值同 `vmap` | native 模式保留 alias 隔离与共享参数梯度求和 |
 | `jit` | 默认返回原函数 | 与 PyTorch 默认 eager 行为兼容；`jit_compile=True` 同 NumPy/CuPy 后端一样被忽略（TC 的 `PauliStringSum2COO` 会请求它） |
 | `expm` | eager scaling-and-squaring/Taylor | 非原生优化实现 |
 | `lobpcg_standard` | dense `eigh` fallback | 不具备迭代稀疏复杂度 |
@@ -571,6 +571,113 @@ CPU/CUDA 继续使用分离缓存，Jittor 数值链串行执行。原始日志�
 - **PyTorch 后端的限制**：GPU 上的 `sample` 因随机数生成器在 CPU 上而报错；MPSCircuit 求梯度时，`svd_backward` 认为复数 SVD 的损失依赖相位而拒绝计算。这两个场景只有 Jittor 能完成。
 - **两个核心性能缺口**（core-gaps §3.12、§3.13）：GPU 复数矩阵乘法不走 cuBLAS（complex64 2048³ 慢 43 倍）；CPU 矩阵乘法没有 BLAS（float32 2048³ 慢 421 倍）。这解释了 2D 格点、MPS 和 CPU `state()` 的大幅落后。
 - **集群限制**：每块 GPU 最多配 120 GiB 内存，用户给的 128G 模板会被拒绝；qh04 只在 `s1` 分区。
+
+### 3.20 本地 Jittor `7512faf8b` 复测（复数矩阵乘法修复）
+
+2026-10-16：本地 `/home/flowey/Code/jittor` 的 `refactor-2.0@7512faf8b` 工作区干净。用 `git archive` 导出快照到 `jittor-lab/_state/src/jittor-local-7512faf8b`，构建 wheel（`dist-7512faf8b/`），装入新的 conda 环境 `jittor_tensorcircuit_7512`；原环境保留用于对照。与 `659e6a47` 的源码差异只有 3 个提交：`2bf7002e0`（SGD/`jt.Function`/`fmod`）、`d0c7ed163`（CUDA 复数 cuBLAS）、`7512faf8b`（CPU 复数 CBLAS）。
+
+**脚本参数化**：
+- `benchmarks/grid.py` 增加 `JTTC_JITTOR_PYTHON`、`JTTC_TORCH_PERF_PYTHON`、`JTTC_JITTOR_HOME_ROOT`，并在 Jittor 因重建 `jit_utils` 而要求重跑时自动重试一次；
+- `jittor-lab/slurm/jttc_tests.sbatch` 同样支持 `JTTC_JITTOR_PYTHON` 和 `JTTC_JITTOR_HOME_ROOT`；
+- `benchmarks/compare.py` 增加 `--baseline`，用于比较两个 Jittor 版本。
+
+**插件测试**（作业 28471/28472）：CPU 534 passed，CUDA 535 passed、2 xfailed，PyTorch 差分 169 passed。唯一的失败是能力矩阵 `check`，原因是 JSON 中写死了 tensornetwork 的绝对路径。`tools/backend_capabilities.py` 已改为把 site-packages 中的源码记为 `site-packages/...`；重新生成后，两个环境下的 `check` 都能通过。
+
+**正确性复验**：`jittor-correctness-report.md` 的 4 个复现在新版本的 CPU 和 CUDA 上都已正确。但插件的 CUDA SGD 恢复测试仍以相同的数值失败；用相同参数写的纯 Jittor 复现、以及 `clone()` 别名测试都通过了，原因待查。该 strict xfail 暂时保留。
+
+**性能**（`RUN_ID=official-7512-20261016`，作业 28479–28488，PyTorch 一起重跑）：
+- **2D 格点 n = 20**：CPU 上从慢 80 倍、带梯度超时，变为 1.11 / 1.00；GPU 上从慢 15 / 30 倍，变为 0.87 / 1.03；
+- **CPU 1D `state()` n = 22**：从 9.47 变为 1.50；
+- **其余维度**：J/P 与基线一致。
+
+详见 `performance-comparison.md` 的复测一节。修复后仍然存在的差距：
+- MPS 约 2 倍：主要来自逐算子开销、GPU 上 QR/SVD 经 CuPy 往返，以及插件 `_qr_matrix` 的 `.item()` 同步（GPU 上约占 17%）；
+- CPU float32 矩阵乘法（没有 oneDNN）；
+- 2D 求梯度的 GPU 峰值显存，从 12.7 GiB 升到 16.5 GiB。
+
+**这次运行的问题**：
+- 每个维度第一轮的第一次 Jittor 运行，因复制缓存后重建 `jit_utils` 而丢失（共 9 次），只剩第二轮的数据；
+- GPU 作业所在的 qh07/qh15 与其他用户共享，绝对时间比基线所在的 qh17 慢 15–20%（两个后端都是），所以改进以同一运行内的 J/P 为准；
+- qh06 在此期间进入 drain 状态。
+
+### 3.21 CUDA SGD 恢复测试失败的根因：`Var.clone()` 共享存储
+
+2026-10-19。
+
+**排查**：在 `7512faf8b` 的 CUDA 上，用与插件测试相同的流程写了一个可调开关的脚本，逐项排除：
+
+| 变体 | 结果 |
+| --- | --- |
+| 快照改用 `jt.copy` | 正确 |
+| 在源 optimizer 继续 step 之前就创建恢复的 optimizer | 正确 |
+| `fused=False` | 正确 |
+| 去掉 0 维参数 | 仍然错误 |
+| 绕过插件适配器，直接用 `step(loss)` | 仍然错误 |
+
+所以插件适配器没有问题。进一步在完整流程中用 NumPy 参考值逐点检查，发现：`clone()` 快照用 `numpy()` 读到的是旧值，但 `load_state_dict` 内部的 `jt.copy(x.contiguous())` 拷到的却是源缓冲区被原地更新之后的值。
+
+**根因**：`CloneOp` 用 `share_with` 实现，`clone()` 的结果与源共享存储；`jt.fused_sgd` 通过裸指针原地写入。新旧两个核心都有这个问题，只出现在 CUDA 上，fused Adam 不受影响。
+
+最初几个“不物化”的别名检测没有复现，原因是比较的两侧都是惰性的，都在源更新之后才执行，读到的是同一个错误值。
+
+**核心修复**（`refactor-2.0`，提交 `1a2366b4a`，按用户的选择：`clone()` 改为真拷贝）：
+- `jt.clone`/`Var.clone` 改为拷贝（`python/jittor/ops/tensor_protocol.py`）：连续存储时用 `copy` op，带步长的视图用 `contiguous`；
+- C++ 的 `CloneOp` 仍是视图，`detach`/`start_grad`/梯度计算不受影响；
+- 需要别名语义的内部调用改用原生 `ops.clone`：`jt.array(var)`（`torch.as_tensor` 依赖它）、`torch.Tensor(var)`（`compat/torch/frontend.py`），以及 clamp 中只读的 NaN 值；
+- 新增 `tests/ops/test_clone_storage.py`。
+
+**插件**：`test_optimizer_factory_restores_native_state[sgd]` 的 strict xfail 改为按能力判断（`clone()` 仍共享存储且运行在 CUDA 上时才标记），原因指向正确性报告第 5 项。
+
+**验证中的一个陷阱**：Torch 兼容层的 shim 运行时目录名由启动目录决定，从同一目录启动的“修复前”和“修复后”作业会共用一个运行时，导致修复后的测试加载修复前的兼容层代码，出现假失败。之后的作业都为每一方单独设置 `JITTOR_TORCH_CACHE_ROOT`，并从各自的源码目录启动。
+
+**核心侧验证**（修复前为 `7512faf8b` 的 `git clone --local` 检出，修复后为工作区，两者都在 Slurm 上运行）：
+
+| 测试 | 修复前 | 修复后 |
+| --- | --- | --- |
+| 与 clone 相关的 13 个测试文件 + 新测试，CPU | 129 passed，另有 4 个预期内的失败 | 129 passed，0 失败 |
+| 同上，CUDA | 151 passed，5 failed（新测试 3 个和仓库外运行的 structure 检查 2 个） | 152 passed，0 失败 |
+| `run_test_suite.py --tier core`，CPU | — | 322 passed（native 98、torch 224） |
+| `run_test_suite.py --tier core`，CUDA | — | 353 passed（native 128、torch 225） |
+| `run_test_suite.py --tier smoke`，CPU | 22 failed、1 error | 19 failed、1 error，**没有新增失败** |
+
+- **smoke 的共有失败**（20 项）：diffusers/HF/peft 等需要外部模型的测试，导入环计数 165 > 164（HEAD 本身就是 165），以及作业脚本导出旧环境变量名所影响的几项检查。只在修复前出现的 3 项，是一个带随机性的 setitem 用例和 2 项与运行路径有关的 structure 检查。
+- **CUDA 的 smoke**：两次都在 4 小时时限内未能跑完原生会话，已取消，所以 CUDA 的回归只由上面的文件级测试和 core 层级覆盖。
+- **修改过程中修正的两处**：`torch.Tensor(var)` 和 `jt.array(var)` 需要别名，改用原生 `ops.clone`（否则 compat 的 `test_independent_frontend` 失败）；`misc` 公开名字的结构测试加入了 `clone`。
+
+**插件侧验证**（`1a2366b4a` 的 wheel，conda 环境 `jittor_tensorcircuit_1a23`，作业 106058/106059）：
+- CPU **535 passed**、0 失败；能力矩阵检查也通过了；
+- PyTorch 差分 **169 passed**；
+- CUDA **537 passed**、1 xfailed（只剩 CuPy 负 stride）。SGD 恢复测试已经真正通过。
+- 在 `7512faf8b` 上，同一个测试仍按能力判断标记为 XFAIL。
+
+### 3.22 去掉 QR 的主机同步、vmap 默认走原生 batching
+
+2026-10-25。性能数据见 [`performance-comparison.md`](performance-comparison.md) 的 2026-10-25 复测。
+
+**QR**：`_qr_matrix` 原来在每次带梯度的 QR 后用 `.item()` 检查 R 的对角线是否秩亏，只有秩亏时才走正则化反向，以便良态输入保留原生的高阶导。Jittor 的 Var 默认跟踪梯度，所以只做前向计算时也会同步（MPSCircuit n = 40、χ = 64 每次调用 534 次）。
+- 直接改成"一律 `_RegularizedQR`"不行：它在 `execute` 里调用 QR，保存的 `q, r` 与输入断开，即使在修好 §3.1 的核心上，Hessian-vector product 与有限差分也相差约 100%。
+- 现在的做法：在 `jt.Function` 外面算原生 QR，`q, r` 以关键字参数传入新的 `_RegularizedQRBackward`（关键字参数不被 tape），前向返回它们的 detach 副本，反向用它们计算正则化梯度。一阶反向因此不经过原生 QR 反向（秩亏时它会因奇异 solve 报错），二阶导则沿 `q(a)`、`r(a)` 的原生图走。良态输入上与原生 QR 的一阶导相差 < 5e-15，HVP 与有限差分相差 ~1e-9（float64），与原生 QR 相同。
+- 新旧核心的版本号都是 `2.0.0`，所以 `enable()` 时用 core-gaps §3.1 的 Cube 例子探测一次 `jt.Function` 的二阶导：`1a2366b4a` 为是，走新路径；上游 `659e6a47` 为否，保留原来的检测和同步。
+- 行为变化：在新核心上，秩亏点的二阶导会报错，不再是静默的 0。
+
+**vmap**：`vmap`/`vvag` 的 `native` 默认值从 `False` 改为 `None`：先尝试核心 batching；失败时回退为 pytree-aware 循环，并在之后一直用循环。`native=True` 仍是严格模式（不回退），`native=False` 强制循环。
+- 回退的前提是核心对不支持的情形抛错，而不是静默算错。在 `1a2366b4a` 上逐一确认过：`.item()`、`.numpy()`、`np.asarray`、`bool()`/`int()`、`cond` 都会抛错；stateful random 在插件中提前拒绝，且不推进随机状态。
+- 官方基准中的 vmap 线路（1D、期望值，可选求梯度）在 native 与循环两种模式下，数值与梯度完全相同（b256、n = 14 时最大差为 0）。
+- 代价：回退前的那次尝试已经执行过一次函数，函数外的副作用会多发生一次。`vvag` 的映射函数改为在包装时创建一次，使"回退后一直用循环"对多次调用都有效。
+
+**测试**：
+- `test_native_is_opt_in_and_default_keeps_loop` 改写为 `test_default_batches_natively_and_false_keeps_loop`；
+- 新增 `test_default_falls_back_to_loop_once_and_remembers`（`.item()` 回退一次、之后只用循环、`vvag` 的值与梯度）、`test_default_falls_back_for_stateful_random_without_extra_draw`；
+- 新增 `test_tracked_qr_has_no_rank_check_sync_when_function_ad_is_higher_order`（旧核心上跳过）。
+
+**验证**（Slurm，qh04）：
+
+| 环境 | CPU | CUDA |
+| --- | --- | --- |
+| `jittor_tensorcircuit_1a23`（`1a2366b4a`） | 707 passed、6 skipped | 709 passed、3 skipped、1 xfailed |
+| `jittor_tensorcircuit`（上游 `659e6a47`） | 706 passed、7 skipped | 未跑 |
+
+两者都包含 PyTorch 差分（`JTTC_TORCH_PYTHON` 指向 conda 的 `torch_tensorcircuit`），其中有 QR/RQ 的 HVP 与秩亏 QR 梯度对照。mypy 与能力矩阵检查通过（vmap/VVAG 的说明已更新并重新生成）；本机没有 black，只检查了行宽。
 
 ## 4. 正确性策略
 

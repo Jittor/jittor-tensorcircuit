@@ -133,7 +133,7 @@ id = "backend.vmap"
 priority = "P1"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "The default remains a pytree-aware Python loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients, scalar-left arithmetic, nested outer-only outputs and supported AD/linalg combinations have dedicated regressions. Native cumsum values and first derivatives have separate bounded coverage with the required core patches; see development-plan.md for profile-specific evidence. Jittor 6a850ea5 returns per-sample gradients for an unmapped shared target and solves a mapped matrix against a shared RHS (2026-10-09 CPU/CUDA probes; the plugin has no dedicated regression yet). Sparse/custom batching and unsupported AD combinations remain core gaps. Stateful random remains outside the plugin's native transform contract."
+note = "The default tries the core batching transform and falls back to the pytree-aware Python loop when the function uses an operation without a batching rule (.item(), host copies, data-dependent control flow, stateful random, sparse); after one fallback the wrapper keeps the loop, and the failed attempt has run the function once. native=False forces the loop. Explicit native=True bridges richer pytrees to the bounded core transform, with one function call, mapped-input validation and no loop retry. Deterministic circuits, VVAG/shared gradients, scalar-left arithmetic, nested outer-only outputs and supported AD/linalg combinations have dedicated regressions. Native cumsum values and first derivatives have separate bounded coverage with the required core patches; see development-plan.md for profile-specific evidence. Jittor 6a850ea5 returns per-sample gradients for an unmapped shared target and solves a mapped matrix against a shared RHS (2026-10-09 CPU/CUDA probes; the plugin has no dedicated regression yet). Sparse/custom batching and unsupported AD combinations remain core gaps. Stateful random remains outside the plugin's native transform contract."
 tests = ["tests/test_native_vmap.py", "tests/test_native_cumsum.py", "tests/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"]
 
 [[capability]]
@@ -165,7 +165,7 @@ ids = ["backend.vectorized_value_and_grad", "backend.vvag"]
 priority = "P2"
 status = "functional-fallback"
 profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
-note = "Default loop and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; unsupported native operators do not trigger loop retries. Native batching remains a bounded deterministic subset, not full transform parity."
+note = "Default (native with loop fallback), native=False and explicit native=True preserve positional alias isolation, higher-order graph connections and batch-summed shared gradients. Each sample must return a real scalar; with explicit native=True, unsupported native operators do not trigger loop retries. Native batching remains a bounded deterministic subset, not full transform parity."
 tests = ["tests/test_native_vmap.py", "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad", "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition", "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"]
 
 [[capability_group]]

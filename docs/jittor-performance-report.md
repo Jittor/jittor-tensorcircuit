@@ -5,10 +5,44 @@
 本文只收录**由 Jittor 实现造成**的性能问题。插件自身的问题（例如默认的 vmap 是逐样本的 Python 循环）不在其中。
 
 - 第 1、2 项是确认的问题：附有只依赖 `jittor`/`numpy` 的复现脚本，以及在单独进程中运行的 PyTorch 对照，并给出相关源码位置；
-- 第 3 项是观察到的现象，根因尚未确认，单独列出；
+- 第 3、4 项是观察到的现象，根因尚未确认，单独列出；
 - 正确性问题见 [`jittor-correctness-report.md`](jittor-correctness-report.md)。
 
-## 基线与环境
+## 状态更新（2026-10-25）
+
+在 `refactor-2.0@1a2366b4a` 上复测（矩阵乘法代码与 `7512faf8b` 相同；qh04，独占，16 核 + RTX 4090），详见 [`performance-comparison.md`](performance-comparison.md) 的 2026-10-25 复测：
+- **CPU 复数矩阵乘法**：各形状都与 PyTorch 持平或更快。之前慢 6 倍的 complex64 64×64 @ 64×16384 这次为 1.06 ms，PyTorch 3.04 ms；2048³ 为 55.6 ms 对 46.7 ms。10-16 的 15.6 ms 是在空闲的 qh11 上测得的，差异原因尚未查明。
+- **CPU float32 矩阵乘法**：仍未修复，2048³ 为 5.54 s，PyTorch 13.2 ms。
+- **第 4 项（MPSCircuit）**：插件侧的 534 次 `.item()` 同步已去掉，Jittor 自身快 5%–30%，但仍比 PyTorch 慢约 1.5–2 倍，剩余开销在 QR/SVD（GPU 上经 CuPy 往返）与 Python 层。
+- **第 3 项（显存）**：不变。
+- 插件默认 vmap 改为原生 batching 后，官方 vmap 基准与 PyTorch 持平或更快；这一项本来就不属于 Jittor 的问题。
+
+## 状态更新（2026-10-16）
+
+第 1、2 项中**复数**矩阵乘法的问题，已在 `514flowey/jittor` 的 `refactor-2.0` 分支修复（本地 `7512faf8b`，尚未进入上游 `Jittor/jittor`）：
+- `d0c7ed163`：CUDA 改走 `cublasGemmEx`/`cublasGemmStridedBatchedEx`；
+- `7512faf8b`：CPU 改走 CBLAS `cgemm`/`zgemm`，默认使用 numpy wheel 自带的 OpenBLAS。
+
+用下文的 `bench_matmul.py` 原样复测（cscg-qh11，空闲，16 核 + RTX 4090）：
+
+| 形状与类型 | `659e6a47` | `7512faf8b` | PyTorch 2.5.1 |
+| --- | --- | --- | --- |
+| CUDA complex64 1024³ | 3.68 ms | 0.219 ms | 0.197 ms |
+| CUDA complex64 2048³ | 60.4 ms | 1.48 ms | 1.45 ms |
+| CUDA complex128 2048³ | 117.7 ms | 56.1 ms | 59.0 ms |
+| CPU complex64 1024³ | 657 ms | 7.62 ms | 7.38 ms |
+| CPU complex64 2048³ | 6.12 s | 53.5 ms | 55.4 ms |
+| CPU complex128 2048³ | 6.13 s | 107.7 ms | 115.7 ms |
+
+TensorCircuit 官方基准中，2D 格点 n = 20 的差距从 15–80 倍降到与 PyTorch 持平，详见 [`performance-comparison.md`](performance-comparison.md) 的 2026-10-16 复测一节。
+
+仍然存在的问题（在 `7512faf8b` 上复测）：
+- **CPU float32 矩阵乘法**：在没有 cmake 的节点上仍走通用 kernel，2048³ 为 6.29 s，PyTorch 14.7 ms。修复只覆盖复数；float32 依赖 oneDNN，而 oneDNN 需要 cmake 才能构建。
+- **CPU complex64 的一个形状**：64×64 @ 64×16384 为 15.6 ms，PyTorch 2.49 ms，慢 6 倍；其余形状都已持平。
+- **第 3 项（显存）**：2D n = 20 求梯度时为 16.5 GiB（`659e6a47` 为 12.7 GiB，PyTorch 8.7 GiB），修复后反而更高；1D `state()` n = 26 为 7.7 GiB（PyTorch 4.6 GiB）。
+- **新增观察（第 4 项）**：MPSCircuit 仍比 PyTorch 慢约 2 倍，瓶颈不在矩阵乘法，见第 4 项。
+
+
 
 | 项目 | 版本 |
 | --- | --- |
@@ -28,6 +62,7 @@
 | 1 | 复数矩阵乘法不走 cuBLAS，退回到“广播乘法 + 归约”的通用 kernel | CUDA | complex64 2048³：**43 倍** | 2D 格点 n = 20：期望值慢 15 倍、求梯度慢 30 倍；MPS 慢约 2 倍 |
 | 2 | 没有 oneDNN 时，CPU 矩阵乘法退回同一个通用 kernel；复数即使有 oneDNN 也不在支持范围内 | CPU | float32 2048³：**421 倍**；complex64：110 倍 | 2D 格点 n = 20 慢 80 倍；1D `state()` n = 22 慢 9.5 倍 |
 | 3 | 观察：大规模时 GPU 峰值显存高于 PyTorch | CUDA | 1D `state()` n = 26：8.7 GiB 对 4.6 GiB | — |
+| 4 | 观察（2026-10-16 新增）：GPU 上 QR/SVD 经 CuPy 往返，伴随拷贝和 dtype 转换 | CUDA | MPSCircuit n = 40：约 1.8 倍 | MPS 是修复后唯一仍明显落后的场景 |
 
 ---
 
@@ -181,6 +216,30 @@ n = 26 时的状态向量（complex64）只有 512 MiB。差距可能来自分�
 
 ---
 
+## 4. 观察：GPU 上 QR/SVD 经 CuPy 往返（根因未完全确认）
+
+**场景**：TensorCircuit 官方基准的 MPSCircuit（n = 40、χ = 64，只求期望值），在 `7512faf8b` 上仍比 PyTorch 慢约 1.8 倍。
+
+**GPU 上一次调用的分析**（`jt.profile_scope` 与 cProfile）：
+- 墙钟 729 ms，Jittor 算子时间只有 56 ms，共 6361 次 kernel 启动；
+- `jt.linalg.qr`/`svd` 在 CUDA 上通过 CuPy 调用 cusolver。按 tottime：`cungqr` 36 ms（764 次）、`cgesvd` 33 ms（117 次）、`copyto` 34 ms（1879 次）、`astype` 26 ms（2760 次），合计约 130 ms，主要是数据拷贝和 dtype 转换；
+- 另有 126 ms 是**插件**每次 QR 后的一次 `.item()` 主机同步（秩亏检测），与 Jittor 无关；
+- 其余是 TensorNetwork/TensorCircuit 的 Python 开销，两个后端都有。
+
+CPU 上 QR 走 NumPy（`linalg/decompositions.py` 的 `forward_code`），Jittor 算子时间只有 4 ms，墙钟 423 ms 主要是 Python 和逐算子开销。
+
+**建议**：小矩阵的 QR/SVD 改为直接调用 cusolver，或者批量调用，避免每次都经过 CuPy 往返和 dtype 转换。这个判断基于 profile 结果，还没有做独立的对照实验。
+
+**复现**：需要 TensorCircuit-NG 与本插件。用 `benchmarks/run_official.py` 运行：
+
+```bash
+python benchmarks/run_official.py --record r.json --values r.npz -- \
+    -backend jittor -gpu 1 -n 40 -nlayer 3 -circuit_type mpscircuit -bond_dim 64 \
+    -operation exps -jit_compile 0
+```
+
+然后在同一函数上执行 `jt.profile_scope`。
+
 ## 附：相关但影响较小的问题
 
 **JIT 预热与编译开销**：在空闲节点 qh04、16 线程、热缓存的条件下：
@@ -267,4 +326,5 @@ python benchmarks/compare.py RUN_DIR
 - 第 1、2 项的表格都来自上面的脚本，2026-10-15 在 cscg-qh04（空闲）上按原样运行得到。Jittor 与 PyTorch 在不同进程、不同 conda 环境中运行。
 - 第 1 项关于数据中心 GPU 的推断没有验证过。
 - 第 2 项中，在装有 cmake 的环境里 oneDNN 对 float32 的改善没有验证过。
-- 第 3 项和附录中的预热数据是观察结果，根因尚未确认。
+- 第 3、4 项和附录中的预热数据是观察结果，根因尚未确认。
+- 状态更新中的数字在 2026-10-16 测得，Jittor 为 `514flowey/jittor` 的 `refactor-2.0@7512faf8b`。

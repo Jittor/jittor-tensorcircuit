@@ -200,13 +200,72 @@ class _RegularizedQR(jt.Function):  # type: ignore[misc]
         return _qr_grad(a, q, r, dq, dr)
 
 
+class _RegularizedQRBackward(jt.Function):  # type: ignore[misc]
+    """Return native ``q, r`` with TensorCircuit's regularized backward.
+
+    ``native`` is passed by keyword so it is not taped: the first-order
+    backward never enters the native QR gradient, which fails on
+    rank-deficient input, while the returned gradient is built from the
+    native ``q, r`` and so stays differentiable through their graph.
+    """
+
+    def execute(
+        self, a: Tensor, *, native: Tuple[Tensor, Tensor]
+    ) -> Tuple[Tensor, Tensor]:
+        q, r = native
+        self.saved = (a, q, r)
+        return q.detach(), r.detach()
+
+    def grad(self, dq: Optional[Tensor], dr: Optional[Tensor]) -> Tensor:
+        a, q, r = self.saved
+        dq = jt.zeros_like(q) if dq is None else dq
+        dr = jt.zeros_like(r) if dr is None else dr
+        return _qr_grad(a, q, r, dq, dr)
+
+
+_FUNCTION_HIGHER_ORDER: List[bool] = []
+
+
+def _function_grad_is_differentiable() -> bool:
+    """Whether ``jt.grad`` can differentiate a ``jt.Function`` backward again.
+
+    Cores before the ``jt.Function`` fix return a silent zero second
+    derivative; both report version 2.0.0, so probe once instead.
+    """
+    if not _FUNCTION_HIGHER_ORDER:
+
+        class Cube(jt.Function):  # type: ignore[misc]
+            def execute(self, x: Tensor) -> Tensor:
+                self.x = x
+                return x * x * x
+
+            def grad(self, g: Tensor) -> Tensor:
+                return 3 * self.x * self.x * g
+
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                x = jt.array(np.array([2.0], np.float32))
+                first = jt.grad(Cube.apply(x).sum(), x)
+                second = float(jt.grad(first.sum(), x).item())
+            supported = abs(second - 12.0) < 1e-4
+        except Exception:  # noqa: BLE001 - any failure means unsupported
+            supported = False
+        _FUNCTION_HIGHER_ORDER.append(supported)
+    return _FUNCTION_HIGHER_ORDER[0]
+
+
 def _qr_matrix(matrix: Tensor) -> Tuple[Tensor, Tensor]:
     q, r = jt.linalg.qr(matrix)
     if not isinstance(matrix, jt.Var) or jt.flags.no_grad or matrix.is_stop_grad():
         return q, r
     # The native backward solves with R and fails on rank-deficient input;
-    # the PyTorch backend clamps tiny diagonals instead. Both agree otherwise,
-    # so only rank-deficient inputs leave the native higher-order path.
+    # the PyTorch backend clamps tiny diagonals instead. Both agree otherwise.
+    if _function_grad_is_differentiable():
+        # No host sync: always the regularized backward, still higher order.
+        return _RegularizedQRBackward.apply(matrix, native=(q, r))
+    # Older cores lose higher-order AD through jt.Function, so only
+    # rank-deficient inputs leave the native path, at one sync per QR.
     if not bool((jt.abs(jt.diagonal(r)) < _QR_EPSILON).any().item()):
         return q, r
     return _RegularizedQR.apply(matrix)
@@ -1783,20 +1842,46 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         f: Callable[..., Any],
         vectorized_argnums: ArgNums = 0,
         *,
-        native: bool = False,
+        native: Optional[bool] = None,
     ) -> Callable[..., Any]:
-        """Map leading axes, optionally using Jittor's limited native rules.
+        """Map leading axes with Jittor's batching rules or a Python loop.
 
-        The default remains the pytree-aware Python loop. ``native=True``
-        builds one batched graph and calls ``f`` once; unsupported operations
-        raise without retrying the function through the loop. Native mode is
-        intended for the verified deterministic subset, not full vmap parity.
+        ``native=True`` builds one batched graph and calls ``f`` once;
+        unsupported operations raise without retrying through the loop.
+        ``native=False`` is the pytree-aware Python loop, one call per sample.
+        The default tries the native transform and, if ``f`` uses an operation
+        it cannot batch (``.item()``, host copies, data-dependent control flow,
+        stateful random, sparse, ...), runs the loop instead and keeps using
+        the loop for later calls of this wrapper. Such a fallback has already
+        run ``f`` once on batched inputs, so side effects outside tensors
+        happen one extra time.
         """
         if native:
             from ._native_vmap import native_vmap
 
             return native_vmap(self, f, vectorized_argnums)
+        loop = self._loop_vmap(f, vectorized_argnums)
+        if native is not None:
+            return loop
 
+        from ._native_vmap import native_vmap
+
+        batched = native_vmap(self, f, vectorized_argnums)
+        unsupported: List[bool] = []
+
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
+            if not unsupported:
+                try:
+                    return batched(*args, **kwargs)
+                except Exception:  # noqa: BLE001 - the loop reports real errors
+                    unsupported.append(True)
+            return loop(*args, **kwargs)
+
+        return wrapper
+
+    def _loop_vmap(
+        self, f: Callable[..., Any], vectorized_argnums: ArgNums
+    ) -> Callable[..., Any]:
         indices = (
             (vectorized_argnums,)
             if isinstance(vectorized_argnums, int)
@@ -1828,11 +1913,11 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         vectorized_argnums: ArgNums = 0,
         has_aux: bool = False,
         *,
-        native: bool = False,
+        native: Optional[bool] = None,
     ) -> Callable[..., Tuple[Any, Any]]:
         """Differentiate mapped values; shared-argument gradients are summed.
 
-        ``native`` selects the same opt-in batching rules as :meth:`vmap`.
+        ``native`` selects between batching and the loop as in :meth:`vmap`.
         Targets are prepared outside the transform so positional aliases
         remain independent, including shared parameters.
         """
@@ -1848,11 +1933,11 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             _gradient_value(result, has_aux)
             return result
 
+        mapped = self.vmap(checked_f, vectorized_argnums=vectorized, native=native)
+
         def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
             prepared, indices = self._prepare_gradient_args(args, differentiated)
-            result = self.vmap(checked_f, vectorized_argnums=vectorized, native=native)(
-                *prepared, **kwargs
-            )
+            result = mapped(*prepared, **kwargs)
             values = result[0] if has_aux else result
             gradients = self._gradients_for_args(self.sum(values), prepared, indices)
             if isinstance(argnums, int):

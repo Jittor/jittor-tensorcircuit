@@ -144,6 +144,12 @@ python tools/backend_capabilities.py check
   Jittor 未通过的只剩 12 个，且都不是功能差距（缺 torch 的环境跳过 6、测试本身无 jittor
   分支 3、分组运行时首次 import 重启 3，重跑通过）；10-09 时为 68 个。
 
+**2026-10-19**：下面“核心”一项中的正确性问题，都已在本地 `514flowey/jittor` 的
+`refactor-2.0@1a2366b4a` 中修复（尚未进入上游），包括 fused SGD 状态恢复、
+`jt.Function` 二阶导、整数除以零、SGD 对缺席参数的处理，以及新查明的
+`Var.clone()` 共享存储问题。在该版本上，插件测试 CPU 535 / CUDA 537 全部通过。
+使用上游 `659e6a47` 时，以下说明仍然适用。
+
 仍未对齐的主要问题（完整清单、优先级与独立复现见
 [core-gaps](docs/jittor-core-gaps.md)）：
 
@@ -184,6 +190,8 @@ export OMP_NUM_THREADS=8
 - **CPU**：Jittor 带梯度时略快（0.75–0.8 倍），其余情况大多慢 1.4–2.3 倍；`state()` 和 2D 格点随规模严重变差（最多 80 倍）。原因是 CPU 上的矩阵乘法没有 BLAS。
 - **vmap**：默认实现是 Python 循环，慢 8–280 倍。
 - **只有 Jittor 能完成的场景**：MPSCircuit 求梯度（PyTorch 的复数 SVD 反向报错），以及 GPU 上的 `sample`（PyTorch 后端的随机数生成器在 CPU 上）。
+
+2026-10-16 在本地 Jittor `refactor-2.0@7512faf8b`（包含复数矩阵乘法修复）上复测：2D 格点 n = 20 在 CPU 和 GPU 上都变为与 PyTorch 持平（CPU 期望值 J/P 从 80 降到 1.1，GPU 从 15 降到 0.87）；其余场景的 J/P 不变；MPS 仍慢约 2 倍。详见报告中的复测一节。
 
 性能测试使用两个独立的 conda 环境：
 
