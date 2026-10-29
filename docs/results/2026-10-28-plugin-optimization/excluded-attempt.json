@@ -1,0 +1,388 @@
+{
+  "scope": "Aborted import-shadow attempt; no samples reused in formal A/B.",
+  "cause": "The former public profile.py shadowed Python stdlib profile during Torch AD imports.",
+  "fix": "Renamed to profile_workload.py and added stdlib import regression tests.",
+  "planned": 16,
+  "started_and_completed": 7,
+  "forward_passed_but_excluded": 4,
+  "oracle_import_failed": 3,
+  "unattempted": 9,
+  "path_mapping": "Original STATE/formal-plugin-ab-cpu-r1.zjvyhgl4 paths are retained unchanged; archived directory now has aborted-import-shadow/ inserted after STATE/.",
+  "plan": {
+    "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/plan.json",
+    "sha256": "8889c226f4ca4fc6253cad4533de37d98383d37fd279a3c1bf24b1faea158b53",
+    "bytes": 31627
+  },
+  "manifest": {
+    "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/manifest.jsonl",
+    "sha256": "e497b66ac43f90645642e20a51a9b22706d88adb7cdce8513d494a47bbe5bbc1",
+    "bytes": 102346
+  },
+  "archive_note": {
+    "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/README.md",
+    "sha256": "ae104fe12a4c68715f46ed5906026b73b68b0d8fd9cdac93e6c3bf4aefd78595",
+    "bytes": 1252
+  },
+  "coordinator_log": {
+    "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/ab-cpu-r1.log",
+    "sha256": "1a918de575f2b23683cb414f4d9ce47129ad8ae0b5071d8cdbf0b3e46373b497",
+    "bytes": 2349
+  },
+  "attempts": [
+    {
+      "variant": "baseline-p3",
+      "case": "matmul-batch8-square32",
+      "workload": "matmul",
+      "status": "passed",
+      "returncode": 0,
+      "excluded_from_formal_ab": true,
+      "evidence": [
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/01-matmul-batch8-square32-matmul/inputs.npz",
+          "sha256": "2bc1575159b9e11826ee96f0d297af9cf14f0a46270f15ead79eff42a186a8f9",
+          "bytes": 131948
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/01-matmul-batch8-square32-matmul/matmul-jittor.json",
+          "sha256": "da58318a94a291a5d29763f0aaa5c616c2a9e74399c4a2edfb73220d2c447185",
+          "bytes": 4277
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/01-matmul-batch8-square32-matmul/matmul-jittor.log",
+          "sha256": "2e85cce01ee4d4dac37baff1758a05625c10b955cc4b7fe6d97b79471104c636",
+          "bytes": 1002
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/01-matmul-batch8-square32-matmul/matmul-jittor.npz",
+          "sha256": "a13e9a22e4ad4b018ae9294bbd24b7b25e3f8a17f0202c1995b8d09b9558cbce",
+          "bytes": 65800
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/01-matmul-batch8-square32-matmul/matmul-pytorch.json",
+          "sha256": "361b9f8a6421c03838bf4e2c18a240e1996ca1eed36f96f8ce9358c7c237b209",
+          "bytes": 4813
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/01-matmul-batch8-square32-matmul/matmul-pytorch.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/01-matmul-batch8-square32-matmul/matmul-pytorch.npz",
+          "sha256": "a13e9a22e4ad4b018ae9294bbd24b7b25e3f8a17f0202c1995b8d09b9558cbce",
+          "bytes": 65800
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/01-matmul-batch8-square32-matmul/report.json",
+          "sha256": "652fa0f8b066b4300226b9d5ad98598ef239a861ac1e6d3656cf1960f229595b",
+          "bytes": 13597
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/01-matmul-batch8-square32-matmul/request.json",
+          "sha256": "b9126d9d70b0465ff68082d76b2a524d9aef6647ff1f59d743ec81fcd2d7e836",
+          "bytes": 1443
+        }
+      ]
+    },
+    {
+      "variant": "baseline-p3",
+      "case": "matmul-batch8-square32",
+      "workload": "matmul_value_and_grad",
+      "status": "failed",
+      "returncode": 1,
+      "excluded_from_formal_ab": true,
+      "evidence": [
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/02-matmul-batch8-square32-matmul_value_and_grad/inputs.npz",
+          "sha256": "2bc1575159b9e11826ee96f0d297af9cf14f0a46270f15ead79eff42a186a8f9",
+          "bytes": 131948
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/02-matmul-batch8-square32-matmul_value_and_grad/matmul_value_and_grad-jittor.json",
+          "sha256": "006252d03189084c048e4e1bb0bc5461a4ce4aff1d9573a50dcfffeefe27966a",
+          "bytes": 4459
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/02-matmul-batch8-square32-matmul_value_and_grad/matmul_value_and_grad-jittor.log",
+          "sha256": "17a496ef0edc454d1dfb4312e8961d1e68edd30c6207c7130a627a7ce0b91996",
+          "bytes": 1002
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/02-matmul-batch8-square32-matmul_value_and_grad/matmul_value_and_grad-jittor.npz",
+          "sha256": "28ef1ff9f7eac1d97d5245b3a0d38cead3f459a01c04629da706baba99f2618c",
+          "bytes": 131858
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/02-matmul-batch8-square32-matmul_value_and_grad/matmul_value_and_grad-pytorch.log",
+          "sha256": "e17daf9b22b245b8d2debd2045ed64ffa8114ec011e982e67597c1d6252e7480",
+          "bytes": 2140
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/02-matmul-batch8-square32-matmul_value_and_grad/report.json",
+          "sha256": "e26a9ef8678c6b371931c983de1da6ee8f578df906c42f412c2108d5c3df4b1c",
+          "bytes": 8486
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/02-matmul-batch8-square32-matmul_value_and_grad/request.json",
+          "sha256": "9aef2f43abe3de01abb11bd7a2672e3ae4a9d52d5d142a980eb8ae4da01e7f73",
+          "bytes": 1488
+        }
+      ]
+    },
+    {
+      "variant": "baseline-p3",
+      "case": "matmul-square64",
+      "workload": "matmul",
+      "status": "passed",
+      "returncode": 0,
+      "excluded_from_formal_ab": true,
+      "evidence": [
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/03-matmul-square64-matmul/inputs.npz",
+          "sha256": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+          "bytes": 66412
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/03-matmul-square64-matmul/matmul-jittor.json",
+          "sha256": "6931dda6f3be7199cd5488cf444848974f19e1ecf0083f27c39d701871ae29eb",
+          "bytes": 4247
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/03-matmul-square64-matmul/matmul-jittor.log",
+          "sha256": "b34b270fa9db942c5964f92d49ef591fee6b1d719fa7e5ca45e06a2381d059ff",
+          "bytes": 1002
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/03-matmul-square64-matmul/matmul-jittor.npz",
+          "sha256": "cc09f624819a3aa5768775f9e1b9f0b79116c395c177f37686198e89bcd52ccb",
+          "bytes": 33032
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/03-matmul-square64-matmul/matmul-pytorch.json",
+          "sha256": "0ad13df75fd7680287434c44ff49789ae863da4e339654e40e31d13e49ee0440",
+          "bytes": 4803
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/03-matmul-square64-matmul/matmul-pytorch.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/03-matmul-square64-matmul/matmul-pytorch.npz",
+          "sha256": "cc09f624819a3aa5768775f9e1b9f0b79116c395c177f37686198e89bcd52ccb",
+          "bytes": 33032
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/03-matmul-square64-matmul/report.json",
+          "sha256": "8e966a3ad4eacc42463ae1eb0c87814488af09e731fe9d9c193ba8f9c53df6ba",
+          "bytes": 13531
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/03-matmul-square64-matmul/request.json",
+          "sha256": "94a8e41826ad16e37a7fbb13a675790c19ce70f55da806d6cd008aebdad48c71",
+          "bytes": 1429
+        }
+      ]
+    },
+    {
+      "variant": "baseline-p3",
+      "case": "matmul-square64",
+      "workload": "matmul_value_and_grad",
+      "status": "failed",
+      "returncode": 1,
+      "excluded_from_formal_ab": true,
+      "evidence": [
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/04-matmul-square64-matmul_value_and_grad/inputs.npz",
+          "sha256": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+          "bytes": 66412
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/04-matmul-square64-matmul_value_and_grad/matmul_value_and_grad-jittor.json",
+          "sha256": "56c3b4663067bb366b668e81e19ccdfefb6fd6deeac3ebc58f07958dd82327e7",
+          "bytes": 4444
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/04-matmul-square64-matmul_value_and_grad/matmul_value_and_grad-jittor.log",
+          "sha256": "ccfba47b6f13978444d05a446b87adda702f116555cd619321aaf306b109612f",
+          "bytes": 1002
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/04-matmul-square64-matmul_value_and_grad/matmul_value_and_grad-jittor.npz",
+          "sha256": "90442eb537be0d53757dd4d3d6ac6259f7bb515f81075eba8c57b45a2f25abdd",
+          "bytes": 66322
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/04-matmul-square64-matmul_value_and_grad/matmul_value_and_grad-pytorch.log",
+          "sha256": "e17daf9b22b245b8d2debd2045ed64ffa8114ec011e982e67597c1d6252e7480",
+          "bytes": 2140
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/04-matmul-square64-matmul_value_and_grad/report.json",
+          "sha256": "6c64f93668b651ce14fcc01a6d317986f98ba1167732f09ad412b95e9b3802c7",
+          "bytes": 8437
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/04-matmul-square64-matmul_value_and_grad/request.json",
+          "sha256": "6ecbf2ec61e245e153560a98fd5585dd09cb6df2ee94be4ea6537c5797b2689f",
+          "bytes": 1474
+        }
+      ]
+    },
+    {
+      "variant": "baseline-p3",
+      "case": "dense-n6-d3",
+      "workload": "vqe_forward",
+      "status": "passed",
+      "returncode": 0,
+      "excluded_from_formal_ab": true,
+      "evidence": [
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/05-dense-n6-d3-vqe_forward/inputs.npz",
+          "sha256": "82b7685a74825707ad7a49a86ef9c0d10ffbbf0b97f5498121f807537c5f9e46",
+          "bytes": 66572
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/05-dense-n6-d3-vqe_forward/report.json",
+          "sha256": "82c3b91c9b6b32cff346075a0b168ea36523d1ab5ad314863ba4d68248a37fa7",
+          "bytes": 13317
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/05-dense-n6-d3-vqe_forward/request.json",
+          "sha256": "89ed6f1e399062b254ce0a5ef67cd8fca31f662d3bf042369d427f710189041f",
+          "bytes": 1436
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/05-dense-n6-d3-vqe_forward/vqe_forward-jittor.json",
+          "sha256": "6bd61e39ddab4c4a4823e2772e616947fc27e7b23f067f2c8474571a16ec180c",
+          "bytes": 4144
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/05-dense-n6-d3-vqe_forward/vqe_forward-jittor.log",
+          "sha256": "8f6546fe4d52e38a4cf34c2b450a20a83fd6bd7df94889b22a2195e3c3c36fe4",
+          "bytes": 1002
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/05-dense-n6-d3-vqe_forward/vqe_forward-jittor.npz",
+          "sha256": "b502681426c9e6c23b9a26c83020fc3dac13f92f8058d15a840d4f838a4c1fa3",
+          "bytes": 268
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/05-dense-n6-d3-vqe_forward/vqe_forward-pytorch.json",
+          "sha256": "2303157a6e9f3574498605ec7cb73538399c0b1950f6214b1aa9d9f9fd2b17a7",
+          "bytes": 4711
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/05-dense-n6-d3-vqe_forward/vqe_forward-pytorch.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/05-dense-n6-d3-vqe_forward/vqe_forward-pytorch.npz",
+          "sha256": "747ec634e3d35120013e23e0df7b44fd032af9214d36341365544fa9a7e658dd",
+          "bytes": 268
+        }
+      ]
+    },
+    {
+      "variant": "baseline-p3",
+      "case": "dense-n6-d3",
+      "workload": "vqe_value_and_grad",
+      "status": "failed",
+      "returncode": 1,
+      "excluded_from_formal_ab": true,
+      "evidence": [
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/06-dense-n6-d3-vqe_value_and_grad/inputs.npz",
+          "sha256": "82b7685a74825707ad7a49a86ef9c0d10ffbbf0b97f5498121f807537c5f9e46",
+          "bytes": 66572
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/06-dense-n6-d3-vqe_value_and_grad/report.json",
+          "sha256": "2a7cbb9e8482fc09d96fc9d16e79605c7154042a60ac3d26be8afe73d50706eb",
+          "bytes": 8179
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/06-dense-n6-d3-vqe_value_and_grad/request.json",
+          "sha256": "45643142566bc80a0d4f8bb46a040e14ffd60d71799b14573758b80caa70b66a",
+          "bytes": 1457
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/06-dense-n6-d3-vqe_value_and_grad/vqe_value_and_grad-jittor.json",
+          "sha256": "9c074f72589ddfdccf64d9999c40c75ba0bbfa25851277e575d39d9e380db97f",
+          "bytes": 4257
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/06-dense-n6-d3-vqe_value_and_grad/vqe_value_and_grad-jittor.log",
+          "sha256": "8c33f9d72f78f40b1e5ad02220656865988dc171202f8d4d4a9fde02bcafeec0",
+          "bytes": 1002
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/06-dense-n6-d3-vqe_value_and_grad/vqe_value_and_grad-jittor.npz",
+          "sha256": "baf12ae232a8de388e8ceffe29c6ec01fa35ad6974ef3bfa7d9a8ab7613e664c",
+          "bytes": 660
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/06-dense-n6-d3-vqe_value_and_grad/vqe_value_and_grad-pytorch.log",
+          "sha256": "a873b930ecf741dd9dbc20721b2c18c294c8a7b32405d982e36332b8ce51c296",
+          "bytes": 2122
+        }
+      ]
+    },
+    {
+      "variant": "baseline-p3",
+      "case": "dense-n12-d4",
+      "workload": "vqe_forward",
+      "status": "passed",
+      "returncode": 0,
+      "excluded_from_formal_ab": true,
+      "evidence": [
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/07-dense-n12-d4-vqe_forward/inputs.npz",
+          "sha256": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+          "bytes": 67052
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/07-dense-n12-d4-vqe_forward/report.json",
+          "sha256": "e7a2fa11ea8d75cf745ad937ccbc6f55f01b620492ec684d4f175a0ac9e20e81",
+          "bytes": 13292
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/07-dense-n12-d4-vqe_forward/request.json",
+          "sha256": "0ca257431864538a2ecc5208080c9ffe420e4411010263ce0efaae288ef6a63c",
+          "bytes": 1439
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/07-dense-n12-d4-vqe_forward/vqe_forward-jittor.json",
+          "sha256": "2c57d776986a67edb2eb9f387b5ef7adaf78cfa65e55c3d82c1aa65857559cfa",
+          "bytes": 4138
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/07-dense-n12-d4-vqe_forward/vqe_forward-jittor.log",
+          "sha256": "5d69e42c4d957b482823fca02ebdacded4afeb7c37f447e6ad26a0eaeb85f613",
+          "bytes": 1002
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/07-dense-n12-d4-vqe_forward/vqe_forward-jittor.npz",
+          "sha256": "ff3e456157ecd0e8f864c756aecfb1895653641215312ca636bc0c1ad96157a0",
+          "bytes": 268
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/07-dense-n12-d4-vqe_forward/vqe_forward-pytorch.json",
+          "sha256": "37f375986242a98d7822bba0fb6ec34af84985f14822ed9af0311fa229248ba1",
+          "bytes": 4689
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/07-dense-n12-d4-vqe_forward/vqe_forward-pytorch.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "file": "jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/aborted-import-shadow/formal-plugin-ab-cpu-r1.zjvyhgl4/baseline-p3/07-dense-n12-d4-vqe_forward/vqe_forward-pytorch.npz",
+          "sha256": "a388515aa5622b45adeadf6db9c5c4095991ae0882d4bc3a7135f12f7dad5918",
+          "bytes": 268
+        }
+      ]
+    }
+  ]
+}

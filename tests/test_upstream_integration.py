@@ -62,9 +62,17 @@ def test_move_host_buffer_to_cuda_is_physical(jittorb, jittor_device, origin):
     source = jittorb.ones((3,), dtype="float32") * 2
     source.sync()
     assert source.location() == "device"
+    source_location = "device"
     if origin == "numpy_fetch":
-        source.numpy()
-        host = source
+        np.testing.assert_array_equal(source.numpy(), [2, 2, 2])
+        source_location = source.location()
+        assert source_location in ("cpu", "device")
+        assert jittorb.device(source) == (
+            "gpu:0" if source_location == "device" else "cpu"
+        )
+        # Old cores migrate the read source; new ones need an explicit host
+        # copy. Both paths must still exercise a physical host-to-CUDA move.
+        host = source if source_location == "cpu" else source.cpu()
     elif origin == "native_cpu":
         host = source.cpu()
     else:
@@ -72,11 +80,16 @@ def test_move_host_buffer_to_cuda_is_physical(jittorb, jittor_device, origin):
     host.sync()
     assert host.location() == "cpu"
     assert jittorb.device(host) == "cpu"
+    assert source.location() == source_location
+    if source_location == "device":
+        assert host is not source
     moved = jittorb.device_move(host, "gpu:0")
+    assert moved is not host
     moved.sync()
     assert moved.location() == "device"
     assert jittorb.device(moved) == "gpu:0"
     assert host.location() == "cpu"
+    assert source.location() == source_location
     np.testing.assert_array_equal(jittorb.numpy(moved), [2, 2, 2])
 
 

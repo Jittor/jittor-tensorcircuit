@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from contextlib import nullcontext
 import importlib.metadata
 import json
 import os
@@ -44,15 +45,29 @@ def source_info(module, revision=None, tree=None):
     return {"revision": commit, "tree": actual_tree}
 
 
-def measure(call, synchronize, check_device, capture, warmup, repeat, check_inputs):
+def measure(
+    call,
+    synchronize,
+    check_device,
+    capture,
+    warmup,
+    repeat,
+    check_inputs,
+    *,
+    rtol=2e-4,
+    atol=2e-5,
+    execution_scope=nullcontext,
+):
     def once(snapshot=False):
-        check_inputs()
-        started = time.perf_counter()
-        result = call()
-        synchronize(result)
-        elapsed = time.perf_counter() - started
-        check_device(result)
-        arrays = capture(result) if snapshot else None
+        # Context management and all metadata assertions stay outside timing.
+        with execution_scope():
+            check_inputs()
+            started = time.perf_counter()
+            result = call()
+            synchronize(result)
+            elapsed = time.perf_counter() - started
+            check_device(result)
+            arrays = capture(result) if snapshot else None
         # Do not retain the previous lazy graph while constructing the next one.
         return elapsed, arrays
 
@@ -63,7 +78,7 @@ def measure(call, synchronize, check_device, capture, warmup, repeat, check_inpu
         elapsed, final = once(snapshot=index == repeat - 1)
         samples.append(elapsed)
     for key in first:
-        np.testing.assert_allclose(final[key], first[key], rtol=2e-4, atol=2e-5)
+        np.testing.assert_allclose(final[key], first[key], rtol=rtol, atol=atol)
         if not np.isfinite(final[key]).all():
             raise ValueError(f"Nonfinite output: {key}")
     return {
@@ -76,8 +91,9 @@ def measure(call, synchronize, check_device, capture, warmup, repeat, check_inpu
     }, final
 
 
-def vqe(tc, backend, params, nqubits, depth):
-    circuit = tc.Circuit(nqubits)
+def tfim_circuit(tc, params, nqubits, depth, *, mps=False):
+    # Empty split rules use QR, with no rank cap or discarded singular values.
+    circuit = tc.MPSCircuit(nqubits, split={}) if mps else tc.Circuit(nqubits)
     for index in range(nqubits):
         circuit.h(index)
     for layer in range(depth):
@@ -85,12 +101,183 @@ def vqe(tc, backend, params, nqubits, depth):
             circuit.rzz(index, index + 1, theta=params[layer, 0, index])
         for index in range(nqubits):
             circuit.rx(index, theta=params[layer, 1, index])
+    return circuit
+
+
+def tfim_energy(circuit, backend, nqubits):
     energy = -circuit.expectation_ps(x=[0])
     for index in range(1, nqubits):
         energy = energy - circuit.expectation_ps(x=[index])
     for index in range(nqubits - 1):
         energy = energy - circuit.expectation_ps(z=[index, index + 1])
     return backend.real(energy)
+
+
+def vqe(tc, backend, params, nqubits, depth, *, mps=False):
+    return tfim_energy(
+        tfim_circuit(tc, params, nqubits, depth, mps=mps), backend, nqubits
+    )
+
+
+def leaves(result):
+    if isinstance(result, dict):
+        return [leaf for value in result.values() for leaf in leaves(value)]
+    if isinstance(result, (tuple, list)):
+        return [leaf for value in result for leaf in leaves(value)]
+    return [result]
+
+
+def is_gradient_workload(workload):
+    return workload.endswith("value_and_grad") or workload in (
+        "vqe_vvag",
+        "vqe_vvag_native",
+    )
+
+
+def configure_execution(
+    name, framework, call, inputs, workload, requested, *, synchronize_inputs=None
+):
+    """Align forward AD policy without changing public value-and-grad calls."""
+    mode = "value-and-grad" if is_gradient_workload(workload) else requested
+    explicit = mode in ("inference", "trainable")
+    enabled = mode == "trainable"
+    if explicit:
+        for tensor in leaves(inputs):
+            if bool(tensor.requires_grad) == enabled:
+                continue
+            if name == "jittor":
+                tensor.start_grad() if enabled else tensor.stop_grad()
+            else:
+                tensor.requires_grad_(enabled)
+    if synchronize_inputs is not None:
+        # start_grad can replace a Var through detach. Restore residency after
+        # policy changes, before any timed invocation.
+        synchronize_inputs(inputs)
+
+    def grad_enabled():
+        return (
+            not bool(framework.flags.no_grad)
+            if name == "jittor"
+            else bool(framework.is_grad_enabled())
+        )
+
+    def input_flags():
+        return [bool(tensor.requires_grad) for tensor in leaves(inputs)]
+
+    metadata = dict(
+        requested_forward_mode=requested,
+        effective_mode=mode,
+        input_requires_grad=input_flags(),
+        grad_enabled_during_call=grad_enabled(),
+    )
+
+    def check_inputs():
+        metadata["grad_enabled_during_call"] = grad_enabled()
+        if explicit and metadata["grad_enabled_during_call"] != enabled:
+            raise RuntimeError("Global grad mode does not match forward mode")
+        flags = input_flags()
+        if flags != metadata["input_requires_grad"]:
+            raise RuntimeError("Input trainability changed between calls")
+        if explicit and (not flags or any(flag != enabled for flag in flags)):
+            raise RuntimeError("Input trainability does not match forward mode")
+
+    def check_outputs(result):
+        flags = {
+            key: [bool(t.requires_grad) for t in leaves(value)]
+            for key, value in result.items()
+        }
+        if (
+            "output_requires_grad" in metadata
+            and flags != metadata["output_requires_grad"]
+        ):
+            raise RuntimeError("Output trainability changed between calls")
+        metadata["output_requires_grad"] = flags
+        if explicit and any(
+            flag != enabled for group in flags.values() for flag in group
+        ):
+            raise RuntimeError("Output trainability does not match forward mode")
+
+    # measure enters the scope before the timer and all state/device checks.
+    # AD never enters no_grad, even when the CLI requests inference.
+    context = (
+        (framework.enable_grad if enabled else framework.no_grad)
+        if explicit
+        else nullcontext
+    )
+    return call, check_inputs, check_outputs, metadata, context
+
+
+def canonical_qr(arrays):
+    """Remove only QR's column phases, after timing and device validation."""
+    q, r = arrays["q"], arrays["r"]
+    diagonal = np.diag(r)
+    if not np.isfinite(diagonal).all() or np.any(np.abs(diagonal) == 0):
+        raise ValueError("QR benchmark requires finite full-rank inputs")
+    phase = diagonal / np.abs(diagonal)
+    return {"q": q * phase[None, :], "r": phase.conj()[:, None] * r}
+
+
+def validate_qr(arrays, matrix, *, rtol, atol):
+    q, r = arrays["q"], arrays["r"]
+    reconstruction = q @ r
+    np.testing.assert_allclose(reconstruction, matrix, rtol=rtol, atol=atol)
+    np.testing.assert_allclose(
+        q.conj().T @ q, np.eye(q.shape[-1]), rtol=rtol, atol=atol
+    )
+    np.testing.assert_allclose(np.tril(r, -1), 0, rtol=0, atol=atol)
+    return {"qr_reconstruction_max_abs": float(np.max(np.abs(reconstruction - matrix)))}
+
+
+def validate_output_arrays(arrays, workload, dtype):
+    complex_dtype = np.dtype(dtype)
+    real_dtype = np.dtype("float64" if dtype == "complex128" else "float32")
+    for key, array in arrays.items():
+        complex_output = workload in ("matmul", "solve", "qr") or (
+            key.startswith("gradient")
+            and workload.startswith(("matmul", "qr", "solve"))
+        )
+        expected = complex_dtype if complex_output else real_dtype
+        if array.dtype != expected:
+            raise RuntimeError(
+                f"Unexpected {key} dtype: {array.dtype}; expected {expected}"
+            )
+        if not np.isfinite(array).all():
+            raise ValueError(f"Nonfinite output: {key}")
+        if key.startswith("gradient") and not np.any(np.abs(array) > 1e-8):
+            raise ValueError(f"Degenerate benchmark: {key} is zero within 1e-8")
+
+
+def squared_magnitude_sum(backend, value, weights=None):
+    square = backend.real(value * backend.conj(value))
+    if weights is not None:
+        square = square * weights
+    # A mean over large matrices would shrink individual gradients beneath the
+    # comparison's absolute tolerance and weaken the correctness gate.
+    return backend.sum(square)
+
+
+def two_input_value_and_grad(backend, function, left, right):
+    transformed = backend.value_and_grad(function, argnums=(0, 1))
+
+    def call():
+        value, gradients = transformed(left, right)
+        return {
+            "value": value,
+            "gradient_left": gradients[0],
+            "gradient_right": gradients[1],
+        }
+
+    return call
+
+
+def one_input_value_and_grad(backend, function, value):
+    transformed = backend.value_and_grad(function)
+
+    def call():
+        loss, gradient = transformed(value)
+        return {"value": loss, "gradient": gradient}
+
+    return call
 
 
 def validate_pytorch(framework):
@@ -111,6 +298,28 @@ def validate_pytorch(framework):
         raise RuntimeError(
             "The oracle must match the installed native PyTorch distribution"
         )
+
+
+def configure_pytorch_device(framework, device):
+    """Keep fresh CPU workers free of per-op default-device dispatch overhead."""
+    if device == "cuda":
+        # TC internally creates tensors without an explicit device argument.
+        framework.set_default_device("cuda")
+        policy = "cuda-default-device-context"
+    else:
+        # Even set_default_device('cpu') installs a TorchFunctionMode. A fresh
+        # CPU oracle needs no context; do not silently repair a contaminated one.
+        policy = "natural-cpu-default"
+    actual = framework.get_default_device()
+    if actual.type != device:
+        raise RuntimeError(
+            f"Unexpected PyTorch default device: requested {device}, got {actual}"
+        )
+    return {
+        "policy": policy,
+        "requested_device": device,
+        "actual_default_device": str(actual),
+    }
 
 
 def configure_plugin_source(name, source):
@@ -194,7 +403,7 @@ def plugin_provenance(plugin, source=None):
 
 
 def vqe_transform(backend, name, workload, value):
-    if workload == "vqe_value_and_grad":
+    if workload in ("vqe_value_and_grad", "mps_value_and_grad"):
         return backend.value_and_grad(value)
     if workload in ("vqe_vvag", "vqe_vvag_native"):
         options = (
@@ -237,10 +446,13 @@ def main():
             raise RuntimeError("Requested CUDA, but this PyTorch oracle has no CUDA")
         framework.set_num_threads(config["threads"])
         framework.set_num_interop_threads(1)
-        framework.set_default_device(config["device"])
+        device_policy = configure_pytorch_device(framework, config["device"])
         framework.backends.cuda.matmul.allow_tf32 = False
         framework.backends.cudnn.allow_tf32 = False
-        provenance = {"torch_config": framework.__config__.show()}
+        provenance = {
+            "torch_config": framework.__config__.show(),
+            "device_policy": device_policy,
+        }
 
     import tensorcircuit as tc
 
@@ -248,14 +460,13 @@ def main():
         name == "jittor" and workload == "vqe_vvag_native"
     )
     backend = tc.set_backend(name)
-    tc.set_dtype("complex64")
+    dtype = config.get("dtype", "complex64")
+    rtol, atol = (2e-8, 2e-9) if dtype == "complex128" else (2e-4, 2e-5)
+    tc.set_dtype(dtype)
     tc.set_contractor("plain")
     tc_source = source_info(tc, revision=config["tensorcircuit_revision"])
     if "jittor" in sys.modules and "torch" in sys.modules:
         raise RuntimeError("Jittor and PyTorch must not be imported in the same worker")
-
-    def leaves(result):
-        return list(result) if isinstance(result, tuple) else [result]
 
     def synchronize(result):
         if name == "jittor":
@@ -281,13 +492,16 @@ def main():
 
     def capture(result):
         arrays = {}
-        names = ("value", "gradient") if isinstance(result, tuple) else ("value",)
-        for key, tensor in zip(names, leaves(result)):
+        for key, tensor in result.items():
             array = (
                 tensor.numpy() if name == "jittor" else tensor.detach().cpu().numpy()
             )
             arrays[key] = np.array(array, copy=True)
-        return arrays
+        return (
+            canonical_qr(arrays)
+            if workload == "qr" and set(arrays) == {"q", "r"}
+            else arrays
+        )
 
     def convert(array):
         tensor = backend.convert_to_tensor(array)
@@ -298,50 +512,207 @@ def main():
         check_device(tensor)
         return tensor
 
+    def matrix_input(array, side):
+        layout = config.get("matrix_layout", "contiguous")
+        if layout not in (f"transpose-{side}", "transpose-both"):
+            return convert(array)
+        base = convert(np.ascontiguousarray(np.swapaxes(array, -1, -2)))
+        permutation = list(range(len(base.shape)))
+        permutation[-2], permutation[-1] = permutation[-1], permutation[-2]
+        result = backend.transpose(base, permutation)
+        synchronize(result)
+        check_device(result)
+        return result
+
     input_path = Path(config["input_file"])
     if hashlib.sha256(input_path.read_bytes()).hexdigest() != config["input_sha256"]:
         raise RuntimeError("Input checksum changed")
     with np.load(input_path) as inputs:
-        if workload == "matmul":
-            left, right = convert(inputs["left"]), convert(inputs["right"])
-            call = lambda: backend.matmul(left, right)
+        if workload.startswith(("matmul", "solve")):
+            left = matrix_input(
+                (
+                    inputs["solve_matrix"]
+                    if workload.startswith("solve")
+                    else inputs["left"]
+                ),
+                "left",
+            )
+            right = matrix_input(inputs["right"], "right")
+            timed_inputs = (left, right)
+            operation = (
+                backend.solve if workload.startswith("solve") else backend.matmul
+            )
+            if workload.endswith("value_and_grad"):
+                call = two_input_value_and_grad(
+                    backend,
+                    lambda a, b: squared_magnitude_sum(backend, operation(a, b)),
+                    left,
+                    right,
+                )
+            else:
+                call = lambda: {"value": operation(left, right)}
+        elif workload.startswith("qr"):
+            qr_numpy = np.array(inputs["qr_matrix"], copy=True)
+            matrix = convert(qr_numpy)
+            timed_inputs = (matrix,)
+            if workload == "qr":
+
+                def call():
+                    q, r = backend.qr(matrix)
+                    return {"q": q, "r": r}
+
+            else:
+                q_weights, r_weights = convert(inputs["q_weights"]), convert(
+                    inputs["r_weights"]
+                )
+                timed_inputs += (q_weights, r_weights)
+
+                def qr_loss(a):
+                    q, r = backend.qr(a)
+                    return squared_magnitude_sum(
+                        backend, q, q_weights
+                    ) + squared_magnitude_sum(backend, r, r_weights)
+
+                call = one_input_value_and_grad(backend, qr_loss, matrix)
         else:
             params = convert(
                 inputs["params"]
                 if workload in ("vqe_vvag", "vqe_vvag_native")
                 else inputs["params"][0]
             )
+            timed_inputs = (params,)
 
             def value(p):
-                return vqe(tc, backend, p, config["nqubits"], config["depth"])
+                return vqe(
+                    tc,
+                    backend,
+                    p,
+                    config["nqubits"],
+                    config["depth"],
+                    mps=workload.startswith("mps_"),
+                )
 
             function = vqe_transform(backend, name, workload, value)
-            call = lambda: function(params)
+            if workload.endswith("value_and_grad") or workload in (
+                "vqe_vvag",
+                "vqe_vvag_native",
+            ):
+
+                def call():
+                    value, gradient = function(params)
+                    return {"value": value, "gradient": gradient}
+
+            else:
+                call = lambda: {"value": function(params)}
+
+    (
+        call,
+        check_trainable_inputs,
+        check_trainable_outputs,
+        execution,
+        execution_scope,
+    ) = configure_execution(
+        name,
+        framework,
+        call,
+        timed_inputs,
+        workload,
+        config.get("forward_mode", "backend-default"),
+        synchronize_inputs=synchronize,
+    )
+
+    def check_timed_inputs():
+        check_device(timed_inputs)
+        check_trainable_inputs()
+
+    def check_timed_outputs(result):
+        check_device(result)
+        check_trainable_outputs(result)
 
     setup_s = time.perf_counter() - started
     timing, arrays = measure(
         call,
         synchronize,
-        check_device,
+        check_timed_outputs,
         capture,
         config["warmup"],
         config["repeat"],
-        lambda: check_device((left, right) if workload == "matmul" else params),
+        check_timed_inputs,
+        rtol=rtol,
+        atol=atol,
+        execution_scope=execution_scope,
     )
     # A host fetch of an output must not silently migrate persistent timed inputs.
-    check_device((left, right) if workload == "matmul" else params)
+    check_device(timed_inputs)
+    validate_output_arrays(arrays, workload, dtype)
+    validation = {}
+    if workload == "qr":
+        validation.update(validate_qr(arrays, qr_numpy, rtol=rtol, atol=atol))
+    if workload.startswith("mps_"):
+        # This validation is untimed and uses the same parameters and ansatz.
+        circuit = tfim_circuit(tc, params, config["nqubits"], config["depth"], mps=True)
+        dense = tfim_circuit(tc, params, config["nqubits"], config["depth"])
+        states = {"mps_state": circuit.state(), "dense_state": dense.state()}
+        synchronize(states)
+        check_device(states)
+        state_arrays = capture(states)
+        np.testing.assert_allclose(
+            state_arrays["mps_state"], state_arrays["dense_state"], rtol=rtol, atol=atol
+        )
+        np.testing.assert_allclose(
+            np.sum(np.abs(state_arrays["mps_state"]) ** 2), 1, rtol=rtol, atol=atol
+        )
+        bonds = circuit.get_bond_dimensions()
+        if circuit.split != {} or max(bonds) <= 1:
+            raise ValueError(
+                "MPS benchmark requires entangling gates and no truncation"
+            )
+        if "gradient" in arrays:
+            dense_call = one_input_value_and_grad(
+                backend,
+                lambda p: vqe(tc, backend, p, config["nqubits"], config["depth"]),
+                params,
+            )
+            dense_result = dense_call()
+        else:
+            dense_result = {"value": tfim_energy(dense, backend, config["nqubits"])}
+        synchronize(dense_result)
+        check_device(dense_result)
+        dense_arrays = capture(dense_result)
+        for key in arrays:
+            np.testing.assert_allclose(
+                arrays[key], dense_arrays[key], rtol=rtol, atol=atol
+            )
+        np.savez(
+            prefix.with_name(prefix.name + "-dense-validation").with_suffix(".npz"),
+            **state_arrays,
+            **dense_arrays,
+        )
+        validation.update(
+            mps_split_rules={},
+            mps_bond_dimensions=list(map(int, bonds)),
+            dense_state_max_abs=float(
+                np.max(np.abs(state_arrays["mps_state"] - state_arrays["dense_state"]))
+            ),
+            dense_gradient_checked="gradient" in arrays,
+        )
     if name == "jittor":
         final_plugin = plugin_provenance(plugin, plugin_source)
         if any(final_plugin[key] != provenance[key] for key in final_plugin):
             raise RuntimeError("Plugin source/provenance changed during measurement")
-    expected_dtype = np.dtype("complex64" if workload == "matmul" else "float32")
-    if any(array.dtype != expected_dtype for array in arrays.values()):
-        raise RuntimeError(f"Unexpected output dtype; expected {expected_dtype}")
     np.savez(prefix.with_suffix(".npz"), **arrays)
     result = {
         "status": "ok",
         "backend": name,
         "workload": workload,
+        "precision": dtype,
+        "execution": execution,
+        "validation": validation,
+        "matrix_layout": (
+            config.get("matrix_layout", "contiguous")
+            if workload.startswith(("matmul", "solve"))
+            else None
+        ),
         "device": config["device"],
         "threads": config["threads"],
         "affinity": (
@@ -362,6 +733,9 @@ def main():
                 "JITTOR_HOME",
                 "JT_BUILD_NVCC_PATH",
                 "JT_BUILD_USE_MKL",
+                "JT_BUILD_USE_BLAS",
+                "JT_BUILD_BLAS_LIB_PATH",
+                "JT_USE_PARALLEL_OP_COMPILER",
                 "JITTOR_TORCH_SHIM",
                 "CUDA_PATH",
                 "CUDA_VISIBLE_DEVICES",
@@ -370,6 +744,8 @@ def main():
                 "MKL_NUM_THREADS",
                 "OPENBLAS_NUM_THREADS",
                 "NUMEXPR_NUM_THREADS",
+                "OMP_PROC_BIND",
+                "OMP_PLACES",
                 "NVIDIA_TF32_OVERRIDE",
             )
         },

@@ -129,8 +129,8 @@ def test_optimizer_factory_restores_native_state(
     def state_snapshot(value):
         if not isinstance(value, jt.Var):
             return value
-        # Native clone is a storage view, unlike Torch clone. Materialize a
-        # genuine copy before either optimizer can mutate the source buffer.
+        # Legacy public clone shares storage; newer cores make a real copy.
+        # Explicit copy keeps checkpoints independent on both generations.
         result = value.copy().stop_grad()
         result.sync(device_sync=True, weak_sync=False)
         assert result.location() == location

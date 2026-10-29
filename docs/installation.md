@@ -49,9 +49,14 @@ cd jittor_tensorcircuit-0.1.0b1
 ## 开发安装
 
 如果需要修改插件或使用源码优化，在独立开发目录完成“准备依赖”后，
-用以下方式替代 wheel 安装：
+用以下方式替代 wheel 安装。P3 开发使用包含 `a4d3d41a` 优化的
+`2.0-refactor@8657475f`，与发布 wheel 的固定核心分开：
 
 ```bash
+git -C jittor fetch origin 2.0-refactor
+git -C jittor checkout --detach 8657475f510f28a3157d1316b8132b905a081037
+uv pip install --python .venv/bin/python \
+  --config-setting editable_mode=compat --no-deps -e ./jittor
 git clone --branch xiahzuo/jittor-backend-p3 \
   https://github.com/Jittor/jittor-tensorcircuit.git jittor-tensorcircuit
 uv pip install --python .venv/bin/python -e './jittor-tensorcircuit[dev]'
@@ -59,8 +64,11 @@ uv pip check --python .venv/bin/python
 cd jittor-tensorcircuit
 ```
 
-分支会继续变化，实际执行前记录 `git rev-parse HEAD`；最近完成全量回归的提交见
+分支会继续变化，实际执行前记录 `git rev-parse HEAD` 及未提交改动；完整回归的精确源码记录见
 [开发计划](development-plan.md#固定基线)。源码优化验证不能代替新 wheel 的安装验收。
+已有未提交修改的核心 checkout 不应直接切换；使用独立 worktree 和虚拟环境，
+并核对 `jittor.__file__` 指向选定源码。本轮没有要求安装 TensorCircuit-NG 1.10；
+调用方继续固定为上述 `e606e50b`（1.8.0）。
 
 ## CPU
 
@@ -74,7 +82,10 @@ python example.py
 ```
 
 该配置使用独立 CPU JIT 缓存并禁用 nvcc；`JT_BUILD_USE_MKL=0` 与已有验收和性能
-基线一致，不代表启用 MKL 的配置也已验收。若 Jittor 首次导入明确提示编译完成后
+基线一致，不代表启用 MKL 的配置也已验收。新核心另有 CPU BLAS 路径：开发性能
+验证在首次导入前设置 `JT_BUILD_USE_BLAS=1`，不能把禁用 MKL 理解为禁用所有 BLAS。
+线程数、BLAS 配置及实际 dispatch 应随性能结果一起记录。
+若 Jittor 首次导入明确提示编译完成后
 重启进程，按提示重跑命令；首次退出不算示例或测试通过。
 
 ## CUDA

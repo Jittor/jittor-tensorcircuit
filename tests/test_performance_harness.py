@@ -42,6 +42,59 @@ def test_performance_imports_do_not_load_frameworks():
     )
 
 
+class _PerformancePolicyDevice:
+    def __init__(self, name):
+        self.name = name
+        self.type = name.split(":", 1)[0]
+
+    def __str__(self):
+        return self.name
+
+
+class _PerformancePolicyTorch:
+    def __init__(self, device="cpu"):
+        self.default = _PerformancePolicyDevice(device)
+        self.set_calls = []
+
+    def set_default_device(self, device):
+        self.set_calls.append(device)
+        self.default = _PerformancePolicyDevice(
+            "cuda:0" if device == "cuda" else device
+        )
+
+    def get_default_device(self):
+        return self.default
+
+
+def test_performance_cpu_keeps_natural_default_without_device_context():
+    framework = _PerformancePolicyTorch()
+    metadata = worker.configure_pytorch_device(framework, "cpu")
+    assert framework.set_calls == []
+    assert metadata == {
+        "policy": "natural-cpu-default",
+        "requested_device": "cpu",
+        "actual_default_device": "cpu",
+    }
+
+
+def test_performance_cuda_keeps_explicit_default_device_context():
+    framework = _PerformancePolicyTorch()
+    metadata = worker.configure_pytorch_device(framework, "cuda")
+    assert framework.set_calls == ["cuda"]
+    assert metadata == {
+        "policy": "cuda-default-device-context",
+        "requested_device": "cuda",
+        "actual_default_device": "cuda:0",
+    }
+
+
+def test_performance_cpu_rejects_unexpected_default_device():
+    framework = _PerformancePolicyTorch("cuda:0")
+    with pytest.raises(RuntimeError, match="Unexpected PyTorch default device"):
+        worker.configure_pytorch_device(framework, "cpu")
+    assert framework.set_calls == []
+
+
 def test_performance_inputs_are_reproducible(tmp_path):
     config = dict(seed=7, nqubits=4, depth=2, batch=3, matrix_size=5)
     paths = [tmp_path / "a.npz", tmp_path / "b.npz"]
@@ -573,3 +626,575 @@ def test_performance_rejects_empty_sampling_configuration():
                 "0",
             ]
         )
+
+
+def performance_arguments(*extra):
+    return [
+        "--jittor-python",
+        "jpython",
+        "--torch-python",
+        "tpython",
+        "--output",
+        "results",
+        *extra,
+    ]
+
+
+@pytest.mark.parametrize("dtype", ["complex64", "complex128"])
+@pytest.mark.parametrize("matrix_batch", [1, 3])
+def test_performance_rectangular_inputs_and_well_conditioned_solve(
+    tmp_path, dtype, matrix_batch
+):
+    config = dict(
+        seed=9,
+        nqubits=4,
+        depth=2,
+        batch=2,
+        matrix_size=7,
+        matrix_shape=(6, 4, 3),
+        matrix_batch=matrix_batch,
+        dtype=dtype,
+        workloads=("matmul", "solve", "qr"),
+    )
+    path = tmp_path / "inputs.npz"
+    runner.make_inputs(path, config)
+    leading = (matrix_batch,) if matrix_batch > 1 else ()
+    with np.load(path) as inputs:
+        assert inputs["left"].shape == leading + (6, 4)
+        assert inputs["right"].shape == leading + (4, 3)
+        assert inputs["solve_matrix"].shape == leading + (4, 4)
+        assert inputs["qr_matrix"].shape == (6, 4)
+        assert inputs["q_weights"].shape == (6, 4)
+        assert inputs["r_weights"].shape == (4, 4)
+        for key in ("left", "right", "solve_matrix", "qr_matrix"):
+            assert inputs[key].dtype == np.dtype(dtype)
+        expected_real = np.float64 if dtype == "complex128" else np.float32
+        assert inputs["params"].dtype == expected_real
+        assert inputs["q_weights"].dtype == expected_real
+        np.testing.assert_allclose(
+            inputs["solve_matrix"],
+            inputs["solve_matrix"].swapaxes(-1, -2).conj(),
+            rtol=1e-6,
+            atol=1e-6,
+        )
+        assert np.min(np.linalg.eigvalsh(inputs["solve_matrix"])) >= 1.99
+
+
+def test_performance_does_not_allocate_unused_linalg_inputs(tmp_path):
+    path = tmp_path / "inputs.npz"
+    runner.make_inputs(path, dict(seed=0, nqubits=2, depth=1, batch=1, matrix_size=2))
+    with np.load(path) as inputs:
+        assert set(inputs.files) == {"left", "right", "params"}
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ("--workloads", "qr", "--matrix-batch", "2"),
+        ("--workloads", "qr_value_and_grad", "--matrix-layout", "transpose-left"),
+        ("--workloads", "mps_forward", "--nqubits", "17"),
+        ("--workloads", "mps_value_and_grad", "--nqubits", "17"),
+        ("--matrix-shape", "3", "0", "4"),
+        ("--matrix-batch", "0"),
+    ],
+)
+def test_performance_rejects_unverified_extended_configurations(extra):
+    with pytest.raises(SystemExit):
+        runner.parse_args(performance_arguments(*extra))
+
+
+def test_performance_extended_arguments_are_explicit_and_recordable():
+    args = runner.parse_args(
+        performance_arguments(
+            "--workloads",
+            "matmul_value_and_grad",
+            "solve_value_and_grad",
+            "--matrix-shape",
+            "8",
+            "4",
+            "2",
+            "--matrix-batch",
+            "3",
+            "--matrix-layout",
+            "transpose-both",
+            "--dtype",
+            "complex128",
+            "--backend-order",
+            "jittor-first",
+        )
+    )
+    assert args.matrix_shape == [8, 4, 2]
+    assert args.matrix_batch == 3
+    assert args.matrix_layout == "transpose-both"
+    assert args.dtype == "complex128"
+    assert args.backend_order == "jittor-first"
+
+
+@pytest.mark.parametrize(
+    "workload,keys",
+    [
+        ("qr", {"q", "r"}),
+        ("qr_value_and_grad", {"value", "gradient"}),
+        ("matmul_value_and_grad", {"value", "gradient_left", "gradient_right"}),
+        ("solve_value_and_grad", {"value", "gradient_left", "gradient_right"}),
+        ("mps_value_and_grad", {"value", "gradient"}),
+        ("mps_forward", {"value"}),
+    ],
+)
+def test_performance_extended_required_outputs(workload, keys, tmp_path):
+    assert runner.required_outputs(workload) == keys
+    outputs = {key: np.ones(2, np.complex64) for key in keys}
+    for backend in ("jittor", "pytorch"):
+        np.savez(tmp_path / f"{workload}-{backend}.npz", **outputs)
+    result = runner.compare_results(
+        result_metadata(), result_metadata(), tmp_path, workload
+    )
+    assert result["status"] == "passed"
+    omitted = sorted(keys)[0]
+    for backend in ("jittor", "pytorch"):
+        np.savez(
+            tmp_path / f"{workload}-{backend}.npz",
+            **{k: v for k, v in outputs.items() if k != omitted},
+        )
+    result = runner.compare_results(
+        result_metadata(), result_metadata(), tmp_path, workload
+    )
+    assert result["status"] == "incorrect"
+    assert "p50_jittor_over_pytorch" not in result
+
+
+def test_performance_precision_mismatch_and_strict_wide_tolerance(tmp_path):
+    wide = {**result_metadata(), "precision": "complex128"}
+    narrow = {**result_metadata(), "precision": "complex64"}
+    result = runner.compare_results(wide, narrow, tmp_path, "matmul")
+    assert result == {"status": "incomparable", "reason": "Mismatched precision"}
+    for backend, value in (("jittor", 1 + 1e-6), ("pytorch", 1)):
+        np.savez(
+            tmp_path / f"matmul-{backend}.npz", value=np.asarray([value], np.complex128)
+        )
+    result = runner.compare_results(wide, wide, tmp_path, "matmul")
+    assert result["status"] == "incorrect"
+    assert "p50_jittor_over_pytorch" not in result
+
+
+@pytest.mark.parametrize("shape", [(5, 3), (3, 3), (3, 5)])
+def test_performance_qr_removes_only_phase_freedom(shape):
+    rng = np.random.default_rng(11)
+    matrix = rng.normal(size=shape) + 1j * rng.normal(size=shape)
+    q, r = np.linalg.qr(matrix)
+    phase = np.exp(1j * rng.uniform(-2, 2, size=q.shape[-1]))
+    canonical = worker.canonical_qr({"q": q, "r": r})
+    other = worker.canonical_qr({"q": q * phase, "r": r * phase.conj()[:, None]})
+    for key in canonical:
+        np.testing.assert_allclose(canonical[key], other[key], rtol=1e-12, atol=1e-12)
+    validation = worker.validate_qr(canonical, matrix, rtol=1e-12, atol=1e-12)
+    assert validation["qr_reconstruction_max_abs"] < 1e-12
+    with pytest.raises(AssertionError):
+        worker.validate_qr(
+            {"q": canonical["q"] * 2, "r": canonical["r"]},
+            matrix,
+            rtol=1e-12,
+            atol=1e-12,
+        )
+
+
+def test_performance_qr_rejects_zero_diagonal():
+    with pytest.raises(ValueError, match="full-rank"):
+        worker.canonical_qr({"q": np.eye(2), "r": np.zeros((2, 2))})
+
+
+def test_performance_nested_output_sync_keeps_every_gradient():
+    items = [object() for _ in range(4)]
+    assert (
+        worker.leaves({"value": items[0], "gradient": (items[1], [items[2], items[3]])})
+        == items
+    )
+
+
+@pytest.mark.parametrize("workload", ["matmul_value_and_grad", "solve_value_and_grad"])
+def test_performance_two_input_gradient_wrapper_reused(workload):
+    transformed, invoked = [], []
+
+    class Backend:
+        def value_and_grad(self, function, argnums):
+            transformed.append((function, argnums))
+
+            def wrapped(left, right):
+                invoked.append((left, right))
+                return 3, (4, 5)
+
+            return wrapped
+
+    function, left, right = object(), object(), object()
+    call = worker.two_input_value_and_grad(Backend(), function, left, right)
+    expected = {"value": 3, "gradient_left": 4, "gradient_right": 5}
+    assert call() == call() == expected
+    assert transformed == [(function, (0, 1))]
+    assert invoked == [(left, right), (left, right)]
+
+
+@pytest.mark.parametrize(
+    "workload", ["qr_value_and_grad", "mps_value_and_grad", "vqe_value_and_grad"]
+)
+def test_performance_zero_gradient_is_not_a_speed_win(workload):
+    dtype = np.complex64 if workload.startswith("qr") else np.float32
+    with pytest.raises(ValueError, match="Degenerate"):
+        worker.validate_output_arrays(
+            {"value": np.asarray(1, np.float32), "gradient": np.zeros(3, dtype)},
+            workload,
+            "complex64",
+        )
+
+
+def test_performance_complex_gradients_are_not_downcast():
+    arrays = {
+        "value": np.asarray(1, np.float64),
+        "gradient_left": np.ones(3, np.complex128),
+        "gradient_right": np.ones(3, np.complex128),
+    }
+    worker.validate_output_arrays(arrays, "solve_value_and_grad", "complex128")
+    arrays["gradient_right"] = arrays["gradient_right"].astype(np.complex64)
+    with pytest.raises(RuntimeError, match="dtype"):
+        worker.validate_output_arrays(arrays, "solve_value_and_grad", "complex128")
+
+
+def test_performance_linalg_loss_uses_sum_not_small_gradient_mean():
+    backend = SimpleNamespace(real=np.real, conj=np.conj, sum=np.sum)
+    values = np.full((64, 64), 1 + 2j, np.complex64)
+    assert worker.squared_magnitude_sum(backend, values) == 64 * 64 * 5
+    weights = np.full((64, 64), 2, np.float32)
+    assert worker.squared_magnitude_sum(backend, values, weights) == 64 * 64 * 10
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+def test_performance_linalg_nonfinite_gradient_is_rejected(bad):
+    arrays = {
+        "value": np.asarray(1, np.float32),
+        "gradient_left": np.asarray([1, bad], np.complex64),
+        "gradient_right": np.ones(2, np.complex64),
+    }
+    with pytest.raises(ValueError, match="Nonfinite"):
+        worker.validate_output_arrays(arrays, "matmul_value_and_grad", "complex64")
+
+
+def test_performance_tfim_is_non_degenerate_and_entangling():
+    class Circuit:
+        def __init__(self, n, split=None):
+            assert n == 2
+            self.split = split
+            self.state = np.asarray([1, 0, 0, 0], np.complex128)
+
+        def single(self, gate, index):
+            self.state = (
+                np.kron(gate, np.eye(2)) if index == 0 else np.kron(np.eye(2), gate)
+            ) @ self.state
+
+        def h(self, index):
+            self.single(np.asarray([[1, 1], [1, -1]]) / np.sqrt(2), index)
+
+        def rx(self, index, theta):
+            self.single(
+                np.cos(theta / 2) * np.eye(2)
+                - 1j * np.sin(theta / 2) * np.asarray([[0, 1], [1, 0]]),
+                index,
+            )
+
+        def rzz(self, left, right, theta):
+            assert (left, right) == (0, 1)
+            self.state = np.exp(-0.5j * theta * np.asarray([1, -1, -1, 1])) * self.state
+
+        def expectation_ps(self, x=(), z=()):
+            factors = []
+            for index in range(2):
+                factors.append(
+                    np.asarray([[0, 1], [1, 0]])
+                    if index in x
+                    else np.diag([1, -1]) if index in z else np.eye(2)
+                )
+            return np.vdot(self.state, np.kron(*factors) @ self.state)
+
+    tc = SimpleNamespace(Circuit=Circuit, MPSCircuit=Circuit)
+    backend = SimpleNamespace(real=np.real)
+    params = np.asarray([[[0.3, 0], [0.2, 0.4]]])
+    circuit = worker.tfim_circuit(tc, params, 2, 1, mps=True)
+    assert circuit.split == {}
+    assert np.linalg.svd(circuit.state.reshape(2, 2), compute_uv=False)[1] > 0.05
+    changed = params.copy()
+    changed[0, 0, 0] += 0.01
+    assert (
+        abs(
+            worker.vqe(tc, backend, changed, 2, 1)
+            - worker.vqe(tc, backend, params, 2, 1)
+        )
+        > 1e-4
+    )
+
+
+class TrainabilityTensor:
+    def __init__(self, enabled):
+        self.requires_grad = enabled
+
+    def requires_grad_(self, enabled):
+        self.requires_grad = enabled
+
+    def start_grad(self):
+        self.requires_grad = True
+
+    def stop_grad(self):
+        self.requires_grad = False
+
+
+class TrainabilityFramework:
+    def __init__(self):
+        self.flags = SimpleNamespace(no_grad=False)
+        self.scopes = []
+
+    def is_grad_enabled(self):
+        return not self.flags.no_grad
+
+    def scope(self, enabled):
+        framework = self
+
+        class Scope:
+            def __enter__(self):
+                self.previous = framework.flags.no_grad
+                framework.flags.no_grad = not enabled
+                framework.scopes.append(enabled)
+
+            def __exit__(self, *_):
+                framework.flags.no_grad = self.previous
+
+        return Scope()
+
+    def no_grad(self):
+        return self.scope(False)
+
+    def enable_grad(self):
+        return self.scope(True)
+
+
+@pytest.mark.parametrize("name", ["jittor", "pytorch"])
+@pytest.mark.parametrize("mode", ["inference", "trainable", "backend-default"])
+def test_performance_forward_modes_control_inputs_scope_and_outputs(name, mode):
+    framework = TrainabilityFramework()
+    tensor = TrainabilityTensor(name == "jittor")
+
+    def operation():
+        # Like a newly created constant inside Circuit, this flag must also be
+        # disabled by inference's global scope, not just by detached inputs.
+        return {
+            "value": TrainabilityTensor(
+                framework.is_grad_enabled() and tensor.requires_grad
+            )
+        }
+
+    call, check_inputs, check_outputs, metadata, scope = worker.configure_execution(
+        name, framework, operation, (tensor,), "vqe_forward", mode
+    )
+    expected = name == "jittor" if mode == "backend-default" else mode == "trainable"
+    for _ in range(2):
+        with scope():
+            check_inputs()
+            check_outputs(call())
+    assert metadata["input_requires_grad"] == [expected]
+    assert metadata["output_requires_grad"] == {"value": [expected]}
+    assert metadata["effective_mode"] == mode
+    assert framework.is_grad_enabled()
+    assert framework.scopes == (
+        [] if mode == "backend-default" else [expected, expected]
+    )
+
+
+@pytest.mark.parametrize("name", ["jittor", "pytorch"])
+@pytest.mark.parametrize("mode", ["inference", "trainable", "backend-default"])
+@pytest.mark.parametrize("workload", ["vqe_value_and_grad", "vqe_vvag_native"])
+def test_performance_forward_mode_never_disables_autodiff(name, mode, workload):
+    framework = TrainabilityFramework()
+    tensor = TrainabilityTensor(name == "jittor")
+
+    def operation():
+        assert framework.is_grad_enabled()
+        return {
+            "value": TrainabilityTensor(False),
+            "gradient": TrainabilityTensor(False),
+        }
+
+    call, check_inputs, check_outputs, metadata, scope = worker.configure_execution(
+        name, framework, operation, (tensor,), workload, mode
+    )
+    with scope():
+        check_inputs()
+        check_outputs(call())
+    assert metadata["effective_mode"] == "value-and-grad"
+    assert tensor.requires_grad == (name == "jittor")
+    assert framework.scopes == []
+
+
+@pytest.mark.parametrize(
+    "workload", [name for name in runner.WORKLOADS if "grad" in name]
+)
+def test_performance_all_gradient_workloads_have_explicit_execution_class(workload):
+    assert worker.is_gradient_workload(workload)
+
+
+def test_performance_forward_mode_defaults_preserve_old_invocations():
+    assert runner.parse_args(performance_arguments()).forward_mode == "backend-default"
+    for mode in ("inference", "trainable", "backend-default"):
+        assert (
+            runner.parse_args(
+                performance_arguments("--forward-mode", mode)
+            ).forward_mode
+            == mode
+        )
+
+
+def execution_metadata(mode, *, gradient=False):
+    enabled = mode == "trainable"
+    return dict(
+        requested_forward_mode=mode,
+        effective_mode="value-and-grad" if gradient else mode,
+        input_requires_grad=[enabled],
+        output_requires_grad={
+            "value": [enabled],
+            **({"gradient": [enabled]} if gradient else {}),
+        },
+        grad_enabled_during_call=enabled,
+    )
+
+
+@pytest.mark.parametrize("mode", ["inference", "trainable", "backend-default"])
+def test_performance_new_invocations_require_trainability_metadata(tmp_path, mode):
+    result = runner.compare_results(
+        result_metadata(), result_metadata(), tmp_path, "matmul", mode
+    )
+    assert result["status"] == "incomparable"
+    assert "p50_jittor_over_pytorch" not in result
+
+
+@pytest.mark.parametrize("mode", ["inference", "trainable"])
+@pytest.mark.parametrize(
+    "invalid", ["input", "output", "scope", "type", "effective", "missing"]
+)
+def test_performance_explicit_trainability_mismatch_is_not_a_win(
+    tmp_path, mode, invalid
+):
+    execution = execution_metadata(mode)
+    result = {**result_metadata(), "execution": execution}
+    bad = json.loads(json.dumps(result))
+    metadata = bad["execution"]
+    if invalid == "input":
+        metadata["input_requires_grad"][0] = mode != "trainable"
+    elif invalid == "output":
+        metadata["output_requires_grad"]["value"][0] = mode != "trainable"
+    elif invalid == "scope":
+        metadata["grad_enabled_during_call"] = mode != "trainable"
+    elif invalid == "type":
+        metadata["input_requires_grad"] = ["false"]
+    elif invalid == "effective":
+        metadata["effective_mode"] = "backend-default"
+    else:
+        del metadata["output_requires_grad"]
+    comparison = runner.compare_results(bad, result, tmp_path, "matmul", mode)
+    assert comparison["status"] == "incomparable"
+    assert "p50_jittor_over_pytorch" not in comparison
+
+
+@pytest.mark.parametrize("gradient", [False, True])
+def test_performance_default_and_autodiff_record_native_trainability_differences(
+    gradient,
+):
+    mode = "inference" if gradient else "backend-default"
+    a = execution_metadata(mode, gradient=gradient)
+    b = json.loads(json.dumps(a))
+    a["input_requires_grad"] = [True]
+    a["output_requires_grad"] = {key: [True] for key in a["output_requires_grad"]}
+    a["grad_enabled_during_call"] = True
+    if gradient:
+        b["grad_enabled_during_call"] = True
+    workload = "vqe_value_and_grad" if gradient else "vqe_forward"
+    assert (
+        runner.execution_mismatch({"execution": a}, {"execution": b}, workload, mode)
+        is None
+    )
+
+
+def test_performance_trainability_changes_are_rejected_between_calls():
+    framework = TrainabilityFramework()
+    tensor = TrainabilityTensor(True)
+    call, check_inputs, check_outputs, _, scope = worker.configure_execution(
+        "jittor",
+        framework,
+        lambda: {"value": TrainabilityTensor(False)},
+        (tensor,),
+        "matmul",
+        "inference",
+    )
+    with scope():
+        check_outputs(call())
+        tensor.requires_grad = True
+        with pytest.raises(RuntimeError, match="Input trainability changed"):
+            check_inputs()
+        with pytest.raises(RuntimeError, match="Output trainability changed"):
+            check_outputs({"value": TrainabilityTensor(True)})
+
+
+@pytest.mark.parametrize("initially_trainable", [False, True])
+def test_performance_policy_changes_are_materialized_before_timing(initially_trainable):
+    events = []
+    tensor = TrainabilityTensor(initially_trainable)
+
+    def start():
+        assert not initially_trainable, "Must not detach an already trainable Var"
+        events.append("start_grad")
+        tensor.requires_grad = True
+
+    tensor.start_grad = start
+
+    def synchronize(inputs):
+        assert inputs == (tensor,)
+        assert tensor.requires_grad
+        events.append("synchronize")
+
+    worker.configure_execution(
+        "jittor",
+        TrainabilityFramework(),
+        lambda: None,
+        (tensor,),
+        "matmul",
+        "trainable",
+        synchronize_inputs=synchronize,
+    )
+    assert events == (
+        ["synchronize"] if initially_trainable else ["start_grad", "synchronize"]
+    )
+
+
+def test_performance_execution_context_and_assertions_are_outside_timer(monkeypatch):
+    events = []
+
+    class Scope:
+        def __enter__(self):
+            events.append("enter")
+
+        def __exit__(self, *_):
+            events.append("exit")
+
+    def clock():
+        events.append("clock")
+        return float(len(events))
+
+    monkeypatch.setattr(worker.time, "perf_counter", clock)
+    worker.measure(
+        lambda: events.append("call"),
+        lambda result: events.append("sync"),
+        lambda result: events.append("outputs"),
+        lambda result: {"value": np.asarray(1)},
+        1,
+        1,
+        lambda: events.append("inputs"),
+        execution_scope=Scope,
+    )
+    assert (
+        events
+        == ["enter", "inputs", "clock", "call", "sync", "clock", "outputs", "exit"] * 3
+    )

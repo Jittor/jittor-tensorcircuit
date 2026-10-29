@@ -16,7 +16,16 @@ import time
 import numpy as np
 
 DEFAULT_WORKLOADS = ("matmul", "vqe_forward", "vqe_value_and_grad", "vqe_vvag")
-WORKLOADS = DEFAULT_WORKLOADS + ("vqe_vvag_native",)
+WORKLOADS = DEFAULT_WORKLOADS + (
+    "vqe_vvag_native",
+    "matmul_value_and_grad",
+    "qr",
+    "qr_value_and_grad",
+    "solve",
+    "solve_value_and_grad",
+    "mps_forward",
+    "mps_value_and_grad",
+)
 JITTOR_TREE = "e0d9446028b39d63d5028837db4971c89c6686ef"
 TC_REVISION = "e606e50b3b692315ea67f8c9da0378094570e77c"
 
@@ -52,7 +61,35 @@ def parse_args(argv=None):
     parser.add_argument("--depth", type=positive_int, default=2)
     parser.add_argument("--batch", type=positive_int, default=2)
     parser.add_argument("--matrix-size", type=positive_int, default=64)
+    parser.add_argument(
+        "--matrix-shape",
+        nargs=3,
+        type=positive_int,
+        metavar=("M", "K", "N"),
+        help="Matmul (M,K)@(K,N); QR (M,K); solve (K,K) with RHS (K,N)",
+    )
+    parser.add_argument("--matrix-batch", type=positive_int, default=1)
+    parser.add_argument(
+        "--matrix-layout",
+        choices=("contiguous", "transpose-left", "transpose-right", "transpose-both"),
+        default="contiguous",
+        help="Matmul/solve logical inputs are prebuilt transpose views; gradients target those inputs",
+    )
+    parser.add_argument(
+        "--dtype", choices=("complex64", "complex128"), default="complex64"
+    )
+    parser.add_argument(
+        "--backend-order",
+        choices=("pytorch-first", "jittor-first"),
+        default="pytorch-first",
+    )
     parser.add_argument("--threads", type=positive_int, default=1)
+    parser.add_argument(
+        "--forward-mode",
+        choices=("inference", "trainable", "backend-default"),
+        default="backend-default",
+        help="Forward trainability policy; gradient workloads are unchanged",
+    )
     parser.add_argument("--warmup", type=positive_int, default=2)
     parser.add_argument("--repeat", type=positive_int, default=10)
     parser.add_argument("--timeout", type=positive_int, default=1800)
@@ -64,6 +101,16 @@ def parse_args(argv=None):
         parser.error("--nqubits must be at least 2")
     if "," in args.cuda_visible_device or not args.cuda_visible_device.strip():
         parser.error("--cuda-visible-device must select exactly one GPU")
+    if any(workload.startswith("qr") for workload in args.workloads):
+        if args.matrix_batch != 1 or args.matrix_layout != "contiguous":
+            parser.error("QR workloads currently require unbatched contiguous inputs")
+    if (
+        any(workload.startswith("mps_") for workload in args.workloads)
+        and args.nqubits > 16
+    ):
+        parser.error(
+            "MPS workloads require nqubits <=16 for full dense-state validation"
+        )
     return args
 
 
@@ -82,15 +129,48 @@ def make_inputs(path, config):
     n, depth, batch, size = (
         config[k] for k in ("nqubits", "depth", "batch", "matrix_size")
     )
+    m, k, columns = config.get("matrix_shape") or (size, size, size)
+    matrix_batch = config.get("matrix_batch", 1)
+    leading = (matrix_batch,) if matrix_batch > 1 else ()
+    dtype = np.dtype(config.get("dtype", "complex64"))
+    real_dtype = np.float64 if dtype == np.complex128 else np.float32
     matrices = [
-        (
-            (rng.normal(size=(size, size)) + 1j * rng.normal(size=(size, size)))
-            / size**0.5
-        ).astype(np.complex64)
-        for _ in range(2)
+        ((rng.normal(size=shape) + 1j * rng.normal(size=shape)) / k**0.5).astype(dtype)
+        for shape in (leading + (m, k), leading + (k, columns))
     ]
-    params = rng.uniform(0.05, 0.35, size=(batch, depth, 2, n)).astype(np.float32)
-    np.savez(path, left=matrices[0], right=matrices[1], params=params)
+    params = rng.uniform(0.05, 0.35, size=(batch, depth, 2, n)).astype(real_dtype)
+    inputs = dict(left=matrices[0], right=matrices[1], params=params)
+    workloads = config.get("workloads", DEFAULT_WORKLOADS)
+    if any(workload.startswith("qr") for workload in workloads):
+        inputs["qr_matrix"] = (
+            (rng.normal(size=(m, k)) + 1j * rng.normal(size=(m, k))) / k**0.5
+            + 4 * np.eye(m, k)
+        ).astype(dtype)
+        rank = min(m, k)
+        for key, shape in (("q_weights", (m, rank)), ("r_weights", (rank, k))):
+            inputs[key] = rng.uniform(0.5, 1.5, size=shape).astype(real_dtype)
+    if any(workload.startswith("solve") for workload in workloads):
+        z = (
+            (rng.normal(size=leading + (k, k)) + 1j * rng.normal(size=leading + (k, k)))
+            / k**0.5
+        ).astype(dtype)
+        inputs["solve_matrix"] = (z @ z.swapaxes(-1, -2).conj() + 2 * np.eye(k)).astype(
+            dtype
+        )
+    np.savez(path, **inputs)
+
+
+def required_outputs(workload):
+    if workload == "qr":
+        return {"q", "r"}
+    if workload in ("matmul_value_and_grad", "solve_value_and_grad"):
+        return {"value", "gradient_left", "gradient_right"}
+    if workload.endswith("value_and_grad") or workload in (
+        "vqe_vvag",
+        "vqe_vvag_native",
+    ):
+        return {"value", "gradient"}
+    return {"value"}
 
 
 def worker_environment(backend, config):
@@ -184,7 +264,64 @@ def run_worker(python, backend, workload, request, directory, config):
     return result
 
 
-def compare_results(jittor, pytorch, directory, workload):
+def execution_mismatch(jittor, pytorch, workload, forward_mode=None):
+    modes = [result.get("execution") for result in (jittor, pytorch)]
+    # Preserve direct comparison of historical reports. New runner invocations
+    # always pass forward_mode and therefore require the new metadata.
+    if forward_mode is None and modes == [None, None]:
+        return None
+    gradient = workload.endswith("value_and_grad") or workload in (
+        "vqe_vvag",
+        "vqe_vvag_native",
+    )
+    if not all(isinstance(mode, dict) for mode in modes):
+        return "Missing execution/trainability metadata"
+    requested = forward_mode or modes[0].get("requested_forward_mode")
+    expected = "value-and-grad" if gradient else requested
+    if requested not in ("inference", "trainable", "backend-default"):
+        return "Invalid forward mode metadata"
+    for mode in modes:
+        if (
+            mode.get("requested_forward_mode") != requested
+            or mode.get("effective_mode") != expected
+        ):
+            return "Mismatched effective execution mode"
+        inputs = mode.get("input_requires_grad")
+        outputs = mode.get("output_requires_grad")
+        if (
+            not isinstance(inputs, list)
+            or not inputs
+            or not isinstance(outputs, dict)
+            or set(outputs) != required_outputs(workload)
+            or not all(isinstance(group, list) and group for group in outputs.values())
+            or not isinstance(mode.get("grad_enabled_during_call"), bool)
+        ):
+            return "Invalid trainability metadata"
+        flags = inputs + [flag for group in outputs.values() for flag in group]
+        if not all(isinstance(flag, bool) for flag in flags):
+            return "Invalid trainability metadata"
+        if gradient and not mode["grad_enabled_during_call"]:
+            return "Autodiff workload ran with gradient tracking disabled"
+        if expected in ("inference", "trainable"):
+            enabled = expected == "trainable"
+            if (
+                any(flag != enabled for flag in flags)
+                or mode["grad_enabled_during_call"] != enabled
+            ):
+                return "Trainability does not match explicit forward mode"
+    if expected in ("inference", "trainable") and any(
+        modes[0][key] != modes[1][key]
+        for key in (
+            "input_requires_grad",
+            "output_requires_grad",
+            "grad_enabled_during_call",
+        )
+    ):
+        return "Mismatched trainability metadata"
+    return None
+
+
+def compare_results(jittor, pytorch, directory, workload, forward_mode=None):
     if any(result.get("status") != "ok" for result in (jittor, pytorch)):
         return {"status": "not_compared", "reason": "A worker did not complete"}
     for key in ("input_sha256", "tensorcircuit", "device", "affinity", "threads"):
@@ -206,16 +343,19 @@ def compare_results(jittor, pytorch, directory, workload):
                 "status": "incomparable",
                 "reason": f"Mismatched dependency version: {package}",
             }
+    precision = jittor.get("precision", "complex64")
+    if precision != pytorch.get("precision", "complex64"):
+        return {"status": "incomparable", "reason": "Mismatched precision"}
+    execution_error = execution_mismatch(jittor, pytorch, workload, forward_mode)
+    if execution_error:
+        return {"status": "incomparable", "reason": execution_error}
+    rtol, atol = (2e-8, 2e-9) if precision == "complex128" else (2e-4, 2e-5)
     errors = {}
     with (
         np.load(directory / f"{workload}-jittor.npz") as actual,
         np.load(directory / f"{workload}-pytorch.npz") as expected,
     ):
-        keys = (
-            {"value", "gradient"}
-            if workload in ("vqe_value_and_grad", "vqe_vvag", "vqe_vvag_native")
-            else {"value"}
-        )
+        keys = required_outputs(workload)
         if set(actual.files) != keys or set(expected.files) != keys:
             return {
                 "status": "incorrect",
@@ -229,7 +369,7 @@ def compare_results(jittor, pytorch, directory, workload):
                 return {"status": "incorrect", "reason": f"Nonfinite output: {key}"}
             errors[key] = float(np.max(np.abs(a - b), initial=0))
             try:
-                np.testing.assert_allclose(a, b, rtol=2e-4, atol=2e-5)
+                np.testing.assert_allclose(a, b, rtol=rtol, atol=atol)
             except AssertionError:
                 return {
                     "status": "incorrect",
@@ -238,8 +378,8 @@ def compare_results(jittor, pytorch, directory, workload):
                 }
     return {
         "status": "passed",
-        "rtol": 2e-4,
-        "atol": 2e-5,
+        "rtol": rtol,
+        "atol": atol,
         "max_absolute_errors": errors,
         "p50_jittor_over_pytorch": jittor["p50_s"] / pytorch["p50_s"],
         "p90_jittor_over_pytorch": jittor["p90_s"] / pytorch["p90_s"],
@@ -269,10 +409,12 @@ def main(argv=None):
         "config": config,
         "hardware": {"machine": platform.machine(), "platform": platform.platform()},
         "protocol": {
-            "dtype": "complex64 states/matrices, float32 parameters/loss/gradients",
+            "dtype": args.dtype + " states/matrices; matching real parameters/losses",
             "contractor": "plain (fixed reverse-linear path, no optimizer search)",
             "expectation": "TFIM Pauli-term expectation_ps sum, reuse=True",
             "execution": "eager; fresh invocation and output synchronization per sample",
+            "forward_mode": args.forward_mode,
+            "autodiff": "Public value_and_grad/vvag; unaffected by --forward-mode",
             "cache": "existing cache; first_call is NOT a guaranteed cold-cache compile",
             "timed_region": "Python dispatch/graph construction + device compute + synchronization",
             "excluded": "import/setup/input transfer/output host fetch; no optimizer step",
@@ -314,16 +456,19 @@ def main(argv=None):
     for workload in args.workloads:
         row = {}
         # Serial execution avoids contention and shared Jittor configuration races.
-        for backend, python in (
+        backend_order = [
             ("pytorch", args.torch_python),
             ("jittor", args.jittor_python),
-        ):
+        ]
+        if args.backend_order == "jittor-first":
+            backend_order.reverse()
+        for backend, python in backend_order:
             print(f"{workload}: {backend}", flush=True)
             row[backend] = run_worker(
                 python.absolute(), backend, workload, request, directory, config
             )
         row["comparison"] = compare_results(
-            row["jittor"], row["pytorch"], directory, workload
+            row["jittor"], row["pytorch"], directory, workload, args.forward_mode
         )
         report["workloads"][workload] = row
         write_json(directory / "report.json", report)

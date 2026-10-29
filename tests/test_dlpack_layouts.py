@@ -155,7 +155,7 @@ def test_contiguous_dlpack_alias_and_capsule_ownership(jittorb, jittor_device):
     _check_device(jittorb, imported, jittor_device)
     expected = np.asarray([[42, 1, 2], [3, 4, 5]], dtype=np.float32)
 
-    # numpy() migrates the Var to CPU. Check the mutated value only after
+    # Legacy host reads can migrate the Var. Check the mutated value only after
     # exporting, releasing the producer and checking the restored device.
     capsule = jittorb.to_dlpack(imported)
     # A write after export also proves that export did not silently copy.

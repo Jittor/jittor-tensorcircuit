@@ -1,0 +1,30 @@
+diff --git a/src/jittor_tensorcircuit/backend.py b/src/jittor_tensorcircuit/backend.py
+index eb4e364..35230f1 100644
+--- a/src/jittor_tensorcircuit/backend.py
++++ b/src/jittor_tensorcircuit/backend.py
+@@ -201,3 +201,8 @@
+-    def execute(self, a: Tensor) -> Tuple[Tensor, Tensor]:
+-        q, r = jt.linalg.qr(a)
+-        self.saved = (a.detach(), q.detach(), r.detach())
++    def execute(
++        self, a: Tensor, *, native: Optional[Tuple[Tensor, Tensor]] = None
++    ) -> Tuple[Tensor, Tensor]:
++        # Reuse the factors already computed for the rank check. Adapted from
++        # 514flowey/jittor-backend-fix@4a6083d without changing the full-rank path.
++        q, r = jt.linalg.qr(a) if native is None else native
++        q, r = q.detach(), r.detach()
++        self.saved = (a.detach(), q, r)
+@@ -225 +230 @@
+-    return _RegularizedQR.apply(matrix)
++    return _RegularizedQR.apply(matrix, native=(q, r))
+@@ -229 +234,4 @@
+-    """Raise like PyTorch; an integer division by zero kills the process."""
++    """Enforce PyTorch's exception contract before native integer division.
++
++    Legacy cores can crash at zero; newer cores return NumPy-style zeros.
++    """
+@@ -1968,2 +1976,2 @@
+-            # Host fetch really migrates the buffer. Reporting a logical GPU
+-            # here would make device_move skip the necessary device copy.
++            # Explicit CPU copies and legacy/allocator-specific host reads can
++            # reside here. A logical GPU label would skip a necessary copy.

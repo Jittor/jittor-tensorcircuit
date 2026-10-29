@@ -373,24 +373,29 @@ def build_matrix() -> Dict[str, Any]:
         "backend": "jittor",
         "assessment_baseline": (
             "063531e5 historical assessments and scoped 316e1fe79 revisions; "
-            "2026-10-17 regression uses P3 source based on b6e54ee "
+            "current P3 source is based on 6c0b4c26 "
             "(backend.py SHA256 "
-            "0a7bb9e3cc1966d3194d1ac9ca2da6c5c4e11ccef511c694ada2e674cd37872a) "
-            "and Jittor "
-            "2.0.0@73bffaed, tree e0d9446 identical to upstream 659e6a47, "
-            "with TensorCircuit-NG e606e50b; complete 927-case CPU/CUDA "
-            "suite runs retain all 878 previous cases, including 786 beta cases, and pass "
-            "within the documented basic eager complex64 beta scope"
+            "86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d); "
+            "guarded equal-batch matmul and Jittor shape metadata fast paths; "
+            "CUDA-only bounded tensordot metadata planning; Jittor "
+            "2.0.0@8657475f510f28a3157d1316b8132b905a081037, "
+            "tree aac8abdcf21fb2ee02d769582a3218d980f7d3f0, "
+            "including a4d3d41a and f33ef6b83, with TensorCircuit-NG e606e50b; "
+            "current source regression results and exact evidence are recorded "
+            "in development-plan.md#当前验收"
         ),
         "verification_notes": (
             "Per-method grades preserve historical evidence and scoped revisions "
             "from 316e1fe79 rather than automatically promoting whole profiles. "
-            "The P3 source suite contains 927 cases: CPU reports 919 passed "
-            "and 8 CUDA-only skips; CUDA reports 926 passed, 1 strict xfailed "
-            "and no skips. Both sessions exit 0 and include cotengra integration. "
-            "All 49 added cases pass; skip/xfail boundaries are unchanged and "
-            "all eight CPU-skipped cases pass on CUDA. "
-            "The sole CUDA xfail is CuPy 13.6.0 negative-stride production. "
+            "Current source regression results are recorded separately in "
+            "development-plan.md#当前验收, not inferred from historical candidates "
+            "or framework-free checks. Historical acceptance and performance "
+            "reports retain their original source identities. The sole allowed "
+            "CUDA xfail is CuPy 13.6.0 negative-stride production, not the Jittor "
+            "consumer; CUDA-only CPU skips require separate real-device coverage. "
+            "QR factor reuse was withdrawn after inconclusive A/B results; "
+            "rank synchronization, native full-rank QR, the previous regularized "
+            "backward and its first-order-only guard remain. "
             "These are source regressions, not revalidation of a newly built "
             "wheel. The published 0.1.0b1 wheel has separate 786-case acceptance "
             "evidence and does not include the later matmul or AD-wrapper optimizations. "
@@ -438,9 +443,9 @@ def _markdown(matrix: Mapping[str, Any]) -> str:
         "`resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。",
         "",
         "接口分级沿用 `063531e5`、`316e1fe79` 的历史证据及后续专项验证，不因整套回归通过而自动升级。",
-        "最近完整源码回归为基于 `b6e54ee` 的 P3 候选（2026-10-17），精确运行时哈希见 [性能 §7](performance.md#7-当前-p3-候选批量线路与-cuda-扩围)：Jittor 2.0.0@`73bffaed`，tree `e0d9446` 与上游 `659e6a47` 相同；TensorCircuit-NG 固定 `e606e50b`。",
-        "CPU：919 passed、8 项 CUDA 专用 skip；CUDA：926 passed、1 strict xfail、0 skip。两端各 927 项，保留上一轮 878 项（含 beta 的全部 786 项），新增 49 项全部通过；skip/xfail 边界未变，八项 CPU skip 均在 CUDA 通过，cotengra 集成通过，两次会话均退出 0。",
-        "唯一 CUDA strict xfail 是 CuPy 13.6.0 负 stride producer，不豁免 Jittor consumer。范围及证据见 [当前验收](development-plan.md#当前验收)。",
+        "当前 P3 源码基于 `6c0b4c26`，包含等 batch matmul、Jittor shape metadata 与 CUDA 限定的有界 tensordot 规划缓存；`backend.py` SHA256 为 `86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d`。Jittor 固定 `8657475f510f28a3157d1316b8132b905a081037`，tree `aac8abdcf21fb2ee02d769582a3218d980f7d3f0`，包含 `a4d3d41a` 和 `f33ef6b83`；TensorCircuit-NG 固定 `e606e50b`。",
+        "当前源码的验收、唯一节点集合及来源审计以 [开发计划](development-plan.md#当前验收) 为准，不从历史候选或纯工具检查推断。历史报告保留原身份，不重新标记为当前源码。唯一允许的 CUDA strict xfail 是 CuPy 13.6.0 负 stride producer，不豁免 Jittor consumer；CPU 的 CUDA 专用 skip 需另有真实设备验证。",
+        "QR 因子复用候选未取得稳定 A/B 收益，已撤回。保留秩检测同步、满秩 native QR、原有正则化反向及仅一阶保护；性能边界见 [性能计划](performance.md)。",
         "",
         "上述结果属于源码回归，不是新 wheel 的安装验收。已发布的 [0.1.0b1](releases/0.1.0b1.md) 有独立的 786 项验收证据，且不含后续 matmul 与 AD 包装优化；Jittor 和 TensorCircuit 均使用固定源码 editable 安装。",
         "基础 eager complex64 CPU/CUDA 验收不等于全部 API、任意变换或完整 complex128 支持。complex128 全 profile、退化谱及任意 callback 的高阶 AD 不在已验收范围；待完善能力见 [核心缺口](jittor-core-gaps.md)。",

@@ -1,0 +1,1889 @@
+{
+  "protocol": "native-profile-hotspot-evidence-v1",
+  "formal_comparison": false,
+  "cross_framework_speed_claim": null,
+  "mps_35_step": {
+    "label": "cpu-mps-native-long",
+    "status": "passed",
+    "source_unchanged": true,
+    "oracle_max_absolute_errors": {
+      "value": 0.000004291534423828125,
+      "gradient": 0.0000028014183044433594
+    },
+    "profile_final_validation": "profile final complete outputs match uninstrumented outputs",
+    "normal_diagnostic_timing": {
+      "first_call_s": 4.785455606877804,
+      "warmup_samples_s": [
+        0.049743982031941414,
+        0.047636822797358036,
+        0.045825506560504436
+      ],
+      "samples_s": [
+        0.0427482845261693,
+        0.04354057740420103,
+        0.043476253747940063
+      ],
+      "p50_s": 0.043476253747940063,
+      "p90_s": 0.04352771267294884,
+      "repeatability": "first and final complete outputs/gradients match"
+    },
+    "host_ns": {
+      "wall": 4465884689,
+      "python_and_graph_build": 1264512170,
+      "executor_planning": 99084396,
+      "executor_compile": 1962073517,
+      "operator_launch": 1140214606,
+      "device_wait": 0,
+      "graph_launch": 0,
+      "batches": 23903,
+      "operators": 122862,
+      "operator_alloc": 194151941
+    },
+    "device_ns": null,
+    "truncated": false,
+    "actual_affinity": [
+      40
+    ],
+    "execution": {
+      "requested_forward_mode": "inference",
+      "effective_mode": "value-and-grad",
+      "input_requires_grad": [
+        true
+      ],
+      "grad_enabled_during_call": true,
+      "output_requires_grad": {
+        "value": [
+          true
+        ],
+        "gradient": [
+          true
+        ]
+      }
+    },
+    "validation": {
+      "mps_split_rules": {},
+      "mps_bond_dimensions": [
+        1,
+        2,
+        4,
+        2,
+        1
+      ],
+      "dense_state_max_abs": 1.2731557319511921e-7,
+      "dense_gradient_checked": true
+    },
+    "provenance": {
+      "plugin_mode": "source-candidate",
+      "plugin_source": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+        "revision": "6c0b4c26aee5bbc36d322240f6dfed8d2978ca14",
+        "tree": "91fe768128857da11548142901167f0a2bdaf09a",
+        "dirty": true,
+        "status": [
+          "M backend-capabilities.overrides.toml",
+          " M docs/backend-capabilities.json",
+          " M docs/backend-capabilities.md",
+          " M docs/development-plan.md",
+          " M docs/installation.md",
+          " M docs/jittor-core-gaps.md",
+          " M docs/performance.md",
+          " M docs/usage.md",
+          " M src/jittor_tensorcircuit/backend.py",
+          " M tests/test_capabilities.py",
+          " M tests/test_dlpack_layouts.py",
+          " M tests/test_matmul_fastpath.py",
+          " M tests/test_optimizer.py",
+          " M tests/test_optimizer_lifecycle.py",
+          " M tests/test_performance_harness.py",
+          " M tests/test_refactor_device.py",
+          " M tests/test_upstream_integration.py",
+          " M tools/backend_capabilities.py",
+          " M tools/performance/README.md",
+          " M tools/performance/run.py",
+          " M tools/performance/worker.py",
+          "?? docs/results/2026-10-28-p3-performance/README.md",
+          "?? docs/results/2026-10-28-p3-performance/candidate-backend.patch",
+          "?? docs/results/2026-10-28-p3-performance/correctness.json",
+          "?? docs/results/2026-10-28-p3-performance/diagnostic-notes.md",
+          "?? docs/results/2026-10-28-p3-performance/formal-pairs-220.csv",
+          "?? docs/results/2026-10-28-p3-performance/formal-pairs-220.json",
+          "?? docs/results/2026-10-28-p3-performance/formal-tail-220.csv",
+          "?? docs/results/2026-10-28-p3-performance/formal-tail-220.json",
+          "?? tests/test_mps_qr_regression.py",
+          "?? tests/test_performance_profile.py",
+          "?? tests/test_qr_fastpath.py",
+          "?? tests/test_shape_metadata.py",
+          "?? tools/performance/profile_workload.py"
+        ]
+      },
+      "plugin_version": "0.1.0b1",
+      "plugin_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/__init__.py",
+      "plugin_source_sha256": {
+        "__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+        "_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+        "_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+        "_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+        "backend.py": "558b52a3d78647ae8798ffe043df438000a903423cc44dc8686690c4b38cb78f"
+      },
+      "core_source": {
+        "revision": "8657475f510f28a3157d1316b8132b905a081037",
+        "tree": "aac8abdcf21fb2ee02d769582a3218d980f7d3f0"
+      },
+      "vmap_native_opt_in": false
+    },
+    "request_dimensions": {
+      "workloads": [
+        "mps_value_and_grad"
+      ],
+      "nqubits": 4,
+      "depth": 2,
+      "batch": 2,
+      "dtype": "complex64",
+      "device": "cpu",
+      "threads": 1,
+      "input_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/tensorcircuit-p3-20261027/serial-formal.xh2uegcl/sweep-cpu-t1-r1.vw63m169/14-mps-n4-d2-mps_value_and_grad/inputs.npz",
+      "input_sha256": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868"
+    },
+    "evidence": {
+      ".profile.json": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cpu-mps-native-long.profile.json",
+        "sha256": "38d774d0111b66be1b39dc2ce8bb6406d57fdaffc6e5016966f51b6069ba03e9"
+      },
+      ".trace.json": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cpu-mps-native-long.trace.json",
+        "sha256": "45c9df29d636650eddb5436c20301c22ea2121f70b76b94a4bbeeca03fd38d50"
+      },
+      ".done.json": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cpu-mps-native-long.done.json",
+        "sha256": "9868800d8459bdc52c1dc4c73787bd5c9a7938c5b21e6959e8b6e4f24802b0f8"
+      },
+      ".json": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cpu-mps-native-long.json",
+        "sha256": "5ffc8dc98b16a3784955af938880b1ac17435360f25a6b031f6b58240dbdf69f"
+      },
+      ".request.json": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cpu-mps-native-long.request.json",
+        "sha256": "714533430ce6a2f927c6260347867cb0cc91435db40c5637bd7c18c9c02487cc"
+      },
+      ".profile.npz": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cpu-mps-native-long.profile.npz",
+        "sha256": "27e8477debe2d34033b0904825d7d6a3134925c4e097edfb954138ea8f544b66"
+      },
+      ".npz": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cpu-mps-native-long.npz",
+        "sha256": "27e8477debe2d34033b0904825d7d6a3134925c4e097edfb954138ea8f544b66"
+      },
+      ".log": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cpu-mps-native-long.log",
+        "sha256": "b891b5fdaf8c21975c7b61fe525abdf64c7ffffc4a809d321e59a4e8bce23dca"
+      }
+    },
+    "step_count": 35,
+    "steps": [
+      {
+        "step_zero_based": 0,
+        "wall_ns": 47286802,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 30421617,
+          "executor_planning": 2392499,
+          "executor_compile_lookup": 435508,
+          "operator_launch_phase": 14037178,
+          "device_wait": 0,
+          "operator_scopes_sum": 12407570
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 38",
+            "duration_ns": 10175924,
+            "compile_lookup_ns": 272632
+          },
+          {
+            "name": "executor batch 0",
+            "duration_ns": 299018,
+            "compile_lookup_ns": 36389
+          }
+        ]
+      },
+      {
+        "step_zero_based": 1,
+        "wall_ns": 49044602,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31475932,
+          "executor_planning": 2474323,
+          "executor_compile_lookup": 411102,
+          "operator_launch_phase": 14683245,
+          "device_wait": 0,
+          "operator_scopes_sum": 12831572
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 77",
+            "duration_ns": 10601999,
+            "compile_lookup_ns": 248409
+          },
+          {
+            "name": "executor batch 68",
+            "duration_ns": 436699,
+            "compile_lookup_ns": 2305
+          }
+        ]
+      },
+      {
+        "step_zero_based": 2,
+        "wall_ns": 86188206,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 68377262,
+          "executor_planning": 2636370,
+          "executor_compile_lookup": 457116,
+          "operator_launch_phase": 14717458,
+          "device_wait": 0,
+          "operator_scopes_sum": 12580470
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 116",
+            "duration_ns": 11165289,
+            "compile_lookup_ns": 294698
+          },
+          {
+            "name": "executor batch 97",
+            "duration_ns": 275155,
+            "compile_lookup_ns": 6927
+          }
+        ]
+      },
+      {
+        "step_zero_based": 3,
+        "wall_ns": 47895021,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 30870098,
+          "executor_planning": 2554320,
+          "executor_compile_lookup": 429512,
+          "operator_launch_phase": 14041091,
+          "device_wait": 0,
+          "operator_scopes_sum": 12473222
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 155",
+            "duration_ns": 10158341,
+            "compile_lookup_ns": 256238
+          },
+          {
+            "name": "executor batch 125",
+            "duration_ns": 293127,
+            "compile_lookup_ns": 8675
+          }
+        ]
+      },
+      {
+        "step_zero_based": 4,
+        "wall_ns": 49665683,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31570644,
+          "executor_planning": 2490767,
+          "executor_compile_lookup": 432189,
+          "operator_launch_phase": 15172083,
+          "device_wait": 0,
+          "operator_scopes_sum": 12644291
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 194",
+            "duration_ns": 11326982,
+            "compile_lookup_ns": 252488
+          },
+          {
+            "name": "executor batch 175",
+            "duration_ns": 280891,
+            "compile_lookup_ns": 7731
+          }
+        ]
+      },
+      {
+        "step_zero_based": 5,
+        "wall_ns": 47519032,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 30803028,
+          "executor_planning": 2456572,
+          "executor_compile_lookup": 430928,
+          "operator_launch_phase": 13828504,
+          "device_wait": 0,
+          "operator_scopes_sum": 12407846
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 233",
+            "duration_ns": 10058023,
+            "compile_lookup_ns": 261193
+          },
+          {
+            "name": "executor batch 195",
+            "duration_ns": 273096,
+            "compile_lookup_ns": 35895
+          }
+        ]
+      },
+      {
+        "step_zero_based": 6,
+        "wall_ns": 47825372,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31093415,
+          "executor_planning": 2425188,
+          "executor_compile_lookup": 436748,
+          "operator_launch_phase": 13870021,
+          "device_wait": 0,
+          "operator_scopes_sum": 12398839
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 272",
+            "duration_ns": 9975645,
+            "compile_lookup_ns": 253121
+          },
+          {
+            "name": "executor batch 242",
+            "duration_ns": 278107,
+            "compile_lookup_ns": 7995
+          }
+        ]
+      },
+      {
+        "step_zero_based": 7,
+        "wall_ns": 48287824,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31326730,
+          "executor_planning": 2575016,
+          "executor_compile_lookup": 427590,
+          "operator_launch_phase": 13958488,
+          "device_wait": 0,
+          "operator_scopes_sum": 12493558
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 311",
+            "duration_ns": 10163239,
+            "compile_lookup_ns": 256553
+          },
+          {
+            "name": "executor batch 289",
+            "duration_ns": 272462,
+            "compile_lookup_ns": 8328
+          }
+        ]
+      },
+      {
+        "step_zero_based": 8,
+        "wall_ns": 47600941,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 30940625,
+          "executor_planning": 2502884,
+          "executor_compile_lookup": 427326,
+          "operator_launch_phase": 13730106,
+          "device_wait": 0,
+          "operator_scopes_sum": 12231606
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 350",
+            "duration_ns": 10008884,
+            "compile_lookup_ns": 256656
+          },
+          {
+            "name": "executor batch 318",
+            "duration_ns": 270703,
+            "compile_lookup_ns": 4993
+          }
+        ]
+      },
+      {
+        "step_zero_based": 9,
+        "wall_ns": 50960787,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31292544,
+          "executor_planning": 2574000,
+          "executor_compile_lookup": 419100,
+          "operator_launch_phase": 16675143,
+          "device_wait": 0,
+          "operator_scopes_sum": 13965669
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 389",
+            "duration_ns": 12868993,
+            "compile_lookup_ns": 252482
+          },
+          {
+            "name": "executor batch 368",
+            "duration_ns": 300287,
+            "compile_lookup_ns": 5310
+          }
+        ]
+      },
+      {
+        "step_zero_based": 10,
+        "wall_ns": 46545446,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 30002805,
+          "executor_planning": 2405372,
+          "executor_compile_lookup": 421033,
+          "operator_launch_phase": 13716236,
+          "device_wait": 0,
+          "operator_scopes_sum": 12310071
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 428",
+            "duration_ns": 9915349,
+            "compile_lookup_ns": 253861
+          },
+          {
+            "name": "executor batch 409",
+            "duration_ns": 282011,
+            "compile_lookup_ns": 7298
+          }
+        ]
+      },
+      {
+        "step_zero_based": 11,
+        "wall_ns": 47408378,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 30638008,
+          "executor_planning": 2402883,
+          "executor_compile_lookup": 443919,
+          "operator_launch_phase": 13923568,
+          "device_wait": 0,
+          "operator_scopes_sum": 12481310
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 467",
+            "duration_ns": 10118483,
+            "compile_lookup_ns": 274720
+          },
+          {
+            "name": "executor batch 435",
+            "duration_ns": 271697,
+            "compile_lookup_ns": 4570
+          }
+        ]
+      },
+      {
+        "step_zero_based": 12,
+        "wall_ns": 48012006,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31371922,
+          "executor_planning": 2401294,
+          "executor_compile_lookup": 431771,
+          "operator_launch_phase": 13807019,
+          "device_wait": 0,
+          "operator_scopes_sum": 12346701
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 506",
+            "duration_ns": 9977723,
+            "compile_lookup_ns": 268467
+          },
+          {
+            "name": "executor batch 476",
+            "duration_ns": 297278,
+            "compile_lookup_ns": 7348
+          }
+        ]
+      },
+      {
+        "step_zero_based": 13,
+        "wall_ns": 48115795,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31465359,
+          "executor_planning": 2452646,
+          "executor_compile_lookup": 422909,
+          "operator_launch_phase": 13774881,
+          "device_wait": 0,
+          "operator_scopes_sum": 12307159
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 545",
+            "duration_ns": 10007547,
+            "compile_lookup_ns": 256886
+          },
+          {
+            "name": "executor batch 515",
+            "duration_ns": 246750,
+            "compile_lookup_ns": 7862
+          }
+        ]
+      },
+      {
+        "step_zero_based": 14,
+        "wall_ns": 47180330,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 30522478,
+          "executor_planning": 2400557,
+          "executor_compile_lookup": 419331,
+          "operator_launch_phase": 13837964,
+          "device_wait": 0,
+          "operator_scopes_sum": 12329377
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 584",
+            "duration_ns": 9957782,
+            "compile_lookup_ns": 254023
+          },
+          {
+            "name": "executor batch 565",
+            "duration_ns": 287136,
+            "compile_lookup_ns": 7374
+          }
+        ]
+      },
+      {
+        "step_zero_based": 15,
+        "wall_ns": 48309140,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31479755,
+          "executor_planning": 2446788,
+          "executor_compile_lookup": 426369,
+          "operator_launch_phase": 13956228,
+          "device_wait": 0,
+          "operator_scopes_sum": 12415047
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 623",
+            "duration_ns": 10037068,
+            "compile_lookup_ns": 247168
+          },
+          {
+            "name": "executor batch 593",
+            "duration_ns": 294847,
+            "compile_lookup_ns": 7910
+          }
+        ]
+      },
+      {
+        "step_zero_based": 16,
+        "wall_ns": 55778953,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 36679766,
+          "executor_planning": 2582998,
+          "executor_compile_lookup": 508939,
+          "operator_launch_phase": 16007250,
+          "device_wait": 0,
+          "operator_scopes_sum": 14284583
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 662",
+            "duration_ns": 10693767,
+            "compile_lookup_ns": 312936
+          },
+          {
+            "name": "executor batch 630",
+            "duration_ns": 330229,
+            "compile_lookup_ns": 6478
+          }
+        ]
+      },
+      {
+        "step_zero_based": 17,
+        "wall_ns": 48064184,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31205020,
+          "executor_planning": 2400090,
+          "executor_compile_lookup": 415229,
+          "operator_launch_phase": 14043845,
+          "device_wait": 0,
+          "operator_scopes_sum": 12502262
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 701",
+            "duration_ns": 10018038,
+            "compile_lookup_ns": 251222
+          },
+          {
+            "name": "executor batch 671",
+            "duration_ns": 298624,
+            "compile_lookup_ns": 8282
+          }
+        ]
+      },
+      {
+        "step_zero_based": 18,
+        "wall_ns": 48312630,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31552240,
+          "executor_planning": 2340352,
+          "executor_compile_lookup": 421147,
+          "operator_launch_phase": 13998891,
+          "device_wait": 0,
+          "operator_scopes_sum": 12460966
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 740",
+            "duration_ns": 9899227,
+            "compile_lookup_ns": 258474
+          },
+          {
+            "name": "executor batch 710",
+            "duration_ns": 332492,
+            "compile_lookup_ns": 7263
+          }
+        ]
+      },
+      {
+        "step_zero_based": 19,
+        "wall_ns": 102652042,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 83073998,
+          "executor_planning": 2557434,
+          "executor_compile_lookup": 518232,
+          "operator_launch_phase": 16502378,
+          "device_wait": 0,
+          "operator_scopes_sum": 12809889
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 779",
+            "duration_ns": 12824587,
+            "compile_lookup_ns": 340174
+          },
+          {
+            "name": "executor batch 741",
+            "duration_ns": 287937,
+            "compile_lookup_ns": 47359
+          }
+        ]
+      },
+      {
+        "step_zero_based": 20,
+        "wall_ns": 46966842,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 30057693,
+          "executor_planning": 2419420,
+          "executor_compile_lookup": 492217,
+          "operator_launch_phase": 13997512,
+          "device_wait": 0,
+          "operator_scopes_sum": 12519508
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 818",
+            "duration_ns": 10026563,
+            "compile_lookup_ns": 290856
+          },
+          {
+            "name": "executor batch 780",
+            "duration_ns": 298400,
+            "compile_lookup_ns": 50660
+          }
+        ]
+      },
+      {
+        "step_zero_based": 21,
+        "wall_ns": 49051463,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 31838814,
+          "executor_planning": 2461671,
+          "executor_compile_lookup": 489887,
+          "operator_launch_phase": 14261091,
+          "device_wait": 0,
+          "operator_scopes_sum": 12476796
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 857",
+            "duration_ns": 10449254,
+            "compile_lookup_ns": 312575
+          },
+          {
+            "name": "executor batch 838",
+            "duration_ns": 305335,
+            "compile_lookup_ns": 8691
+          }
+        ]
+      },
+      {
+        "step_zero_based": 22,
+        "wall_ns": 51463488,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 33636241,
+          "executor_planning": 2629291,
+          "executor_compile_lookup": 498956,
+          "operator_launch_phase": 14699000,
+          "device_wait": 0,
+          "operator_scopes_sum": 13168069
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 896",
+            "duration_ns": 10509365,
+            "compile_lookup_ns": 286353
+          },
+          {
+            "name": "executor batch 864",
+            "duration_ns": 312145,
+            "compile_lookup_ns": 6385
+          }
+        ]
+      },
+      {
+        "step_zero_based": 23,
+        "wall_ns": 51084408,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 33120820,
+          "executor_planning": 2577972,
+          "executor_compile_lookup": 442462,
+          "operator_launch_phase": 14943154,
+          "device_wait": 0,
+          "operator_scopes_sum": 13355658
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 935",
+            "duration_ns": 10543114,
+            "compile_lookup_ns": 256111
+          },
+          {
+            "name": "executor batch 905",
+            "duration_ns": 298459,
+            "compile_lookup_ns": 7411
+          }
+        ]
+      },
+      {
+        "step_zero_based": 24,
+        "wall_ns": 51756226,
+        "batches": 39,
+        "operators": 3312,
+        "phase_ns": {
+          "python_and_graph_residual": 33787652,
+          "executor_planning": 2587368,
+          "executor_compile_lookup": 470282,
+          "operator_launch_phase": 14910924,
+          "device_wait": 0,
+          "operator_scopes_sum": 13303767
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 974",
+            "duration_ns": 10631987,
+            "compile_lookup_ns": 292373
+          },
+          {
+            "name": "executor batch 961",
+            "duration_ns": 323875,
+            "compile_lookup_ns": 4880
+          }
+        ]
+      },
+      {
+        "step_zero_based": 25,
+        "wall_ns": 629532127,
+        "batches": 40,
+        "operators": 3316,
+        "phase_ns": {
+          "python_and_graph_residual": 33860230,
+          "executor_planning": 3904039,
+          "executor_compile_lookup": 563836,
+          "operator_launch_phase": 591204022,
+          "device_wait": 0,
+          "operator_scopes_sum": 589300339
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 1013",
+            "duration_ns": 588061135,
+            "compile_lookup_ns": 303786
+          },
+          {
+            "name": "executor batch 983",
+            "duration_ns": 328936,
+            "compile_lookup_ns": 9971
+          }
+        ]
+      },
+      {
+        "step_zero_based": 26,
+        "wall_ns": 1346923617,
+        "batches": 1640,
+        "operators": 3826,
+        "phase_ns": {
+          "python_and_graph_residual": 42150988,
+          "executor_planning": 3490676,
+          "executor_compile_lookup": 1279069478,
+          "operator_launch_phase": 22212475,
+          "device_wait": 0,
+          "operator_scopes_sum": 19852867
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 1238",
+            "duration_ns": 227450415,
+            "compile_lookup_ns": 227132540
+          },
+          {
+            "name": "executor batch 2653",
+            "duration_ns": 164076244,
+            "compile_lookup_ns": 163325498
+          }
+        ]
+      },
+      {
+        "step_zero_based": 27,
+        "wall_ns": 724777511,
+        "batches": 2656,
+        "operators": 4115,
+        "phase_ns": {
+          "python_and_graph_residual": 41612296,
+          "executor_planning": 3789125,
+          "executor_compile_lookup": 657740923,
+          "operator_launch_phase": 21635167,
+          "device_wait": 0,
+          "operator_scopes_sum": 18970983
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 4437",
+            "duration_ns": 265873591,
+            "compile_lookup_ns": 265686706
+          },
+          {
+            "name": "executor batch 5309",
+            "duration_ns": 160688144,
+            "compile_lookup_ns": 160003650
+          }
+        ]
+      },
+      {
+        "step_zero_based": 28,
+        "wall_ns": 65439807,
+        "batches": 2656,
+        "operators": 4115,
+        "phase_ns": {
+          "python_and_graph_residual": 38508848,
+          "executor_planning": 3527564,
+          "executor_compile_lookup": 3854156,
+          "operator_launch_phase": 19549239,
+          "device_wait": 0,
+          "operator_scopes_sum": 17261588
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 7965",
+            "duration_ns": 597748,
+            "compile_lookup_ns": 110308
+          },
+          {
+            "name": "executor batch 6550",
+            "duration_ns": 260304,
+            "compile_lookup_ns": 44145
+          }
+        ]
+      },
+      {
+        "step_zero_based": 29,
+        "wall_ns": 66878626,
+        "batches": 2656,
+        "operators": 4115,
+        "phase_ns": {
+          "python_and_graph_residual": 38425391,
+          "executor_planning": 3912747,
+          "executor_compile_lookup": 4003331,
+          "operator_launch_phase": 20537157,
+          "device_wait": 0,
+          "operator_scopes_sum": 18148772
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 10621",
+            "duration_ns": 618256,
+            "compile_lookup_ns": 112644
+          },
+          {
+            "name": "executor batch 10226",
+            "duration_ns": 332513,
+            "compile_lookup_ns": 22670
+          }
+        ]
+      },
+      {
+        "step_zero_based": 30,
+        "wall_ns": 66778961,
+        "batches": 2656,
+        "operators": 4115,
+        "phase_ns": {
+          "python_and_graph_residual": 40007719,
+          "executor_planning": 3640472,
+          "executor_compile_lookup": 2370452,
+          "operator_launch_phase": 20760318,
+          "device_wait": 0,
+          "operator_scopes_sum": 18337552
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 13277",
+            "duration_ns": 728217,
+            "compile_lookup_ns": 25127
+          },
+          {
+            "name": "executor batch 11862",
+            "duration_ns": 236104,
+            "compile_lookup_ns": 45678
+          }
+        ]
+      },
+      {
+        "step_zero_based": 31,
+        "wall_ns": 64743229,
+        "batches": 2656,
+        "operators": 4115,
+        "phase_ns": {
+          "python_and_graph_residual": 38780384,
+          "executor_planning": 3642406,
+          "executor_compile_lookup": 840056,
+          "operator_launch_phase": 21480383,
+          "device_wait": 0,
+          "operator_scopes_sum": 19047348
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 15933",
+            "duration_ns": 767287,
+            "compile_lookup_ns": 38664
+          },
+          {
+            "name": "executor batch 14518",
+            "duration_ns": 205122,
+            "compile_lookup_ns": 7224
+          }
+        ]
+      },
+      {
+        "step_zero_based": 32,
+        "wall_ns": 62925162,
+        "batches": 2656,
+        "operators": 4115,
+        "phase_ns": {
+          "python_and_graph_residual": 37304869,
+          "executor_planning": 4087031,
+          "executor_compile_lookup": 857302,
+          "operator_launch_phase": 20675960,
+          "device_wait": 0,
+          "operator_scopes_sum": 18350303
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 16384",
+            "duration_ns": 542971,
+            "compile_lookup_ns": 253
+          },
+          {
+            "name": "executor batch 18589",
+            "duration_ns": 536550,
+            "compile_lookup_ns": 19124
+          }
+        ]
+      },
+      {
+        "step_zero_based": 33,
+        "wall_ns": 64194230,
+        "batches": 2656,
+        "operators": 4115,
+        "phase_ns": {
+          "python_and_graph_residual": 38751281,
+          "executor_planning": 3553203,
+          "executor_compile_lookup": 841452,
+          "operator_launch_phase": 21048294,
+          "device_wait": 0,
+          "operator_scopes_sum": 18689402
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 21245",
+            "duration_ns": 556267,
+            "compile_lookup_ns": 18850
+          },
+          {
+            "name": "executor batch 19830",
+            "duration_ns": 208406,
+            "compile_lookup_ns": 7512
+          }
+        ]
+      },
+      {
+        "step_zero_based": 34,
+        "wall_ns": 60712347,
+        "batches": 2656,
+        "operators": 4115,
+        "phase_ns": {
+          "python_and_graph_residual": 36502227,
+          "executor_planning": 3389058,
+          "executor_compile_lookup": 802729,
+          "operator_launch_phase": 20018333,
+          "device_wait": 0,
+          "operator_scopes_sum": 17763446
+        },
+        "largest_batches": [
+          {
+            "name": "executor batch 23901",
+            "duration_ns": 561721,
+            "compile_lookup_ns": 28149
+          },
+          {
+            "name": "executor batch 22486",
+            "duration_ns": 205817,
+            "compile_lookup_ns": 7493
+          }
+        ]
+      }
+    ],
+    "step_time_basis": "Chrome trace timestamps in microseconds converted to rounded nanoseconds; step markers are after the call/full-output sync. All 23903 batches have parent=-1; CPU has zero device-wait phase. Initial interval starts at profile zero; trailing 3471 ns after last marker is not assigned to a step.",
+    "step25_largest_operator_scopes": [
+      {
+        "ph": "X",
+        "pid": 1,
+        "tid": 2,
+        "name": "fused(unary.conj, binary.multiply, fuse_transpose)",
+        "ts": 1358012.928,
+        "dur": 318795.904,
+        "args": {
+          "seq": 83922,
+          "alloc_us": 3.264,
+          "inputs": "complex64[], complex64[2,2,1]",
+          "site": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:396",
+          "out_bytes": 32
+        }
+      },
+      {
+        "ph": "X",
+        "pid": 1,
+        "tid": 2,
+        "name": "fused(unary.conj, fuse_transpose, unary.conj, binary.add, binary.multiply, binary.add, +2 more)",
+        "ts": 1809107.719,
+        "dur": 73794.959,
+        "args": {
+          "seq": 84282,
+          "alloc_us": 12.329,
+          "inputs": "complex64[], complex64[2,2,4], complex64[2,2,4], complex64[2,2,4], complex64[2,2,4], complex64[2,2,4]",
+          "site": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1789",
+          "out_bytes": 128
+        }
+      },
+      {
+        "ph": "X",
+        "pid": 1,
+        "tid": 2,
+        "name": "fused(index, binary.subtract, binary.greater_equal, ternary)",
+        "ts": 1677604.017,
+        "dur": 73648.937,
+        "args": {
+          "seq": 84061,
+          "alloc_us": 8.332,
+          "inputs": "complex64[], complex64[2,2]",
+          "site": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:217",
+          "out_bytes": 32
+        }
+      },
+      {
+        "ph": "X",
+        "pid": 1,
+        "tid": 2,
+        "name": "fused(fuse_transpose, unary.conj, binary.multiply, unary.conj, binary.add)",
+        "ts": 1752222.958,
+        "dur": 55981.72,
+        "args": {
+          "seq": 84172,
+          "alloc_us": 8.125,
+          "inputs": "complex64[], complex64[2,4,2], complex64[4,2,2]",
+          "site": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1789",
+          "out_bytes": 128
+        }
+      },
+      {
+        "ph": "X",
+        "pid": 1,
+        "tid": 2,
+        "name": "fused(fuse_transpose, unary.conj, binary.multiply, unary.conj, binary.add x2)",
+        "ts": 1883658.366,
+        "dur": 50972.117,
+        "args": {
+          "seq": 84385,
+          "alloc_us": 9.946,
+          "inputs": "complex64[], complex64[2,2,1], complex64[2,2,1], complex64[2,2,1]",
+          "site": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1789",
+          "out_bytes": 32
+        }
+      }
+    ]
+  },
+  "loop_native_10_step": [
+    {
+      "label": "cuda-loop-native-candidate",
+      "status": "passed",
+      "source_unchanged": true,
+      "oracle_max_absolute_errors": {
+        "value": 0.000015735626220703125,
+        "gradient": 0.000003427267074584961
+      },
+      "profile_final_validation": "profile final complete outputs match uninstrumented outputs",
+      "normal_diagnostic_timing": {
+        "first_call_s": 5.559738881886005,
+        "warmup_samples_s": [
+          0.5085812667384744,
+          0.46759537793695927,
+          0.4600333580747247
+        ],
+        "samples_s": [
+          0.4610243309289217,
+          0.4702544342726469,
+          0.4629190908744931
+        ],
+        "p50_s": 0.4629190908744931,
+        "p90_s": 0.46878736559301615,
+        "repeatability": "first and final complete outputs/gradients match"
+      },
+      "host_ns": {
+        "wall": 7461262181,
+        "python_and_graph_build": 4327812153,
+        "executor_planning": 336442628,
+        "executor_compile": 61599927,
+        "operator_launch": 2374173424,
+        "device_wait": 361234049,
+        "graph_launch": 0,
+        "batches": 10,
+        "operators": 306600,
+        "operator_alloc": 542181227
+      },
+      "device_ns": {
+        "busy": 426227840,
+        "kernel": 414045431,
+        "copy": 12182409,
+        "kernels": 242740,
+        "copies": 15050,
+        "attributed": 426227840,
+        "utilization": 0.05712543396281976
+      },
+      "truncated": false,
+      "actual_affinity": [
+        40
+      ],
+      "execution": {
+        "requested_forward_mode": "inference",
+        "effective_mode": "value-and-grad",
+        "input_requires_grad": [
+          true
+        ],
+        "grad_enabled_during_call": true,
+        "output_requires_grad": {
+          "value": [
+            true
+          ],
+          "gradient": [
+            true
+          ]
+        }
+      },
+      "validation": {},
+      "provenance": {
+        "plugin_mode": "source-candidate",
+        "plugin_source": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+          "revision": "6c0b4c26aee5bbc36d322240f6dfed8d2978ca14",
+          "tree": "91fe768128857da11548142901167f0a2bdaf09a",
+          "dirty": true,
+          "status": [
+            "M backend-capabilities.overrides.toml",
+            " M docs/backend-capabilities.json",
+            " M docs/backend-capabilities.md",
+            " M docs/development-plan.md",
+            " M docs/installation.md",
+            " M docs/jittor-core-gaps.md",
+            " M docs/performance.md",
+            " M docs/usage.md",
+            " M src/jittor_tensorcircuit/backend.py",
+            " M tests/test_capabilities.py",
+            " M tests/test_dlpack_layouts.py",
+            " M tests/test_matmul_fastpath.py",
+            " M tests/test_optimizer.py",
+            " M tests/test_optimizer_lifecycle.py",
+            " M tests/test_performance_harness.py",
+            " M tests/test_refactor_device.py",
+            " M tests/test_upstream_integration.py",
+            " M tools/backend_capabilities.py",
+            " M tools/performance/README.md",
+            " M tools/performance/run.py",
+            " M tools/performance/worker.py",
+            "?? docs/results/2026-10-28-p3-performance/README.md",
+            "?? docs/results/2026-10-28-p3-performance/candidate-backend.patch",
+            "?? docs/results/2026-10-28-p3-performance/correctness.json",
+            "?? docs/results/2026-10-28-p3-performance/diagnostic-notes.md",
+            "?? docs/results/2026-10-28-p3-performance/formal-pairs-220.csv",
+            "?? docs/results/2026-10-28-p3-performance/formal-pairs-220.json",
+            "?? docs/results/2026-10-28-p3-performance/formal-tail-220.csv",
+            "?? docs/results/2026-10-28-p3-performance/formal-tail-220.json",
+            "?? tests/test_mps_qr_regression.py",
+            "?? tests/test_performance_profile.py",
+            "?? tests/test_qr_fastpath.py",
+            "?? tests/test_shape_metadata.py",
+            "?? tools/performance/profile_workload.py"
+          ]
+        },
+        "plugin_version": "0.1.0b1",
+        "plugin_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/__init__.py",
+        "plugin_source_sha256": {
+          "__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+          "_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+          "_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+          "_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+          "backend.py": "558b52a3d78647ae8798ffe043df438000a903423cc44dc8686690c4b38cb78f"
+        },
+        "core_source": {
+          "revision": "8657475f510f28a3157d1316b8132b905a081037",
+          "tree": "aac8abdcf21fb2ee02d769582a3218d980f7d3f0"
+        },
+        "vmap_native_opt_in": false
+      },
+      "request_dimensions": {
+        "workloads": [
+          "vqe_vvag"
+        ],
+        "nqubits": 6,
+        "depth": 3,
+        "batch": 16,
+        "dtype": "complex64",
+        "device": "cuda",
+        "threads": 1,
+        "input_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/tensorcircuit-p3-20261027/serial-formal.xh2uegcl/sweep-cuda-t1-r1.esiyrcsv/09-batch-n6-b16-vqe_vvag/inputs.npz",
+        "input_sha256": "afaf18f4aa6ccfd97cc4feb70ff3cff0b4bdbb2be8859505d3f997265a4c2a8f"
+      },
+      "evidence": {
+        ".profile.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-native-candidate.profile.json",
+          "sha256": "9c6c63281f73ddff306357460bfd1b7689d67872223e1cb436233eb8c201da99"
+        },
+        ".trace.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-native-candidate.trace.json",
+          "sha256": "dee99f3880c68357a66dc0212a9580e63e9be609e6dc36223dfb2657662f39ef"
+        },
+        ".done.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-native-candidate.done.json",
+          "sha256": "5b8d5fb758c138586f5783e31806a8190bfd082a9290a495e13aed361f8cda83"
+        },
+        ".json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-native-candidate.json",
+          "sha256": "28cb0f3774f72cb52ee9e5372d7c4930470d3a002f092a870d45fe00334dd60e"
+        },
+        ".request.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-native-candidate.request.json",
+          "sha256": "f9d881ca7ad744e2d2300e9c23c0ed92ea64d97efacfd51885263603e5b66a4d"
+        },
+        ".profile.npz": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-native-candidate.profile.npz",
+          "sha256": "bfb66a1ef52355631a7fe2826de45f2ac950891caf07da62dc8e9b3a07ccf824"
+        },
+        ".npz": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-native-candidate.npz",
+          "sha256": "bfb66a1ef52355631a7fe2826de45f2ac950891caf07da62dc8e9b3a07ccf824"
+        },
+        ".log": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-native-candidate.log",
+          "sha256": "7ee80028ba617821a6bbbb879feb9e20c0f4caafdbe4aca797085546e673ff2c"
+        }
+      },
+      "step_count": 10,
+      "selected_scalar_or_batch16_fusion_rows": [
+        {
+          "name": "fused(binary.divide)",
+          "shapes": "complex64[], complex64[]",
+          "kind": 0,
+          "calls": 16320,
+          "host_ns": 108771105,
+          "alloc_ns": 33249222,
+          "wait_ns": 0,
+          "device_ns": 24353592,
+          "kernels": 16320,
+          "sites": {
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:951": 4800,
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 11520
+          },
+          "out_bytes": 130560
+        },
+        {
+          "name": "fused(unary.cos)",
+          "shapes": "complex64[]",
+          "kind": 0,
+          "calls": 10560,
+          "host_ns": 69208938,
+          "alloc_ns": 16741388,
+          "wait_ns": 0,
+          "device_ns": 16143554,
+          "kernels": 10560,
+          "sites": {
+            "src/jittor_tensorcircuit/backend.py:783": 5280,
+            "src/jittor_tensorcircuit/backend.py:780": 5280
+          },
+          "out_bytes": 84480
+        },
+        {
+          "name": "fused(unary.sin)",
+          "shapes": "complex64[]",
+          "kind": 0,
+          "calls": 10560,
+          "host_ns": 70909960,
+          "alloc_ns": 18050847,
+          "wait_ns": 0,
+          "device_ns": 16103200,
+          "kernels": 10560,
+          "sites": {
+            "src/jittor_tensorcircuit/backend.py:780": 5280,
+            "src/jittor_tensorcircuit/backend.py:783": 5280
+          },
+          "out_bytes": 84480
+        },
+        {
+          "name": "fused(binary.multiply)",
+          "shapes": "complex64[]",
+          "kind": 0,
+          "calls": 2400,
+          "host_ns": 17016267,
+          "alloc_ns": 4656253,
+          "wait_ns": 0,
+          "device_ns": 3510633,
+          "kernels": 2400,
+          "sites": {
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 2400
+          },
+          "out_bytes": 19200
+        },
+        {
+          "name": "fused(binary.multiply)",
+          "shapes": "complex64[], complex64[]",
+          "kind": 0,
+          "calls": 18720,
+          "host_ns": 127385952,
+          "alloc_ns": 38336582,
+          "wait_ns": 0,
+          "device_ns": 28144407,
+          "kernels": 18720,
+          "sites": {
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 5760,
+            "src/jittor_tensorcircuit/backend.py:783": 5280,
+            "src/jittor_tensorcircuit/backend.py:780": 5280,
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 2400
+          },
+          "out_bytes": 149760
+        },
+        {
+          "name": "fused(unary.negative)",
+          "shapes": "complex64[]",
+          "kind": 0,
+          "calls": 5760,
+          "host_ns": 37443194,
+          "alloc_ns": 10419289,
+          "wait_ns": 0,
+          "device_ns": 8478213,
+          "kernels": 5760,
+          "sites": {
+            "tools/performance/worker.py:108": 160,
+            "tools/performance/worker.py:112": 320,
+            "src/jittor_tensorcircuit/backend.py:783": 5280
+          },
+          "out_bytes": 46080
+        },
+        {
+          "name": "fused(binary.subtract)",
+          "shapes": "complex64[], complex64[]",
+          "kind": 0,
+          "calls": 1600,
+          "host_ns": 12148359,
+          "alloc_ns": 3995886,
+          "wait_ns": 0,
+          "device_ns": 2389393,
+          "kernels": 1600,
+          "sites": {
+            "tools/performance/worker.py:110": 800,
+            "tools/performance/worker.py:112": 800
+          },
+          "out_bytes": 12800
+        },
+        {
+          "name": "fused(unary.cast)",
+          "shapes": "complex64[]",
+          "kind": 0,
+          "calls": 5440,
+          "host_ns": 34374362,
+          "alloc_ns": 9197061,
+          "wait_ns": 0,
+          "device_ns": 7969307,
+          "kernels": 5440,
+          "sites": {
+            "src/jittor_tensorcircuit/backend.py:1024": 160,
+            "src/jittor_tensorcircuit/backend.py:1402": 5280
+          },
+          "out_bytes": 21760
+        },
+        {
+          "name": "fused(unary.negative x3)",
+          "shapes": "complex64[]",
+          "kind": 0,
+          "calls": 160,
+          "host_ns": 1481395,
+          "alloc_ns": 532118,
+          "wait_ns": 0,
+          "device_ns": 253601,
+          "kernels": 160,
+          "sites": {
+            "tools/performance/worker.py:112": 160
+          },
+          "out_bytes": 3840
+        },
+        {
+          "name": "fused(unary.negative x6)",
+          "shapes": "complex64[]",
+          "kind": 0,
+          "calls": 160,
+          "host_ns": 2063093,
+          "alloc_ns": 843441,
+          "wait_ns": 0,
+          "device_ns": 279712,
+          "kernels": 160,
+          "sites": {
+            "tools/performance/worker.py:110": 160
+          },
+          "out_bytes": 7680
+        },
+        {
+          "name": "fused(unary.conj)",
+          "shapes": "complex64[]",
+          "kind": 0,
+          "calls": 21600,
+          "host_ns": 132060676,
+          "alloc_ns": 36505032,
+          "wait_ns": 0,
+          "device_ns": 31423158,
+          "kernels": 21600,
+          "sites": {
+            "src/jittor_tensorcircuit/backend.py:783": 5280,
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 8640,
+            "src/jittor_tensorcircuit/backend.py:780": 5280,
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:951": 2400
+          },
+          "out_bytes": 172800
+        },
+        {
+          "name": "fused(binary.add)",
+          "shapes": "complex64[], complex64[]",
+          "kind": 0,
+          "calls": 5280,
+          "host_ns": 37108157,
+          "alloc_ns": 12494059,
+          "wait_ns": 0,
+          "device_ns": 7896652,
+          "kernels": 5280,
+          "sites": {
+            "src/jittor_tensorcircuit/backend.py:1789": 5280
+          },
+          "out_bytes": 42240
+        }
+      ],
+      "python_profile_evidence": {
+        ".profile.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-python-candidate.profile.json",
+          "sha256": "b11d528a532d521f9a315daaadb28eba0ae4884db87405beb0764e896e9225b2"
+        },
+        ".done.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-python-candidate.done.json",
+          "sha256": "f1a4f3bafc58e85f760787165e337d2f6d816d386361a3be94f6d03a5a4f75aa"
+        },
+        ".prof": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-loop-python-candidate.prof",
+          "sha256": "61c0944c2d76d91254085cab6e98c9f3c77cd3b7b122e85831210fcde3873444"
+        }
+      },
+      "python_call_counts": [
+        {
+          "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+          "line": 487,
+          "function": "shape_tuple",
+          "primitive_calls": 359040,
+          "total_calls": 359040,
+          "self_s": 0.40297307600000004,
+          "cumulative_s": 0.43549735300000003
+        },
+        {
+          "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+          "line": 116,
+          "function": "vqe",
+          "primitive_calls": 160,
+          "total_calls": 160,
+          "self_s": 0.005376496000000001,
+          "cumulative_s": 6.115612471
+        },
+        {
+          "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+          "line": 487,
+          "function": "shape_tuple",
+          "primitive_calls": 359040,
+          "total_calls": 359040,
+          "self_s": 0.40297307600000004,
+          "cumulative_s": 0.43549735300000003
+        }
+      ]
+    },
+    {
+      "label": "cuda-native-native-candidate",
+      "status": "passed",
+      "source_unchanged": true,
+      "oracle_max_absolute_errors": {
+        "value": 0.000015735626220703125,
+        "gradient": 0.000003427267074584961
+      },
+      "profile_final_validation": "profile final complete outputs match uninstrumented outputs",
+      "normal_diagnostic_timing": {
+        "first_call_s": 5.5330601669847965,
+        "warmup_samples_s": [
+          0.032089381478726864,
+          0.031508768908679485,
+          0.0329709816724062
+        ],
+        "samples_s": [
+          0.031887250021100044,
+          0.031944386661052704,
+          0.03233844321221113
+        ],
+        "p50_s": 0.031944386661052704,
+        "p90_s": 0.032259631901979446,
+        "repeatability": "first and final complete outputs/gradients match"
+      },
+      "host_ns": {
+        "wall": 405347650,
+        "python_and_graph_build": 269998198,
+        "executor_planning": 12555138,
+        "executor_compile": 1723211,
+        "operator_launch": 110303027,
+        "device_wait": 10768076,
+        "graph_launch": 0,
+        "batches": 10,
+        "operators": 18150,
+        "operator_alloc": 29271954
+      },
+      "device_ns": {
+        "busy": 18130753,
+        "kernel": 17347716,
+        "copy": 783037,
+        "kernels": 8180,
+        "copies": 950,
+        "attributed": 18130753,
+        "utilization": 0.04472889629432908
+      },
+      "truncated": false,
+      "actual_affinity": [
+        40
+      ],
+      "execution": {
+        "requested_forward_mode": "inference",
+        "effective_mode": "value-and-grad",
+        "input_requires_grad": [
+          true
+        ],
+        "grad_enabled_during_call": true,
+        "output_requires_grad": {
+          "value": [
+            true
+          ],
+          "gradient": [
+            true
+          ]
+        }
+      },
+      "validation": {},
+      "provenance": {
+        "plugin_mode": "source-candidate",
+        "plugin_source": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+          "revision": "6c0b4c26aee5bbc36d322240f6dfed8d2978ca14",
+          "tree": "91fe768128857da11548142901167f0a2bdaf09a",
+          "dirty": true,
+          "status": [
+            "M backend-capabilities.overrides.toml",
+            " M docs/backend-capabilities.json",
+            " M docs/backend-capabilities.md",
+            " M docs/development-plan.md",
+            " M docs/installation.md",
+            " M docs/jittor-core-gaps.md",
+            " M docs/performance.md",
+            " M docs/usage.md",
+            " M src/jittor_tensorcircuit/backend.py",
+            " M tests/test_capabilities.py",
+            " M tests/test_dlpack_layouts.py",
+            " M tests/test_matmul_fastpath.py",
+            " M tests/test_optimizer.py",
+            " M tests/test_optimizer_lifecycle.py",
+            " M tests/test_performance_harness.py",
+            " M tests/test_refactor_device.py",
+            " M tests/test_upstream_integration.py",
+            " M tools/backend_capabilities.py",
+            " M tools/performance/README.md",
+            " M tools/performance/run.py",
+            " M tools/performance/worker.py",
+            "?? docs/results/2026-10-28-p3-performance/README.md",
+            "?? docs/results/2026-10-28-p3-performance/candidate-backend.patch",
+            "?? docs/results/2026-10-28-p3-performance/correctness.json",
+            "?? docs/results/2026-10-28-p3-performance/diagnostic-notes.md",
+            "?? docs/results/2026-10-28-p3-performance/formal-pairs-220.csv",
+            "?? docs/results/2026-10-28-p3-performance/formal-pairs-220.json",
+            "?? docs/results/2026-10-28-p3-performance/formal-tail-220.csv",
+            "?? docs/results/2026-10-28-p3-performance/formal-tail-220.json",
+            "?? tests/test_mps_qr_regression.py",
+            "?? tests/test_performance_profile.py",
+            "?? tests/test_qr_fastpath.py",
+            "?? tests/test_shape_metadata.py",
+            "?? tools/performance/profile_workload.py"
+          ]
+        },
+        "plugin_version": "0.1.0b1",
+        "plugin_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/__init__.py",
+        "plugin_source_sha256": {
+          "__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+          "_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+          "_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+          "_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+          "backend.py": "558b52a3d78647ae8798ffe043df438000a903423cc44dc8686690c4b38cb78f"
+        },
+        "core_source": {
+          "revision": "8657475f510f28a3157d1316b8132b905a081037",
+          "tree": "aac8abdcf21fb2ee02d769582a3218d980f7d3f0"
+        },
+        "vmap_native_opt_in": true
+      },
+      "request_dimensions": {
+        "workloads": [
+          "vqe_vvag_native"
+        ],
+        "nqubits": 6,
+        "depth": 3,
+        "batch": 16,
+        "dtype": "complex64",
+        "device": "cuda",
+        "threads": 1,
+        "input_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/tensorcircuit-p3-20261027/serial-formal.xh2uegcl/sweep-cuda-t1-r1.esiyrcsv/10-batch-n6-b16-vqe_vvag_native/inputs.npz",
+        "input_sha256": "afaf18f4aa6ccfd97cc4feb70ff3cff0b4bdbb2be8859505d3f997265a4c2a8f"
+      },
+      "evidence": {
+        ".profile.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-native-candidate.profile.json",
+          "sha256": "91e10256d49761a76d555c13df70ef62da530aa61742ffad5ba8ef709a73fdf2"
+        },
+        ".trace.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-native-candidate.trace.json",
+          "sha256": "679e887ff05a154cade9509e8e32406662f88f94344edc05e6e5122d4fdd7f93"
+        },
+        ".done.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-native-candidate.done.json",
+          "sha256": "9c13c94da0d701c76bba5874e9ee5083a60c80d97d72dc970b69c58247a460c4"
+        },
+        ".json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-native-candidate.json",
+          "sha256": "19d39103d6298624d5cfafaae1b3067ab89e97c2a1594aae1bb722b6fb8a3a46"
+        },
+        ".request.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-native-candidate.request.json",
+          "sha256": "f04fc8361c4401d55083427190480f162cd5ac59fb3c65af236cc324b670d27e"
+        },
+        ".profile.npz": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-native-candidate.profile.npz",
+          "sha256": "4630c083f87ec83fcf3767e42cdd0f4da799fd26fe1ebf53e1f03f8d77ee218f"
+        },
+        ".npz": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-native-candidate.npz",
+          "sha256": "ab513e8ef8964298368617c7f70cbdd92afcccfc0b981334504da41f70c22cde"
+        },
+        ".log": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-native-candidate.log",
+          "sha256": "cf3b16e51305c4409186870991e5c0ce65216f9935b921857d440ab1c58434c3"
+        }
+      },
+      "step_count": 10,
+      "selected_scalar_or_batch16_fusion_rows": [
+        {
+          "name": "fused(unary.cast x2, unary.sin, unary.cos, unary.conj x5, binary.multiply x3, unary.negative, +3 more)",
+          "shapes": "complex64[16], complex64[16], complex64[16], complex64[16]",
+          "kind": 0,
+          "calls": 180,
+          "host_ns": 2884451,
+          "alloc_ns": 1307131,
+          "wait_ns": 0,
+          "device_ns": 347199,
+          "kernels": 180,
+          "sites": {
+            "src/jittor_tensorcircuit/backend.py:1402": 180
+          },
+          "out_bytes": 11520
+        },
+        {
+          "name": "fused(unary.cast, unary.sin, unary.cos, unary.conj x4, binary.multiply x3, unary.negative, +3 more)",
+          "shapes": "complex64[16], complex64[16], complex64[16]",
+          "kind": 0,
+          "calls": 150,
+          "host_ns": 2112704,
+          "alloc_ns": 920618,
+          "wait_ns": 0,
+          "device_ns": 269212,
+          "kernels": 150,
+          "sites": {
+            "src/jittor_tensorcircuit/backend.py:1402": 150
+          },
+          "out_bytes": 9600
+        }
+      ],
+      "python_profile_evidence": {
+        ".profile.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-python-candidate.profile.json",
+          "sha256": "abb8e671fbd511c2c34d0406d35d3f692e0411a5832d5edb55b99789de074791"
+        },
+        ".done.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-python-candidate.done.json",
+          "sha256": "3fdf370862cdba051069143a9c6d2d9056bcfdb9b296ad04a103fc80c27c153e"
+        },
+        ".prof": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/profiles.00rzdt77/cuda-native-python-candidate.prof",
+          "sha256": "0131bd5378323e9afe676fc94ae99e1009f660ceb56f266da817ef44635f949d"
+        }
+      },
+      "python_call_counts": [
+        {
+          "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+          "line": 487,
+          "function": "shape_tuple",
+          "primitive_calls": 22440,
+          "total_calls": 22440,
+          "self_s": 0.02862181,
+          "cumulative_s": 0.075556888
+        },
+        {
+          "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+          "line": 116,
+          "function": "vqe",
+          "primitive_calls": 10,
+          "total_calls": 10,
+          "self_s": 0.00037046000000000003,
+          "cumulative_s": 0.6293938720000001
+        },
+        {
+          "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+          "line": 487,
+          "function": "shape_tuple",
+          "primitive_calls": 22440,
+          "total_calls": 22440,
+          "self_s": 0.02862181,
+          "cumulative_s": 0.075556888
+        }
+      ]
+    }
+  ],
+  "source_locations": [
+    {
+      "topic": "scalar_fusion_policy",
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-20261027-jittor/src/core/fuser.cc",
+      "sha256": "adcd99d99087a8bd40f2468e9650d1245e5876af04377d9eab82e6d2a3df3f31",
+      "line_start": 147,
+      "line_end": 156
+    },
+    {
+      "topic": "flush_live_ops_threshold",
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-20261027-jittor/src/core/executor.cc",
+      "sha256": "087b3ffc2cbefd7dbffd0bafdfcd72af2f2ae2f5b2e0b3c38bf6334dfd60f57b",
+      "line_start": 195,
+      "line_end": 205
+    },
+    {
+      "topic": "fused_execute_may_compile",
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-20261027-jittor/src/core/fused_op.cc",
+      "sha256": "529d415044c9b33a4c02e1360fd82e252816c9677492be618f7d3ac576f4ad7c",
+      "line_start": 368,
+      "line_end": 399
+    },
+    {
+      "topic": "operator_scope_includes_execute",
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-20261027-jittor/src/core/exec_runner.cc",
+      "sha256": "541af08c538d2c7667b9642c65a8888383e4516a6c5c2c019d6f049ca834a55d",
+      "line_start": 863,
+      "line_end": 1087
+    },
+    {
+      "topic": "profile_host_phase_definitions",
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-20261027-jittor/python/jittor/profiling/_report.py",
+      "sha256": "ea92b7233bd4878ac3d796a3ceebf1a62059c8bda2d0a52bc1662db2eaef9be9",
+      "line_start": 116,
+      "line_end": 155
+    }
+  ],
+  "observations": [
+    "MPS steps 0-24 use 39 batches/3312 ops each; step25 changes to 40/3316, step26 to1640/3826, steps27-34 to2656/4115.",
+    "MPS step26 and27 compile/lookup phases total1279.069478ms and657.740923ms. Step25 has589.300339ms summed operator scopes, including five large fused scopes; these may contain compilation.",
+    "Loop/native 10calls launch306600/18150 ops and242740/8180 CUDA kernels. Python VQE body160/10 calls and shape_tuple359040/22440 calls match batching one body versus sixteen.",
+    "Native trace contains a single fused physical complex64[16] chain with sin/cos/conj/multiply while loop contains separate scalar kernels. This is consistent with the scalar fusion guard, not proof that the guard alone explains the total difference."
+  ],
+  "limitations": [
+    "jt.profile and cProfile add overhead; native step_trace alters async-worker eligibility. Diagnostic 3 ordinary samples are not formal30-sample comparisons.",
+    "All native-profile run-time affinities recorded here are [40]. Do not infer production accelerator utilization from instrumented wall or device fractions.",
+    "No live_ops or flush-reason telemetry is recorded, so the100000 live_ops branch is a source-backed candidate, not a directly observed cause of the MPS transition.",
+    "executor_compile includes lookup; fused execution can also compile inside operator scopes. No cache-miss count or compiler-start trace was collected.",
+    "MPS CPU has no device activity timing, not zero-cost computation.",
+    "The loop/native count reduction also includes batched graph construction and BLAS; default loop remains unchanged."
+  ]
+}

@@ -38,7 +38,7 @@ values, gradients = K.vvag(f, native=True)(x)
 小型稠密 TFIM 的 CPU/CUDA 完整值/梯度已对照到 batch 1/2/4/8，并包含
 6 比特、3 层的控制组。batch 较大时 native 路径可明显减少 loop 开销，
 但 batch 1 并非更快；请按实际线路测量后显式选用，不自动扩大支持范围。
-条件与数据见[性能扩围](performance.md#7-当前-p3-候选批量线路与-cuda-扩围)。
+条件与数据见[批处理性能与分层定位](performance.md#61-分层-profile-给出的具体方向)。
 
 `K.jit` 默认返回 eager callable，显式 `jit_compile=True` 会拒绝执行。
 Jittor 的算子 JIT 不等于 TensorCircuit 函数级 compile；已有 `capture_step`
@@ -72,9 +72,10 @@ CUDA 使用带 `philox` 标记的状态；不兼容的旧非零 CUDA checkpoint 
 ## 设备与 DLPack
 
 Jittor Var 是 lazy 的，物化前 `location()` 可能为 `none`。设备检查需先同步，
-并在 `.numpy()`/`K.numpy()` 之前进行；host fetch 可能使原张量驻留 CPU。
+并在 `.numpy()`/`K.numpy()` 之前进行。开发基线 `8657475f` 的普通 CUDA
+host read 保留源张量的 GPU 驻留；旧核心或其他 allocator 路径可能迁移至 CPU。
 插件报告真实 residency，不按全局 CUDA flag 给 CPU 存储贴 GPU 标签。
-读回后若需继续在 CUDA 运算，应通过 `K.device_move` 实际迁移。
+读回后仅在实际驻留改变时，才需通过 `K.device_move` 迁回 CUDA。
 
 DLPack 连续及连续 offset view 保留原生零拷贝路径。非连续导入会在同设备上创建
 连续拷贝，不是共享 stride view；非连续导出明确拒绝，需先 `.contiguous()`。
@@ -98,8 +99,10 @@ CuPy 13.6 的负 stride producer 存在元数据限制，插件不猜测修正�
 ## 优化器与 fallback
 
 optimizer adapter 支持基础 SGD/Adam 多步更新，要求参数 Var 身份、顺序及 pytree
-结构保持稳定。独立 checkpoint 必须实际复制 buffers；Jittor 原生 `clone` 共享
-storage，不能当作 PyTorch 式独立快照，可使用 `.copy()` 或 `copy.deepcopy`。
+结构保持稳定。独立 checkpoint 必须实际复制 buffers，可使用 `.copy()` 或
+`copy.deepcopy`。开发基线 `8657475f` 的 `clone` 已改为独立存储复制；发布 beta
+所固定的旧核心仍使用共享 storage 的 clone，不能将两种语义混用。直接取得
+`state_dict()` 也不等于独立快照，这一点同样适用于 PyTorch。
 复数参数、任意 lazy 保存及跨设备 checkpoint 尚未完整验收。
 
 默认 `cumsum` 是设备内可微 doubling scan；`expm` 使用 eager scaling-and-squaring；

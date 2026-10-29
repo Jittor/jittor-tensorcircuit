@@ -1,0 +1,83 @@
+diff --git a/src/jittor_tensorcircuit/backend.py b/src/jittor_tensorcircuit/backend.py
+index 992a800..a57035f 100644
+--- a/src/jittor_tensorcircuit/backend.py
++++ b/src/jittor_tensorcircuit/backend.py
+@@ -1,6 +1,6 @@
+ """TensorCircuit backend implemented with Jittor tensors."""
+ 
+-from functools import reduce
++from functools import lru_cache, reduce
+ import io
+ from operator import index as integer_index, mul
+ from typing import Any, Callable, List, Optional, Sequence, Tuple, Type, Union
+@@ -41,6 +41,40 @@ def _shape(shape: Union[int, Sequence[int]]) -> Tuple[int, ...]:
+     return tuple(int(i) for i in shape)
+ 
+ 
++@lru_cache(maxsize=256)
++def _tensordot_plan(
++    shape1: Tuple[int, ...],
++    shape2: Tuple[int, ...],
++    axes1: Tuple[int, ...],
++    axes2: Tuple[int, ...],
++) -> Optional[Tuple[Tuple[int, ...], ...]]:
++    """Cache only immutable contraction metadata, never tensors or results.
++
++    Axes are already validated. Singleton reductions, empty products and
++    invalid contractions retain the native planner and its error semantics.
++    """
++    if len(axes1) != len(axes2) or 0 in shape1 or 0 in shape2:
++        return None
++    contracted = 1
++    for axis1, axis2 in zip(axes1, axes2):
++        size = shape1[axis1]
++        if size <= 1 or size != shape2[axis2]:
++            return None
++        contracted *= size
++    free1 = tuple(i for i in range(len(shape1)) if i not in axes1)
++    free2 = tuple(i for i in range(len(shape2)) if i not in axes2)
++    left = tuple(shape1[i] for i in free1)
++    right = tuple(shape2[i] for i in free2)
++    perm1, perm2 = free1 + axes1, axes2 + free2
++    return (
++        () if perm1 == tuple(range(len(shape1))) else perm1,
++        () if perm2 == tuple(range(len(shape2))) else perm2,
++        (reduce(mul, left, 1), contracted),
++        (contracted, reduce(mul, right, 1)),
++        left + right,
++    )
++
++
+ def _dtype_name(dtype: Any, default: str) -> str:
+     if dtype is None:
+         return default
+@@ -376,6 +410,29 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+             # Jittor's native tensordot forwards these axes to TransposeOp,
+             # which accepts positive permutation axes only.
+             axes = normalized
++            if (
++                isinstance(a, jt.Var)
++                and isinstance(b, jt.Var)
++                and a.dtype == b.dtype
++                and str(a.dtype) in ("float32", "float64", "complex64", "complex128")
++                and a._storage_is_contiguous()
++                and b._storage_is_contiguous()
++                and not a._is_last2_transpose_view()
++                and not b._is_last2_transpose_view()
++            ):
++                plan = _tensordot_plan(
++                    tuple(a.shape), tuple(b.shape), tuple(axes[0]), tuple(axes[1])
++                )
++                if plan is not None:
++                    perm1, perm2, matrix1, matrix2, output = plan
++                    # Keep the native planner's exact operation order, including
++                    # reshape nodes (not views) and its matmul dispatch. Skipping
++                    # a reshape can change transpose-intermediate AD semantics.
++                    left = a.permute(perm1) if perm1 else a
++                    right = b.permute(perm2) if perm2 else b
++                    return jt.matmul(
++                        left.reshape(matrix1), right.reshape(matrix2)
++                    ).reshape(output)
+         # The top-level torch-compat alias omits contracted-axis broadcasting
+         # and integer-dims validation; nn.tensordot implements both natively.
+         result = jt.nn.tensordot(a, b, dims=axes)

@@ -53,7 +53,7 @@ def _check_tensor(backend, value, expected, device, dtype):
     assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
     assert tuple(value.shape) == expected.shape
     assert backend.dtype(value) == dtype
-    # numpy() migrates its input to CPU. Observe a separate device-copy output
+    # Legacy host reads can migrate their input. Observe an explicit CPU copy
     # without moving live optimizer state or weak-syncing unrelated updates.
     snapshot = backend.device_move(value, "cpu")
     snapshot.sync(device_sync=True, weak_sync=False)

@@ -1,6 +1,6 @@
 """TensorCircuit backend implemented with Jittor tensors."""
 
-from functools import reduce
+from functools import lru_cache, reduce
 import io
 from operator import index as integer_index, mul
 from typing import Any, Callable, List, Optional, Sequence, Tuple, Type, Union
@@ -39,6 +39,37 @@ def _shape(shape: Union[int, Sequence[int]]) -> Tuple[int, ...]:
     if isinstance(shape, int):
         return (shape,)
     return tuple(int(i) for i in shape)
+
+
+@lru_cache(maxsize=256)
+def _tensordot_plan(
+    shape1: Tuple[int, ...],
+    shape2: Tuple[int, ...],
+    axes1: Tuple[int, ...],
+    axes2: Tuple[int, ...],
+) -> Optional[Tuple[Tuple[int, ...], ...]]:
+    """Reuse immutable contraction metadata, never tensors or graph results."""
+    # Keep native reductions, empty products and validation on their own paths.
+    if len(axes1) != len(axes2) or 0 in shape1 or 0 in shape2:
+        return None
+    contracted = 1
+    for axis1, axis2 in zip(axes1, axes2):
+        size = shape1[axis1]
+        if size <= 1 or size != shape2[axis2]:
+            return None
+        contracted *= size
+    free1 = tuple(i for i in range(len(shape1)) if i not in axes1)
+    free2 = tuple(i for i in range(len(shape2)) if i not in axes2)
+    left = tuple(shape1[i] for i in free1)
+    right = tuple(shape2[i] for i in free2)
+    perm1, perm2 = free1 + axes1, axes2 + free2
+    return (
+        () if perm1 == tuple(range(len(shape1))) else perm1,
+        () if perm2 == tuple(range(len(shape2))) else perm2,
+        (reduce(mul, left, 1), contracted),
+        (contracted, reduce(mul, right, 1)),
+        left + right,
+    )
 
 
 def _dtype_name(dtype: Any, default: str) -> str:
@@ -226,7 +257,10 @@ def _qr_matrix(matrix: Tensor) -> Tuple[Tensor, Tensor]:
 
 
 def _check_integer_divisor(divisor: Tensor, output_dtype: str) -> None:
-    """Raise like PyTorch; an integer division by zero kills the process."""
+    """Enforce PyTorch's exception contract before native integer division.
+
+    Legacy cores can crash at zero; newer cores return NumPy-style zeros.
+    """
     if output_dtype.startswith("float") or not isinstance(divisor, jt.Var):
         return
     if bool((divisor == 0).any().item()):
@@ -373,6 +407,28 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             # Jittor's native tensordot forwards these axes to TransposeOp,
             # which accepts positive permutation axes only.
             axes = normalized
+            if (
+                jt.flags.use_cuda
+                and isinstance(a, jt.Var)
+                and isinstance(b, jt.Var)
+                and a.dtype == b.dtype
+                and str(a.dtype) in ("float32", "float64", "complex64", "complex128")
+                # Respect explicit CPU placement even inside a CUDA profile.
+                # This query reads placement metadata without materialization.
+                and jt.core.dispatch_context([a, b])[0] == "cuda"
+            ):
+                plan = _tensordot_plan(
+                    tuple(a.shape), tuple(b.shape), tuple(axes[0]), tuple(axes[1])
+                )
+                if plan is not None:
+                    perm1, perm2, matrix1, matrix2, output = plan
+                    # Keep the native planner's exact operation order, including
+                    # reshape nodes for strided/transpose operands and their AD.
+                    left = a.permute(perm1) if perm1 else a
+                    right = b.permute(perm2) if perm2 else b
+                    return jt.matmul(
+                        left.reshape(matrix1), right.reshape(matrix2)
+                    ).reshape(output)
         # The top-level torch-compat alias omits contracted-axis broadcasting
         # and integer-dims validation; nn.tensordot implements both natively.
         result = jt.nn.tensordot(a, b, dims=axes)
@@ -482,6 +538,11 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return jt.array(shape, dtype="int32")
 
     def shape_tuple(self, tensor: Tensor) -> Tuple[Optional[int], ...]:
+        if isinstance(tensor, _JITTOR_TENSOR_TYPES):
+            # Var and BatchedVar already expose Python integer dimensions.
+            # TensorNetwork queries these metadata repeatedly while building
+            # edges; avoid a Python generator/int conversion for every axis.
+            return tuple(tensor.shape)
         return tuple(int(i) for i in tensor.shape)
 
     def sparse_shape(self, tensor: Tensor) -> Tuple[Optional[int], ...]:
@@ -853,13 +914,14 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         if len(shape1) < 2 or len(shape2) < 2:
             raise ValueError("inputs to matmul must have rank >= 2")
         # Skip generic einsum parsing/reshape planning for ordinary dense
-        # matrices. Layout checks inspect metadata without materializing Vars.
+        # matrices and exactly matching batches. Layout checks inspect metadata
+        # without materializing Vars; broadcasting keeps the general path.
         # BatchedVar is not a jt.Var: keep native vmap on its einsum rule,
         # including mixed logical ranks and nested transforms.
         if (
             isinstance(tensor1, jt.Var)
             and isinstance(tensor2, jt.Var)
-            and len(shape1) == len(shape2) == 2
+            and shape1[:-2] == shape2[:-2]
             and shape1[-1] == shape2[-2]
             and 0 not in shape1
             and 0 not in shape2
@@ -876,7 +938,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         # TensorNetwork's contract is matrix-matrix multiplication, and its
         # PyTorch implementation uses einsum (including singleton contraction
         # broadcasting), not torch.matmul's vector promotion rules. Keep all
-        # empty/mixed-dtype/batched/strided/transpose cases on that path.
+        # empty/mixed-dtype/broadcast/strided/transpose cases on that path.
         return self.einsum("...ab,...bc->...ac", tensor1, tensor2)
 
     def diagflat(self, tensor: Tensor, k: int = 0) -> Tensor:
@@ -1965,8 +2027,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         if location == "device":
             return f"gpu:{int(a.device_id)}"
         if location == "cpu":
-            # Host fetch really migrates the buffer. Reporting a logical GPU
-            # here would make device_move skip the necessary device copy.
+            # Explicit CPU copies and legacy/allocator-specific host reads can
+            # reside here. A logical GPU label would skip a necessary copy.
             return "cpu"
         if location == "none":
             # Native device preserves a pending host-copy destination and the

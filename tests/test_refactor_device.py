@@ -38,19 +38,27 @@ def test_device_reads_tensor_properties_not_ambient_device(
 
 
 def test_host_read_reports_actual_device(jittorb, jittor_device):
-    # Unlike PyTorch, native numpy() migrates the buffer itself to the host.
-    # Do not let an ambient CUDA flag turn that physical buffer into a GPU label.
+    # New cores retain GPU storage on ordinary host reads; legacy cores and
+    # some allocator modes migrate it. Report physical residency in either case.
     expected = "gpu:0" if jittor_device == "cuda" else "cpu"
     source = jittorb.convert_to_tensor(np.asarray([-1.7, 0.2], dtype=np.float32))
     result = jittorb.floor(source)
     result.sync()
     assert jittorb.device(result) == expected
     np.testing.assert_array_equal(jittorb.numpy(result), [-2.0, 0.0])
-    assert result.location() == "cpu"
-    assert jittorb.device(result) == "cpu"
+    location = result.location()
+    assert location in (("cpu", "device") if jittor_device == "cuda" else ("cpu",))
+    actual_device = "gpu:0" if location == "device" else "cpu"
+    assert jittorb.device(result) == actual_device
+    assert jittorb.device_move(result, actual_device) is result
     host = jittorb.device_move(result, "cpu")
     host.sync()
+    assert host.location() == "cpu"
     assert jittorb.device(host) == "cpu"
+    assert result.location() == location
+    if location == "device":
+        assert host is not result
+    np.testing.assert_array_equal(jittorb.numpy(host), [-2.0, 0.0])
     imported = jittorb.from_dlpack(np.arange(3, dtype=np.float32))
     assert jittorb.device(imported) == "cpu"
 

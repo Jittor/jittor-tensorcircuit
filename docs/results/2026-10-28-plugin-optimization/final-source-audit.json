@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "issues": [],
+  "created_utc": "2026-10-28T07:41:08.837950+00:00",
+  "scope": "Independent read-only source/correctness audit; no framework launched. Documentation edits excluded.",
+  "frozen_reference_sources": {
+    "variants": {
+      "baseline-p3": {
+        "core_head": "8657475f510f28a3157d1316b8132b905a081037",
+        "core_tree": "aac8abdcf21fb2ee02d769582a3218d980f7d3f0",
+        "plugin_head": "6c0b4c26aee5bbc36d322240f6dfed8d2978ca14",
+        "runtime_sha256": {
+          "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+          "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+          "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+          "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+          "src/jittor_tensorcircuit/backend.py": "0a7bb9e3cc1966d3194d1ac9ca2da6c5c4e11ccef511c694ada2e674cd37872a"
+        },
+        "plugin_source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-plugin-ab-6c0b",
+        "tensorcircuit_head": "e606e50b3b692315ea67f8c9da0378094570e77c",
+        "harness_sha256": {
+          "run.py": "210df1d0f46790e560428a3914db90788b1bce0f0a3fc94a412818c446854710",
+          "worker.py": "42d4d99e1409df6e3966fd6efa9f8d24d31b8919111519104f48b470ea777536"
+        }
+      },
+      "candidate": {
+        "core_head": "8657475f510f28a3157d1316b8132b905a081037",
+        "core_tree": "aac8abdcf21fb2ee02d769582a3218d980f7d3f0",
+        "plugin_head": "6c0b4c26aee5bbc36d322240f6dfed8d2978ca14",
+        "runtime_sha256": {
+          "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+          "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+          "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+          "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+          "src/jittor_tensorcircuit/backend.py": "558b52a3d78647ae8798ffe043df438000a903423cc44dc8686690c4b38cb78f"
+        },
+        "plugin_source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+        "tensorcircuit_head": "e606e50b3b692315ea67f8c9da0378094570e77c",
+        "harness_sha256": {
+          "run.py": "210df1d0f46790e560428a3914db90788b1bce0f0a3fc94a412818c446854710",
+          "worker.py": "42d4d99e1409df6e3966fd6efa9f8d24d31b8919111519104f48b470ea777536"
+        }
+      }
+    },
+    "core_status": "",
+    "baseline_status": "",
+    "tensorcircuit_runtime_status": "",
+    "driver_sha256": {
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/plugin_ab.py": "dbedafc4655072829dffa24e3d6e4467bea331fa450a10057e9443fea3f1bead",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/tensorcircuit-p3-20261027/sweep.py": "fcb12be21f38ea6a32422812c308f7695dc911371f613ab27e6840493b364daa",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/tensorcircuit-p3-20261027/qr_ab.py": "90fe773bc36cd075146f9fb4df9e300df4976aacdd022f1354714f3071e2cc91",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/tensorcircuit-p3-20261027/validate.py": "5c3e92f791989793b50bdc133a8f1cdc2a27ff890e17c4787751ac0512904cde"
+    }
+  },
+  "formal_frozen_references": [
+    {
+      "device": "cpu",
+      "round": 1,
+      "plan": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/formal-plugin-ab-cpu-r1.n7ywzms0/plan.json",
+        "sha256": "a1962918919ce3687e8c3258af5f3f018ba53b52b8b8ab231a5bb1000304ec8b"
+      },
+      "summary": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/formal-plugin-ab-cpu-r1.n7ywzms0/ab-summary.json",
+        "sha256": "72729df096c5f609d253a5ffd7d8f28d3da9c1d0f5752e139df00a80afb3e849"
+      },
+      "matches_final": true,
+      "differences": []
+    },
+    {
+      "device": "cpu",
+      "round": 2,
+      "plan": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/formal-plugin-ab-cpu-r2.3gyg15ao/plan.json",
+        "sha256": "f333c98dcdd3283fb4c82a299a16cb49d4aa2199d6885f3057983e18dafac37a"
+      },
+      "summary": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/formal-plugin-ab-cpu-r2.3gyg15ao/ab-summary.json",
+        "sha256": "d57898afd3b3fa72506c0b4f4ac54cf1ff79c15baf00cbe84ae6a9d7daf86ffd"
+      },
+      "matches_final": true,
+      "differences": []
+    },
+    {
+      "device": "cuda",
+      "round": 1,
+      "plan": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/formal-plugin-ab-cuda-r1.hv2kyn2g/plan.json",
+        "sha256": "5855c7897c6f4fde3e03d1d592a45e295cd7ed6526db8f32cedff4c77b2eba12"
+      },
+      "summary": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/formal-plugin-ab-cuda-r1.hv2kyn2g/ab-summary.json",
+        "sha256": "16d5ca5745b2a423b6d5da361f29bc60f6bb6629340bdc9d3f9df326074f19d3"
+      },
+      "matches_final": true,
+      "differences": []
+    },
+    {
+      "device": "cuda",
+      "round": 2,
+      "plan": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/formal-plugin-ab-cuda-r2.j0xlosz3/plan.json",
+        "sha256": "f10fc1934b2fb60a7217626e671ce764049b012a1fb46899278b5780cf0e5126"
+      },
+      "summary": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/formal-plugin-ab-cuda-r2.j0xlosz3/ab-summary.json",
+        "sha256": "05b037beef3ae1f163968f665afa9ff3626311388ecea94a91d22404707e4fe9"
+      },
+      "matches_final": true,
+      "differences": []
+    }
+  ],
+  "final_sources": {
+    "variants": {
+      "baseline-p3": {
+        "core_head": "8657475f510f28a3157d1316b8132b905a081037",
+        "core_tree": "aac8abdcf21fb2ee02d769582a3218d980f7d3f0",
+        "plugin_head": "6c0b4c26aee5bbc36d322240f6dfed8d2978ca14",
+        "runtime_sha256": {
+          "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+          "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+          "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+          "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+          "src/jittor_tensorcircuit/backend.py": "0a7bb9e3cc1966d3194d1ac9ca2da6c5c4e11ccef511c694ada2e674cd37872a"
+        },
+        "plugin_source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-plugin-ab-6c0b",
+        "tensorcircuit_head": "e606e50b3b692315ea67f8c9da0378094570e77c",
+        "harness_sha256": {
+          "run.py": "210df1d0f46790e560428a3914db90788b1bce0f0a3fc94a412818c446854710",
+          "worker.py": "42d4d99e1409df6e3966fd6efa9f8d24d31b8919111519104f48b470ea777536"
+        }
+      },
+      "candidate": {
+        "core_head": "8657475f510f28a3157d1316b8132b905a081037",
+        "core_tree": "aac8abdcf21fb2ee02d769582a3218d980f7d3f0",
+        "plugin_head": "6c0b4c26aee5bbc36d322240f6dfed8d2978ca14",
+        "runtime_sha256": {
+          "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+          "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+          "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+          "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+          "src/jittor_tensorcircuit/backend.py": "558b52a3d78647ae8798ffe043df438000a903423cc44dc8686690c4b38cb78f"
+        },
+        "plugin_source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+        "tensorcircuit_head": "e606e50b3b692315ea67f8c9da0378094570e77c",
+        "harness_sha256": {
+          "run.py": "210df1d0f46790e560428a3914db90788b1bce0f0a3fc94a412818c446854710",
+          "worker.py": "42d4d99e1409df6e3966fd6efa9f8d24d31b8919111519104f48b470ea777536"
+        }
+      }
+    },
+    "core_status": "",
+    "baseline_status": "",
+    "tensorcircuit_runtime_status": "",
+    "driver_sha256": {
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/plugin_ab.py": "dbedafc4655072829dffa24e3d6e4467bea331fa450a10057e9443fea3f1bead",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/tensorcircuit-p3-20261027/sweep.py": "fcb12be21f38ea6a32422812c308f7695dc911371f613ab27e6840493b364daa",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/tensorcircuit-p3-20261027/qr_ab.py": "90fe773bc36cd075146f9fb4df9e300df4976aacdd022f1354714f3071e2cc91",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/tensorcircuit-p3-20261027/validate.py": "5c3e92f791989793b50bdc133a8f1cdc2a27ff890e17c4787751ac0512904cde"
+    }
+  },
+  "independent_initial_source_differences": [],
+  "test_source_differences": [],
+  "public_tool_differences": [],
+  "current_test_sha256": {
+    "tests/conftest.py": "adb69049886e225761cff7291c08f2f0505494f794828041b7f88790cf5fa2be",
+    "tests/test_autodiff.py": "a79db536f18a36a2ba11749c83b1f22a80ca87e9e64687a7777453b42711f494",
+    "tests/test_autodiff_wrapper_reuse.py": "2a8a051bf57beccfdb8a78a0f2fc7ff58eb8c50875a6fa044a5faf51763aa6a8",
+    "tests/test_capabilities.py": "6b57907d7fb3af87fd244e68a625bb2a571be6cc4a19e931d8e1a81eb3b9acb9",
+    "tests/test_complex_svd_joint_ad.py": "0ab3728e95346a8a76f1d1410de8def6e3049e600d0938c7bc973cf8461e6ef1",
+    "tests/test_contractions.py": "609a76381847fd9ad364bac52c116ea872a7b7d04ba857224a9c80f96830d548",
+    "tests/test_cumsum.py": "8a776491f17e1940621fd83409d2fceb157d811fad12ec7e3e3305ec81d4f858",
+    "tests/test_dlpack_layouts.py": "4cef4f36810458a0cb0267e4440239c780072f4c77f702bb451088d8089a4a56",
+    "tests/test_documentation_tool.py": "ad0b4ca4a26e44d542d9518b001da453e7c09c57009f0eb0b3f4465740b92bea",
+    "tests/test_lexsort.py": "357a97c301e3a7f5416b66aede8de3ceff9e4203ce3678a2481a88ebe344b68d",
+    "tests/test_matmul_fastpath.py": "08882973855d5550d8d5f0eafa98a43eb1283ae88de41df37deac6caa542e120",
+    "tests/test_measure_sample.py": "4c2ec4808e99975af44b5d5c4955750604de2863b47a304b0dc91d94001dbe34",
+    "tests/test_mps_qr_regression.py": "d02056936ef3db17d61c6c5a81091784083e93cec32f71f1f937b522a869d26b",
+    "tests/test_native_cumsum.py": "6b485404929bb9ee23b8af834ecb0d466498a11a4ca824ba4df0f56e7eb00f0f",
+    "tests/test_native_linalg_ad.py": "c63c96e30da1089da2a9f882c7278554bb2fa09d7caff099a42edc1d020393ab",
+    "tests/test_native_ops.py": "6799f7742612aa1952abdbf9923f18c2888574f55d8cf6221f787eb7063a5091",
+    "tests/test_native_random.py": "1e86894f81f2418c95dde7712dd7de0be5d7507754807983800098c20ce601c3",
+    "tests/test_native_vmap.py": "1ba3acc17547b6b6624d507c3fedb4c6ca7ff2db58868b618a505030b6f1afc3",
+    "tests/test_optimizer.py": "93907ec7427c60aa3e38a03f3f7f9cfba25ee9a9a0269e66dfdd4d2ccf17f78c",
+    "tests/test_optimizer_lifecycle.py": "e7e1ed87945e20fdd8743ea03972ca57961ea88e8bd040a1806a6ef0cf02bc4c",
+    "tests/test_pauli_power.py": "0f84d40fc5a0909777d29209cc51329ab8991e544709d05f71e3d16214e887b1",
+    "tests/test_performance_harness.py": "f2b86abb9c74026032f4fc694c178573c479f5bd37582393eccd4ad88a4b97c4",
+    "tests/test_performance_profile.py": "dadc7a8821e58ee8c4c004ebc354f2a125529ad3f05f01e0ae54994e04807a1d",
+    "tests/test_plugin.py": "181c61abcb7d3cc936b5f56d051bb3baab0d9c79f325adee2c7fd2025a58891b",
+    "tests/test_pytorch_differential.py": "f12256bd3af2b135a9b387683d87e079dc869665bd7d82db66872843e98892a5",
+    "tests/test_pytorch_parity.py": "3cc46ad982c9fc05a5ca3ccaf17c01b9e9b2b58af3429d5adb977739dbeaf2b4",
+    "tests/test_qr_fastpath.py": "c1be9479f1e75c1260992f775abdec00711e74bc7ac67b3ae9bd1d3b551093cd",
+    "tests/test_random.py": "b10ac12353c80db338d3f5df59168064d731c93dcfdd44a5d0615405f4a6d1dc",
+    "tests/test_refactor_device.py": "6fc7c2324439e1f6b4c40dd412cafb433407c6454eb0df6f947019da0bbf7bfa",
+    "tests/test_refactor_division.py": "d4ffc4de6176feeeae9ba33711b79f92a38b1ccbc8afa49f35425fad22a9139d",
+    "tests/test_refactor_native_regressions.py": "75db98af52265fc12c1423cd9c826a27266491a50b508f0d7d35ac665998ca71",
+    "tests/test_refactor_reductions.py": "c35109073cae11d98c0ba1d3dc0ee63891ae1c92a0ccca734dea290af544e06e",
+    "tests/test_refactor_sign.py": "8aa06f8b8be0a5ec26beb04f5774c1a19e2a60385bb5980fe669a5aac5f7a86a",
+    "tests/test_shape_metadata.py": "f1dda1d91aff21a0d686995cf55c19bfe01a818e601c6109f885cdce0ef93619",
+    "tests/test_std_stability.py": "99f2fd7fe1ce2a1634b13048390f9013e93457fc1e008c1e666d1d48f5db9470",
+    "tests/test_tensor_semantics.py": "4bdc07dcf238f8a29ff561bccdc6324e6e3046672e05a98ae9dd4e60af9c28ca",
+    "tests/test_upstream_integration.py": "0e1d45567da0056f03e33740b3cef310bbb0eb334dbb81959e81bc4176b7b529"
+  },
+  "current_public_tool_sha256": {
+    "tools/backend_capabilities.py": "2d64e8284a307d3381418dc5f4a20c0769b64a694c8a2512d5c6fb01c2d085ec",
+    "tools/check_documentation.py": "45881a17fe1e57901dc7f239f441750be6bb2f74087c6406f030b6ef26ad2347",
+    "tools/performance/profile_workload.py": "30715d7277c83f19859a39ab259965978447d69d5245d49ce896f48cd3cad35a",
+    "tools/performance/run.py": "210df1d0f46790e560428a3914db90788b1bce0f0a3fc94a412818c446854710",
+    "tools/performance/worker.py": "42d4d99e1409df6e3966fd6efa9f8d24d31b8919111519104f48b470ea777536",
+    "tools/probe_core_enhancements.py": "6df2fbc66d4950fb36dbc92087eec38d114f7387285566db78396f8730f42402",
+    "tools/probe_refactor_device_placement.py": "527affb18b3b06e5cc53490c45e8e6a0bd75493fb78facaaebd8f9cd7140ac83",
+    "tools/probe_refactor_interop.py": "9b625e51111590faf96f66396663d7a6817732589abbf0f5c6e3e573eb1e2120",
+    "tools/reproduce_grad_dtype_order.py": "1d61439b582e99022fd71bce8c640f806ecbe332e211dd590279dbfb1b62faf1",
+    "tools/torch-reference/contraction_reference.py": "17ff6c70786e66d998c7b3530b65981ca8be816a3b4ab5aa3061490aa07f83c0",
+    "tools/torch-reference/cumsum_reference.py": "bd38fd9059c1084c2e5b0678c0eba79326476c287c454973bd80c47db3085c65",
+    "tools/torch-reference/linalg_ad_reference.py": "77f16f3c4dbf84d43d17cf06e96b1aefba1a1a59b0a52323d939d7d12a785bc7",
+    "tools/torch-reference/runner.py": "b9f12a8829065e7414447eb0e60a61e2fee2abfa402f0b7c502cbad00fe1c45e",
+    "tools/torch-reference/std_reference.py": "0a0b9c1c76d3f568865ff1705904b06bfcda9132c87893b0cbdf65591642e443",
+    "tools/torch-reference/tensor_reference.py": "bb6e8b863db372132536ede05fcd5ffa3090777945b889bc890e67ff610f206e"
+  },
+  "stages": {
+    "targeted-cpu": {
+      "passed": true,
+      "issues": [],
+      "counts": {
+        "pass": 135
+      },
+      "node_count": 135,
+      "source_unchanged": true,
+      "actual_imports": {
+        "jittor": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-20261027-jittor/python/jittor/__init__.py",
+        "jittor_tensorcircuit": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/__init__.py",
+        "tensorcircuit": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/__init__.py"
+      },
+      "completion": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/targeted-cpu.done.json",
+        "sha256": "4206b26bfd1b64ac296b2ac55ec5dc6137367127226a4754154945e056309e0c"
+      },
+      "artifacts": {
+        ".log": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/targeted-cpu.log",
+          "sha256": "e2cfa453d273862940a2d2be1335d8d3c90ab1344d9ff9337147287e0bacb7a2"
+        },
+        ".xml": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/targeted-cpu.xml",
+          "sha256": "13a82709eb1eccf8c1ace5705d8d5c4829b1a4112cdf6d2ca8b8f4bb41966526"
+        },
+        ".nodeids.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/targeted-cpu.nodeids.json",
+          "sha256": "db5c045ca11c5249d747c1f3111690e051230ba27af1761ce07f0282ffed0038"
+        },
+        ".imports.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/targeted-cpu.imports.json",
+          "sha256": "f97465817de1791b8826c3c32aaaf5b33a95712609bcaa9ea1b6f4cc78c37772"
+        }
+      },
+      "nonpassing_nodes": {}
+    },
+    "targeted-cuda": {
+      "passed": true,
+      "issues": [],
+      "counts": {
+        "pass": 135
+      },
+      "node_count": 135,
+      "source_unchanged": true,
+      "actual_imports": {
+        "jittor": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-20261027-jittor/python/jittor/__init__.py",
+        "jittor_tensorcircuit": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/__init__.py",
+        "tensorcircuit": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/__init__.py"
+      },
+      "completion": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/targeted-cuda.done.json",
+        "sha256": "a0cf09b126eb7aaadd4c3d17babba68c6934883653d77b35653b4181d7887fe4"
+      },
+      "artifacts": {
+        ".log": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/targeted-cuda.log",
+          "sha256": "6995fd50d272d7b60e28550402ab0fef0b59a257843863d5d6332996c5a58071"
+        },
+        ".xml": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/targeted-cuda.xml",
+          "sha256": "16bbf3969ccb7eb23a36ff4f6ca575b505c86af2d4926889e2d21c305d5fdc21"
+        },
+        ".nodeids.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/targeted-cuda.nodeids.json",
+          "sha256": "db5c045ca11c5249d747c1f3111690e051230ba27af1761ce07f0282ffed0038"
+        },
+        ".imports.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/targeted-cuda.imports.json",
+          "sha256": "f97465817de1791b8826c3c32aaaf5b33a95712609bcaa9ea1b6f4cc78c37772"
+        }
+      },
+      "nonpassing_nodes": {}
+    },
+    "full-cpu": {
+      "passed": true,
+      "issues": [],
+      "counts": {
+        "pass": 1130,
+        "skip": 8
+      },
+      "node_count": 1138,
+      "source_unchanged": true,
+      "actual_imports": {
+        "jittor": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-20261027-jittor/python/jittor/__init__.py",
+        "jittor_tensorcircuit": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/__init__.py",
+        "tensorcircuit": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/__init__.py"
+      },
+      "completion": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/full-cpu.done.json",
+        "sha256": "05fbe9aaf4eb4daa51401b8286b06a5eaba0a425711aec48bfd84a5ee36f25c0"
+      },
+      "artifacts": {
+        ".log": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/full-cpu.log",
+          "sha256": "1c12caf2746c19dce741d1fcf6dcfb7c942fbd5b2ec1a896f82fce6f362eac40"
+        },
+        ".xml": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/full-cpu.xml",
+          "sha256": "c32a884d195324bed282df383674eae7f361a934303ab8a9bb82fde39e04a9f3"
+        },
+        ".nodeids.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/full-cpu.nodeids.json",
+          "sha256": "72a73b0fcbfa03c0dcc99707c40b8822e4d55cc1b681ade5b7151b7448bf5aa7"
+        },
+        ".imports.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/full-cpu.imports.json",
+          "sha256": "f97465817de1791b8826c3c32aaaf5b33a95712609bcaa9ea1b6f4cc78c37772"
+        }
+      },
+      "nonpassing_nodes": {
+        "tests/test_refactor_device.py::test_lazy_explicit_device_cannot_follow_another_gpu[native]": {
+          "status": "skip",
+          "message": "Lazy placement pinning across GPUs requires two visible CUDA GPUs",
+          "type": "pytest.skip"
+        },
+        "tests/test_refactor_device.py::test_lazy_explicit_device_cannot_follow_another_gpu[backend]": {
+          "status": "skip",
+          "message": "Lazy placement pinning across GPUs requires two visible CUDA GPUs",
+          "type": "pytest.skip"
+        },
+        "tests/test_refactor_device.py::test_cuda_cpu_round_trip_keeps_source_and_gradients[float32]": {
+          "status": "skip",
+          "message": "Cross-device copies require the CUDA test profile",
+          "type": "pytest.skip"
+        },
+        "tests/test_refactor_device.py::test_cuda_cpu_round_trip_keeps_source_and_gradients[complex64]": {
+          "status": "skip",
+          "message": "Cross-device copies require the CUDA test profile",
+          "type": "pytest.skip"
+        },
+        "tests/test_refactor_device.py::test_pending_host_copy_can_return_to_cuda": {
+          "status": "skip",
+          "message": "Pending host-to-device copies require the CUDA test profile",
+          "type": "pytest.skip"
+        },
+        "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical[numpy_fetch]": {
+          "status": "skip",
+          "message": "Requires a physical CUDA destination",
+          "type": "pytest.skip"
+        },
+        "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical[native_cpu]": {
+          "status": "skip",
+          "message": "Requires a physical CUDA destination",
+          "type": "pytest.skip"
+        },
+        "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical[backend_cpu]": {
+          "status": "skip",
+          "message": "Requires a physical CUDA destination",
+          "type": "pytest.skip"
+        }
+      }
+    },
+    "full-cuda": {
+      "passed": true,
+      "issues": [],
+      "counts": {
+        "pass": 1137,
+        "xfail": 1
+      },
+      "node_count": 1138,
+      "source_unchanged": true,
+      "actual_imports": {
+        "jittor": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/p3-20261027-jittor/python/jittor/__init__.py",
+        "jittor_tensorcircuit": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/__init__.py",
+        "tensorcircuit": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/__init__.py"
+      },
+      "completion": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/full-cuda.done.json",
+        "sha256": "39b9a16efd45995c72fd53b18a50473bc5b4e56ffcf349a3dc512af30e71b783"
+      },
+      "artifacts": {
+        ".log": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/full-cuda.log",
+          "sha256": "4ff28beeaa908539673caeb1012f2d5d1b411dcaa345d8c55443ae5bd7ae449e"
+        },
+        ".xml": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/full-cuda.xml",
+          "sha256": "28cd018bb8a395524fc8bb1941df6b8dd5fc5f3afb6c8b528b6092f1b2a3372f"
+        },
+        ".nodeids.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/full-cuda.nodeids.json",
+          "sha256": "72a73b0fcbfa03c0dcc99707c40b8822e4d55cc1b681ade5b7151b7448bf5aa7"
+        },
+        ".imports.json": {
+          "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/p3-plugin-opt-20261028.4Y8DVt/full-cuda.imports.json",
+          "sha256": "f97465817de1791b8826c3c32aaaf5b33a95712609bcaa9ea1b6f4cc78c37772"
+        }
+      },
+      "nonpassing_nodes": {
+        "tests/test_dlpack_layouts.py::test_producer_dlpack_exports_signed_negative_strides": {
+          "status": "xfail",
+          "message": "CuPy 13.6.0 exports negative strides using unsigned division",
+          "type": "pytest.xfail"
+        }
+      }
+    }
+  },
+  "node_coverage": {
+    "old": 1043,
+    "common_full": 1138,
+    "added": 95,
+    "removed": [],
+    "added_by_file": {
+      "tests/test_matmul_fastpath.py": 39,
+      "tests/test_performance_profile.py": 38,
+      "tests/test_shape_metadata.py": 18
+    },
+    "old_nodes": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/tensorcircuit-p3-20261027/final-node-audit-restored-current.nodeids.json",
+      "sha256": "e751d5baa9633bc8e9adcb142c8bcf879b124d1eeaf486b6287594b98f153097"
+    },
+    "cpu_cuda_full_sets_identical": true,
+    "cpu_cuda_target_sets_identical": true
+  },
+  "cpu_skips_cuda_pass": {
+    "tests/test_refactor_device.py::test_lazy_explicit_device_cannot_follow_another_gpu[native]": {
+      "cpu": {
+        "status": "skip",
+        "message": "Lazy placement pinning across GPUs requires two visible CUDA GPUs",
+        "type": "pytest.skip"
+      },
+      "cuda": {
+        "status": "pass"
+      }
+    },
+    "tests/test_refactor_device.py::test_lazy_explicit_device_cannot_follow_another_gpu[backend]": {
+      "cpu": {
+        "status": "skip",
+        "message": "Lazy placement pinning across GPUs requires two visible CUDA GPUs",
+        "type": "pytest.skip"
+      },
+      "cuda": {
+        "status": "pass"
+      }
+    },
+    "tests/test_refactor_device.py::test_cuda_cpu_round_trip_keeps_source_and_gradients[float32]": {
+      "cpu": {
+        "status": "skip",
+        "message": "Cross-device copies require the CUDA test profile",
+        "type": "pytest.skip"
+      },
+      "cuda": {
+        "status": "pass"
+      }
+    },
+    "tests/test_refactor_device.py::test_cuda_cpu_round_trip_keeps_source_and_gradients[complex64]": {
+      "cpu": {
+        "status": "skip",
+        "message": "Cross-device copies require the CUDA test profile",
+        "type": "pytest.skip"
+      },
+      "cuda": {
+        "status": "pass"
+      }
+    },
+    "tests/test_refactor_device.py::test_pending_host_copy_can_return_to_cuda": {
+      "cpu": {
+        "status": "skip",
+        "message": "Pending host-to-device copies require the CUDA test profile",
+        "type": "pytest.skip"
+      },
+      "cuda": {
+        "status": "pass"
+      }
+    },
+    "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical[numpy_fetch]": {
+      "cpu": {
+        "status": "skip",
+        "message": "Requires a physical CUDA destination",
+        "type": "pytest.skip"
+      },
+      "cuda": {
+        "status": "pass"
+      }
+    },
+    "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical[native_cpu]": {
+      "cpu": {
+        "status": "skip",
+        "message": "Requires a physical CUDA destination",
+        "type": "pytest.skip"
+      },
+      "cuda": {
+        "status": "pass"
+      }
+    },
+    "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical[backend_cpu]": {
+      "cpu": {
+        "status": "skip",
+        "message": "Requires a physical CUDA destination",
+        "type": "pytest.skip"
+      },
+      "cuda": {
+        "status": "pass"
+      }
+    }
+  },
+  "strict_xfail": {
+    "node": "tests/test_dlpack_layouts.py::test_producer_dlpack_exports_signed_negative_strides",
+    "reason": "CuPy 13.6.0 exports negative strides using unsigned division",
+    "contract_verified": true
+  }
+}

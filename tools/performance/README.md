@@ -12,7 +12,7 @@ There is no path search, sparse-Hamiltonian expectation, or outer function JIT.
 Consequently these numbers must not be directly compared with the original
 example's sparse-operator/OMECO results.
 
-The four workloads are complex64 matrix multiplication, TFIM VQE forward,
+The four default workloads are complex64 matrix multiplication, TFIM VQE forward,
 VQE `value_and_grad`, and VQE `vvag`. The last compares the public backend
 interfaces: Jittor currently uses its default loop fallback; PyTorch uses
 native `vmap`. Both return every per-example loss and parameter gradient.
@@ -23,6 +23,122 @@ It is not included in the four default workloads and does not change the
 plugin's default loop behavior. Result provenance and the `batching` field
 identify this opt-in path. The same full value/gradient checks gate its ratios;
 unsupported batching operations fail without retrying through the loop.
+
+## Expanded correctness-gated workloads
+
+Candidate runs can also select the following workloads. They keep the same
+process isolation, full output checks, source checks, and synchronization rules.
+No additional workload is enabled implicitly in an old invocation.
+
+| Workloads | Timed result and untimed checks |
+| --- | --- |
+| `matmul`, `matmul_value_and_grad` | Complete product, or sum of squared magnitudes of the product and both input gradients |
+| `solve`, `solve_value_and_grad` | Complete matrix-RHS solution, or sum of squared magnitudes and both coefficient/RHS gradients |
+| `qr`, `qr_value_and_grad` | Reduced Q/R factors, or weighted squared magnitudes of both factors and the complete input gradient |
+| `mps_forward`, `mps_value_and_grad` | The same non-degenerate RZZ/RX TFIM energy as dense VQE, with no MPS truncation; complete state/energy/gradient also checked against dense execution |
+
+`--matrix-shape M K N` selects `(M,K) @ (K,N)`, QR of `(M,K)`, and
+solve with coefficients `(K,K)` and RHS `(K,N)`. Without it, `--matrix-size`
+sets all three dimensions. `--matrix-batch B` adds a batch axis when B > 1.
+`--matrix-layout transpose-left`, `transpose-right`, or `transpose-both`
+prepares transpose views of the selected logical inputs outside the timer;
+both gradients refer to those logical inputs, not their backing arrays.
+These are public backend AD measurements: argument preparation may clone and
+materialize a transpose view. Passing them does not prove that native Jittor
+autograd can differentiate with respect to an intermediate transpose node.
+QR is currently unbatched and contiguous; unsupported combinations fail at
+argument parsing instead of silently flattening the batch dimensions.
+
+QR inputs are full rank and well conditioned. Column phases are normalized
+**after** timing, and Q/R are checked elementwise after this normalization.
+Reconstruction, orthogonality, and triangularity are also checked. Its gradient
+loss is phase invariant and uses fixed nonuniform weights, so it exercises
+both Q and R derivatives without an arbitrary phase convention. Solve inputs
+are positive definite with a diagonal shift, avoiding singular-system timing.
+Every gradient workload rejects all-zero gradients as a degenerate benchmark.
+The linear-algebra losses use sums, not means: normalizing by a large output
+size would shrink gradients below the absolute comparison tolerance.
+These controls do not replace the separate rank-deficient/exception tests.
+
+MPS uses `split={}`: it measures QR-based evolution, not SVD truncation or
+dynamic-rank selection. Actual bond dimensions are recorded and must exceed 1.
+Its dense reference checks happen after timing and are saved as separate NPZ
+artifacts. This first MPS matrix is limited to at most 16 qubits to bound dense
+reference memory. Passing it does not establish truncated-MPS performance.
+
+Select `--dtype complex128` for matching float64 parameters and complex128
+states/matrices/linear-algebra gradients. The default remains complex64 with
+float32 real values. Complex128 uses `rtol=2e-8, atol=2e-9` instead of the
+complex64 tolerances. Do not pool the two precisions in one speedup statistic.
+
+For example, after adding the interpreter, source, device, output, and exact
+core-tree options described below, use separate output directories for:
+
+```text
+--workloads matmul matmul_value_and_grad --matrix-shape 64 64 1024
+--workloads matmul matmul_value_and_grad --matrix-size 64 --matrix-batch 8 --matrix-layout transpose-both
+--workloads qr qr_value_and_grad --matrix-shape 128 64 32
+--workloads solve solve_value_and_grad --matrix-shape 64 64 8 --matrix-batch 4
+--workloads mps_forward mps_value_and_grad --nqubits 8 --depth 3
+--workloads vqe_forward vqe_value_and_grad --nqubits 12 --depth 4
+```
+
+Start with small smoke cases before increasing sizes. Repeat complete sweeps
+with `--backend-order jittor-first` in the second round (default:
+`pytorch-first`), and keep each sweep's numerical thread count, affinity, GPU,
+and sources fixed. Record every failed point, not only winning cases. Report
+CPU and CUDA separately, including both p50 and p90, first-call costs, and
+repeat-to-repeat variation. Group results by functional family rather than
+counting many matrix sizes as independent evidence of broad backend parity.
+
+The older TensorCircuit `benchmarks/scripts_v2` H/RX/CX circuit is a useful
+compatibility and dispatch reference, but its noiseless circuit keeps the
+uniform superposition up to a global phase. Its Z expectation and derivatives
+are zero, and it does not exercise increasing MPS entanglement. Do not use that
+grid alone as evidence that nontrivial quantum optimization is faster. The
+RZZ/RX ansatz here has parameter-dependent energy and entangled states.
+
+### Forward trainability
+
+Select the forward execution policy explicitly for new comparisons:
+
+| `--forward-mode` | Forward inputs and invocation |
+| --- | --- |
+| `inference` | Stop gradients on logical inputs and execute the complete call under each framework's `no_grad` scope, including constants created inside circuits |
+| `trainable` | Enable gradients on logical inputs and execute with gradient tracking enabled; this measures a training forward pass, not backward |
+| `backend-default` | Preserve each backend's default tensor conversion and grad mode; retained as the CLI default for historical invocations |
+
+Jittor's floating/complex arrays normally require gradients; PyTorch's default
+`tensor` conversion does not. Historical default-eager forward timings therefore
+include different AD bookkeeping and must not be described as matched inference
+or isolated kernel timings. Use `inference` for the main forward comparison,
+and `trainable` when comparing QR wrappers used in differentiable execution.
+Do not pool these modes into one latency statistic.
+
+`value_and_grad` and both `vvag` workloads always retain their public autodiff
+semantics. Their effective mode is `value-and-grad`, regardless of the forward
+option; they never enter the inference scope. Results record requested/effective
+mode, actual input/output `requires_grad`, and grad mode inside the timed call.
+Explicit forward modes require matching trainability in both workers before a
+ratio is accepted. Context entry/exit, state inspection and all assertions are
+outside timing on both backends; the timed function and output synchronization
+execute inside the selected scope. Inputs are materialized again after changing
+trainability, since Jittor activation can create a lazy detached Var. Numerical,
+dtype, device and source gates remain unchanged.
+
+### PyTorch default-device policy
+
+Fresh CPU workers retain PyTorch's natural CPU default. Calling
+`set_default_device("cpu")` would install a `TorchFunctionMode` with per-API-call
+dispatch overhead even though no device change is needed. The worker checks the
+default device outside timing and rejects an unexpected default instead of
+silently changing it. CUDA workers retain the explicit default-device context
+because TensorCircuit creates internal tensors without a device argument.
+The selected policy and observed default device are recorded under PyTorch's
+`provenance.device_policy`; physical input/output device checks are unchanged.
+
+Historical CPU results using an explicit CPU device context must not be pooled
+with measurements using the natural CPU default.
 
 ## Environment and invocation
 
@@ -48,21 +164,25 @@ python tools/performance/run.py \
   --tensorcircuit-source /path/to/tensorcircuit-ng \
   --output /path/to/new-cpu-results \
   --device cpu --nqubits 4 --depth 2 --batch 2 \
+  --forward-mode inference \
   --matrix-size 64 --threads 1 --warmup 2 --repeat 10
 ```
 
-To reproduce the settings in [the CPU baseline](../../docs/performance.md),
-use `--warmup 3 --repeat 30` and explicitly select all five workloads:
+For current eager inference comparisons, use `--forward-mode inference
+--warmup 3 --repeat 30` and explicitly select the workload families you need.
+For example, this includes both default and opt-in batching:
 
 ```text
 --workloads matmul vqe_forward vqe_value_and_grad vqe_vvag vqe_vvag_native
 ```
 
-Run that configuration twice with separate new output directories. For the
-additional 256-by-256 measurement, use `--workloads matmul --matrix-size 256
---warmup 3 --repeat 30` in another new output directory; only one such run was
-included in the baseline. Keep the pinned sources and matched dependencies,
-thread counts, affinity, and profile settings when interpreting differences.
+Run the configuration twice with separate new output directories and reverse
+the backend order in the second round. Pin the actual candidate core with
+`--jittor-tree` and plugin checkout with `--plugin-source`; the CLI defaults above
+remain release pins, not the current development baseline. Use the exact source,
+input and execution settings in [the benchmark protocol and sources](../../docs/performance.md#1-基准口径)
+when reproducing published results. Do not mix historical `backend-default`
+forward timings with matched inference timings.
 
 The existing CPU-only oracle is suitable for CPU comparisons only. CUDA needs
 a real CUDA-enabled PyTorch environment with the same TensorCircuit dependencies,
@@ -170,30 +290,50 @@ installed distribution may still supply that version, so use the source hashes
 and Git metadata. Without `--plugin-source`, the original noneditable
 `0.1.0b1` wheel requirement remains strict; source fallback is never automatic.
 
+For the current P3 development baseline, first install the Jittor source and
+dependencies documented in [the installation guide](../../docs/installation.md).
+Use that environment's explicit `--jittor-python`, set
+`JT_BUILD_USE_BLAS=1 JT_BUILD_USE_MKL=0` before its first Jittor import, and add:
+
+```text
+--jittor-tree aac8abdcf21fb2ee02d769582a3218d980f7d3f0
+--plugin-source /absolute/path/to/jittor-tensorcircuit
+--forward-mode inference --warmup 3 --repeat 30
+```
+
+This pins Jittor `8657475f` (including `a4d3d41a`); TensorCircuit remains
+`e606e50b`. It does not repin the published beta wheel. Keep the Python paths,
+thread count, allowed CPU cores and GPU fixed across backends and rounds;
+reverse `--backend-order` for the second round. Current results and the numerical
+limitations of the CPU n20 oracle are documented in
+[the current performance baseline](../../docs/performance.md#current-baseline).
+
 Measure baseline and candidate with otherwise identical inputs, interpreters,
 profile settings, workload arguments, and repeat counts. Use separate source
 checkouts or finish one run before editing the candidate. Retain both result
 directories and compare source provenance as well as full correctness checks;
 do not overwrite the release baseline with candidate results.
 
-For the guarded-matmul measurements in performance.md section 6, set
-`JT_USE_PARALLEL_OP_COMPILER=0` for both modes and use `--workloads matmul`,
-`--matrix-size 2` (then 4 and 16), `--warmup 5 --repeat 100`. Repeat each whole
-baseline/candidate pair twice, reversing their order in the second round.
-The 64-by-64 and five-workload VQE control pair uses `--warmup 3 --repeat 30`.
-Compile parallelism is distinct from the `--threads 1` numerical thread limit;
-the recorded first-call numbers are still not guaranteed cold-cache times.
+For the current metadata/equal-batch matmul A/B, keep the same core for the
+baseline and candidate plugin. Use `JT_USE_PARALLEL_OP_COMPILER=16`,
+`--threads 1 --warmup 3 --repeat 30 --forward-mode inference`, and these four
+configurations on each device:
 
-For the P3 expansion in performance.md section 7, use source-candidate mode,
-`JT_USE_PARALLEL_OP_COMPILER=16`, and `--threads 1 --warmup 3 --repeat 30`.
-On each device, measure `--workloads vqe_vvag vqe_vvag_native` for
-`--nqubits 4 --depth 2` with batch 1, 2, 4 and 8, plus
-`--nqubits 6 --depth 3 --batch 4`. Repeat batch 2 and 8 in new directories;
-include `vqe_forward vqe_value_and_grad` in the second batch-2 run.
-For CUDA matrices, use `--workloads matmul` with `--matrix-size` 4, 16, 64
-and 256, then repeat 64. This is 16 CPU and 21 CUDA comparisons, not a full
-size/stride/backward or large-circuit benchmark. Keep the same runtime source
-hashes for the entire sweep, and recheck them when aggregating results.
+```text
+--workloads matmul matmul_value_and_grad --matrix-size 32 --matrix-batch 8
+--workloads matmul matmul_value_and_grad --matrix-size 64
+--workloads vqe_forward vqe_value_and_grad --nqubits 6 --depth 3
+--workloads vqe_forward vqe_value_and_grad --nqubits 12 --depth 4
+```
+
+Each round has eight workloads per plugin variant. Two variants, two devices
+and two rounds give 64 independent Jittor/PyTorch pairs, plus 32 direct
+baseline/candidate comparisons of the complete outputs. Reverse both variant
+and backend order in the second round. This isolates the plugin change; it is
+not a new core comparison or a replacement for the broader workload matrix.
+Keep runtime source hashes fixed throughout. Requested compile parallelism is
+distinct from numerical threads and can be capped by actual process affinity;
+first-call measurements are still not guaranteed cold-cache times.
 
 ## Reading the result
 
@@ -210,10 +350,13 @@ the existing Jittor kernel cache is not cleared. Setup time is reported separate
 Every timed call invokes the function again and materializes all outputs with a
 device synchronization. Host fetches, input placement, and device assertions
 are outside the timer. Inputs are materialized before timing and their residency
-is checked before every invocation. Previous output graphs are not retained.
+is checked before every invocation. The harness releases its previous result
+references before the next call; this does not prove that the core releases all
+internal holders, Function contexts or graph nodes.
 First/final outputs must agree within each worker. Comparisons check every
-element of the losses and gradients, including output shape and dtype, with
-`rtol=2e-4, atol=2e-5`; nonfinite results fail.
+element of the outputs and gradients, including output shape and dtype, with
+`rtol=2e-4, atol=2e-5` for complex64; nonfinite results fail. Complex128 uses
+the stricter tolerances described above.
 
 `p50_jittor_over_pytorch > 1` means Jittor is slower. Ratios appear only after
 both workers finish and correctness/device/source checks pass. Missing oracles,
@@ -229,4 +372,107 @@ Run framework-free harness tests with:
 ```bash
 python -m pytest --noconftest tests/test_performance_harness.py -q
 python tools/performance/run.py --help
+```
+
+## Profiling an existing Jittor request
+
+Use `profile_workload.py` in a **fresh Jittor-only interpreter**, after activating the same
+CPU/CUDA profile and affinity as the original run. It reuses a harness-generated
+`request.json` and its exact input NPZ, source gates, execution policy, complete
+outputs/gradients and physical-device checks. It never imports PyTorch or changes
+the original request. The CLI starts one fresh child using the same Python
+executable, with the harness environment applied **before NumPy or Jittor is
+imported**; a nonzero child exit remains a nonzero CLI exit. For example:
+
+```bash
+/path/to/jittor-env/bin/python tools/performance/profile_workload.py \
+  --request /path/to/existing-results/request.json \
+  --workload vqe_forward --mode python --steps 10 \
+  --plugin-source /path/to/jittor-tensorcircuit \
+  --output /path/to/new-profile-cpu-python
+
+/path/to/jittor-env/bin/python tools/performance/profile_workload.py \
+  --request /path/to/existing-results/request.json \
+  --workload vqe_forward --mode native --steps 10 \
+  --plugin-source /path/to/jittor-tensorcircuit \
+  --output /path/to/new-profile-cpu-native
+```
+
+`--workload` accepts the same workloads as `run.py`; its input arrays must already
+exist in the original request. `--plugin-source` is an optional explicit override;
+omitting it preserves the original installed-wheel/source policy. All other
+workload, dtype, device, core and input settings remain unchanged. The copied
+request sets warmup/repeat to at least 3 and marks itself as diagnostic. Threads,
+visible GPU and Jittor-only environment use the harness's worker policy; CPU
+affinity and compilation-cache/profile settings are inherited, not guessed.
+
+`--output` is a new **suffix-free prefix**, not a file or existing directory.
+Existing artifacts in either profiling mode are rejected, including failed-run
+metadata and MPS validation files. Choose a new prefix for every attempt. The
+tool keeps these artifacts:
+
+- `.request.json`: copied configuration, original request path/SHA256 and mode.
+- `.json` / `.npz`, plus MPS `-dense-validation.npz` when applicable: normal
+  worker evidence with uninstrumented samples, complete outputs and provenance.
+- `.profile.json` / `.profile.txt` / `.profile.npz`: diagnostic summary, structured
+  statistics and final profiled outputs. Failure records have `status: failed`.
+- Python mode: raw `.prof`, cumulative/self-time tables and structured top rows.
+- Native mode: `.trace.json` for Perfetto/Chrome tracing, plus `host`, `device`,
+  `bound`, shape-grouped `op_stats` and `kernel_stats` in the profile JSON.
+
+The normal worker runs first. Only then are fresh calls profiled inside the same
+execution scope; every call synchronizes all results and checks actual devices
+and input policy. The harness drops its previous result references before the
+next call; internal core graph lifetime is a separate diagnostic question.
+After leaving the profile region, the final complete outputs are captured and
+checked against the uninstrumented outputs for keys, shape, dtype, finiteness and
+the original numerical tolerances. This is a **final-step** numerical check, not
+an elementwise comparison of every profiled step; all steps synchronize and
+check devices/input policy. Host fetch and comparison are not profiled.
+Profile time is never appended to the worker's normal samples. Plugin provenance
+is rechecked by the worker after the profiling calls; core/TensorCircuit source
+checks are at worker startup. Freeze those checkouts during a run and audit them
+again outside the tool if complete before/after drift checks are required. Diagnostic metadata
+also records SHA256 for the original request and profile/worker/runner scripts,
+and checks that these files remain unchanged through the run.
+
+Python mode uses `cProfile`: it attributes Python calls, **not GPU kernels**.
+Native mode uses `jt.profile(device="auto", memory=False, python=False,
+shapes=True, sync=False)`; each fresh call already synchronizes its complete
+returned outputs. Disabling the profiler's additional global boundary sync
+avoids executing unrelated retained lazy graphs or changing their lifetime.
+Profiling adds overhead, and input/device checks and output synchronization are
+included. If CUPTI is unavailable (or execution is
+on CPU), `device` is `null`; the tool preserves that fact and the reason. A
+host-bound/device-bound *estimate* is not device-timing evidence. Do not present
+these instrumented results, or the diagnostic baseline alone, as a new formal
+PyTorch comparison or an optimization speedup. Use separate uninstrumented A/B
+runs for that conclusion. A truncated native report fails the run and is retained
+in failure metadata, rather than claiming complete attribution. No profiler
+dependency is installed automatically.
+
+Native `operator_launch` includes execution/preparation (and CPU computation),
+not just GPU enqueue time. `executor_compile` also includes kernel lookup; it
+does not count only new compiler invocations. The `python_and_graph_build`
+remainder includes checks and profiler overhead and cannot all be attributed to
+the adapter. Read these fields together with Python call sites and the raw trace.
+
+At core `8657475f`, active native step tracing is itself a condition that disables
+asynchronous executor handover (`src/core/executor.cc::may_run_async`). Profiling
+can therefore change execution policy in configurations that otherwise permit
+handover. In the recorded single-thread runs, however, the worker's actual
+calling-thread affinity was `[40]`, despite the initial `taskset 40-47` range.
+`src/runtime/async_exec.cc::async_exec_placed` requires another allowed CPU in
+the same L3 domain; that fixed-affinity configuration cannot hand over even
+without tracing. Do not claim that the trace disabled previously active async
+execution in these runs. Likewise, native `device busy / wall` describes an
+instrumented interval, not ordinary uninstrumented GPU utilization. Any separate
+activity-only CUPTI diagnostic must retain its own execution-policy evidence and
+be reported separately from native step-trace results.
+
+Run the additional framework-free tests with:
+
+```bash
+python -m pytest --noconftest tests/test_performance_profile.py -q
+python tools/performance/profile_workload.py --help
 ```

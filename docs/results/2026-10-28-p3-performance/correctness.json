@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "report_date": "2026-10-28",
+  "scope": "Final restored plugin source checkout; not wheel or release acceptance, and not performance timings.",
+  "passed": true,
+  "issues": [],
+  "source": {
+    "plugin_base_commit": "6c0b4c26aee5bbc36d322240f6dfed8d2978ca14",
+    "plugin_runtime_sha256": {
+      "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+      "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+      "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+      "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+      "src/jittor_tensorcircuit/backend.py": "78ad532686253175dec8b77c86b45eafe59322a60d6a0ca0fd9bfef83935e93a"
+    },
+    "jittor_commit": "8657475f510f28a3157d1316b8132b905a081037",
+    "jittor_tree": "aac8abdcf21fb2ee02d769582a3218d980f7d3f0",
+    "tensorcircuit_commit": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "validation_driver_sha256": "3952b4e23691917acb5f31285ce1a82fe9dd5fadf56402bf5474b73765c96d6e",
+    "snapshot_sha256": "2921e2c13f97cf9d7a8c84d690a0bde8295086c9d76928c946bf735c3d3a7ed2"
+  },
+  "collection": {
+    "counts": {
+      "old": 927,
+      "current": 1043,
+      "added": 116,
+      "removed": 0
+    },
+    "current_nodeids_sha256": "e751d5baa9633bc8e9adcb142c8bcf879b124d1eeaf486b6287594b98f153097",
+    "old_nodeids_sha256": "d687f67a02acb411e056710bd01b1d234705cf2ab9eaedc7689a513e457a91fa",
+    "added_nodeids_sha256": "8ab7361e6453bac54214e807b9e943806c0ac5e32cdd345a1c3a4c83bfc0b512",
+    "removed_nodeids_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "note": "All 927 original nodes retained; 16 newly added QR route parameterizations renamed one-to-one after rollback."
+  },
+  "sessions": {
+    "qr-restored-cpu": {
+      "counts": {
+        "pass": 73
+      },
+      "exit_code": 0,
+      "source_unchanged": true,
+      "driver_seconds": 120.1090800864622,
+      "node_count": 73,
+      "evidence": {
+        "log": {
+          "file": "qr-restored-cpu.log",
+          "sha256": "aadf9ff9051b6a09f82269a2626b43045a11a71706e572fb8475d80d53a6860e"
+        },
+        "xml": {
+          "file": "qr-restored-cpu.xml",
+          "sha256": "804dd5fd4dd54f0741489b5df917ea8f243c36b0307e0ad2b1b5c2d9a6e7db0f"
+        },
+        "nodeids.json": {
+          "file": "qr-restored-cpu.nodeids.json",
+          "sha256": "7c3468a0b28b4141696c8f8db7594650d7a45eddf87ac22269939adb6f7e16a8"
+        },
+        "imports.json": {
+          "file": "qr-restored-cpu.imports.json",
+          "sha256": "670b544f8d4e54a5d789e6cdedf3cddce79c564fb3ccac8a4404ae0a93b9194b"
+        },
+        "done.json": {
+          "file": "qr-restored-cpu.done.json",
+          "sha256": "fd1fe9272ae6aeb38663ce2b863304a2513eb66da2a3ee76440cd8315efe2ff8"
+        }
+      }
+    },
+    "qr-restored-cuda": {
+      "counts": {
+        "pass": 73
+      },
+      "exit_code": 0,
+      "source_unchanged": true,
+      "driver_seconds": 138.46596763376147,
+      "node_count": 73,
+      "evidence": {
+        "log": {
+          "file": "qr-restored-cuda.log",
+          "sha256": "52c3687f8118d859dd24299f22e19a08aa63e7ec77662a8a17439fb52349839c"
+        },
+        "xml": {
+          "file": "qr-restored-cuda.xml",
+          "sha256": "4c0357d75e416ff806644433560f9f7d7743f565a083fd5af42cd427ee5ec86b"
+        },
+        "nodeids.json": {
+          "file": "qr-restored-cuda.nodeids.json",
+          "sha256": "7c3468a0b28b4141696c8f8db7594650d7a45eddf87ac22269939adb6f7e16a8"
+        },
+        "imports.json": {
+          "file": "qr-restored-cuda.imports.json",
+          "sha256": "670b544f8d4e54a5d789e6cdedf3cddce79c564fb3ccac8a4404ae0a93b9194b"
+        },
+        "done.json": {
+          "file": "qr-restored-cuda.done.json",
+          "sha256": "049ddfd2133ca85d63df0fcced8155f471b187cfc4884047886469ab8c555d0d"
+        }
+      }
+    },
+    "full-cpu-restored": {
+      "counts": {
+        "pass": 1035,
+        "skip": 8
+      },
+      "exit_code": 0,
+      "source_unchanged": true,
+      "driver_seconds": 1235.091451681219,
+      "node_count": 1043,
+      "evidence": {
+        "log": {
+          "file": "full-cpu-restored.log",
+          "sha256": "c866303d36c4b41e90134b38e55cec1541a92a14d72f9e0596a686084186f3e3"
+        },
+        "xml": {
+          "file": "full-cpu-restored.xml",
+          "sha256": "2bc957eaed8bf3d8c65672328f79b4e2ad9ea17bbc3d770841650f87dfd7858f"
+        },
+        "nodeids.json": {
+          "file": "full-cpu-restored.nodeids.json",
+          "sha256": "e751d5baa9633bc8e9adcb142c8bcf879b124d1eeaf486b6287594b98f153097"
+        },
+        "imports.json": {
+          "file": "full-cpu-restored.imports.json",
+          "sha256": "670b544f8d4e54a5d789e6cdedf3cddce79c564fb3ccac8a4404ae0a93b9194b"
+        },
+        "done.json": {
+          "file": "full-cpu-restored.done.json",
+          "sha256": "39d9edd919d09e20253dd9471ee119e95f10c5d98b78270d8cbc76d86f11e811"
+        }
+      }
+    },
+    "full-cuda-restored": {
+      "counts": {
+        "pass": 1042,
+        "xfail": 1
+      },
+      "exit_code": 0,
+      "source_unchanged": true,
+      "driver_seconds": 1274.4780339216813,
+      "node_count": 1043,
+      "evidence": {
+        "log": {
+          "file": "full-cuda-restored.log",
+          "sha256": "6a085f7f91ea280719044956dc0bb6ddf4b174af5285b4a53693cef7f18cae9f"
+        },
+        "xml": {
+          "file": "full-cuda-restored.xml",
+          "sha256": "e128a9395fbc78df4055124128ba82a0e94a5e0c8a43a2a341cfcd7c718af5a8"
+        },
+        "nodeids.json": {
+          "file": "full-cuda-restored.nodeids.json",
+          "sha256": "e751d5baa9633bc8e9adcb142c8bcf879b124d1eeaf486b6287594b98f153097"
+        },
+        "imports.json": {
+          "file": "full-cuda-restored.imports.json",
+          "sha256": "670b544f8d4e54a5d789e6cdedf3cddce79c564fb3ccac8a4404ae0a93b9194b"
+        },
+        "done.json": {
+          "file": "full-cuda-restored.done.json",
+          "sha256": "badec50d29a6e015036dfa1bcbcfa8ee8396fd1d5bf7337f0a00cc0914c8d72f"
+        }
+      }
+    }
+  },
+  "cpu_skips_verified_on_cuda": [
+    {
+      "node": "tests/test_refactor_device.py::test_lazy_explicit_device_cannot_follow_another_gpu[native]",
+      "cpu_reason": "Lazy placement pinning across GPUs requires two visible CUDA GPUs",
+      "cuda_status": "pass"
+    },
+    {
+      "node": "tests/test_refactor_device.py::test_lazy_explicit_device_cannot_follow_another_gpu[backend]",
+      "cpu_reason": "Lazy placement pinning across GPUs requires two visible CUDA GPUs",
+      "cuda_status": "pass"
+    },
+    {
+      "node": "tests/test_refactor_device.py::test_cuda_cpu_round_trip_keeps_source_and_gradients[float32]",
+      "cpu_reason": "Cross-device copies require the CUDA test profile",
+      "cuda_status": "pass"
+    },
+    {
+      "node": "tests/test_refactor_device.py::test_cuda_cpu_round_trip_keeps_source_and_gradients[complex64]",
+      "cpu_reason": "Cross-device copies require the CUDA test profile",
+      "cuda_status": "pass"
+    },
+    {
+      "node": "tests/test_refactor_device.py::test_pending_host_copy_can_return_to_cuda",
+      "cpu_reason": "Pending host-to-device copies require the CUDA test profile",
+      "cuda_status": "pass"
+    },
+    {
+      "node": "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical[numpy_fetch]",
+      "cpu_reason": "Requires a physical CUDA destination",
+      "cuda_status": "pass"
+    },
+    {
+      "node": "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical[native_cpu]",
+      "cpu_reason": "Requires a physical CUDA destination",
+      "cuda_status": "pass"
+    },
+    {
+      "node": "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical[backend_cpu]",
+      "cpu_reason": "Requires a physical CUDA destination",
+      "cuda_status": "pass"
+    }
+  ],
+  "cuda_strict_xfail": {
+    "node": "tests/test_dlpack_layouts.py::test_producer_dlpack_exports_signed_negative_strides",
+    "reason": "CuPy 13.6.0 exports negative strides using unsigned division"
+  },
+  "static_checks": [
+    {
+      "command": "python -m black --check src tests example.py tools",
+      "exit_code": 0,
+      "files": 55
+    },
+    {
+      "command": "python -m mypy src",
+      "exit_code": 0,
+      "source_files": 5
+    },
+    {
+      "command": "python tools/backend_capabilities.py check",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "archive": {
+    "workspace_relative_directory": "jittor-lab/_state/tensorcircuit-p3-20261027",
+    "joint_audit_file": "final-junit-audit-restored.json",
+    "joint_audit_sha256": "8273eac9b58377e5cb7e5510e7df9cbdffb49ee44bdf8a2b563e716bc9393d67"
+  },
+  "performance_provenance_note": "Formal f5 candidate timings remain separate; QR factor reuse was reverted. This final-source correctness record does not relabel the published performance snapshots."
+}
