@@ -1,0 +1,66 @@
+         52549 function calls (52067 primitive calls) in 24.327 seconds
+
+   Ordered by: cumulative time
+   List reduced from 437 to 60 due to restriction <60>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000   24.327   24.327 <WORKSPACE>/jittor-tensorcircuit/tools/performance/worker.py:601(call)
+        1    0.000    0.000   24.327   24.327 <WORKSPACE>/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1868(wrapper)
+        1    0.000    0.000   23.798   23.798 <WORKSPACE>/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1818(_gradients_for_args)
+        1    0.000    0.000   23.798   23.798 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/_core/var.py:312(grad)
+        1    0.291    0.291   23.798   23.798 {built-in method jittor_core.grad}
+       33    0.000    0.000   23.507    0.712 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/_core/function.py:222(_grad)
+       33    0.001    0.000   23.507    0.712 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/linalg/decompositions.py:512(grad)
+      209   11.855    0.057   11.855    0.057 {method 'conj' of 'jittor_core.Var' objects}
+      169    0.000    0.000   11.837    0.070 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/linalg/_helpers.py:376(_conj_T)
+       33    0.001    0.000   11.652    0.353 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/linalg/decompositions.py:454(_copyltu)
+       33    0.001    0.000   11.644    0.353 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/ops/shape_ops.py:510(tril)
+       33    0.000    0.000   11.640    0.353 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/_core/var.py:1222(index)
+       33   11.640    0.353   11.640    0.353 {built-in method jittor_core.ops.index}
+        1    0.000    0.000    0.528    0.528 <WORKSPACE>/jittor-tensorcircuit/tools/performance/worker.py:585(value)
+        1    0.000    0.000    0.528    0.528 <WORKSPACE>/jittor-tensorcircuit/tools/performance/worker.py:116(vqe)
+        1    0.000    0.000    0.371    0.371 <WORKSPACE>/jittor-tensorcircuit/tools/performance/worker.py:94(tfim_circuit)
+       28    0.000    0.000    0.311    0.011 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mpscircuit.py:670(apply_general_gate)
+       14    0.000    0.000    0.242    0.017 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/abstractcircuit.py:161(apply_list)
+       14    0.000    0.000    0.242    0.017 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/abstractcircuit.py:124(apply)
+       33    0.000    0.000    0.216    0.007 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mpscircuit.py:240(position)
+       33    0.001    0.000    0.216    0.007 <SCRATCH>/venv/lib/python3.11/site-packages/tensornetwork/matrixproductstates/base_mps.py:149(position)
+       22    0.000    0.000    0.179    0.008 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mpscircuit.py:250(apply_single_gate)
+        1    0.000    0.000    0.157    0.157 <WORKSPACE>/jittor-tensorcircuit/tools/performance/worker.py:107(tfim_energy)
+        7    0.000    0.000    0.157    0.022 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/abstractcircuit.py:1523(expectation_ps)
+        7    0.000    0.000    0.155    0.022 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mpscircuit.py:965(expectation)
+        6    0.000    0.000    0.131    0.022 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mpscircuit.py:344(apply_double_gate)
+        4    0.000    0.000    0.128    0.032 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/abstractcircuit.py:227(apply_list)
+        4    0.000    0.000    0.128    0.032 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/abstractcircuit.py:203(apply)
+       40    0.000    0.000    0.127    0.003 <WORKSPACE>/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:582(norm)
+       40    0.016    0.000    0.126    0.003 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/_core/var.py:718(norm)
+        6    0.041    0.007    0.093    0.016 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mpscircuit.py:263(apply_adjacent_double_gate)
+       14    0.000    0.000    0.087    0.006 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mpscircuit.py:861(copy)
+      409    0.001    0.000    0.077    0.000 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/_core/var.py:782(reshape)
+      409    0.000    0.000    0.077    0.000 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/_core/var.py:744(view)
+       32    0.000    0.000    0.076    0.002 <SCRATCH>/venv/lib/python3.11/site-packages/tensornetwork/backends/decorators.py:79(wrapper)
+      409    0.076    0.000    0.076    0.000 {built-in method jittor_core._fast_view}
+       36    0.000    0.000    0.073    0.002 <SCRATCH>/venv/lib/python3.11/site-packages/tensornetwork/matrixproductstates/finite_mps.py:52(__init__)
+       36    0.000    0.000    0.072    0.002 <SCRATCH>/venv/lib/python3.11/site-packages/tensornetwork/matrixproductstates/base_mps.py:59(__init__)
+      212    0.001    0.000    0.072    0.000 /root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/functools.py:35(update_wrapper)
+       14    0.000    0.000    0.072    0.005 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mps_base.py:177(copy)
+      108    0.000    0.000    0.071    0.001 <SCRATCH>/venv/lib/python3.11/site-packages/tensornetwork/backends/decorators.py:27(jit)
+     2977    0.071    0.000    0.071    0.000 {built-in method builtins.getattr}
+       18    0.000    0.000    0.069    0.004 <WORKSPACE>/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:513(rq)
+       14    0.000    0.000    0.067    0.005 <SCRATCH>/venv/lib/python3.11/site-packages/tensornetwork/matrixproductstates/base_mps.py:125(rq)
+       14    0.000    0.000    0.067    0.005 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/gates.py:401(__call__)
+       94    0.000    0.000    0.062    0.001 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/backends/cuda/kernels/nn/full_reduce_cuda.py:165(reduce_entry)
+       94    0.062    0.001    0.062    0.001 {function _route.<locals>.reduce_entry at 0x7fdd5c31c9a0}
+       40    0.050    0.001    0.050    0.001 {method 'maximum' of 'jittor_core.Var' objects}
+        7    0.016    0.002    0.050    0.007 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mpscircuit.py:905(proj_with_mps)
+       13    0.000    0.000    0.046    0.004 <WORKSPACE>/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:895(sum)
+       21    0.000    0.000    0.043    0.002 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/utils.py:162(wrapper)
+        6    0.001    0.000    0.042    0.007 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/gates.py:920(exponential_gate_unity)
+       12    0.000    0.000    0.038    0.003 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mpscircuit.py:309(consecutive_swap)
+       60    0.001    0.000    0.027    0.000 <SCRATCH>/venv/lib/python3.11/site-packages/tensornetwork/ncon_interface.py:610(ncon)
+      120    0.001    0.000    0.026    0.000 <WORKSPACE>/jittor-lab/worktrees/fix-flaw-20261030/python/jittor/_core/var.py:42(array)
+        8    0.001    0.000    0.025    0.003 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/gates.py:692(rx_gate)
+       20    0.000    0.000    0.024    0.001 <WORKSPACE>/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:496(qr)
+      120    0.023    0.000    0.023    0.000 {built-in method jittor_core.ops.array}
+        6    0.000    0.000    0.022    0.004 <WORKSPACE>/tensorcircuit-ng/tensorcircuit/mps_base.py:33(apply_two_site_gate)
+       14    0.000    0.000    0.022    0.002 <WORKSPACE>/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:832(sin)

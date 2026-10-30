@@ -1,0 +1,68 @@
+
+Thread 5 (Thread 0x7fda829ff640 (LWP 3345100) "python"):
+#0  __GI___libc_read (nbytes=4096, buf=0x7fda6c0c78c0, fd=40) at ../sysdeps/unix/sysv/linux/read.c:26
+#1  __GI___libc_read (fd=40, buf=0x7fda6c0c78c0, nbytes=4096) at ../sysdeps/unix/sysv/linux/read.c:24
+#2  0x00007fdd6d08cc36 in _IO_new_file_underflow (fp=0x7fda6c063f70) at ./libio/libioP.h:947
+#3  0x00007fdd6d08dd96 in __GI__IO_default_uflow (fp=0x7fda6c063f70) at ./libio/libioP.h:947
+#4  0x00007fdd6d08041c in __GI__IO_getline_info (fp=fp@entry=0x7fda6c063f70, buf=buf@entry=0x7fda829fb200 "`\262\237\202\002", n=n@entry=8191, delim=delim@entry=10, extract_delim=extract_delim@entry=1, eof=eof@entry=0x0) at ./libio/iogetline.c:60
+#5  0x00007fdd6d08051c in __GI__IO_getline (fp=fp@entry=0x7fda6c063f70, buf=buf@entry=0x7fda829fb200 "`\262\237\202\002", n=n@entry=8191, delim=delim@entry=10, extract_delim=extract_delim@entry=1) at ./libio/iogetline.c:34
+#6  0x00007fdd6d07f410 in _IO_fgets (buf=0x7fda829fb200 "`\262\237\202\002", n=8192, fp=0x7fda6c063f70) at ./libio/iofgets.c:53
+#7  0x00007fdd68f59550 in jittor::system_popen(char const*, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >*) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/jit_utils_core.cpython-311-x86_64-linux-gnu.so
+#8  0x00007fdd68f5e9f6 in jittor::system_with_check(char const*, char const*) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/jit_utils_core.cpython-311-x86_64-linux-gnu.so
+#9  0x00007fdd68f54b18 in jittor::jit_compiler::cache_compile(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/jit_utils_core.cpython-311-x86_64-linux-gnu.so
+#10 0x00007fdd6599b1c1 in jittor::jit_compiler::compile(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#11 0x00007fdd659a084a in jittor::OpCompiler::compile(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#12 0x00007fdd659b2a11 in jittor::do_compile_inner(jittor::Op*) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#13 0x00007fdd65acd301 in jittor::parallel_compile_all_ops(std::vector<int, std::allocator<int> >&, std::vector<int, std::allocator<int> >&, jittor::FusedOp&, std::vector<int, std::allocator<int> >&, std::vector<jittor::Op*, std::allocator<jittor::Op*> >&, long long, int)::{lambda(int)#2}::operator()(int) const () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#14 0x00007fdd65ace24a in std::_Function_handler<std::unique_ptr<std::__future_base::_Result_base, std::__future_base::_Result_base::_Deleter> (), std::__future_base::_Task_setter<std::unique_ptr<std::__future_base::_Result<std::vector<jittor::CompileResult, std::allocator<jittor::CompileResult> > >, std::__future_base::_Result_base::_Deleter>, std::thread::_Invoker<std::tuple<jittor::parallel_compile_all_ops(std::vector<int, std::allocator<int> >&, std::vector<int, std::allocator<int> >&, jittor::FusedOp&, std::vector<int, std::allocator<int> >&, std::vector<jittor::Op*, std::allocator<jittor::Op*> >&, long long, int)::{lambda(int)#2}, int> >, std::vector<jittor::CompileResult, std::allocator<jittor::CompileResult> > > >::_M_invoke(std::_Any_data const&) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#15 0x00007fdd65ad130d in std::__future_base::_State_baseV2::_M_do_set(std::function<std::unique_ptr<std::__future_base::_Result_base, std::__future_base::_Result_base::_Deleter> ()>*, bool*) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#16 0x00007fdd6d099ee8 in __pthread_once_slow (once_control=0x7fda6c05a948, init_routine=0x7fdd68dead50 <__once_proxy>) at ./nptl/pthread_once.c:116
+#17 0x00007fdd65acaf3a in std::__future_base::_Async_state_impl<std::thread::_Invoker<std::tuple<jittor::parallel_compile_all_ops(std::vector<int, std::allocator<int> >&, std::vector<int, std::allocator<int> >&, jittor::FusedOp&, std::vector<int, std::allocator<int> >&, std::vector<jittor::Op*, std::allocator<jittor::Op*> >&, long long, int)::{lambda(int)#2}, int> >, std::vector<jittor::CompileResult, std::allocator<jittor::CompileResult> > >::_M_run() () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+
+Thread 4 (Thread 0x7fdd5d0c3640 (LWP 3342288) "cuda-EvtHandlr"):
+#0  0x00007fdd6d118c3f in __GI___poll (fds=0x7fdb48000c20, nfds=11, timeout=100) at ../sysdeps/unix/sysv/linux/poll.c:29
+#1  0x00007fdd5f4e30f7 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#2  0x00007fdd5f5c830a in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#3  0x00007fdd5f4d3123 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#4  0x00007fdd6d094ac3 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:442
+#5  0x00007fdd6d1268c0 in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:81
+
+Thread 3 (Thread 0x7fdd5f183640 (LWP 3342282) "cuda0000280000b"):
+#0  0x00007fdd6d118c3f in __GI___poll (fds=0x556c09244a20, nfds=3, timeout=-1) at ../sysdeps/unix/sysv/linux/poll.c:29
+#1  0x00007fdd5f4e30f7 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#2  0x00007fdd5f5c830a in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#3  0x00007fdd5f4d3123 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#4  0x00007fdd6d094ac3 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:442
+#5  0x00007fdd6d1268c0 in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:81
+
+Thread 2 (Thread 0x7fdd651ff640 (LWP 3342281) "python"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7fdd65e24270 <jittor::event_queue+112>) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x7fdd65e24270 <jittor::event_queue+112>) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7fdd65e24270 <jittor::event_queue+112>, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007fdd6d093a41 in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7fdd65e24278 <jittor::event_queue+120>, cond=0x7fdd65e24248 <jittor::event_queue+72>) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7fdd65e24248 <jittor::event_queue+72>, mutex=0x7fdd65e24278 <jittor::event_queue+120>) at ./nptl/pthread_cond_wait.c:627
+#5  0x00007fdd6595252d in jittor::EventQueue::Worker::start() () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#6  0x00007fdd68dec253 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#7  0x00007fdd6d094ac3 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:442
+#8  0x00007fdd6d1268c0 in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:81
+
+Thread 1 (Thread 0x7fdd6d23d740 (LWP 3342257) "python"):
+#0  __futex_abstimed_wait_common64 (private=128, cancel=true, abstime=0x0, op=265, expected=3345100, futex_word=0x7fda829ff910) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=128, abstime=0x0, clockid=0, expected=3345100, futex_word=0x7fda829ff910) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7fda829ff910, expected=3345100, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=128) at ./nptl/futex-internal.c:139
+#3  0x00007fdd6d096624 in __pthread_clockjoin_ex (threadid=140576471119424, thread_return=0x0, clockid=0, abstime=0x0, block=<optimized out>) at ./nptl/pthread_join_common.c:105
+#4  0x00007fdd68dec2c7 in std::thread::join() () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#5  0x00007fdd6d099ee8 in __pthread_once_slow (once_control=0x7fda6c05a958, init_routine=0x7fdd68dead50 <__once_proxy>) at ./nptl/pthread_once.c:116
+#6  0x00007fdd65ad1090 in std::__future_base::_Async_state_commonV2::_M_complete_async() () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#7  0x00007fdd65ad20fa in std::future<std::vector<jittor::CompileResult, std::allocator<jittor::CompileResult> > >::get() () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#8  0x00007fdd65ad05b9 in jittor::parallel_compile_all_ops(std::vector<int, std::allocator<int> >&, std::vector<int, std::allocator<int> >&, jittor::FusedOp&, std::vector<int, std::allocator<int> >&, std::vector<jittor::Op*, std::allocator<jittor::Op*> >&, long long, int) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#9  0x00007fdd65c0cbb2 in jittor::Executor::run_sync(std::vector<jittor::Var*, std::allocator<jittor::Var*> >, bool, bool, bool) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#10 0x00007fdd65c0daf2 in jittor::Executor::submit_pending(jittor::Var*, bool) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#11 0x00007fdd6584075f in std::enable_if<std::is_same<jittor::VarHolder*, jittor::VarHolder*>::value, _object*>::type jittor::to_py_object<jittor::VarHolder*>(jittor::VarHolder*) () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#12 0x00007fdd658f358a in jittor::pyjt_def_jit_op_maker(_object*)::{lambda(_object*, _object**, long long, _object*)#188}::operator()(_object*, _object**, long long, _object*) const [clone .constprop.0] () from <SCRATCH>/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/436e68c029bb/default/cfgb40c076b/cu12.2.140_sm_90/jittor_core.cpython-311-x86_64-linux-gnu.so
+#13 0x0000556c0556a966 in cfunction_vectorcall_FASTCALL_KEYWORDS ()
+#14 0x0000556c05545868 in PyObject_Vectorcall ()
+#15 0x0000556c055dae36 in _PyEval_EvalFrameDefault ()
+#16 0x0000556c055462e5 in _PyFunction_Vectorcall ()
+#17 0x0000556c05548d47 in method_vectorcall ()
+[Inferior 1 (process 3342257) detached]

@@ -1,0 +1,76 @@
+{
+  "scope": "cuda_diagnostics_not_formal_timing",
+  "artifacts": {
+    "README.md": {
+      "source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/gpu-timeout-report-draft.md",
+      "sha256": "8a4fb0f5344cdf876f639670f9db78c7de17f6117f9c7696ebb81bffc9693632",
+      "bytes": 12675
+    },
+    "summary.json": {
+      "source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/gpu-timeout-summary.json",
+      "sha256": "353f7707188039c5869e449eaac8aa3b5f2f7fa8539441ee5d1a28ca61205bd0",
+      "bytes": 1747572
+    },
+    "gpu_timeout_trace.py": {
+      "source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/gpu_timeout_trace.py",
+      "sha256": "4546bd64738067ff2918d409240fcf1c90a350de2741a8d2792247dbd6dbcb17",
+      "bytes": 4319
+    },
+    "native_qr_lifetime.py": {
+      "source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/native_qr_lifetime.py",
+      "sha256": "f20252d78aa003acf7b50b278a92fade3a68e4d05b17e7d388f9fb4f88be5afe",
+      "bytes": 4010
+    },
+    "function_lifetime.py": {
+      "source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/function_lifetime.py",
+      "sha256": "8b9881919ab6807aab95b42f55415a08c893777c83361b2c6fc65bd470b07211",
+      "bytes": 2902
+    },
+    "baseline_trace.py": {
+      "source": "reconstructed exact executed baseline; SHA256 checked against receipt",
+      "sha256": "3096b6142067067e587512b5510dcee3073f47e1dba20310c27e07996896c14d",
+      "bytes": 3978
+    },
+    "baseline-profile.txt": {
+      "source": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/gpu-timeout-investigation/baseline-warm-r3/jittor.profile.txt",
+        "original_sha256": "df80aaffe6a4e991d409130188cafef1f50d67ba5c4b92f6adb9d724b65803c9",
+        "transform": "path normalization and removal of trailing blank lines"
+      },
+      "sha256": "13adff43678e1266b25ad03516b12bfeb5b59fd95d21ce3a0ed0020ea3dacb50",
+      "bytes": 7693
+    },
+    "baseline-native-stack.txt": {
+      "source": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/gpu-timeout-investigation/baseline-warm-r3/native-stack.txt",
+        "original_sha256": "07acb8e0ccf454c765fac44c0bc9f0a163e1ac1be42bfc566b840e910f94e56b",
+        "transform": "path normalization only"
+      },
+      "sha256": "3d919a3835306e67a5877ad9da21329471b168908f2b7a7285517d07683d5d65",
+      "bytes": 12684
+    },
+    "baseline-compiler.log": {
+      "source": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/gpu-timeout-investigation/baseline-warm-r3/worker.log",
+        "original_sha256": "d972e2e11b00d965ee5932654ce4bed4eaf8ab72897da44ab705280a6ec1320e",
+        "transform": "path normalization only"
+      },
+      "sha256": "0b9594d7be971dabc2877d7b374021aa03dded1cc6388108ea93254af66c90e2",
+      "bytes": 92186
+    },
+    "no-auto-flush-compiler.log": {
+      "source": {
+        "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/gpu-timeout-investigation/no-auto-flush/worker.log",
+        "original_sha256": "5c3ea81a4923e4d135bbf929343e2aeef50cac63619919ba5cc8b6137d55380d",
+        "transform": "path normalization only"
+      },
+      "sha256": "7e6adb1d623b705b880fe4a4bcaaad410d2094c574de0d2551d76afef32c80bf",
+      "bytes": 93051
+    },
+    "calls.csv": {
+      "source": "derived losslessly from summary.json mps[].calls; LF line endings",
+      "sha256": "46afb918ef223d6c77c5fac0aebc09bdc7eb7bebb161b5fd3403cbfc2965984c",
+      "bytes": 25529
+    }
+  }
+}
