@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 9 items / 6 deselected / 3 selected
+
+tests/ops/test_integer_mod_floors.py::TestIntegerModFloorsCpu::test_true_division_by_integer_zero_is_ieee PASSED [ 33%]
+tests/ops/test_integer_mod_floors.py::TestIntegerModFloorsCpu::test_zero_divisor_follows_torch PASSED [ 66%]
+tests/ops/test_integer_mod_floors.py::TestIntegerModFloorsCpu::test_zero_divisor_under_vmap PASSED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/integer-zero-cpu.xml -
+JITTOR-SESSION-COMPLETE collected=3 executed=3
+================================= skip reasons =================================
+0 skipped: insufficient-devices
+0 skipped: accelerator
+0 skipped: backend
+0 skipped: mpi
+0 skipped: declared
+0 skipped: torch
+0 skipped: network
+0 skipped: manual
+0 skipped: opt-in
+0 skipped: environment
+0 skipped: other
+other skipped: 0
+================= 3 passed, 6 deselected in 147.27s (0:02:27) ==================

@@ -1,2 +1,6 @@
 # Unified-diff context lines contain literal spaces; preserve archived evidence bytes.
 docs/results/**/*.patch whitespace=-blank-at-eol
+# Preserve byte-exact execution evidence, including captured output and XML text.
+docs/results/2026-10-31-fix-flaw-verification/**/*.log whitespace=-blank-at-eol,-blank-at-eof
+docs/results/2026-10-31-fix-flaw-verification/**/*.xml whitespace=-blank-at-eol,-blank-at-eof
+docs/results/2026-10-31-fix-flaw-verification/*.profile.txt whitespace=-blank-at-eol,-blank-at-eof

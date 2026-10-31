@@ -1,0 +1,5431 @@
+{
+  "candidate_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/pow-jittor-cuda.json",
+  "cases": [
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/0.0/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/0.0/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/0.0/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/1.0/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/1.0/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.4901161193847656e-08,
+            "max_relative_error": 6.8647391028445e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 6.208817688375218e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 5.960464832810452e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/1.0/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.4901161193847656e-08,
+            "max_relative_error": 6.8647391028445e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 6.208817688375218e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 5.960464832810452e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/2.0/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 2.2924869471524446e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 8.742277657347586e-08,
+            "max_relative_error": 1.0,
+            "signbit_difference_indices": [
+              1
+            ]
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/2.0/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 6.208817688375218e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 2.2924869471524446e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 8.742277657347586e-08,
+            "max_relative_error": 1.0,
+            "signbit_difference_indices": [
+              1
+            ]
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/2.0/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 6.208817688375218e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 7.6463700655011e-08,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 2.2924869471524446e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 8.742277657347586e-08,
+            "max_relative_error": 1.0,
+            "signbit_difference_indices": [
+              1
+            ]
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/0.5/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 7.450580596923828e-08,
+            "max_relative_error": 4.048271918214544e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.9802322387695312e-08,
+            "max_relative_error": 9.884968620167115e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 6.138041358368195e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.7881393432617188e-07,
+            "max_relative_error": 3.9292005216406613e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/0.5/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 3.2386177967877444e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 8.940696716308594e-08,
+            "max_relative_error": 5.879701311173393e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.7881393432617188e-07,
+            "max_relative_error": 1.8414121814571757e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 5.238933342693561e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 1.0850187019248557e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/0.5/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 3.2386177967877444e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 1.41229034373311e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 8.940696716308594e-08,
+            "max_relative_error": 5.879701311173393e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.7881393432617188e-07,
+            "max_relative_error": 1.8414121814571757e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 5.238933342693561e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 1.0850187019248557e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/-1.0/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.4901161193847656e-08,
+            "max_relative_error": 2.292485896053646e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/-1.0/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.4901161193847656e-08,
+            "max_relative_error": 2.292485896053646e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.9802322387695312e-08,
+            "max_relative_error": 5.960464832810452e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex64/-1.0/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.4901161193847656e-08,
+            "max_relative_error": 2.292485896053646e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.9802322387695312e-08,
+            "max_relative_error": 5.960464832810452e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero_complex/complex64/(1+0.25j)/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.9802322387695312e-08,
+            "max_relative_error": 2.388476365847224e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.7881393432617188e-07,
+            "max_relative_error": 2.42913740601971e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.7881393432617188e-07,
+            "max_relative_error": 2.0097087690828545e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 3.1893992025066765e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero_complex/complex64/(1+0.25j)/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.9802322387695312e-08,
+            "max_relative_error": 2.388476365847224e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.7881393432617188e-07,
+            "max_relative_error": 2.42913740601971e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.7881393432617188e-07,
+            "max_relative_error": 2.0097087690828545e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 3.1893992025066765e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero_complex/complex64/0.5j/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.4901161193847656e-08,
+            "max_relative_error": 1.0323823233846778e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.2665987014770508e-07,
+            "max_relative_error": 1.0879184670384063e-06,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero_complex/complex64/0.5j/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.4901161193847656e-08,
+            "max_relative_error": 1.0323823233846778e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.2665987014770508e-07,
+            "max_relative_error": 1.0879184670384063e-06,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "branch/complex64/0.5",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 1.093662694957679e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.075708031654358e-08,
+            "max_relative_error": 1.0206938658171498e-05,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.341104507446289e-07,
+            "max_relative_error": 9.572326531628083e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 5.960464477539063e-08,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 9.347058949060738e-08,
+            "max_relative_error": 1.0,
+            "signbit_difference_indices": [
+              0,
+              1
+            ]
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "branch/complex64/(1+0.25j)",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.4901161193847656e-08,
+            "max_relative_error": 8.766461551921429e-08,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.662441253662109e-07,
+            "max_relative_error": 1.2484752175040958e-06,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.917426288855495e-07,
+            "max_relative_error": 1.0,
+            "signbit_difference_indices": [
+              0,
+              1
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 1.3072641334371564e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "broadcast/complex64/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 3,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 8.344650268554688e-07,
+            "max_relative_error": 5.970343258062373e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 3,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539062e-07,
+            "max_relative_error": 5.920104402225154e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.76837158203125e-07,
+            "max_relative_error": 2.6358358222213085e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 1.1069211685058346e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 6,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.7881393432617188e-07,
+            "max_relative_error": 1.8237315467163234e-06,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 6,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 2.5182635489976335e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "broadcast/complex64/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 3,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-06,
+            "max_relative_error": 6.734070673667676e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 3,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 9.935401016133204e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 1.1111871656993412e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.430511474609375e-06,
+            "max_relative_error": 6.59560126160661e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 9.117348572920691e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 6,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 3.5762786865234375e-07,
+            "max_relative_error": 2.584671969049415e-06,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 6,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.980232238769531e-07,
+            "max_relative_error": 4.2449030599977994e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "second/complex64/3.0",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 7.224805531715705e-08,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 8.25091834783941e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 6.50072398563028e-08,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.682209014892578e-07,
+            "max_relative_error": 2.9610152729167777e-06,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.9802322387695312e-08,
+            "max_relative_error": 2.532487381248501e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "mixed_base_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 7.867949992254003e-08,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.76837158203125e-07,
+            "max_relative_error": 2.847052496373923e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "second_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.76837158203125e-07,
+            "max_relative_error": 1.109956016882875e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 8.714129918091536e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "second_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 4.5987805413638463e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.086162567138672e-07,
+            "max_relative_error": 4.5911848332963743e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.9371509552001953e-07,
+            "max_relative_error": 1.5133968214941463e-06,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.4901161193847656e-08,
+            "max_relative_error": 5.960464832810452e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "second/complex64/(2.25+0.125j)",
+      "observations": {
+        "grad_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 3.69756916256899e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 1.437149982121854e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "grad_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 2.098666717034668e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.7881393432617188e-07,
+            "max_relative_error": 3.3873116499470843e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "loss": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.960464477539063e-08,
+            "max_relative_error": 1.615798632711197e-06,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "mixed_base_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 3.5762786865234375e-07,
+            "max_relative_error": 1.1744309930773165e-06,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 8.211012511448204e-08,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "second_base": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.364418029785156e-07,
+            "max_relative_error": 7.962467559003097e-06,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "second_exponent": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.384185791015625e-07,
+            "max_relative_error": 1.2130536092363114e-06,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 3e-06,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 3.5762786865234375e-07,
+            "max_relative_error": 3.3851593710464157e-07,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1920928955078125e-07,
+            "max_relative_error": 2.0001496111909172e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "magnitude/complex64/0.5",
+      "observations": {
+        "loss": {
+          "atol": 0.0,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 13312.0,
+            "max_relative_error": 1.5477310738682039e-06,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 0.0,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 8192.0,
+            "max_relative_error": 4.769437814732002e-06,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 16384.0,
+            "max_relative_error": 5.011191339427842e-06,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "magnitude/complex64/-1.0",
+      "observations": {
+        "loss": {
+          "atol": 0.0,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.2667359117774297e+23,
+            "max_relative_error": 6.476384027553129e-07,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        },
+        "value": {
+          "atol": 0.0,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 3.777893186295716e+23,
+            "max_relative_error": 1.6963694220849043e-06,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 3.4001038676661446e+23,
+            "max_relative_error": 1.7771490619318676e-06,
+            "signbit_difference_indices": []
+          },
+          "rtol": 3e-05
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/0.0/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/0.0/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/0.0/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/1.0/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/1.0/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.942890293094024e-16,
+            "max_relative_error": 8.950603898564728e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 2.2204460492503136e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/1.0/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.942890293094024e-16,
+            "max_relative_error": 8.950603898564728e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 2.2204460492503136e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/2.0/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 4.2700885562506e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.2246467991473532e-16,
+            "max_relative_error": 1.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/2.0/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.440892098500626e-16,
+            "max_relative_error": 3.1720657846433055e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 4.2700885562506e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.2246467991473532e-16,
+            "max_relative_error": 1.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/2.0/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.440892098500626e-16,
+            "max_relative_error": 3.1720657846433055e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 1.4242471957471004e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 4.2700885562506e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.2246467991473532e-16,
+            "max_relative_error": 1.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/0.5/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.551115123125783e-17,
+            "max_relative_error": 3.0161979533772013e-16,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/0.5/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/0.5/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/-1.0/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.7755575615628914e-17,
+            "max_relative_error": 4.2700885562506037e-16,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/-1.0/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.7755575615628914e-17,
+            "max_relative_error": 4.2700885562506037e-16,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 2.2204460492503126e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero/complex128/-1.0/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.7755575615628914e-17,
+            "max_relative_error": 4.2700885562506037e-16,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 2.2204460492503126e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero_complex/complex128/(1+0.25j)/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.551115123125783e-17,
+            "max_relative_error": 4.448884410738943e-16,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero_complex/complex128/(1+0.25j)/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.551115123125783e-17,
+            "max_relative_error": 4.448884410738943e-16,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero_complex/complex128/0.5j/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.3877787807814457e-17,
+            "max_relative_error": 1.1920034677887302e-16,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "zero_complex/complex128/0.5j/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 0,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": null,
+            "max_relative_error": null,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.3877787807814457e-17,
+            "max_relative_error": 1.1920034677887302e-16,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": [
+              0
+            ]
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "branch/complex128/0.5",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 2.0371055403891913e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.7763568394002505e-15,
+            "max_relative_error": 1.5794491682586946e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.7755575615628914e-17,
+            "max_relative_error": 1.9810906727802642e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "branch/complex128/(1+0.25j)",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 6.087575029450932e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 4,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "broadcast/complex128/real_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 3,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.440892098500626e-16,
+            "max_relative_error": 2.070553661581729e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 3,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 6,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 1.9993600377283132e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 6,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 1.7932590350952736e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "broadcast/complex128/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 3,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.440892098500626e-16,
+            "max_relative_error": 2.8549310102898914e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 3,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 8.881784197001252e-16,
+            "max_relative_error": 3.70122547538823e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.440892098500626e-16,
+            "max_relative_error": 2.047545222879262e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.440892098500626e-16,
+            "max_relative_error": 1.6982381851199058e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 6,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.7755575615628914e-17,
+            "max_relative_error": 2.005973280225024e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 6,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 1.617368656739203e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "second/complex128/3.0",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 1.5788154502633053e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 6.661338147750939e-16,
+            "max_relative_error": 4.610560733493176e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 3.3306690738754696e-16,
+            "max_relative_error": 3.676870389394864e-15,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.6653345369377348e-16,
+            "max_relative_error": 1.4151381177241092e-15,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "mixed_base_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 8.881784197001252e-16,
+            "max_relative_error": 2.931040085791204e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.440892098500626e-16,
+            "max_relative_error": 2.651524232818705e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "second_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 4.440892098500626e-16,
+            "max_relative_error": 4.934324553889585e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 8.881784197001252e-16,
+            "max_relative_error": 3.246266153874726e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "second_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 4.282949519280221e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 1.7347234759768093e-15,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.3877787807814457e-16,
+            "max_relative_error": 5.551115123125786e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "second/complex128/(2.25+0.125j)",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 1.7218148787322483e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 2.1031191687259808e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "mixed_base_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 7.291825455018294e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "second_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.204170427930421e-18,
+            "max_relative_error": 3.869029100559506e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "second_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 5.648718302304755e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 2.0903875334680572e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "magnitude/complex128/0.5",
+      "observations": {
+        "loss": {
+          "atol": 0.0,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 0.0,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "magnitude/complex128/-1.0",
+      "observations": {
+        "loss": {
+          "atol": 0.0,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.5069713260951407e+185,
+            "max_relative_error": 7.162775217414739e-15,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 0.0,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 3.6542293905793576e+185,
+            "max_relative_error": 7.30845878115877e-15,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 3.569247311728675e+185,
+            "max_relative_error": 7.1384946234574e-15,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "precision/complex128/1.2345678901234567/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.3877787807814457e-17,
+            "max_relative_error": 1.515474928113753e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 7.194722040488891e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 1.7552396201953647e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 1.7787291020772972e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "precision/complex128/1.2345678901234567/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.3877787807814457e-17,
+            "max_relative_error": 1.515474928113753e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 3.6116597177213663e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.6653345369377348e-16,
+            "max_relative_error": 5.601300289287717e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 7.194722040488891e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.220446049250313e-16,
+            "max_relative_error": 1.7552396201953647e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 1.7787291020772972e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "precision/complex128/(1.2345678901234567+0.345678901234567j)/scalar",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.7755575615628914e-17,
+            "max_relative_error": 1.2220650533435665e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 2.9452035921201176e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.3877787807814457e-17,
+            "max_relative_error": 1.9746951869690507e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.551115123125783e-17,
+            "max_relative_error": 2.3021897011620775e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    },
+    {
+      "excluded_candidate_observations": [],
+      "issues": [],
+      "name": "precision/complex128/(1.2345678901234567+0.345678901234567j)/complex_tensor",
+      "observations": {
+        "grad_base": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.7755575615628914e-17,
+            "max_relative_error": 1.2220650533435665e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "grad_exponent": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 1.3264677199495625e-15,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 2.7755575615628914e-17,
+            "max_relative_error": 2.0129789993409483e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "loss": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 0.0,
+            "max_relative_error": 0.0,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 1,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.1102230246251565e-16,
+            "max_relative_error": 2.9452035921201176e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        },
+        "value": {
+          "atol": 1e-10,
+          "imag": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 1.3877787807814457e-17,
+            "max_relative_error": 1.9746951869690507e-16,
+            "signbit_difference_indices": []
+          },
+          "issues": [],
+          "passed": true,
+          "real": {
+            "finite_count": 2,
+            "finite_mismatches": 0,
+            "mask_mismatch": false,
+            "max_absolute_error": 5.551115123125783e-17,
+            "max_relative_error": 2.3021897011620775e-16,
+            "signbit_difference_indices": []
+          },
+          "rtol": 1e-10
+        }
+      },
+      "passed": true
+    }
+  ],
+  "failed_case_names": [],
+  "reference_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/pow-torch-cuda.json",
+  "schema": 1,
+  "summary": {
+    "candidate_backend": "jittor",
+    "candidate_cases": 58,
+    "candidate_device": "cuda",
+    "failing_cases": 0,
+    "global_issues": [],
+    "passed": true,
+    "passing_cases": 58,
+    "reference_backend": "torch",
+    "reference_cases_not_selected": [],
+    "reference_device": "cuda",
+    "scope": "forward_and_recorded_derivatives"
+  }
+}

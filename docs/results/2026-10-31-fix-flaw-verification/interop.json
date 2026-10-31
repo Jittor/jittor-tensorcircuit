@@ -1,0 +1,840 @@
+{
+  "source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/__init__.py",
+  "python": "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+  "numpy_version": "1.26.4",
+  "cupy_version": "13.6.0",
+  "device": "cuda:0",
+  "scope": "native Jittor; TensorCircuit's conservative export guard is not exercised",
+  "cases": {
+    "capture-direct": {
+      "ok": true,
+      "steps": [
+        {
+          "input": 2.0,
+          "expected_gradient": 4.0,
+          "gradient": [
+            4.0
+          ],
+          "ok": true,
+          "value": 4.0,
+          "expected_value": 4.0,
+          "stats": {
+            "eager": 1,
+            "captured": 0,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "input": 3.0,
+          "expected_gradient": 6.0,
+          "error": {
+            "type": "JittorError",
+            "message": "jt.grad: the loss depends on the result of a captured or replayed jt.capture_step call, which has no autograd history: its values were copied out of the recorded step, so a gradient through it would silently be zero. Compute the gradient inside the step function, or call the step under jt.no_grad() (or with stop_grad inputs and parameters) to use its result as a constant. Target 0 , replayed result: Var(49:1:1:1:i0:o0:s1:n0:g1,float32,,7fa3a4847000)[] (grad.cc:545)"
+          },
+          "ok": true,
+          "value": 9.0,
+          "expected_value": 9.0,
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "input": 4.0,
+          "expected_gradient": 8.0,
+          "error": {
+            "type": "JittorError",
+            "message": "jt.grad: the loss depends on the result of a captured or replayed jt.capture_step call, which has no autograd history: its values were copied out of the recorded step, so a gradient through it would silently be zero. Compute the gradient inside the step function, or call the step under jt.no_grad() (or with stop_grad inputs and parameters) to use its result as a constant. Target 0 , replayed result: Var(63:1:1:1:i1:o0:s0:n0:g1,float32,,7fa3a4846e00)[] (grad.cc:545)"
+          },
+          "ok": true,
+          "value": 16.0,
+          "expected_value": 16.0,
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 1,
+            "graph": 0
+          },
+          "refused": null
+        }
+      ],
+      "expected": "first eager grad is correct; captured/replay grad is correct or explicitly rejected",
+      "seconds": 42.7831942839548
+    },
+    "capture-mixed": {
+      "ok": false,
+      "steps": [
+        {
+          "input": 2.0,
+          "expected_gradient": 5.0,
+          "gradient": [
+            5.0
+          ],
+          "ok": true,
+          "value": 6.0,
+          "expected_value": 6.0,
+          "stats": {
+            "eager": 1,
+            "captured": 0,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "input": 3.0,
+          "expected_gradient": 7.0,
+          "gradient": [
+            1.0
+          ],
+          "ok": false,
+          "value": 12.0,
+          "expected_value": 12.0,
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "input": 4.0,
+          "expected_gradient": 9.0,
+          "gradient": [
+            1.0
+          ],
+          "ok": false,
+          "value": 20.0,
+          "expected_value": 20.0,
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 1,
+            "graph": 0
+          },
+          "refused": null
+        }
+      ],
+      "expected": "grad(step(x)+sum(x),x) equals 2*x+1 or explicitly rejects captured AD",
+      "seconds": 11.2357921237126
+    },
+    "export-stream": {
+      "ok": true,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "stream": 94427236720784,
+      "expected": "nondefault CuPy consumer stream observes pending Jittor values",
+      "seconds": 11.627611054107547
+    },
+    "import-stream": {
+      "ok": true,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "stream": 94427212499616,
+      "expected": "Jittor observes pending CuPy nondefault producer-stream values",
+      "seconds": 0.003526792861521244
+    },
+    "capsule-once": {
+      "ok": true,
+      "second_import_error": {
+        "type": "JittorError",
+        "message": "dlpack.cc:552: dlpack: expected a live \"dltensor\" or \"dltensor_versioned\"  capsule (it may already have been consumed by an earlier  from_dlpack() call -- a DLPack capsule can only be imported once)"
+      },
+      "actual": [
+        1.0,
+        2.0
+      ],
+      "expected": "second consumption rejects; first consumer survives producer release",
+      "seconds": 0.035071748308837414
+    },
+    "callback-retry": {
+      "ok": true,
+      "attempts": [
+        {
+          "type": "RuntimeError",
+          "message": "deliberately rejected derivative"
+        },
+        {
+          "type": "RuntimeError",
+          "message": "deliberately rejected derivative"
+        },
+        {
+          "type": "RuntimeError",
+          "message": "deliberately rejected derivative"
+        }
+      ],
+      "loss": 4.0,
+      "normal_gradient": [
+        4.0
+      ],
+      "expected": "three retries preserve the user's error; ordinary backward still works",
+      "seconds": 0.0011893780902028084
+    },
+    "import-positive-copy-false": {
+      "ok": true,
+      "alias": true,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "dtype": "float64",
+      "shape": [
+        3,
+        2
+      ],
+      "strides": [
+        4,
+        2
+      ],
+      "actual": [
+        [
+          100.0,
+          102.0
+        ],
+        [
+          104.0,
+          106.0
+        ],
+        [
+          108.0,
+          110.0
+        ]
+      ],
+      "expected_values": [
+        [
+          100.0,
+          102.0
+        ],
+        [
+          104.0,
+          106.0
+        ],
+        [
+          108.0,
+          110.0
+        ]
+      ],
+      "producer_metadata_repaired": false,
+      "expected": "zero-copy alias observes source mutation and survives source release",
+      "seconds": 0.621212026104331
+    },
+    "import-positive-copy-true": {
+      "ok": false,
+      "error": {
+        "type": "BufferError",
+        "message": "copy=True only supported for copy to CPU."
+      },
+      "expected": "independent device copy survives source mutation/release",
+      "seconds": 0.000416317954659462
+    },
+    "import-negative-copy-false": {
+      "ok": true,
+      "error": {
+        "type": "BufferError",
+        "message": "from_dlpack(copy=False): the tensor has negative strides (-4, -1), which a Jittor Var cannot alias"
+      },
+      "capsule_still_live": true,
+      "aliasable": false,
+      "original_strides": [
+        2305843009213693948,
+        2305843009213693951
+      ],
+      "expected_strides": [
+        -4,
+        -1
+      ],
+      "producer_metadata_repaired": true,
+      "expected": "negative stride copy=False rejects before consumption",
+      "seconds": 0.00040844734758138657
+    },
+    "import-negative-copy-true": {
+      "ok": true,
+      "alias": false,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "dtype": "float64",
+      "shape": [
+        3,
+        4
+      ],
+      "strides": [
+        4,
+        1
+      ],
+      "actual": [
+        [
+          11.0,
+          10.0,
+          9.0,
+          8.0
+        ],
+        [
+          7.0,
+          6.0,
+          5.0,
+          4.0
+        ],
+        [
+          3.0,
+          2.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "expected_values": [
+        [
+          11.0,
+          10.0,
+          9.0,
+          8.0
+        ],
+        [
+          7.0,
+          6.0,
+          5.0,
+          4.0
+        ],
+        [
+          3.0,
+          2.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "original_strides": [
+        2305843009213693948,
+        2305843009213693951
+      ],
+      "expected_strides": [
+        -4,
+        -1
+      ],
+      "producer_metadata_repaired": true,
+      "expected": "independent device copy survives source mutation/release",
+      "seconds": 11.501592838205397
+    },
+    "import-zero-copy-false": {
+      "ok": true,
+      "alias": true,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "dtype": "float64",
+      "shape": [
+        3,
+        4
+      ],
+      "strides": [
+        4,
+        0
+      ],
+      "actual": [
+        [
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        [
+          104.0,
+          104.0,
+          104.0,
+          104.0
+        ],
+        [
+          108.0,
+          108.0,
+          108.0,
+          108.0
+        ]
+      ],
+      "expected_values": [
+        [
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        [
+          104.0,
+          104.0,
+          104.0,
+          104.0
+        ],
+        [
+          108.0,
+          108.0,
+          108.0,
+          108.0
+        ]
+      ],
+      "producer_metadata_repaired": false,
+      "expected": "zero-copy alias observes source mutation and survives source release",
+      "seconds": 0.014499600045382977
+    },
+    "import-zero-copy-true": {
+      "ok": false,
+      "error": {
+        "type": "BufferError",
+        "message": "copy=True only supported for copy to CPU."
+      },
+      "expected": "independent device copy survives source mutation/release",
+      "seconds": 0.0005339989438652992
+    },
+    "import-offset-copy-false": {
+      "ok": true,
+      "alias": true,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "dtype": "float64",
+      "shape": [
+        2,
+        3
+      ],
+      "strides": [
+        4,
+        1
+      ],
+      "actual": [
+        [
+          105.0,
+          106.0,
+          107.0
+        ],
+        [
+          109.0,
+          110.0,
+          111.0
+        ]
+      ],
+      "expected_values": [
+        [
+          105.0,
+          106.0,
+          107.0
+        ],
+        [
+          109.0,
+          110.0,
+          111.0
+        ]
+      ],
+      "producer_metadata_repaired": false,
+      "expected": "zero-copy alias observes source mutation and survives source release",
+      "seconds": 0.022216049022972584
+    },
+    "import-offset-copy-true": {
+      "ok": false,
+      "error": {
+        "type": "BufferError",
+        "message": "copy=True only supported for copy to CPU."
+      },
+      "expected": "independent device copy survives source mutation/release",
+      "seconds": 0.00032306741923093796
+    },
+    "export-positive-copy-false": {
+      "ok": true,
+      "alias": true,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "shape": [
+        3,
+        2
+      ],
+      "dtype": "float64",
+      "capsule_strides": [
+        4,
+        2
+      ],
+      "aliasable": true,
+      "actual": [
+        [
+          3.0,
+          5.0
+        ],
+        [
+          7.0,
+          9.0
+        ],
+        [
+          11.0,
+          13.0
+        ]
+      ],
+      "expected_values": [
+        [
+          3.0,
+          5.0
+        ],
+        [
+          7.0,
+          9.0
+        ],
+        [
+          11.0,
+          13.0
+        ]
+      ],
+      "expected": "stride-preserving alias",
+      "seconds": 0.0200411519035697
+    },
+    "export-positive-copy-true": {
+      "ok": true,
+      "alias": false,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "shape": [
+        3,
+        2
+      ],
+      "dtype": "float64",
+      "capsule_strides": null,
+      "aliasable": true,
+      "actual": [
+        [
+          0.0,
+          2.0
+        ],
+        [
+          4.0,
+          6.0
+        ],
+        [
+          8.0,
+          10.0
+        ]
+      ],
+      "expected_values": [
+        [
+          0.0,
+          2.0
+        ],
+        [
+          4.0,
+          6.0
+        ],
+        [
+          8.0,
+          10.0
+        ]
+      ],
+      "expected": "independent copy",
+      "seconds": 0.08994740061461926
+    },
+    "export-zero-copy-false": {
+      "ok": true,
+      "alias": true,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "shape": [
+        3,
+        4
+      ],
+      "dtype": "complex128",
+      "capsule_strides": [
+        4,
+        0
+      ],
+      "aliasable": true,
+      "actual": {
+        "real": [
+          [
+            3.0,
+            3.0,
+            3.0,
+            3.0
+          ],
+          [
+            7.0,
+            7.0,
+            7.0,
+            7.0
+          ],
+          [
+            11.0,
+            11.0,
+            11.0,
+            11.0
+          ]
+        ],
+        "imag": [
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        ]
+      },
+      "expected_values": {
+        "real": [
+          [
+            3.0,
+            3.0,
+            3.0,
+            3.0
+          ],
+          [
+            7.0,
+            7.0,
+            7.0,
+            7.0
+          ],
+          [
+            11.0,
+            11.0,
+            11.0,
+            11.0
+          ]
+        ],
+        "imag": [
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        ]
+      },
+      "expected": "stride-preserving alias",
+      "seconds": 0.016268068924546242
+    },
+    "export-zero-copy-true": {
+      "ok": true,
+      "alias": false,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "shape": [
+        3,
+        4
+      ],
+      "dtype": "complex128",
+      "capsule_strides": null,
+      "aliasable": true,
+      "actual": {
+        "real": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            4.0,
+            4.0,
+            4.0,
+            4.0
+          ],
+          [
+            8.0,
+            8.0,
+            8.0,
+            8.0
+          ]
+        ],
+        "imag": [
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        ]
+      },
+      "expected_values": {
+        "real": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            4.0,
+            4.0,
+            4.0,
+            4.0
+          ],
+          [
+            8.0,
+            8.0,
+            8.0,
+            8.0
+          ]
+        ],
+        "imag": [
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        ]
+      },
+      "expected": "independent copy",
+      "seconds": 10.563659644685686
+    },
+    "export-offset-copy-false": {
+      "ok": true,
+      "alias": true,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "shape": [
+        2,
+        3
+      ],
+      "dtype": "float64",
+      "capsule_strides": [
+        4,
+        1
+      ],
+      "aliasable": true,
+      "actual": [
+        [
+          8.0,
+          9.0,
+          10.0
+        ],
+        [
+          12.0,
+          13.0,
+          14.0
+        ]
+      ],
+      "expected_values": [
+        [
+          8.0,
+          9.0,
+          10.0
+        ],
+        [
+          12.0,
+          13.0,
+          14.0
+        ]
+      ],
+      "expected": "stride-preserving alias",
+      "seconds": 0.02191343531012535
+    },
+    "export-offset-copy-true": {
+      "ok": true,
+      "alias": false,
+      "device": {
+        "location": "device",
+        "device_id": 0
+      },
+      "shape": [
+        2,
+        3
+      ],
+      "dtype": "float64",
+      "capsule_strides": null,
+      "aliasable": true,
+      "actual": [
+        [
+          5.0,
+          6.0,
+          7.0
+        ],
+        [
+          9.0,
+          10.0,
+          11.0
+        ]
+      ],
+      "expected_values": [
+        [
+          5.0,
+          6.0,
+          7.0
+        ],
+        [
+          9.0,
+          10.0,
+          11.0
+        ]
+      ],
+      "expected": "independent copy",
+      "seconds": 0.014566401951014996
+    }
+  },
+  "failed_cases": [
+    "capture-mixed",
+    "import-positive-copy-true",
+    "import-zero-copy-true",
+    "import-offset-copy-true"
+  ]
+}

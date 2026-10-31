@@ -1,0 +1,70 @@
+[i 1031 13:15:35.304102 56 compiler.py:635] Jittor(2.0.0) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor
+[i 1031 13:15:35.304457 56 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1031 13:15:35.304855 56 compiler.py:637] cache_path: /tmp/jttc-fix-flaw-20261031.Lu4gnM/cache-unit-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/56e642312307/default/cfgb40c076b
+[i 1031 13:15:35.309517 56 __init__.py:1184] Found nvcc(12.2.140) at /root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc
+[i 1031 13:15:35.317293 56 __init__.py:1160] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1031 13:15:35.324311 56 __init__.py:1160] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1031 13:15:35.529361 56 compiler.py:693] cuda key:cu12.2.140_sm_90
+[i 1031 13:15:37.838793 56 device.cc:56] CUDA enabled.
+[i 1031 13:15:37.843790 56 init.cc:125] Found device architectures: [90,90,]
+[i 1031 13:15:37.932079 56 __init__.py:1160] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1031 13:15:55.227906 56 env_report.py:212] environment set 5 setting(s): nvcc_path='/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jitto...' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_cuda='1' from JT_USE_CUDA, use_mkl='0' from JT_BUILD_USE_MKL, use_parallel_op_compiler='16' from JT_USE_PARALLEL_OP_COMPILER
+POW_EDGE zero/complex64/0.0/scalar completed
+POW_EDGE zero/complex64/0.0/real_tensor completed
+POW_EDGE zero/complex64/0.0/complex_tensor completed
+POW_EDGE zero/complex64/1.0/scalar completed
+POW_EDGE zero/complex64/1.0/real_tensor completed
+POW_EDGE zero/complex64/1.0/complex_tensor completed
+POW_EDGE zero/complex64/2.0/scalar completed
+POW_EDGE zero/complex64/2.0/real_tensor completed
+POW_EDGE zero/complex64/2.0/complex_tensor completed
+POW_EDGE zero/complex64/0.5/scalar completed
+POW_EDGE zero/complex64/0.5/real_tensor completed
+POW_EDGE zero/complex64/0.5/complex_tensor completed
+POW_EDGE zero/complex64/-1.0/scalar completed
+POW_EDGE zero/complex64/-1.0/real_tensor completed
+POW_EDGE zero/complex64/-1.0/complex_tensor completed
+POW_EDGE zero_complex/complex64/(1+0.25j)/scalar completed
+POW_EDGE zero_complex/complex64/(1+0.25j)/complex_tensor completed
+POW_EDGE zero_complex/complex64/0.5j/scalar completed
+POW_EDGE zero_complex/complex64/0.5j/complex_tensor completed
+POW_EDGE branch/complex64/0.5 completed
+POW_EDGE branch/complex64/(1+0.25j) completed
+POW_EDGE broadcast/complex64/real_tensor completed
+POW_EDGE broadcast/complex64/complex_tensor completed
+POW_EDGE second/complex64/3.0 completed
+POW_EDGE second/complex64/(2.25+0.125j) completed
+POW_EDGE magnitude/complex64/0.5 completed
+POW_EDGE magnitude/complex64/-1.0 completed
+POW_EDGE zero/complex128/0.0/scalar completed
+POW_EDGE zero/complex128/0.0/real_tensor completed
+POW_EDGE zero/complex128/0.0/complex_tensor completed
+POW_EDGE zero/complex128/1.0/scalar completed
+POW_EDGE zero/complex128/1.0/real_tensor completed
+POW_EDGE zero/complex128/1.0/complex_tensor completed
+POW_EDGE zero/complex128/2.0/scalar completed
+POW_EDGE zero/complex128/2.0/real_tensor completed
+POW_EDGE zero/complex128/2.0/complex_tensor completed
+POW_EDGE zero/complex128/0.5/scalar completed
+POW_EDGE zero/complex128/0.5/real_tensor completed
+POW_EDGE zero/complex128/0.5/complex_tensor completed
+POW_EDGE zero/complex128/-1.0/scalar completed
+POW_EDGE zero/complex128/-1.0/real_tensor completed
+POW_EDGE zero/complex128/-1.0/complex_tensor completed
+POW_EDGE zero_complex/complex128/(1+0.25j)/scalar completed
+POW_EDGE zero_complex/complex128/(1+0.25j)/complex_tensor completed
+POW_EDGE zero_complex/complex128/0.5j/scalar completed
+POW_EDGE zero_complex/complex128/0.5j/complex_tensor completed
+POW_EDGE branch/complex128/0.5 completed
+POW_EDGE branch/complex128/(1+0.25j) completed
+POW_EDGE broadcast/complex128/real_tensor completed
+POW_EDGE broadcast/complex128/complex_tensor completed
+POW_EDGE second/complex128/3.0 completed
+POW_EDGE second/complex128/(2.25+0.125j) completed
+POW_EDGE magnitude/complex128/0.5 completed
+POW_EDGE magnitude/complex128/-1.0 completed
+POW_EDGE precision/complex128/1.2345678901234567/scalar completed
+POW_EDGE precision/complex128/1.2345678901234567/complex_tensor completed
+POW_EDGE precision/complex128/(1.2345678901234567+0.345678901234567j)/scalar completed
+POW_EDGE precision/complex128/(1.2345678901234567+0.345678901234567j)/complex_tensor completed
+POW_EDGE_DONE {"case_count": 58, "error_count": 0, "output": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/pow-jittor-cuda.json"}

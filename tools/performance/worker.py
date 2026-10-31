@@ -45,6 +45,11 @@ def source_info(module, revision=None, tree=None):
     return {"revision": commit, "tree": actual_tree}
 
 
+def _log_stage(stage, event):
+    """Flush coarse progress only outside workload timing and sample loops."""
+    print(f"[performance] stage={stage} event={event}", file=sys.stderr, flush=True)
+
+
 def measure(
     call,
     synchronize,
@@ -71,16 +76,24 @@ def measure(
         # Do not retain the previous lazy graph while constructing the next one.
         return elapsed, arrays
 
+    _log_stage("first-call", "begin")
     first_s, first = once(snapshot=True)
+    _log_stage("first-call", "end")
+    _log_stage("warmup", "begin")
     warmup_samples = [once()[0] for _ in range(warmup)]
+    _log_stage("warmup", "end")
     samples = []
+    _log_stage("samples", "begin")
     for index in range(repeat):
         elapsed, final = once(snapshot=index == repeat - 1)
         samples.append(elapsed)
+    _log_stage("samples", "end")
+    _log_stage("repeatability", "begin")
     for key in first:
         np.testing.assert_allclose(final[key], first[key], rtol=rtol, atol=atol)
         if not np.isfinite(final[key]).all():
             raise ValueError(f"Nonfinite output: {key}")
+    _log_stage("repeatability", "end")
     return {
         "first_call_s": first_s,
         "warmup_samples_s": warmup_samples,
@@ -419,6 +432,7 @@ def main():
     request, name, workload, prefix_string = sys.argv[1:]
     config = json.loads(Path(request).read_text(encoding="utf8"))
     prefix = Path(prefix_string)
+    _log_stage("setup", "begin")
     started = time.perf_counter()
     if config["tensorcircuit_source"]:
         sys.path.insert(0, config["tensorcircuit_source"])
@@ -630,6 +644,7 @@ def main():
         check_trainable_outputs(result)
 
     setup_s = time.perf_counter() - started
+    _log_stage("setup", "end")
     timing, arrays = measure(
         call,
         synchronize,
@@ -642,13 +657,16 @@ def main():
         atol=atol,
         execution_scope=execution_scope,
     )
+    _log_stage("output-validation", "begin")
     # A host fetch of an output must not silently migrate persistent timed inputs.
     check_device(timed_inputs)
     validate_output_arrays(arrays, workload, dtype)
     validation = {}
     if workload == "qr":
         validation.update(validate_qr(arrays, qr_numpy, rtol=rtol, atol=atol))
+    _log_stage("output-validation", "end")
     if workload.startswith("mps_"):
+        _log_stage("mps-dense-validation", "begin")
         # This validation is untimed and uses the same parameters and ansatz.
         circuit = tfim_circuit(tc, params, config["nqubits"], config["depth"], mps=True)
         dense = tfim_circuit(tc, params, config["nqubits"], config["depth"])
@@ -696,6 +714,8 @@ def main():
             ),
             dense_gradient_checked="gradient" in arrays,
         )
+        _log_stage("mps-dense-validation", "end")
+    _log_stage("finalize", "begin")
     if name == "jittor":
         final_plugin = plugin_provenance(plugin, plugin_source)
         if any(final_plugin[key] != provenance[key] for key in final_plugin):
@@ -773,6 +793,7 @@ def main():
     prefix.with_suffix(".json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf8"
     )
+    _log_stage("finalize", "end")
 
 
 if __name__ == "__main__":

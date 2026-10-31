@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 27 items
+
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[transpose-float64] PASSED [  3%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[transpose-complex64] PASSED [  7%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[step-float64] PASSED [ 11%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[step-complex64] PASSED [ 14%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[reverse-float64] PASSED [ 18%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[reverse-complex64] PASSED [ 22%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_default_layout_contract[transpose-float64] PASSED [ 25%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_default_layout_contract[transpose-complex64] PASSED [ 29%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_default_layout_contract[step-float64] PASSED [ 33%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_default_layout_contract[step-complex64] PASSED [ 37%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_default_layout_contract[reverse-float64] PASSED [ 40%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_default_layout_contract[reverse-complex64] PASSED [ 44%]
+tests/test_dlpack_layouts.py::test_producer_dlpack_exports_signed_negative_strides PASSED [ 48%]
+tests/test_dlpack_layouts.py::test_dlpack_scalar_empty_and_singleton_shapes[shape0] PASSED [ 51%]
+tests/test_dlpack_layouts.py::test_dlpack_scalar_empty_and_singleton_shapes[shape1] PASSED [ 55%]
+tests/test_dlpack_layouts.py::test_dlpack_scalar_empty_and_singleton_shapes[shape2] PASSED [ 59%]
+tests/test_dlpack_layouts.py::test_contiguous_dlpack_alias_and_capsule_ownership PASSED [ 62%]
+tests/test_dlpack_layouts.py::test_versioned_dlpack_copy_survives_source_release PASSED [ 66%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_export_rejected_before_native[step-float64] PASSED [ 70%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_export_rejected_before_native[step-complex128] PASSED [ 74%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_export_rejected_before_native[broadcast-float64] PASSED [ 77%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_export_rejected_before_native[broadcast-complex128] PASSED [ 81%]
+tests/test_dlpack_layouts.py::test_explicit_contiguous_dlpack_export[float64] PASSED [ 85%]
+tests/test_dlpack_layouts.py::test_explicit_contiguous_dlpack_export[complex128] PASSED [ 88%]
+tests/test_dlpack_layouts.py::test_contiguous_offset_dlpack_export_keeps_alias[float64] PASSED [ 92%]
+tests/test_dlpack_layouts.py::test_contiguous_offset_dlpack_export_keeps_alias[complex64] PASSED [ 96%]
+tests/test_dlpack_layouts.py::test_native_vmap_dlpack_export_is_not_unwrapped PASSED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/dlpack-plugin-cpu-after.xml -
+============================= 27 passed in 17.77s ==============================

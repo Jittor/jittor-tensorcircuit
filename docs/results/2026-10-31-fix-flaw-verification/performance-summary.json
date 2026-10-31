@@ -1,0 +1,2383 @@
+{
+  "schema_version": 1,
+  "state": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4",
+  "device": "cuda:0",
+  "gpu_uuid": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611",
+  "baseline": {
+    "core_head": "b930ee102a6722b2cd3024bef1a6b58e0bf54701",
+    "core_tree": "971f5612e5ce7e55eee545cff39d2717e61f3d23",
+    "core_status": "",
+    "plugin_head": "0feb7324f51bfe7234dcacbc57c49e4ccd673e35",
+    "plugin_tree": "64e6a242201016944882147900543557508b2809",
+    "plugin_status": "",
+    "tc_head": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "tc_tree": "b5320e736d7322a731c4c7db1f25be7f7191bc0a",
+    "tc_status": "M docs/source/advance.rst\n M docs/source/api/backends.rst\n M docs/source/faq.rst\n M docs/source/index.rst\n M docs/source/infras.rst\n M docs/source/public/platform/index.html\n M docs/source/quickstart.rst\n M docs/source/sharpbits.rst\n?? docs/source/api/backends/jittor_backend.rst\n?? docs/source/jittor.rst",
+    "runtime_hashes": {
+      "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+      "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+      "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+      "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+      "src/jittor_tensorcircuit/backend.py": "86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d"
+    }
+  },
+  "baseline_receipt_sha256": "a774aab6441d886650827a935bf6db577c176f8f49135a2cb7e3d51423e11d48",
+  "aggregator_sha256": "ef5b619cd1da9a7b8d931ae2e23936c02f05cbb431f3fa43ffba0336c1a734af",
+  "protocol_source_sha256": "210df1d0f46790e560428a3914db90788b1bce0f0a3fc94a412818c446854710",
+  "ratio_definition": "Jittor/PyTorch; <1 faster. Each statistic uses all timed samples, no filtering.",
+  "device_gate_scope": "Successful worker enforces synchronized physical CUDA placement before host fetch; UUID/idle checks bracket each launch, not continuous exclusivity.",
+  "diagnostic_scope": "Trace-instrumented 200-repeat runs validate complete output/state/gradient arrays against the same-case formal PyTorch NPZ; never formal speed ratios.",
+  "source_gate_scope": "Each before/after snapshot must equal the pinned smoke baseline; pre-existing TensorCircuit docs edits are preserved.",
+  "summary": {
+    "formal": {
+      "passed": 11,
+      "invalid": 1
+    },
+    "formal_original": {
+      "passed": 9,
+      "invalid": 1
+    },
+    "formal_supplemental": {
+      "passed": 2
+    },
+    "diagnostic": {
+      "passed": 2
+    }
+  },
+  "formal": [
+    {
+      "label": "perf-r1-dense12-vqe_forward",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_forward/request.json": "4770fa1b12382b8572a6d0fd8cc888c89851d77b7b29dde526da8600c517080f",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_forward.done.json": "4e506be90550febfbcde6044260742377f03f8636c5aae0207669cd9ccbf5e1a",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_forward/report.json": "7bf9d5ddb861ba0f6d291f4dc8d01316e56372d0bd9dc7449b6771791ab5022e",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_forward/vqe_forward-jittor.json": "cad735b6325b31c1112056b42ffbcf05ba62fd968a47d7dccfd52290fa517e54",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_forward/vqe_forward-pytorch.json": "7682127dc748dc6a31f350406f880313cc87410faebe14b7f6026875f171c80c",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_forward/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_forward/vqe_forward-jittor.npz": "c7e8989a42a5aa20ed1794e5ae6c2ba4defe136723c75a3a081a9217cd21ad5b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_forward/vqe_forward-pytorch.npz": "55a2bba5a45b1cb1f3a766aa754821ef6cf26f7971f1854a5cef9c5b6d00d8b7"
+      },
+      "case": "dense12",
+      "workload": "vqe_forward",
+      "round": 1,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.056218150071799755,
+          "p90_s": 0.05895556611940265,
+          "mean_s": 0.059604634220401444,
+          "max_s": 0.10403250716626644,
+          "max_sample_1based": 11,
+          "first_call_s": 26.11429243348539
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.0638510575518012,
+          "p90_s": 0.06692796368151903,
+          "mean_s": 0.06730488274867336,
+          "max_s": 0.1440386874601245,
+          "max_sample_1based": 8,
+          "first_call_s": 0.39776297379285097
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.8804576185162006,
+        "p90": 0.8808809184744729,
+        "mean": 0.8855915319394314,
+        "max": 0.7222539235860969
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 5.626678466796875e-05
+        },
+        "p50_jittor_over_pytorch": 0.8804576185162006,
+        "p90_jittor_over_pytorch": 0.8808809184744729
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 93.26879735011607
+      },
+      "supplemental": false
+    },
+    {
+      "label": "perf-r1-dense12-vqe_value_and_grad",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_value_and_grad/request.json": "0c5059ebf5ac26e101f3c14165627bd716c167aac855ff542314607733888d3b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_value_and_grad.done.json": "79b71a350a860a6ac769ed907f0a9b5d436d71c4f19c555613f9bced0a82ce29",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_value_and_grad/report.json": "0ee256eb1ded51d6312c9aea79c97b5bff7ec276cf16cd6abe244547d22c8bef",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.json": "063c9bc4efcc5084e3ccd7ecffeb652eab6ad3037a7b8cc684d49b12d94f2b18",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.json": "25d66438952a362ffb985e4b39beceb6046e9a4a80756524b6f286970df95298",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_value_and_grad/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.npz": "495309125a4f0f72be3d21db0be57226be9a8629630fa8c6b10455e1bbcbf0ce",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.npz": "58045cf502a544280cdbd8aa1640e56089d88ec4133f1c4218de8d3833bcdb7d"
+      },
+      "case": "dense12",
+      "workload": "vqe_value_and_grad",
+      "round": 1,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.07519675930961967,
+          "p90_s": 0.081657122541219,
+          "mean_s": 0.07989131476109226,
+          "max_s": 0.14048038981854916,
+          "max_sample_1based": 11,
+          "first_call_s": 98.67606087587774
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.12479487434029579,
+          "p90_s": 0.14788468079641467,
+          "mean_s": 0.1355433262574176,
+          "max_s": 0.2639746339991689,
+          "max_sample_1based": 14,
+          "first_call_s": 0.7660734578967094
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.6025628833486386,
+        "p90": 0.552167554485459,
+        "mean": 0.589415332846166,
+        "max": 0.5321738217430068
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.364418029785156e-06,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 5.626678466796875e-05,
+          "gradient": 5.364418029785156e-06
+        },
+        "p50_jittor_over_pytorch": 0.6025628833486386,
+        "p90_jittor_over_pytorch": 0.552167554485459
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 169.92943857517093
+      },
+      "supplemental": false
+    },
+    {
+      "label": "perf-r1-mps12-mps_value_and_grad",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/request.json": "be7297ccd131e45c9e8c97829886d976ca47359ba9bf986ae7142d5128af052b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad.done.json": "bfa3cadeb2795c5327b349efe00f68ed5f82471477effb52698575044b346cde",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/report.json": "64c89b33c797a49e37a634153a47ec61086bbd7519e318fc9d5e6e8f11aef720",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor.json": "440dd5925b849b05c3669679827a7ceae6b189963f8ea3e608d91cd9f8155948",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.json": "a4905e7217679f6c9ac7273272f47813007615a4a179b904569cf7aef4ee8eb8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor.npz": "8e681a1a1a3d35bca46f7f813b863d6229c8e1038abeee387fd63510851d98d4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "901aec0fa1b529806cbfbd5b2a06eaf473259d1716db99948947d2cde1443713",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz": "ba8a140cef901168210022023d1239fae68409565766c73ce5d2cb88e8d8281b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "2a3893ce0cbb2530636b76f1eda9d47af01492251588548be345640e1debe6ab"
+      },
+      "case": "mps12",
+      "workload": "mps_value_and_grad",
+      "round": 1,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.39558759750798345,
+          "p90_s": 0.45537308361381296,
+          "mean_s": 0.40421696299066145,
+          "max_s": 0.47355922777205706,
+          "max_sample_1based": 5,
+          "first_call_s": 151.60032408498228
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.7192441639490426,
+          "p90_s": 0.8724843439646066,
+          "mean_s": 0.7400437334552408,
+          "max_s": 0.9248053850606084,
+          "max_sample_1based": 1,
+          "first_call_s": 1.7385371075943112
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.550004598349456,
+        "p90": 0.5219269397369103,
+        "mean": 0.5462068587533134,
+        "max": 0.5120636573077715
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.531839370727539e-05,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 4.1961669921875e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "dense_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 6.641473078161653e-07,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.364418029785156e-06,
+            "passed": true
+          },
+          "mps_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 7.209760042314883e-07,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          }
+        }
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 4.1961669921875e-05,
+          "gradient": 1.531839370727539e-05
+        },
+        "p50_jittor_over_pytorch": 0.550004598349456,
+        "p90_jittor_over_pytorch": 0.5219269397369103
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 257.0749340560287
+      },
+      "supplemental": false
+    },
+    {
+      "label": "perf-r1-mps4-mps_value_and_grad",
+      "status": "invalid",
+      "gates": {
+        "artifacts": {
+          "status": "incomplete",
+          "issues": []
+        },
+        "completion": {
+          "status": "failed",
+          "issues": [
+            "launcher failed or timed out",
+            "recorded formal comparison: not_compared"
+          ]
+        },
+        "device": {
+          "status": "incomplete",
+          "issues": []
+        },
+        "numeric": {
+          "status": "incomplete",
+          "issues": []
+        },
+        "protocol": {
+          "status": "incomplete",
+          "issues": []
+        },
+        "source": {
+          "status": "incomplete",
+          "issues": []
+        },
+        "timing": {
+          "status": "incomplete",
+          "issues": []
+        }
+      },
+      "missing": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor.json",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor.npz"
+      ],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/request.json": "c2e662576da691c7b93edfefcd386b0fd083ad07657999363766a18846e62ea7",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad.done.json": "a45845ee3f1dcfb425121b15d01f0e9f945d8669864ac1a7409dabf06da3ba6d",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/report.json": "b7cf4f94c160d04be7ecfe036c22f36a0db57229193e4946792a6b0fc8685e44",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.json": "4ff0686eda3058c6d07be4e435bb7d865ae1512eaeb4d9152fac8945de6477a6",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/inputs.npz": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "1adb17e868b2eec75e77d616d36b602592bf650357039ef37581ceaf55030be8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "24237c3b536ce745cdea10b756968892eba6e6d60c36ab5cf76358bcfacacefe"
+      },
+      "case": "mps4",
+      "workload": "mps_value_and_grad",
+      "round": 1,
+      "statistics": {
+        "jittor": null,
+        "pytorch": {
+          "count": 35,
+          "p50_s": 0.10104053653776646,
+          "p90_s": 0.11708780620247126,
+          "mean_s": 0.1047884984474097,
+          "max_s": 0.15019178949296474,
+          "max_sample_1based": 34,
+          "first_call_s": 1.0143512561917305
+        }
+      },
+      "jittor_over_pytorch": null,
+      "complete_output_comparison": null,
+      "dense_validation_comparison": null,
+      "worker_statuses": {
+        "jittor": "timeout",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "not_compared",
+        "reason": "A worker did not complete"
+      },
+      "launcher": {
+        "exit_code": 1,
+        "timeout": false,
+        "seconds": 932.0353828817606
+      },
+      "supplemental": false
+    },
+    {
+      "label": "perf-r1-solve32b4-solve_value_and_grad",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-solve32b4-solve_value_and_grad/request.json": "cf93811534fc75b5f0dc6ff24b081a7233f4e7e06c7acea5e2567f361971a2e8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-solve32b4-solve_value_and_grad.done.json": "605fe1a8583b11dbe756ececf1d6189a617fd7d2edc695594b0a9279f7a8f2dc",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-solve32b4-solve_value_and_grad/report.json": "a872222e10a912b1aa2048272aa40d8201e92d90df26ae8eb4c10b5db815a65d",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.json": "b500a78c4cc3cd3994bae97f116a7c9651eb11cc524b4e03d1da6fb3783d9485",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.json": "9603fde33260559e77a4871db9490c34c98b47465051bd498946bbfd6a080edf",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-solve32b4-solve_value_and_grad/inputs.npz": "0a6e33cf60c4a9c484695200361da21bb189e7f0cce6139a9446f1499fca5ed8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.npz": "53593881d423249d02663da0cafc9ba79b8f9b7824950c52892d18aeee4d1f1a",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.npz": "028e98ea2f3d75668498b3c007795bf1ed6798e3ed4a7d47ee6974a405cb0332"
+      },
+      "case": "solve32b4",
+      "workload": "solve_value_and_grad",
+      "round": 1,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.0017146668396890163,
+          "p90_s": 0.0017644784413278103,
+          "mean_s": 0.0017099668271839618,
+          "max_s": 0.0018958821892738342,
+          "max_sample_1based": 3,
+          "first_call_s": 63.44465303979814
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.0009088600054383278,
+          "p90_s": 0.0009379669092595578,
+          "mean_s": 0.0009121644000212351,
+          "max_s": 0.0009952029213309288,
+          "max_sample_1based": 1,
+          "first_call_s": 0.6499531213194132
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 1.886612712000746,
+        "p90": 1.8811734442963564,
+        "mean": 1.8746257003059468,
+        "max": 1.905020723550919
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient_left": {
+            "shape": [
+              4,
+              32,
+              32
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient_right": {
+            "shape": [
+              4,
+              32,
+              4
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 0.0,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 4.76837158203125e-07,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 4.76837158203125e-07,
+          "gradient_left": 0.0,
+          "gradient_right": 0.0
+        },
+        "p50_jittor_over_pytorch": 1.886612712000746,
+        "p90_jittor_over_pytorch": 1.8811734442963564
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 128.70770395267755
+      },
+      "supplemental": false
+    },
+    {
+      "label": "perf-r2-dense12-vqe_forward",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_forward/request.json": "f0e9081b3cb70a517a37d7c191725794cbb0c118125f1f4119e01976db799e5d",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_forward.done.json": "b864b55c5b9e41cad8a08a842fc38aa4c883fc0581423e5d875321a7ce49b20e",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_forward/report.json": "884aedb641626b726851886cf0d87f1208771d3fc52898d3ba6c6a0b461a47d2",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_forward/vqe_forward-jittor.json": "13c1fb7f2ce09802daf8202babb9b6e4150cf0dc5aabf133ac4e39fe851b306d",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_forward/vqe_forward-pytorch.json": "1d28e4ad239c7860fd4ce8c897da48c2244879ec58de6461ccd57cf2f92e25d7",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_forward/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_forward/vqe_forward-jittor.npz": "c7e8989a42a5aa20ed1794e5ae6c2ba4defe136723c75a3a081a9217cd21ad5b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_forward/vqe_forward-pytorch.npz": "55a2bba5a45b1cb1f3a766aa754821ef6cf26f7971f1854a5cef9c5b6d00d8b7"
+      },
+      "case": "dense12",
+      "workload": "vqe_forward",
+      "round": 2,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.0579529688693583,
+          "p90_s": 0.06055834023281932,
+          "mean_s": 0.06122052604332566,
+          "max_s": 0.11116850282996893,
+          "max_sample_1based": 11,
+          "first_call_s": 3.2677628295496106
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.06390441162511706,
+          "p90_s": 0.06859017601236701,
+          "mean_s": 0.06729557967434327,
+          "max_s": 0.13729203678667545,
+          "max_sample_1based": 8,
+          "first_call_s": 0.15788788348436356
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.9068696103381445,
+        "p90": 0.88290107641509,
+        "mean": 0.9097258146758523,
+        "max": 0.8097228756442931
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 5.626678466796875e-05
+        },
+        "p50_jittor_over_pytorch": 0.9068696103381445,
+        "p90_jittor_over_pytorch": 0.88290107641509
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 69.71544280275702
+      },
+      "supplemental": false
+    },
+    {
+      "label": "perf-r2-dense12-vqe_value_and_grad",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_value_and_grad/request.json": "5d4f06dd76bb835e8d484b8a777d320d4b9903f2bd5f4c0057a0b4af257b2a36",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_value_and_grad.done.json": "27f9039156ceae6e2078b3a708a4a0758ed8bda9bc6284674f7b5b64d01d7508",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_value_and_grad/report.json": "26c9f57d3c520144fbb6c7ab45750f218c08aca6b33240ddc15e7b5aa5742511",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.json": "af20b6b8fc868fb2d8ca33c44b84ac95def37bfe4f8287f125c59e56a403d142",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.json": "588f3ec4634cb5bbdedd9fca046b8aa7284e01af7ab5982dfdba8e9ecd9db7d7",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_value_and_grad/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.npz": "495309125a4f0f72be3d21db0be57226be9a8629630fa8c6b10455e1bbcbf0ce",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.npz": "58045cf502a544280cdbd8aa1640e56089d88ec4133f1c4218de8d3833bcdb7d"
+      },
+      "case": "dense12",
+      "workload": "vqe_value_and_grad",
+      "round": 2,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.07693121256306767,
+          "p90_s": 0.08236164171248675,
+          "mean_s": 0.08213387153421839,
+          "max_s": 0.14741427544504404,
+          "max_sample_1based": 11,
+          "first_call_s": 4.709042207337916
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.12359107797965407,
+          "p90_s": 0.12955235112458469,
+          "mean_s": 0.1278961833566427,
+          "max_s": 0.2594321994110942,
+          "max_sample_1based": 14,
+          "first_call_s": 0.7950075529515743
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.6224657460770131,
+        "p90": 0.6357402316325641,
+        "mean": 0.642191732220698,
+        "max": 0.5682188863975691
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.364418029785156e-06,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 5.626678466796875e-05,
+          "gradient": 5.364418029785156e-06
+        },
+        "p50_jittor_over_pytorch": 0.6224657460770131,
+        "p90_jittor_over_pytorch": 0.6357402316325641
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 75.04819316323847
+      },
+      "supplemental": false
+    },
+    {
+      "label": "perf-r2-mps12-mps_value_and_grad",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps12-mps_value_and_grad/request.json": "dc8c61151d9b6ebf232bee524c41a8759ac00b0837acdcf568c987d8dc02d109",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps12-mps_value_and_grad.done.json": "2bb62765c4d4a250cc2d11ed2acf2749e1450618fbb44838bbf33f30f0a206a3",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps12-mps_value_and_grad/report.json": "2d44183f925e2f8448570dea5490bef909dc93b5bfeb89dade0344f8c22ed494",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor.json": "82a31c7d2f4f3e9dcf5c401edebbf210dca0fe2978c64a12ac3981bc36934641",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.json": "a79365707c9da26e8f17f0b07c5ba546746501e07b0d29572ad810664f4ce9e7",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps12-mps_value_and_grad/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor.npz": "8e681a1a1a3d35bca46f7f813b863d6229c8e1038abeee387fd63510851d98d4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "901aec0fa1b529806cbfbd5b2a06eaf473259d1716db99948947d2cde1443713",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz": "ba8a140cef901168210022023d1239fae68409565766c73ce5d2cb88e8d8281b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "2a3893ce0cbb2530636b76f1eda9d47af01492251588548be345640e1debe6ab"
+      },
+      "case": "mps12",
+      "workload": "mps_value_and_grad",
+      "round": 2,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.3856425993144512,
+          "p90_s": 0.4564121556468308,
+          "mean_s": 0.40266357278451326,
+          "max_s": 0.5134409889578819,
+          "max_sample_1based": 5,
+          "first_call_s": 9.273400825448334
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.6998472828418016,
+          "p90_s": 0.8164822657592595,
+          "mean_s": 0.7185766953974962,
+          "max_s": 0.9343532044440508,
+          "max_sample_1based": 14,
+          "first_call_s": 1.4484041845425963
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.5510382175787122,
+        "p90": 0.5589982474664114,
+        "mean": 0.5603626938691231,
+        "max": 0.549514879935992
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.531839370727539e-05,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 4.1961669921875e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "dense_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 6.641473078161653e-07,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.364418029785156e-06,
+            "passed": true
+          },
+          "mps_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 7.209760042314883e-07,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          }
+        }
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 4.1961669921875e-05,
+          "gradient": 1.531839370727539e-05
+        },
+        "p50_jittor_over_pytorch": 0.5510382175787122,
+        "p90_jittor_over_pytorch": 0.5589982474664114
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 112.66698602959514
+      },
+      "supplemental": false
+    },
+    {
+      "label": "perf-r2-mps4-mps_value_and_grad",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps4-mps_value_and_grad/request.json": "7483ee47094ad9491e60c2cc2e0984a9a4ee3588c263c20333d8d80095090976",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps4-mps_value_and_grad.done.json": "0fb30f689838a3ecdd6679679193cb801d83ba79602c23b5b8eeec197baa22cf",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps4-mps_value_and_grad/report.json": "2d06e0b3ff9093309dae26623f78c4d04282192fa2a54786dd9cb78a2571e287",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor.json": "07b2b8222e04fe7d06a1ad54954d738c1a6246bee0f034241f199793a9f54458",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.json": "6b7ca7c41a006473aafee75771f9098557ddf23dc4000c46e17963b84fac2faa",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps4-mps_value_and_grad/inputs.npz": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor.npz": "e13e4328833e315cab1373f2d93b1b5d52c67bb20b6feb5a7efc7e4f73ebf424",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "1adb17e868b2eec75e77d616d36b602592bf650357039ef37581ceaf55030be8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz": "1a2da60c0096342dff5e072ff62ca4cef25e14d21973245d9d57cfc85540b091",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "24237c3b536ce745cdea10b756968892eba6e6d60c36ab5cf76358bcfacacefe"
+      },
+      "case": "mps4",
+      "workload": "mps_value_and_grad",
+      "round": 2,
+      "statistics": {
+        "jittor": {
+          "count": 35,
+          "p50_s": 0.0512974439188838,
+          "p90_s": 0.05537742245942354,
+          "mean_s": 0.05265383707093341,
+          "max_s": 0.0894340006634593,
+          "max_sample_1based": 7,
+          "first_call_s": 7.787568248808384
+        },
+        "pytorch": {
+          "count": 35,
+          "p50_s": 0.10362175293266773,
+          "p90_s": 0.1076143890619278,
+          "mean_s": 0.10447558130004576,
+          "max_s": 0.13938240986317396,
+          "max_sample_1based": 3,
+          "first_call_s": 0.8555325325578451
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.49504512775629567,
+        "p90": 0.5145912451127334,
+        "mean": 0.5039822359993927,
+        "max": 0.6416448155205023
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient": {
+            "shape": [
+              2,
+              2,
+              4
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.3232231140136719e-05,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 3.337860107421875e-06,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "dense_state": {
+            "shape": [
+              16
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 4.549127083919302e-07,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              2,
+              2,
+              4
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.3709068298339844e-06,
+            "passed": true
+          },
+          "mps_state": {
+            "shape": [
+              16
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 5.138200549481553e-07,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 3.337860107421875e-06,
+            "passed": true
+          }
+        }
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 3.337860107421875e-06,
+          "gradient": 1.3232231140136719e-05
+        },
+        "p50_jittor_over_pytorch": 0.49504512775629567,
+        "p90_jittor_over_pytorch": 0.5145912451127334
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 122.7661476880312
+      },
+      "supplemental": false
+    },
+    {
+      "label": "perf-r2-solve32b4-solve_value_and_grad",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-solve32b4-solve_value_and_grad/request.json": "53d5ee9ae123f6a9296c68e08f36b019aa3d901c8a02ddd56a40d100375313c4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-solve32b4-solve_value_and_grad.done.json": "6a5518733730dc899a797c387380e6ee8c05d39888635110628f77fd347c15a3",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-solve32b4-solve_value_and_grad/report.json": "5e647ecf54a1d93c8daa7076c5978f112f842f2191595b90b1be6a1579c63852",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.json": "d2e50781cd0b871f94a3353b263dbbf8f89d8267992c0d3f580bb75c81cff32c",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.json": "4f2c1e7f941df55bd86b803b95d423987a498dcc7b253e152c5c77460e576938",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-solve32b4-solve_value_and_grad/inputs.npz": "0a6e33cf60c4a9c484695200361da21bb189e7f0cce6139a9446f1499fca5ed8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.npz": "9680005fff703175e4259bdc6ba910e8a5770690239f51a201beadef4646c986",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.npz": "028e98ea2f3d75668498b3c007795bf1ed6798e3ed4a7d47ee6974a405cb0332"
+      },
+      "case": "solve32b4",
+      "workload": "solve_value_and_grad",
+      "round": 2,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.0018343999981880188,
+          "p90_s": 0.002011601906269789,
+          "mean_s": 0.0018731307238340378,
+          "max_s": 0.0021060286089777946,
+          "max_sample_1based": 4,
+          "first_call_s": 3.658956346102059
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.0009363386780023575,
+          "p90_s": 0.0009958582930266857,
+          "mean_s": 0.0009473649474481742,
+          "max_s": 0.0010559950023889542,
+          "max_sample_1based": 27,
+          "first_call_s": 0.6348646646365523
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 1.959120178717428,
+        "p90": 2.019968021912014,
+        "mean": 1.9772007913946044,
+        "max": 1.9943547121088383
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient_left": {
+            "shape": [
+              4,
+              32,
+              32
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient_right": {
+            "shape": [
+              4,
+              32,
+              4
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 0.0,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 2.384185791015625e-07,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 2.384185791015625e-07,
+          "gradient_left": 0.0,
+          "gradient_right": 0.0
+        },
+        "p50_jittor_over_pytorch": 1.959120178717428,
+        "p90_jittor_over_pytorch": 2.019968021912014
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 66.93443923350424
+      },
+      "supplemental": false
+    },
+    {
+      "label": "warm-perf-r1-mps12-mps_value_and_grad",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps12-mps_value_and_grad/request.json": "e1bcf6a8ce399756fbfd3cada59037cfa0f70994d6e7e3c8676b37987ff1b7e8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps12-mps_value_and_grad.done.json": "2b310fc1ae931713f2236c7c8f8bd3231a03f40809e2c8dafd1555b5677710ad",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps12-mps_value_and_grad/report.json": "40156bd018934cf6337a73ea2dd837ab258a2fea473fb5cdb65531d390beef73",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor.json": "aa12afaa99d5d3c9581d12fea27674db2ea6327c61dfe1d8d8d046948f02b105",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.json": "fc920bf39a08ce371d81e52bb59097b3eb976f080db24ab45d0ff2c79e8ff90c",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps12-mps_value_and_grad/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor.npz": "8e681a1a1a3d35bca46f7f813b863d6229c8e1038abeee387fd63510851d98d4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "901aec0fa1b529806cbfbd5b2a06eaf473259d1716db99948947d2cde1443713",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz": "ba8a140cef901168210022023d1239fae68409565766c73ce5d2cb88e8d8281b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "2a3893ce0cbb2530636b76f1eda9d47af01492251588548be345640e1debe6ab"
+      },
+      "case": "mps12",
+      "workload": "mps_value_and_grad",
+      "round": 1,
+      "statistics": {
+        "jittor": {
+          "count": 200,
+          "p50_s": 0.3880047919228673,
+          "p90_s": 0.4457978713326156,
+          "mean_s": 0.39751939349807797,
+          "max_s": 0.4928195858374238,
+          "max_sample_1based": 5,
+          "first_call_s": 9.246194656938314
+        },
+        "pytorch": {
+          "count": 200,
+          "p50_s": 0.6457100487314165,
+          "p90_s": 0.7943488962948322,
+          "mean_s": 0.6721749545726925,
+          "max_s": 0.9444845430552959,
+          "max_sample_1based": 23,
+          "first_call_s": 1.40893498621881
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.6008963197725581,
+        "p90": 0.5612116708564701,
+        "mean": 0.5913927479651254,
+        "max": 0.5217868195526109
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.531839370727539e-05,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 4.1961669921875e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "dense_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 6.641473078161653e-07,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.364418029785156e-06,
+            "passed": true
+          },
+          "mps_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 7.209760042314883e-07,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          }
+        }
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 4.1961669921875e-05,
+          "gradient": 1.531839370727539e-05
+        },
+        "p50_jittor_over_pytorch": 0.6008963197725581,
+        "p90_jittor_over_pytorch": 0.5612116708564701
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 295.1671016700566
+      },
+      "supplemental": true,
+      "scope": "Independent formal pair using established cache; does not replace the initial attempt."
+    },
+    {
+      "label": "warm-perf-r1-mps4-mps_value_and_grad",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps4-mps_value_and_grad/request.json": "808bfa0bf127a638588349695eefbfd2b5593f13004b907b5e874d04fd70c3bb",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps4-mps_value_and_grad.done.json": "e5f7d84bf48e01e8e682c8e78dc2ada8366533452dd92d5f47abcbb7f35350eb",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps4-mps_value_and_grad/report.json": "cdec0330f98de283b47cf44a32d9378dd7fddda5d8cc6e81c005a49923861224",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor.json": "df682f4d0e2256c0e5bb0a2790f885ed7e1cf007dea45ccddd20fcc6a91850d3",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.json": "f6d5bd738267bdad308c5e0eb5cf8ccfad9aa5e2b3a38db890696605c089aed4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps4-mps_value_and_grad/inputs.npz": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor.npz": "e13e4328833e315cab1373f2d93b1b5d52c67bb20b6feb5a7efc7e4f73ebf424",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "1adb17e868b2eec75e77d616d36b602592bf650357039ef37581ceaf55030be8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz": "1a2da60c0096342dff5e072ff62ca4cef25e14d21973245d9d57cfc85540b091",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/warm-perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "24237c3b536ce745cdea10b756968892eba6e6d60c36ab5cf76358bcfacacefe"
+      },
+      "case": "mps4",
+      "workload": "mps_value_and_grad",
+      "round": 1,
+      "statistics": {
+        "jittor": {
+          "count": 200,
+          "p50_s": 0.05064219841733575,
+          "p90_s": 0.05519111445173621,
+          "mean_s": 0.0520181425428018,
+          "max_s": 0.11418111249804497,
+          "max_sample_1based": 83,
+          "first_call_s": 7.767338410951197
+        },
+        "pytorch": {
+          "count": 200,
+          "p50_s": 0.09697286179289222,
+          "p90_s": 0.10507013285532593,
+          "mean_s": 0.098815598632209,
+          "max_s": 0.2561793215572834,
+          "max_sample_1based": 98,
+          "first_call_s": 0.8344981456175447
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.522230627012883,
+        "p90": 0.5252788109417396,
+        "mean": 0.5264163073728165,
+        "max": 0.4457077636241351
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient": {
+            "shape": [
+              2,
+              2,
+              4
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.3232231140136719e-05,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 3.337860107421875e-06,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "dense_state": {
+            "shape": [
+              16
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 4.549127083919302e-07,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              2,
+              2,
+              4
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.3709068298339844e-06,
+            "passed": true
+          },
+          "mps_state": {
+            "shape": [
+              16
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 5.138200549481553e-07,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 3.337860107421875e-06,
+            "passed": true
+          }
+        }
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 3.337860107421875e-06,
+          "gradient": 1.3232231140136719e-05
+        },
+        "p50_jittor_over_pytorch": 0.522230627012883,
+        "p90_jittor_over_pytorch": 0.5252788109417396
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 105.1054901573807
+      },
+      "supplemental": true,
+      "scope": "Independent formal pair using established cache; does not replace the initial attempt."
+    }
+  ],
+  "diagnostic": [
+    {
+      "label": "diagnostic-r1-mps12-200",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "trace": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps12-200/request.json": "c3b73c0aefe74215a54b5f19f062b32bae0ad44c92ed50fd0ada31eb090fe079",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/request.json": "be7297ccd131e45c9e8c97829886d976ca47359ba9bf986ae7142d5128af052b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps12-200.done.json": "1609640c8188963fae118e9fa886b8d063cff0e44f0c82fc0d5b440b1cfc3805",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad.done.json": "bfa3cadeb2795c5327b349efe00f68ed5f82471477effb52698575044b346cde",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps12-200/jittor.json": "6a6f3d62f1894a7d4c6531116095ea3fdf38fbbbb613f16f359d8f049633a31c",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.json": "a4905e7217679f6c9ac7273272f47813007615a4a179b904569cf7aef4ee8eb8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps12-200/trace-source.json": "1dce09e11a7aeedc5139fb1393c76c39a8b33f544de228f3de73d3d7864b650f",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/gpu_timeout_trace.py": "4546bd64738067ff2918d409240fcf1c90a350de2741a8d2792247dbd6dbcb17",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps12-200/jittor.npz": "8e681a1a1a3d35bca46f7f813b863d6229c8e1038abeee387fd63510851d98d4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "901aec0fa1b529806cbfbd5b2a06eaf473259d1716db99948947d2cde1443713",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps12-200/jittor-dense-validation.npz": "ba8a140cef901168210022023d1239fae68409565766c73ce5d2cb88e8d8281b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "2a3893ce0cbb2530636b76f1eda9d47af01492251588548be345640e1debe6ab",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps12-200/jittor.events.jsonl": "bcf1f0c0a15143565032aed614224409aa14c747b25c29def065eda13703d83b"
+      },
+      "case": "mps12",
+      "workload": "mps_value_and_grad",
+      "round": 1,
+      "formal_oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps12-mps_value_and_grad",
+      "instrumented_statistics": {
+        "count": 200,
+        "p50_s": 0.385763693600893,
+        "p90_s": 0.44959185970947146,
+        "mean_s": 0.396933586075902,
+        "max_s": 0.492203607223928,
+        "max_sample_1based": 157,
+        "first_call_s": 9.82405088096857
+      },
+      "jittor_over_pytorch": null,
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.531839370727539e-05,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 4.1961669921875e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "dense_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 6.641473078161653e-07,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.364418029785156e-06,
+            "passed": true
+          },
+          "mps_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 7.209760042314883e-07,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          }
+        }
+      },
+      "trace": {
+        "instrumented_not_formal_latency": true,
+        "trace_complete": true,
+        "expected_calls": 204,
+        "complete_calls": 204,
+        "timed_samples_start_at_call": 5,
+        "flags": {
+          "auto_flush_ops": 128,
+          "auto_flush_bytes": 8388608,
+          "async_execution": 1,
+          "lazy_execution": 1,
+          "use_parallel_op_compiler": 16
+        },
+        "peaks": {
+          "live_ops": {
+            "value": 64620,
+            "event": "after_call",
+            "call_1based": 56
+          },
+          "live_vars": {
+            "value": 75211,
+            "event": "after_call",
+            "call_1based": 56
+          },
+          "hold_vars": {
+            "value": 7765,
+            "event": "after_call",
+            "call_1based": 56
+          },
+          "exec_called": {
+            "value": 54882,
+            "event": "measure_end",
+            "call_1based": null
+          }
+        },
+        "max_execution_delta_call": {
+          "call_1based": 1,
+          "timed_sample_1based": null,
+          "call_s": 5.91606114897877,
+          "sync_s": 3.9074216783046722,
+          "exec_delta": 269,
+          "live_ops_after_sync": 27961
+        },
+        "execution_delta_range": [
+          269,
+          269
+        ],
+        "max_call_phase": {
+          "call_1based": 1,
+          "timed_sample_1based": null,
+          "call_s": 5.91606114897877,
+          "sync_s": 3.9074216783046722,
+          "exec_delta": 269,
+          "live_ops_after_sync": 27961
+        },
+        "max_sync_phase": {
+          "call_1based": 1,
+          "timed_sample_1based": null,
+          "call_s": 5.91606114897877,
+          "sync_s": 3.9074216783046722,
+          "exec_delta": 269,
+          "live_ops_after_sync": 27961
+        },
+        "timed_max_call_phase": {
+          "call_1based": 75,
+          "timed_sample_1based": 71,
+          "call_s": 0.3502208972349763,
+          "sync_s": 0.12820437084883451,
+          "exec_delta": 269,
+          "live_ops_after_sync": 50075
+        },
+        "timed_max_sync_phase": {
+          "call_1based": 95,
+          "timed_sample_1based": 91,
+          "call_s": 0.2603167910128832,
+          "sync_s": 0.1644535670056939,
+          "exec_delta": 269,
+          "live_ops_after_sync": 50057
+        },
+        "measure_end_counts": {
+          "live_ops": 11046,
+          "live_vars": 13926,
+          "hold_vars": 1729,
+          "exec_called": 54882,
+          "gc_count": [
+            0,
+            5,
+            2
+          ],
+          "gc_stats": [
+            {
+              "collections": 3943,
+              "collected": 722144,
+              "uncollectable": 0
+            },
+            {
+              "collections": 358,
+              "collected": 244419,
+              "uncollectable": 0
+            },
+            {
+              "collections": 32,
+              "collected": 260683,
+              "uncollectable": 0
+            }
+          ]
+        },
+        "post_measurement_gc_sweeps": 2,
+        "first_post_measurement_gc": {
+          "event": "final_collect",
+          "elapsed_s": 127.0139175504446,
+          "wall_time_ns": 1793452265743049272,
+          "seconds": 0.042442566715180874,
+          "objects": 2064,
+          "counts": {
+            "live_ops": 0,
+            "live_vars": 1,
+            "hold_vars": 1,
+            "exec_called": 54882,
+            "gc_count": [
+              0,
+              0,
+              0
+            ],
+            "gc_stats": [
+              {
+                "collections": 3943,
+                "collected": 722144,
+                "uncollectable": 0
+              },
+              {
+                "collections": 358,
+                "collected": 244419,
+                "uncollectable": 0
+              },
+              {
+                "collections": 33,
+                "collected": 262747,
+                "uncollectable": 0
+              }
+            ]
+          }
+        },
+        "post_gc_counts": {
+          "live_ops": 0,
+          "live_vars": 1,
+          "hold_vars": 1,
+          "exec_called": 54882,
+          "gc_count": [
+            0,
+            0,
+            0
+          ],
+          "gc_stats": [
+            {
+              "collections": 3943,
+              "collected": 722144,
+              "uncollectable": 0
+            },
+            {
+              "collections": 358,
+              "collected": 244419,
+              "uncollectable": 0
+            },
+            {
+              "collections": 34,
+              "collected": 262747,
+              "uncollectable": 0
+            }
+          ]
+        },
+        "modal_execution_delta": 269,
+        "calls_with_nonmodal_execution_delta": [],
+        "last_five_calls": [
+          {
+            "call_1based": 200,
+            "timed_sample_1based": 196,
+            "call_s": 0.26263673696666956,
+            "sync_s": 0.13473531231284142,
+            "exec_delta": 269,
+            "live_ops_after_sync": 50095
+          },
+          {
+            "call_1based": 201,
+            "timed_sample_1based": 197,
+            "call_s": 0.2595627289265394,
+            "sync_s": 0.13368336204439402,
+            "exec_delta": 269,
+            "live_ops_after_sync": 55641
+          },
+          {
+            "call_1based": 202,
+            "timed_sample_1based": 198,
+            "call_s": 0.25375058874487877,
+            "sync_s": 0.13060567248612642,
+            "exec_delta": 269,
+            "live_ops_after_sync": 61140
+          },
+          {
+            "call_1based": 203,
+            "timed_sample_1based": 199,
+            "call_s": 0.33669322449713945,
+            "sync_s": 0.1309999581426382,
+            "exec_delta": 269,
+            "live_ops_after_sync": 28017
+          },
+          {
+            "call_1based": 204,
+            "timed_sample_1based": 200,
+            "call_s": 0.2607136685401201,
+            "sync_s": 0.1355195827782154,
+            "exec_delta": 269,
+            "live_ops_after_sync": 33501
+          }
+        ]
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 148.85960611049086
+      }
+    },
+    {
+      "label": "diagnostic-r1-mps4-200",
+      "status": "passed",
+      "gates": {
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        },
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "trace": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps4-200/request.json": "e1b56846d8ebeec6da6eff32453328b635ccd301b7b0c46058daa2ba541c4745",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/request.json": "c2e662576da691c7b93edfefcd386b0fd083ad07657999363766a18846e62ea7",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps4-200.done.json": "ede4535a7a703983a94c6a4d895c4802d5af2cd06cbb0075fdb11160d27d3b5c",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad.done.json": "a45845ee3f1dcfb425121b15d01f0e9f945d8669864ac1a7409dabf06da3ba6d",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps4-200/jittor.json": "d1e6826a4b70c9a13812738d5900cd413ebc9bea771c2b049f18d8a466812f07",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.json": "4ff0686eda3058c6d07be4e435bb7d865ae1512eaeb4d9152fac8945de6477a6",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps4-200/trace-source.json": "1dce09e11a7aeedc5139fb1393c76c39a8b33f544de228f3de73d3d7864b650f",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/inputs.npz": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/gpu_timeout_trace.py": "4546bd64738067ff2918d409240fcf1c90a350de2741a8d2792247dbd6dbcb17",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps4-200/jittor.npz": "e13e4328833e315cab1373f2d93b1b5d52c67bb20b6feb5a7efc7e4f73ebf424",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "1adb17e868b2eec75e77d616d36b602592bf650357039ef37581ceaf55030be8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps4-200/jittor-dense-validation.npz": "1a2da60c0096342dff5e072ff62ca4cef25e14d21973245d9d57cfc85540b091",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "24237c3b536ce745cdea10b756968892eba6e6d60c36ab5cf76358bcfacacefe",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/diagnostic-r1-mps4-200/jittor.events.jsonl": "c97f29fa99c3033be813a1ff71e065678481dc6a60ee8fa83add8bf716e71b53"
+      },
+      "case": "mps4",
+      "workload": "mps_value_and_grad",
+      "round": 1,
+      "formal_oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r1-mps4-mps_value_and_grad",
+      "instrumented_statistics": {
+        "count": 200,
+        "p50_s": 0.052840305492281914,
+        "p90_s": 0.057892405334860085,
+        "mean_s": 0.05442503205500543,
+        "max_s": 0.1167278503999114,
+        "max_sample_1based": 163,
+        "first_call_s": 7.696781190112233
+      },
+      "jittor_over_pytorch": null,
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "gradient": {
+            "shape": [
+              2,
+              2,
+              4
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.3232231140136719e-05,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 3.337860107421875e-06,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "dense_state": {
+            "shape": [
+              16
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 4.549127083919302e-07,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              2,
+              2,
+              4
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.3709068298339844e-06,
+            "passed": true
+          },
+          "mps_state": {
+            "shape": [
+              16
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 5.138200549481553e-07,
+            "passed": true
+          },
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 3.337860107421875e-06,
+            "passed": true
+          }
+        }
+      },
+      "trace": {
+        "instrumented_not_formal_latency": true,
+        "trace_complete": true,
+        "expected_calls": 204,
+        "complete_calls": 204,
+        "timed_samples_start_at_call": 5,
+        "flags": {
+          "auto_flush_ops": 128,
+          "auto_flush_bytes": 8388608,
+          "async_execution": 1,
+          "lazy_execution": 1,
+          "use_parallel_op_compiler": 16
+        },
+        "peaks": {
+          "live_ops": {
+            "value": 20931,
+            "event": "after_call",
+            "call_1based": 166
+          },
+          "live_vars": {
+            "value": 24954,
+            "event": "after_call",
+            "call_1based": 166
+          },
+          "hold_vars": {
+            "value": 3152,
+            "event": "after_call",
+            "call_1based": 166
+          },
+          "exec_called": {
+            "value": 7962,
+            "event": "measure_end",
+            "call_1based": null
+          }
+        },
+        "max_execution_delta_call": {
+          "call_1based": 1,
+          "timed_sample_1based": null,
+          "call_s": 5.30697547737509,
+          "sync_s": 2.389243930578232,
+          "exec_delta": 39,
+          "live_ops_after_sync": 3599
+        },
+        "execution_delta_range": [
+          39,
+          39
+        ],
+        "max_call_phase": {
+          "call_1based": 1,
+          "timed_sample_1based": null,
+          "call_s": 5.30697547737509,
+          "sync_s": 2.389243930578232,
+          "exec_delta": 39,
+          "live_ops_after_sync": 3599
+        },
+        "max_sync_phase": {
+          "call_1based": 1,
+          "timed_sample_1based": null,
+          "call_s": 5.30697547737509,
+          "sync_s": 2.389243930578232,
+          "exec_delta": 39,
+          "live_ops_after_sync": 3599
+        },
+        "timed_max_call_phase": {
+          "call_1based": 167,
+          "timed_sample_1based": 163,
+          "call_s": 0.1009155623614788,
+          "sync_s": 0.015454902313649654,
+          "exec_delta": 39,
+          "live_ops_after_sync": 3581
+        },
+        "timed_max_sync_phase": {
+          "call_1based": 171,
+          "timed_sample_1based": 167,
+          "call_s": 0.03763895481824875,
+          "sync_s": 0.017927512526512146,
+          "exec_delta": 39,
+          "live_ops_after_sync": 3597
+        },
+        "measure_end_counts": {
+          "live_ops": 7182,
+          "live_vars": 8738,
+          "hold_vars": 1242,
+          "exec_called": 7962,
+          "gc_count": [
+            0,
+            3,
+            9
+          ],
+          "gc_stats": [
+            {
+              "collections": 894,
+              "collected": 216099,
+              "uncollectable": 0
+            },
+            {
+              "collections": 81,
+              "collected": 96798,
+              "uncollectable": 0
+            },
+            {
+              "collections": 5,
+              "collected": 15191,
+              "uncollectable": 0
+            }
+          ]
+        },
+        "post_measurement_gc_sweeps": 2,
+        "first_post_measurement_gc": {
+          "event": "final_collect",
+          "elapsed_s": 52.68224988784641,
+          "wall_time_ns": 1793452100028995325,
+          "seconds": 0.03881004452705383,
+          "objects": 3884,
+          "counts": {
+            "live_ops": 0,
+            "live_vars": 1,
+            "hold_vars": 1,
+            "exec_called": 7962,
+            "gc_count": [
+              0,
+              0,
+              0
+            ],
+            "gc_stats": [
+              {
+                "collections": 894,
+                "collected": 216099,
+                "uncollectable": 0
+              },
+              {
+                "collections": 81,
+                "collected": 96798,
+                "uncollectable": 0
+              },
+              {
+                "collections": 6,
+                "collected": 19075,
+                "uncollectable": 0
+              }
+            ]
+          }
+        },
+        "post_gc_counts": {
+          "live_ops": 0,
+          "live_vars": 1,
+          "hold_vars": 1,
+          "exec_called": 7962,
+          "gc_count": [
+            0,
+            0,
+            0
+          ],
+          "gc_stats": [
+            {
+              "collections": 894,
+              "collected": 216099,
+              "uncollectable": 0
+            },
+            {
+              "collections": 81,
+              "collected": 96798,
+              "uncollectable": 0
+            },
+            {
+              "collections": 7,
+              "collected": 19075,
+              "uncollectable": 0
+            }
+          ]
+        },
+        "modal_execution_delta": 39,
+        "calls_with_nonmodal_execution_delta": [],
+        "last_five_calls": [
+          {
+            "call_1based": 200,
+            "timed_sample_1based": 196,
+            "call_s": 0.03812155872583389,
+            "sync_s": 0.014877840876579285,
+            "exec_delta": 39,
+            "live_ops_after_sync": 10009
+          },
+          {
+            "call_1based": 201,
+            "timed_sample_1based": 197,
+            "call_s": 0.03910437226295471,
+            "sync_s": 0.016152042895555496,
+            "exec_delta": 39,
+            "live_ops_after_sync": 10795
+          },
+          {
+            "call_1based": 202,
+            "timed_sample_1based": 198,
+            "call_s": 0.055132100358605385,
+            "sync_s": 0.014895922504365444,
+            "exec_delta": 39,
+            "live_ops_after_sync": 11569
+          },
+          {
+            "call_1based": 203,
+            "timed_sample_1based": 199,
+            "call_s": 0.0383735615760088,
+            "sync_s": 0.014127086848020554,
+            "exec_delta": 39,
+            "live_ops_after_sync": 9989
+          },
+          {
+            "call_1based": 204,
+            "timed_sample_1based": 200,
+            "call_s": 0.03513670992106199,
+            "sync_s": 0.013979271054267883,
+            "exec_delta": 39,
+            "live_ops_after_sync": 10008
+          }
+        ]
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 73.82697205990553
+      }
+    }
+  ]
+}

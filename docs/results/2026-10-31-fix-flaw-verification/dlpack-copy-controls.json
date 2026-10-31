@@ -1,0 +1,213 @@
+{
+  "source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/__init__.py",
+  "cupy_version": "13.6.0",
+  "numpy_version": "1.26.4",
+  "device": "cuda:0",
+  "complete": true,
+  "cases": [
+    {
+      "name": "positive/producer-copy-true",
+      "ok": true,
+      "exception_type": "BufferError",
+      "exception": "copy=True only supported for copy to CPU.",
+      "expected": "CuPy 13.6 producer rejects same-device copy=True before a capsule exists"
+    },
+    {
+      "name": "positive/raw-capsule-copy-true",
+      "ok": true,
+      "expected": "Jittor creates an independent same-device copy; source mutation/release cannot change it",
+      "capsule_shape": [
+        3,
+        2
+      ],
+      "capsule_strides": [
+        4,
+        2
+      ],
+      "capsule_aliasable": true,
+      "producer_pointer": 140593145867264,
+      "result_pointer_before_fetch": 140593145868288,
+      "result_pointer_after_fetch": 140593145868288,
+      "device_before_fetch": {
+        "location": "device",
+        "device_id": 0
+      },
+      "device_after_fetch": {
+        "location": "device",
+        "device_id": 0
+      },
+      "dtype": "float64",
+      "shape": [
+        3,
+        2
+      ],
+      "actual": [
+        [
+          0.0,
+          2.0
+        ],
+        [
+          4.0,
+          6.0
+        ],
+        [
+          8.0,
+          10.0
+        ]
+      ],
+      "expected_values": [
+        [
+          0.0,
+          2.0
+        ],
+        [
+          4.0,
+          6.0
+        ],
+        [
+          8.0,
+          10.0
+        ]
+      ]
+    },
+    {
+      "name": "zero/producer-copy-true",
+      "ok": true,
+      "exception_type": "BufferError",
+      "exception": "copy=True only supported for copy to CPU.",
+      "expected": "CuPy 13.6 producer rejects same-device copy=True before a capsule exists"
+    },
+    {
+      "name": "zero/raw-capsule-copy-true",
+      "ok": true,
+      "expected": "Jittor creates an independent same-device copy; source mutation/release cannot change it",
+      "capsule_shape": [
+        3,
+        4
+      ],
+      "capsule_strides": [
+        4,
+        0
+      ],
+      "capsule_aliasable": true,
+      "producer_pointer": 140593145867776,
+      "result_pointer_before_fetch": 140593145868288,
+      "result_pointer_after_fetch": 140593145868288,
+      "device_before_fetch": {
+        "location": "device",
+        "device_id": 0
+      },
+      "device_after_fetch": {
+        "location": "device",
+        "device_id": 0
+      },
+      "dtype": "float64",
+      "shape": [
+        3,
+        4
+      ],
+      "actual": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        [
+          8.0,
+          8.0,
+          8.0,
+          8.0
+        ]
+      ],
+      "expected_values": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        [
+          8.0,
+          8.0,
+          8.0,
+          8.0
+        ]
+      ]
+    },
+    {
+      "name": "offset/producer-copy-true",
+      "ok": true,
+      "exception_type": "BufferError",
+      "exception": "copy=True only supported for copy to CPU.",
+      "expected": "CuPy 13.6 producer rejects same-device copy=True before a capsule exists"
+    },
+    {
+      "name": "offset/raw-capsule-copy-true",
+      "ok": true,
+      "expected": "Jittor creates an independent same-device copy; source mutation/release cannot change it",
+      "capsule_shape": [
+        2,
+        3
+      ],
+      "capsule_strides": [
+        4,
+        1
+      ],
+      "capsule_aliasable": true,
+      "producer_pointer": 140593145867816,
+      "result_pointer_before_fetch": 140593145868288,
+      "result_pointer_after_fetch": 140593145868288,
+      "device_before_fetch": {
+        "location": "device",
+        "device_id": 0
+      },
+      "device_after_fetch": {
+        "location": "device",
+        "device_id": 0
+      },
+      "dtype": "float64",
+      "shape": [
+        2,
+        3
+      ],
+      "actual": [
+        [
+          5.0,
+          6.0,
+          7.0
+        ],
+        [
+          9.0,
+          10.0,
+          11.0
+        ]
+      ],
+      "expected_values": [
+        [
+          5.0,
+          6.0,
+          7.0
+        ],
+        [
+          9.0,
+          10.0,
+          11.0
+        ]
+      ]
+    }
+  ],
+  "failed_cases": []
+}

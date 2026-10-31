@@ -41,8 +41,10 @@ values, gradients = K.vvag(f, native=True)(x)
 条件与数据见[批处理性能与分层定位](performance.md#61-分层-profile-给出的具体方向)。
 
 `K.jit` 默认返回 eager callable，显式 `jit_compile=True` 会拒绝执行。
-Jittor 的算子 JIT 不等于 TensorCircuit 函数级 compile；已有 `capture_step`
-也不能直接代替可在返回值外继续求导的函数，详见 [core-gaps §3.9](jittor-core-gaps.md#39-图重放输出的外部-ad-合同)。
+Jittor 的算子 JIT 不等于 TensorCircuit 函数级 compile；`capture_step` 也不能
+直接替代可在返回值外继续求导的函数。新核心的 CUDA 定向测试中，直接对捕获结果
+求导会被拒绝，但与普通可微分支混用时仍可能静默丢失捕获分支的梯度；不要把直接拒绝当作
+所有外部求导路径的安全保证，见 [core-gaps §3.9](jittor-core-gaps.md#39-capture_step-混合路径静默丢失捕获分支梯度)。
 
 ## 随机状态
 
@@ -72,15 +74,22 @@ CUDA 使用带 `philox` 标记的状态；不兼容的旧非零 CUDA checkpoint 
 ## 设备与 DLPack
 
 Jittor Var 是 lazy 的，物化前 `location()` 可能为 `none`。设备检查需先同步，
-并在 `.numpy()`/`K.numpy()` 之前进行。开发基线 `8657475f` 的普通 CUDA
+并在 `.numpy()`/`K.numpy()` 之前进行。已验收组合 `8657475f` 的普通 CUDA
 host read 保留源张量的 GPU 驻留；旧核心或其他 allocator 路径可能迁移至 CPU。
 插件报告真实 residency，不按全局 CUDA flag 给 CPU 存储贴 GPU 标签。
 读回后仅在实际驻留改变时，才需通过 `K.device_move` 迁回 CUDA。
 
-DLPack 连续及连续 offset view 保留原生零拷贝路径。非连续导入会在同设备上创建
-连续拷贝，不是共享 stride view；非连续导出明确拒绝，需先 `.contiguous()`。
+多 GPU 求导还存在有界缺口：候选核心中，目标在 GPU0 而 ambient device 为 GPU1 时，
+已复现常量导数数值正确、实际梯度却分配在 GPU1，见 [core-gaps §3.20](jittor-core-gaps.md#320-多-gpu-常量导数的-placement-丢失)。
+这不等于同设备 pow 数值失败；使用多 GPU 时须另查梯度实际设备，不能只比较数值。
+
+DLPack 导入交给核心处理。`b930ee102` 的原生 CUDA 定向测试已覆盖可表示的
+正 stride、零 stride 与 offset view 的共享存储；负 stride 仍需同设备连续拷贝，
+不能要求零拷贝。插件的非连续导出仍明确拒绝，需先 `.contiguous()`；原生核心
+新增的 stride 导出与 `copy=True` 支持不等于插件导出合同已经扩大。
 CuPy 13.6 的负 stride producer 存在元数据限制，插件不猜测修正。
-细粒度 stream、完整多 GPU 互操作和任意 stride 导出尚未验收。
+原生 CUDA 0 双向非默认 stream 控制已定向通过，不代表任意 stream、完整多 GPU
+互操作或插件 stride 导出均已验收，具体范围见[本轮报告](results/2026-10-31-fix-flaw-verification/README.md)。
 
 ## 线性代数与数值边界
 
@@ -88,11 +97,16 @@ CuPy 13.6 的负 stride producer 存在元数据限制，插件不猜测修正�
   确定动态 rank；MPS 梯度只在稳定 rank 区间验收，不属于函数级 compile 合同。
 - `eigh/eigvalsh` 在插件中先投影到 Hermitian 子空间，对齐合法 Hermitian 输入的
   完整梯度语义；不把非 Hermitian 输入或退化谱的高阶导数一并视为已支持。
+- 候选 `b930ee102` 的 `eigh/svd` 会截断阈值内非零谱隙对应的向量相关梯度；
+  CUDA complex64 已复现投影与损失正确而梯度/HVP 全零，这类近谱损失暂不声明
+  正确求导，见 [core-gaps §3.19](jittor-core-gaps.md#319-小但非零谱间隙被阈值截断的梯度边界)。
+  旧基线非退化输入的回归不覆盖该候选边界，也不表示所有 linalg 或谱值损失均失败。
 - QR/RQ 普通 eager 的秩亏正则化限定一阶，高阶明确拒绝；原生 vmap 不进入该
   正则化分支。良态矩阵的定向高阶通过不扩展为任意输入支持。
 - `power` 的整数及整数值实数 Python 标量指数用可微乘法组合；通用 exp/log
   分支对可求导输入同步检查零底，含零底时保留前向但拒绝反向。原生 vmap 仅支持
-  整数值标量路径；插件组合不等于原生 `Var ** exponent` 具备复数 kernel。
+  整数值标量路径。新核心已有原生复数 pow kernel，但本轮未切换插件的数学实现，
+  原生接口的独立定向结果不扩大上述零底、dtype 或变换合同。
 - `std` 使用设备内 FP64 缩放/中心化改善 float32/complex64 极端幅值稳定性，
   输出保留原实 dtype，但有额外计算成本，不保证任意 float64 极端输入。
 
@@ -100,7 +114,7 @@ CuPy 13.6 的负 stride producer 存在元数据限制，插件不猜测修正�
 
 optimizer adapter 支持基础 SGD/Adam 多步更新，要求参数 Var 身份、顺序及 pytree
 结构保持稳定。独立 checkpoint 必须实际复制 buffers，可使用 `.copy()` 或
-`copy.deepcopy`。开发基线 `8657475f` 的 `clone` 已改为独立存储复制；发布 beta
+`copy.deepcopy`。已验收组合 `8657475f` 的 `clone` 已改为独立存储复制；发布 beta
 所固定的旧核心仍使用共享 storage 的 clone，不能将两种语义混用。直接取得
 `state_dict()` 也不等于独立快照，这一点同样适用于 PyTorch。
 复数参数、任意 lazy 保存及跨设备 checkpoint 尚未完整验收。

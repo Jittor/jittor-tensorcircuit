@@ -1,0 +1,19 @@
+[
+  {
+    "command": [
+      "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/run.py",
+      "upstream-focused",
+      "core",
+      "--",
+      "tests/linalg/test_linalg_call_lifetime.py",
+      "tests/linalg/test_spectral_degenerate_gradients.py",
+      "tests/autograd/test_function_sync_in_execute.py",
+      "tests/type/test_complex_pow.py",
+      "tests/bindings/test_dlpack_export_layout.py",
+      "-k",
+      "cuda"
+    ],
+    "exit_code": 0
+  }
+]

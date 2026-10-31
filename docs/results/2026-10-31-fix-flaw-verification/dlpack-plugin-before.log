@@ -1,0 +1,398 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 21 items
+
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[transpose-float64] FAILED [  4%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[transpose-complex64] FAILED [  9%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[step-float64] FAILED [ 14%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[step-complex64] FAILED [ 19%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[reverse-float64] FAILED [ 23%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[reverse-complex64] FAILED [ 28%]
+tests/test_dlpack_layouts.py::test_producer_dlpack_exports_signed_negative_strides XFAIL [ 33%]
+tests/test_dlpack_layouts.py::test_dlpack_scalar_empty_and_singleton_shapes[shape0] PASSED [ 38%]
+tests/test_dlpack_layouts.py::test_dlpack_scalar_empty_and_singleton_shapes[shape1] PASSED [ 42%]
+tests/test_dlpack_layouts.py::test_dlpack_scalar_empty_and_singleton_shapes[shape2] PASSED [ 47%]
+tests/test_dlpack_layouts.py::test_contiguous_dlpack_alias_and_capsule_ownership PASSED [ 52%]
+tests/test_dlpack_layouts.py::test_versioned_dlpack_copy_survives_source_release PASSED [ 57%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_export_rejected_before_native[step-float64] PASSED [ 61%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_export_rejected_before_native[step-complex128] PASSED [ 66%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_export_rejected_before_native[broadcast-float64] PASSED [ 71%]
+tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_export_rejected_before_native[broadcast-complex128] PASSED [ 76%]
+tests/test_dlpack_layouts.py::test_explicit_contiguous_dlpack_export[float64] PASSED [ 80%]
+tests/test_dlpack_layouts.py::test_explicit_contiguous_dlpack_export[complex128] PASSED [ 85%]
+tests/test_dlpack_layouts.py::test_contiguous_offset_dlpack_export_keeps_alias[float64] PASSED [ 90%]
+tests/test_dlpack_layouts.py::test_contiguous_offset_dlpack_export_keeps_alias[complex64] PASSED [ 95%]
+tests/test_dlpack_layouts.py::test_native_vmap_dlpack_export_is_not_unwrapped PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_noncontiguous_dlpack_import_is_an_owned_device_copy[transpose-float64] __
+
+jittorb = jittor_backend, jittor_device = 'cuda', dtype = 'float64'
+layout = 'transpose'
+
+    @pytest.mark.parametrize("dtype", ["float64", "complex64"])
+    @pytest.mark.parametrize("layout", ["transpose", "step", "reverse"])
+    def test_noncontiguous_dlpack_import_is_an_owned_device_copy(
+        jittorb, jittor_device, dtype, layout
+    ):
+        xp = _provider(jittor_device)
+        data = (np.arange(12).reshape(3, 4) / 8).astype(dtype)
+        if "complex" in dtype:
+            data += 0.25j
+        expected = _layout(data, layout).copy()
+        source = xp.asarray(data)
+        view = _layout(source, layout)
+    
+        # The new path gathers on the device. Import must finish the copy before
+        # returning, so later producer mutation cannot change the imported value.
+        with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
+            producer = (
+                _signed_cupy_capsule(view)
+                if jittor_device == "cuda" and layout == "reverse"
+                else view
+            )
+            imported = jittorb.from_dlpack(producer)
+        del producer
+        source[...] = 99
+        del source, view
+        gc.collect()
+    
+        _check_device(jittorb, imported, jittor_device)
+        assert str(imported.dtype) == dtype
+>       np.testing.assert_array_equal(jittorb.numpy(imported), expected)
+
+tests/test_dlpack_layouts.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<built-in function eq>, array([[99., 99., 99.],
+       [99., 99., 99.],
+       [99., 99., 99.],
+       [99., 99., 99....ray([[0.   , 0.5  , 1.   ],
+       [0.125, 0.625, 1.125],
+       [0.25 , 0.75 , 1.25 ],
+       [0.375, 0.875, 1.375]]))
+kwds = {'err_msg': '', 'header': 'Arrays are not equal', 'strict': False, 'verbose': True}
+
+    @wraps(func)
+    def inner(*args, **kwds):
+        with self._recreate_cm():
+>           return func(*args, **kwds)
+E           AssertionError: 
+E           Arrays are not equal
+E           
+E           Mismatched elements: 12 / 12 (100%)
+E           Max absolute difference: 99.
+E           Max relative difference: 791.
+E            x: array([[99., 99., 99.],
+E                  [99., 99., 99.],
+E                  [99., 99., 99.],
+E                  [99., 99., 99.]])
+E            y: array([[0.   , 0.5  , 1.   ],
+E                  [0.125, 0.625, 1.125],
+E                  [0.25 , 0.75 , 1.25 ],
+E                  [0.375, 0.875, 1.375]])
+
+/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py:81: AssertionError
+_ test_noncontiguous_dlpack_import_is_an_owned_device_copy[transpose-complex64] _
+
+jittorb = jittor_backend, jittor_device = 'cuda', dtype = 'complex64'
+layout = 'transpose'
+
+    @pytest.mark.parametrize("dtype", ["float64", "complex64"])
+    @pytest.mark.parametrize("layout", ["transpose", "step", "reverse"])
+    def test_noncontiguous_dlpack_import_is_an_owned_device_copy(
+        jittorb, jittor_device, dtype, layout
+    ):
+        xp = _provider(jittor_device)
+        data = (np.arange(12).reshape(3, 4) / 8).astype(dtype)
+        if "complex" in dtype:
+            data += 0.25j
+        expected = _layout(data, layout).copy()
+        source = xp.asarray(data)
+        view = _layout(source, layout)
+    
+        # The new path gathers on the device. Import must finish the copy before
+        # returning, so later producer mutation cannot change the imported value.
+        with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
+            producer = (
+                _signed_cupy_capsule(view)
+                if jittor_device == "cuda" and layout == "reverse"
+                else view
+            )
+            imported = jittorb.from_dlpack(producer)
+        del producer
+        source[...] = 99
+        del source, view
+        gc.collect()
+    
+        _check_device(jittorb, imported, jittor_device)
+        assert str(imported.dtype) == dtype
+>       np.testing.assert_array_equal(jittorb.numpy(imported), expected)
+
+tests/test_dlpack_layouts.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<built-in function eq>, array([[99.+0.j, 99.+0.j, 99.+0.j],
+       [99.+0.j, 99.+0.j, 99.+0.j],
+       [99.+0.j, 99.+...5j],
+       [0.25 +0.25j, 0.75 +0.25j, 1.25 +0.25j],
+       [0.375+0.25j, 0.875+0.25j, 1.375+0.25j]], dtype=complex64))
+kwds = {'err_msg': '', 'header': 'Arrays are not equal', 'strict': False, 'verbose': True}
+
+    @wraps(func)
+    def inner(*args, **kwds):
+        with self._recreate_cm():
+>           return func(*args, **kwds)
+E           AssertionError: 
+E           Arrays are not equal
+E           
+E           Mismatched elements: 12 / 12 (100%)
+E           Max absolute difference: 99.000305
+E           Max relative difference: 396.00122
+E            x: array([[99.+0.j, 99.+0.j, 99.+0.j],
+E                  [99.+0.j, 99.+0.j, 99.+0.j],
+E                  [99.+0.j, 99.+0.j, 99.+0.j],
+E                  [99.+0.j, 99.+0.j, 99.+0.j]], dtype=complex64)
+E            y: array([[0.   +0.25j, 0.5  +0.25j, 1.   +0.25j],
+E                  [0.125+0.25j, 0.625+0.25j, 1.125+0.25j],
+E                  [0.25 +0.25j, 0.75 +0.25j, 1.25 +0.25j],
+E                  [0.375+0.25j, 0.875+0.25j, 1.375+0.25j]], dtype=complex64)
+
+/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py:81: AssertionError
+____ test_noncontiguous_dlpack_import_is_an_owned_device_copy[step-float64] ____
+
+jittorb = jittor_backend, jittor_device = 'cuda', dtype = 'float64'
+layout = 'step'
+
+    @pytest.mark.parametrize("dtype", ["float64", "complex64"])
+    @pytest.mark.parametrize("layout", ["transpose", "step", "reverse"])
+    def test_noncontiguous_dlpack_import_is_an_owned_device_copy(
+        jittorb, jittor_device, dtype, layout
+    ):
+        xp = _provider(jittor_device)
+        data = (np.arange(12).reshape(3, 4) / 8).astype(dtype)
+        if "complex" in dtype:
+            data += 0.25j
+        expected = _layout(data, layout).copy()
+        source = xp.asarray(data)
+        view = _layout(source, layout)
+    
+        # The new path gathers on the device. Import must finish the copy before
+        # returning, so later producer mutation cannot change the imported value.
+        with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
+            producer = (
+                _signed_cupy_capsule(view)
+                if jittor_device == "cuda" and layout == "reverse"
+                else view
+            )
+            imported = jittorb.from_dlpack(producer)
+        del producer
+        source[...] = 99
+        del source, view
+        gc.collect()
+    
+        _check_device(jittorb, imported, jittor_device)
+        assert str(imported.dtype) == dtype
+>       np.testing.assert_array_equal(jittorb.numpy(imported), expected)
+
+tests/test_dlpack_layouts.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<built-in function eq>, array([[99., 99.],
+       [99., 99.],
+       [99., 99.]]), array([[0.  , 0.25],
+       [0.5 , 0.75],
+       [1.  , 1.25]]))
+kwds = {'err_msg': '', 'header': 'Arrays are not equal', 'strict': False, 'verbose': True}
+
+    @wraps(func)
+    def inner(*args, **kwds):
+        with self._recreate_cm():
+>           return func(*args, **kwds)
+E           AssertionError: 
+E           Arrays are not equal
+E           
+E           Mismatched elements: 6 / 6 (100%)
+E           Max absolute difference: 99.
+E           Max relative difference: 395.
+E            x: array([[99., 99.],
+E                  [99., 99.],
+E                  [99., 99.]])
+E            y: array([[0.  , 0.25],
+E                  [0.5 , 0.75],
+E                  [1.  , 1.25]])
+
+/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py:81: AssertionError
+___ test_noncontiguous_dlpack_import_is_an_owned_device_copy[step-complex64] ___
+
+jittorb = jittor_backend, jittor_device = 'cuda', dtype = 'complex64'
+layout = 'step'
+
+    @pytest.mark.parametrize("dtype", ["float64", "complex64"])
+    @pytest.mark.parametrize("layout", ["transpose", "step", "reverse"])
+    def test_noncontiguous_dlpack_import_is_an_owned_device_copy(
+        jittorb, jittor_device, dtype, layout
+    ):
+        xp = _provider(jittor_device)
+        data = (np.arange(12).reshape(3, 4) / 8).astype(dtype)
+        if "complex" in dtype:
+            data += 0.25j
+        expected = _layout(data, layout).copy()
+        source = xp.asarray(data)
+        view = _layout(source, layout)
+    
+        # The new path gathers on the device. Import must finish the copy before
+        # returning, so later producer mutation cannot change the imported value.
+        with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
+            producer = (
+                _signed_cupy_capsule(view)
+                if jittor_device == "cuda" and layout == "reverse"
+                else view
+            )
+            imported = jittorb.from_dlpack(producer)
+        del producer
+        source[...] = 99
+        del source, view
+        gc.collect()
+    
+        _check_device(jittorb, imported, jittor_device)
+        assert str(imported.dtype) == dtype
+>       np.testing.assert_array_equal(jittorb.numpy(imported), expected)
+
+tests/test_dlpack_layouts.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<built-in function eq>, array([[99.+0.j, 99.+0.j],
+       [99.+0.j, 99.+0.j],
+       [99.+0.j, 99.+0.j]], dtype=compl..., array([[0.  +0.25j, 0.25+0.25j],
+       [0.5 +0.25j, 0.75+0.25j],
+       [1.  +0.25j, 1.25+0.25j]], dtype=complex64))
+kwds = {'err_msg': '', 'header': 'Arrays are not equal', 'strict': False, 'verbose': True}
+
+    @wraps(func)
+    def inner(*args, **kwds):
+        with self._recreate_cm():
+>           return func(*args, **kwds)
+E           AssertionError: 
+E           Arrays are not equal
+E           
+E           Mismatched elements: 6 / 6 (100%)
+E           Max absolute difference: 99.000305
+E           Max relative difference: 396.00122
+E            x: array([[99.+0.j, 99.+0.j],
+E                  [99.+0.j, 99.+0.j],
+E                  [99.+0.j, 99.+0.j]], dtype=complex64)
+E            y: array([[0.  +0.25j, 0.25+0.25j],
+E                  [0.5 +0.25j, 0.75+0.25j],
+E                  [1.  +0.25j, 1.25+0.25j]], dtype=complex64)
+
+/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py:81: AssertionError
+__ test_noncontiguous_dlpack_import_is_an_owned_device_copy[reverse-float64] ___
+
+jittorb = jittor_backend, jittor_device = 'cuda', dtype = 'float64'
+layout = 'reverse'
+
+    @pytest.mark.parametrize("dtype", ["float64", "complex64"])
+    @pytest.mark.parametrize("layout", ["transpose", "step", "reverse"])
+    def test_noncontiguous_dlpack_import_is_an_owned_device_copy(
+        jittorb, jittor_device, dtype, layout
+    ):
+        xp = _provider(jittor_device)
+        data = (np.arange(12).reshape(3, 4) / 8).astype(dtype)
+        if "complex" in dtype:
+            data += 0.25j
+        expected = _layout(data, layout).copy()
+        source = xp.asarray(data)
+        view = _layout(source, layout)
+    
+        # The new path gathers on the device. Import must finish the copy before
+        # returning, so later producer mutation cannot change the imported value.
+        with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
+            producer = (
+>               _signed_cupy_capsule(view)
+                if jittor_device == "cuda" and layout == "reverse"
+                else view
+            )
+
+tests/test_dlpack_layouts.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = array([[1.375, 1.25 , 1.125, 1.   ],
+       [0.875, 0.75 , 0.625, 0.5  ],
+       [0.375, 0.25 , 0.125, 0.   ]])
+
+    def _signed_cupy_capsule(view):
+        """Repair this test producer's metadata, never the backend import path.
+    
+        CuPy 13.6.0 divides negative byte strides by an unsigned itemsize in
+        _toDlpack. A legacy capsule starts with DLTensor; its owned stride array
+        can be corrected without changing its data pointer or CuPy deleter.
+        This tests the consumer with a valid negative-stride CUDA producer.
+        """
+        capsule = view.__dlpack__()
+>       shape, strides = jt.core.dlpack_peek(capsule)
+E       ValueError: too many values to unpack (expected 2)
+
+tests/test_dlpack_layouts.py:45: ValueError
+_ test_noncontiguous_dlpack_import_is_an_owned_device_copy[reverse-complex64] __
+
+jittorb = jittor_backend, jittor_device = 'cuda', dtype = 'complex64'
+layout = 'reverse'
+
+    @pytest.mark.parametrize("dtype", ["float64", "complex64"])
+    @pytest.mark.parametrize("layout", ["transpose", "step", "reverse"])
+    def test_noncontiguous_dlpack_import_is_an_owned_device_copy(
+        jittorb, jittor_device, dtype, layout
+    ):
+        xp = _provider(jittor_device)
+        data = (np.arange(12).reshape(3, 4) / 8).astype(dtype)
+        if "complex" in dtype:
+            data += 0.25j
+        expected = _layout(data, layout).copy()
+        source = xp.asarray(data)
+        view = _layout(source, layout)
+    
+        # The new path gathers on the device. Import must finish the copy before
+        # returning, so later producer mutation cannot change the imported value.
+        with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
+            producer = (
+>               _signed_cupy_capsule(view)
+                if jittor_device == "cuda" and layout == "reverse"
+                else view
+            )
+
+tests/test_dlpack_layouts.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = array([[1.375+0.25j, 1.25 +0.25j, 1.125+0.25j, 1.   +0.25j],
+       [0.875+0.25j, 0.75 +0.25j, 0.625+0.25j, 0.5  +0.25j],
+       [0.375+0.25j, 0.25 +0.25j, 0.125+0.25j, 0.   +0.25j]],
+      dtype=complex64)
+
+    def _signed_cupy_capsule(view):
+        """Repair this test producer's metadata, never the backend import path.
+    
+        CuPy 13.6.0 divides negative byte strides by an unsigned itemsize in
+        _toDlpack. A legacy capsule starts with DLTensor; its owned stride array
+        can be corrected without changing its data pointer or CuPy deleter.
+        This tests the consumer with a valid negative-stride CUDA producer.
+        """
+        capsule = view.__dlpack__()
+>       shape, strides = jt.core.dlpack_peek(capsule)
+E       ValueError: too many values to unpack (expected 2)
+
+tests/test_dlpack_layouts.py:45: ValueError
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/dlpack-plugin-before.xml -
+=========================== short test summary info ============================
+XFAIL tests/test_dlpack_layouts.py::test_producer_dlpack_exports_signed_negative_strides - CuPy 13.6.0 exports negative strides using unsigned division
+FAILED tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[transpose-float64]
+FAILED tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[transpose-complex64]
+FAILED tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[step-float64]
+FAILED tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[step-complex64]
+FAILED tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[reverse-float64]
+FAILED tests/test_dlpack_layouts.py::test_noncontiguous_dlpack_import_is_an_owned_device_copy[reverse-complex64]
+=================== 6 failed, 14 passed, 1 xfailed in 15.82s ===================

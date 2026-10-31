@@ -153,6 +153,108 @@ def test_performance_measurement_materializes_each_fresh_call():
     assert arrays["value"] == 3
 
 
+def test_performance_stage_log_is_flushed(monkeypatch):
+    writes = []
+
+    class Stream:
+        def write(self, value):
+            writes.append(("write", value))
+            return len(value)
+
+        def flush(self):
+            writes.append(("flush", None))
+
+    monkeypatch.setattr(worker.sys, "stderr", Stream())
+    worker._log_stage("samples", "begin")
+    assert "".join(value for kind, value in writes if kind == "write") == (
+        "[performance] stage=samples event=begin\n"
+    )
+    assert writes[-1] == ("flush", None)
+
+
+def test_performance_stage_markers_stay_outside_timing(monkeypatch):
+    events = []
+    ticks = 0
+    timing_active = False
+    calls = 0
+
+    def clock():
+        nonlocal ticks, timing_active
+        ticks += 1
+        timing_active = not timing_active
+        return float(ticks)
+
+    def progress(stage, event):
+        assert not timing_active
+        events.append((stage, event))
+
+    def call():
+        nonlocal calls
+        assert timing_active
+        calls += 1
+        return calls
+
+    monkeypatch.setattr(worker.time, "perf_counter", clock)
+    monkeypatch.setattr(worker, "_log_stage", progress)
+    timing, arrays = worker.measure(
+        call,
+        lambda value: None,
+        lambda value: None,
+        lambda value: {"value": np.asarray(3, np.float32)},
+        2,
+        3,
+        lambda: None,
+    )
+    assert events == [
+        (stage, event)
+        for stage in ("first-call", "warmup", "samples", "repeatability")
+        for event in ("begin", "end")
+    ]
+    assert calls == 6 and ticks == 12 and not timing_active
+    assert timing["first_call_s"] == 1.0
+    assert timing["warmup_samples_s"] == [1.0, 1.0]
+    assert timing["samples_s"] == [1.0, 1.0, 1.0]
+    assert set(timing) == {
+        "first_call_s",
+        "warmup_samples_s",
+        "samples_s",
+        "p50_s",
+        "p90_s",
+        "repeatability",
+    }
+    assert arrays["value"] == 3
+
+
+@pytest.mark.parametrize(
+    "failed_stage", ["first-call", "warmup", "samples", "repeatability"]
+)
+def test_performance_incomplete_stage_has_no_end_marker(monkeypatch, failed_stage):
+    events = []
+    calls = 0
+    failure_call = {"first-call": 1, "warmup": 2, "samples": 4}.get(failed_stage)
+
+    def call():
+        nonlocal calls
+        calls += 1
+        if calls == failure_call:
+            raise RuntimeError("stage deliberately interrupted")
+        return calls
+
+    def capture(value):
+        changed = failed_stage == "repeatability" and value == 6
+        return {"value": np.asarray(2 if changed else 1, np.float32)}
+
+    monkeypatch.setattr(
+        worker, "_log_stage", lambda stage, event: events.append((stage, event))
+    )
+    with pytest.raises((RuntimeError, AssertionError)):
+        worker.measure(
+            call, lambda value: None, lambda value: None, capture, 2, 3, lambda: None
+        )
+    assert events[-1] == (failed_stage, "begin")
+    assert (failed_stage, "end") not in events
+
+
 def result_metadata():
     return dict(
         status="ok",
@@ -552,7 +654,15 @@ def test_performance_timeout_is_reported_and_group_is_terminated(tmp_path, monke
                 raise subprocess.TimeoutExpired("fake worker", timeout)
             return -15
 
-    monkeypatch.setattr(runner.subprocess, "Popen", lambda *args, **kwargs: Process())
+    def start_process(*args, **kwargs):
+        print(
+            "[performance] stage=samples event=begin",
+            file=kwargs["stdout"],
+            flush=True,
+        )
+        return Process()
+
+    monkeypatch.setattr(runner.subprocess, "Popen", start_process)
     monkeypatch.setattr(runner.os, "killpg", lambda pid, sig: killed.append((pid, sig)))
     result = runner.run_worker(
         tmp_path / "python",
@@ -564,6 +674,9 @@ def test_performance_timeout_is_reported_and_group_is_terminated(tmp_path, monke
     )
     assert result["status"] == "timeout"
     assert killed == [(12345, runner.signal.SIGTERM)]
+    assert Path(result["log"]).read_text(encoding="utf8") == (
+        "[performance] stage=samples event=begin\n"
+    )
 
 
 def test_performance_unavailable_interpreter_is_reported(tmp_path):

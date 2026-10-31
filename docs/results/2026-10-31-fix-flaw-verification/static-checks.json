@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "command": [
+        "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+        "-m",
+        "black",
+        "--check",
+        "src",
+        "tests",
+        "tools/torch-reference/runner.py",
+        "tools/performance/worker.py",
+        "tools/backend_capabilities.py"
+      ],
+      "cwd": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+      "exit_code": 0,
+      "seconds": 0.6411789311096072,
+      "stdout": "",
+      "stderr": "All done! \u2728 \ud83c\udf70 \u2728\n48 files would be left unchanged.\n"
+    },
+    {
+      "command": [
+        "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+        "-m",
+        "mypy",
+        "src"
+      ],
+      "cwd": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+      "exit_code": 0,
+      "seconds": 5.637752465903759,
+      "stdout": "Success: no issues found in 5 source files\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+        "tools/backend_capabilities.py",
+        "check"
+      ],
+      "cwd": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+      "exit_code": 0,
+      "seconds": 0.4169115526601672,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+      "exit_code": 0,
+      "seconds": 1.285896010696888,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "passed": true,
+  "generator_sha256": "361315a18b0323da5a802b666004b5a7cdcbcf0ded2416829284794d3da6d5b1",
+  "note": "Static checks only; numerical evidence is recorded separately."
+}

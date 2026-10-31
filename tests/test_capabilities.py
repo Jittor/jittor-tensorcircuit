@@ -41,7 +41,9 @@ def test_capability_matrix_is_complete_and_current():
     assert "316e1fe79" in matrix["verification_notes"]
     assert "scoped revisions" in matrix["verification_notes"]
     assert "6c0b4c26" in matrix["assessment_baseline"]
-    assert "current P3 source" in matrix["assessment_baseline"]
+    assert "accepted fixed historical P3 combination" in matrix["assessment_baseline"]
+    assert "current P3 source" not in matrix["assessment_baseline"]
+    assert "does not identify the current working tree" in matrix["assessment_baseline"]
     assert (
         "86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d"
         in matrix["assessment_baseline"]
@@ -64,10 +66,12 @@ def test_capability_matrix_is_complete_and_current():
     assert "rank synchronization" in matrix["verification_notes"]
     assert "first-order-only guard" in matrix["verification_notes"]
     assert (
-        "Current source regression results are recorded separately"
+        "Current candidate scoped results are recorded separately"
         in matrix["verification_notes"]
     )
     assert "not inferred from historical candidates" in matrix["verification_notes"]
+    assert "do not automatically replace" in matrix["verification_notes"]
+    assert "accepted fixed historical assessment" in matrix["verification_notes"]
     assert "development-plan.md#当前验收" in matrix["verification_notes"]
     assert "source regressions, not revalidation" in matrix["verification_notes"]
     assert "releases/0.1.0b1.md" in matrix["verification_notes"]

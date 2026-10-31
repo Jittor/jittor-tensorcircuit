@@ -1,0 +1,44 @@
+[
+  {
+    "args": [
+      "performance.py",
+      "--round",
+      "1"
+    ],
+    "exit_code": 1
+  },
+  {
+    "args": [
+      "performance.py",
+      "--round",
+      "2"
+    ],
+    "exit_code": 0
+  },
+  {
+    "args": [
+      "performance.py",
+      "--diagnostic",
+      "--cases",
+      "mps4",
+      "mps12",
+      "--repeat",
+      "200"
+    ],
+    "exit_code": 0
+  },
+  {
+    "args": [
+      "unit_sequence.py",
+      "edges"
+    ],
+    "exit_code": 1
+  },
+  {
+    "args": [
+      "unit_sequence.py",
+      "upstream"
+    ],
+    "exit_code": 0
+  }
+]

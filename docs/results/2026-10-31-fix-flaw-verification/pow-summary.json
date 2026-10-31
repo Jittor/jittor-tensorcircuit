@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "scope": "separate CUDA/CPU pow boundary comparisons",
+  "generator_sha256": "b171ced197fb8591da5556af57fc89cb5e42862174cdebc38cc8c7f70cab4499",
+  "notes": [
+    "No cross-device total or complete interface-support claim.",
+    "Only each case's actually recorded forward/derivatives were compared.",
+    "Execution/source/device boundaries are in the separate receipts."
+  ],
+  "by_device": {
+    "cuda": {
+      "device": "cuda",
+      "comparison": {
+        "file": "pow-comparison-cuda.json",
+        "sha256": "671e750483f8c77343d762e1e27d71ead22ad933bf11691c94dff7949591ba4d"
+      },
+      "candidate": {
+        "file": "pow-jittor-cuda.json",
+        "sha256": "b9680df548c58f48576cd9ba2ebf8a45cc31669a043bfd248f966484df21f47f"
+      },
+      "reference": {
+        "file": "pow-torch-cuda.json",
+        "sha256": "8418f6b47af70c16d211c7cda7a67f9870ebb41de9a046b7bb02d5a09aa5bd74"
+      },
+      "summary": {
+        "candidate_backend": "jittor",
+        "candidate_cases": 58,
+        "candidate_device": "cuda",
+        "failing_cases": 0,
+        "global_issues": [],
+        "passed": true,
+        "passing_cases": 58,
+        "reference_backend": "torch",
+        "reference_cases_not_selected": [],
+        "reference_device": "cuda",
+        "scope": "forward_and_recorded_derivatives"
+      }
+    },
+    "cpu": {
+      "device": "cpu",
+      "comparison": {
+        "file": "pow-comparison-cpu.json",
+        "sha256": "dc717b9eb132de04544a79a8a10474c7be210b53d6511a434dc4200dc787bd0d"
+      },
+      "candidate": {
+        "file": "pow-jittor-cpu.json",
+        "sha256": "75c667ad80dae8cac0dd3455696e5464c77ba03fcd28030c990fe555af8e98d6"
+      },
+      "reference": {
+        "file": "pow-torch-cpu.json",
+        "sha256": "3339a152a9a807f667b8ecf3304fef199f584c2bd5ee9f21efdcc2a4a3fe4ebc"
+      },
+      "summary": {
+        "candidate_backend": "jittor",
+        "candidate_cases": 58,
+        "candidate_device": "cpu",
+        "failing_cases": 0,
+        "global_issues": [],
+        "passed": true,
+        "passing_cases": 58,
+        "reference_backend": "torch",
+        "reference_cases_not_selected": [],
+        "reference_device": "cpu",
+        "scope": "forward_and_recorded_derivatives"
+      }
+    }
+  }
+}

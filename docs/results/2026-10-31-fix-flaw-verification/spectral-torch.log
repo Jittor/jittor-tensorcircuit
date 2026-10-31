@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral_probe.py", line 375, in <module>
+    main()
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral_probe.py", line 312, in main
+    framework, metadata = initialize(args.backend)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral_probe.py", line 226, in initialize
+    import torch as framework
+  File "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py", line 2475, in <module>
+    from torch import (
+  File "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/export/__init__.py", line 28, in <module>
+    from torch.fx.passes.infra.pass_base import PassResult
+  File "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/fx/passes/infra/__init__.py", line 2, in <module>
+    from . import pass_manager
+  File "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/fx/passes/infra/pass_manager.py", line 4, in <module>
+    from queue import Queue
+ImportError: cannot import name 'Queue' from 'queue' (/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/queue.py)

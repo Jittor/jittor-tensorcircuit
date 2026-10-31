@@ -4,11 +4,11 @@
 `resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。
 
 接口分级沿用 `063531e5`、`316e1fe79` 的历史证据及后续专项验证，不因整套回归通过而自动升级。
-当前 P3 源码基于 `6c0b4c26`，包含等 batch matmul、Jittor shape metadata 与 CUDA 限定的有界 tensordot 规划缓存；`backend.py` SHA256 为 `86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d`。Jittor 固定 `8657475f510f28a3157d1316b8132b905a081037`，tree `aac8abdcf21fb2ee02d769582a3218d980f7d3f0`，包含 `a4d3d41a` 和 `f33ef6b83`；TensorCircuit-NG 固定 `e606e50b`。
-当前源码的验收、唯一节点集合及来源审计以 [开发计划](development-plan.md#当前验收) 为准，不从历史候选或纯工具检查推断。历史报告保留原身份，不重新标记为当前源码。唯一允许的 CUDA strict xfail 是 CuPy 13.6.0 负 stride producer，不豁免 Jittor consumer；CPU 的 CUDA 专用 skip 需另有真实设备验证。
+已验收的固定历史 P3 组合基于 `6c0b4c26`，包含等 batch matmul、Jittor shape metadata 与 CUDA 限定的有界 tensordot 规划缓存；历史 `backend.py` SHA256 为 `86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d`，不代表当前工作树哈希。该组合的 Jittor 固定 `8657475f510f28a3157d1316b8132b905a081037`，tree `aac8abdcf21fb2ee02d769582a3218d980f7d3f0`，包含 `a4d3d41a` 和 `f33ef6b83`；TensorCircuit-NG 固定 `e606e50b`。
+当前候选的精确源码、定向结果、唯一节点集合及是否完成全量验收以 [开发计划](development-plan.md#当前验收) 为准；定向结果不自动替换上述历史 assessment，也不从历史候选或纯工具检查推断新全量基线。历史报告保留原身份，不重新标记为当前源码。上述已验收历史组合唯一允许的 CUDA strict xfail 是 CuPy 13.6.0 负 stride producer，不豁免 Jittor consumer；CPU 的 CUDA 专用 skip 需另有真实设备验证。
 QR 因子复用候选未取得稳定 A/B 收益，已撤回。保留秩检测同步、满秩 native QR、原有正则化反向及仅一阶保护；性能边界见 [性能计划](performance.md)。
 
-上述结果属于源码回归，不是新 wheel 的安装验收。已发布的 [0.1.0b1](releases/0.1.0b1.md) 有独立的 786 项验收证据，且不含后续 matmul 与 AD 包装优化；Jittor 和 TensorCircuit 均使用固定源码 editable 安装。
+上述历史组合的结果属于源码回归，不是新候选或新 wheel 的安装验收。已发布的 [0.1.0b1](releases/0.1.0b1.md) 有独立的 786 项验收证据，且不含后续 matmul 与 AD 包装优化；Jittor 和 TensorCircuit 均使用固定源码 editable 安装。
 基础 eager complex64 CPU/CUDA 验收不等于全部 API、任意变换或完整 complex128 支持。complex128 全 profile、退化谱及任意 callback 的高阶 AD 不在已验收范围；待完善能力见 [核心缺口](jittor-core-gaps.md)。
 
 - 合同方法数：180

@@ -42,7 +42,7 @@ def _signed_cupy_capsule(view):
     This tests the consumer with a valid negative-stride CUDA producer.
     """
     capsule = view.__dlpack__()
-    shape, strides = jt.core.dlpack_peek(capsule)
+    shape, strides = jt.core.dlpack_peek(capsule)[:2]
     expected = tuple(stride // view.itemsize for stride in view.strides)
     assert tuple(shape) == view.shape
     if tuple(strides) != expected:
@@ -78,9 +78,37 @@ def _layout(value, layout):
 
 
 def _check_device(backend, value, device):
-    value.sync()
+    value.sync(device_sync=True, weak_sync=False)
     assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
     assert value.__dlpack_device__() == ((2, 0) if device == "cuda" else (1, 0))
+
+
+def _layout_capsule(view, device, layout):
+    capsule = (
+        _signed_cupy_capsule(view)
+        if device == "cuda" and layout == "reverse"
+        else view.__dlpack__()
+    )
+    metadata = jt.core.dlpack_peek(capsule)
+    assert len(metadata) in (2, 3), metadata
+    shape, strides = metadata[:2]
+    assert tuple(shape) == tuple(view.shape)
+    assert tuple(strides) == tuple(stride // view.itemsize for stride in view.strides)
+    modern = len(metadata) == 3
+    if modern:
+        # These fixed, nonempty layouts fit native stride metadata. Check
+        # the advertised capability itself, not the pointer we later get.
+        assert type(metadata[2]) is bool
+        assert metadata[2] is (layout != "reverse")
+    return capsule, modern
+
+
+def _producer_pointer(view, device):
+    return (
+        int(view.data.ptr)
+        if device == "cuda"
+        else int(view.__array_interface__["data"][0])
+    )
 
 
 @pytest.mark.parametrize("dtype", ["float64", "complex64"])
@@ -96,21 +124,68 @@ def test_noncontiguous_dlpack_import_is_an_owned_device_copy(
     source = xp.asarray(data)
     view = _layout(source, layout)
 
-    # The new path gathers on the device. Import must finish the copy before
-    # returning, so later producer mutation cannot change the imported value.
+    # Preserve this node's independent-storage contract: new cores expose
+    # explicit copy=True, while old cores always gather these layouts.
+    # The adapter's default semantics are tested separately below.
     with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
-        producer = (
-            _signed_cupy_capsule(view)
-            if jittor_device == "cuda" and layout == "reverse"
-            else view
+        producer, modern = _layout_capsule(view, jittor_device, layout)
+        imported = (
+            jt.from_dlpack(producer, copy=True)
+            if modern
+            else jittorb.from_dlpack(producer)
         )
-        imported = jittorb.from_dlpack(producer)
+        _check_device(jittorb, imported, jittor_device)
+        assert imported._storage_address != _producer_pointer(view, jittor_device)
     del producer
+    # Finish the copy before mutating its producer: this checks storage
+    # independence, not unsynchronized concurrent writes on CUDA streams.
     source[...] = 99
+    if jittor_device == "cuda":
+        xp.cuda.get_current_stream().synchronize()
     del source, view
     gc.collect()
 
     _check_device(jittorb, imported, jittor_device)
+    assert str(imported.dtype) == dtype
+    assert tuple(imported.shape) == expected.shape
+    np.testing.assert_array_equal(jittorb.numpy(imported), expected)
+
+
+@pytest.mark.parametrize("dtype", ["float64", "complex64"])
+@pytest.mark.parametrize("layout", ["transpose", "step", "reverse"])
+def test_noncontiguous_dlpack_import_default_layout_contract(
+    jittorb, jittor_device, dtype, layout
+):
+    xp = _provider(jittor_device)
+    data = (np.arange(12).reshape(3, 4) / 8).astype(dtype)
+    if "complex" in dtype:
+        data += 0.25j
+    expected = _layout(data, layout).copy()
+    source = xp.asarray(data)
+    view = _layout(source, layout)
+
+    with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
+        producer, modern = _layout_capsule(view, jittor_device, layout)
+        # The known two-field core gathers all these noncontiguous layouts;
+        # the three-field core advertises aliasing for positive strides.
+        # Never choose the expectation from the actual returned pointer.
+        expect_alias = modern and layout != "reverse"
+        imported = jittorb.from_dlpack(producer)
+        _check_device(jittorb, imported, jittor_device)
+        assert (
+            imported._storage_address == _producer_pointer(view, jittor_device)
+        ) is expect_alias
+    del producer
+    source[...] = 99
+    if jittor_device == "cuda":
+        xp.cuda.get_current_stream().synchronize()
+    if expect_alias:
+        expected.fill(99)
+    del source, view
+    gc.collect()
+
+    _check_device(jittorb, imported, jittor_device)
+    assert tuple(imported.shape) == expected.shape
     assert str(imported.dtype) == dtype
     np.testing.assert_array_equal(jittorb.numpy(imported), expected)
 

@@ -1,0 +1,31 @@
+{
+  "jittor_python": "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+  "torch_python": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/bin/python",
+  "tensorcircuit_source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng",
+  "plugin_source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+  "output": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_forward",
+  "device": "cuda",
+  "cuda_visible_device": "0",
+  "workloads": [
+    "vqe_forward"
+  ],
+  "nqubits": 12,
+  "depth": 4,
+  "batch": 2,
+  "matrix_size": 64,
+  "matrix_shape": null,
+  "matrix_batch": 1,
+  "matrix_layout": "contiguous",
+  "dtype": "complex64",
+  "backend_order": "jittor-first",
+  "threads": 1,
+  "forward_mode": "inference",
+  "warmup": 3,
+  "repeat": 30,
+  "timeout": 900,
+  "seed": 20261016,
+  "jittor_tree": "971f5612e5ce7e55eee545cff39d2717e61f3d23",
+  "tensorcircuit_revision": "e606e50b3b692315ea67f8c9da0378094570e77c",
+  "input_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/perf-r2-dense12-vqe_forward/inputs.npz",
+  "input_sha256": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4"
+}

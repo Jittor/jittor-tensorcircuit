@@ -1,0 +1,116 @@
+         8692 function calls (8592 primitive calls) in 0.023 seconds
+
+   Ordered by: cumulative time
+   List reduced from 211 to 50 due to restriction <50>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       10    0.000    0.000    0.023    0.002 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/profile_workload.py:219(once)
+       10    0.000    0.000    0.017    0.002 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:471(synchronize)
+       10    0.003    0.000    0.017    0.002 {built-in method jittor_core.sync}
+       30    0.000    0.000    0.013    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/_helpers.py:178(run)
+       30    0.000    0.000    0.013    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/solving.py:388(_solve_forward)
+       30    0.000    0.000    0.011    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/linalg/_solve.py:14(solve)
+       30    0.001    0.000    0.011    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/cublas.py:25(batched_gesv)
+       10    0.000    0.000    0.005    0.001 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:262(call)
+       10    0.000    0.000    0.005    0.001 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1868(wrapper)
+       30    0.002    0.000    0.004    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/linalg/_util.py:132(_check_cublas_info_array_if_synchronization_allowed)
+       10    0.000    0.000    0.003    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1818(_gradients_for_args)
+       10    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/_core/var.py:312(grad)
+       10    0.000    0.000    0.002    0.000 {built-in method jittor_core.grad}
+       10    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/_core/function.py:238(_grad)
+       10    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/solving.py:426(grad)
+       30    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/solving.py:383(_solve_matrix)
+       30    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/_core/function.py:97(__call__)
+       60    0.001    0.000    0.001    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/_creation/ranges.py:9(arange)
+       30    0.001    0.000    0.001    0.000 {method 'any' of 'cupy._core.core._ndarray_base' objects}
+       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:548(<lambda>)
+       60    0.000    0.000    0.001    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/_creation/from_data.py:105(ascontiguousarray)
+       30    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/_core/function.py:101(_run_call)
+       60    0.001    0.000    0.001    0.000 {built-in method cupy._core.core.ascontiguousarray}
+       30    0.001    0.000    0.001    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/_manipulation/basic.py:12(copyto)
+       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1526(solve)
+       30    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/build/init_cupy.py:79(numpy2cupy)
+       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/_helpers.py:340(wrapper)
+       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/solving.py:357(solve)
+       30    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/build/init_cupy.py:57(numpy2cupy_impl)
+       90    0.001    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/build/init_cupy.py:50(cvt)
+       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1778(_prepare_gradient_args)
+       30    0.000    0.000    0.001    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/numpy/core/fromnumeric.py:2979(prod)
+       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/nn/functional/matrix.py:651(matmul)
+       30    0.000    0.000    0.001    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/numpy/core/fromnumeric.py:71(_wrapreduction)
+      100    0.000    0.000    0.000    0.000 {built-in method builtins.next}
+      120    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/_creation/basic.py:13(empty)
+       30    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/_core/function.py:174(_rebind_saved_inputs)
+       60    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupyx/_ufunc_config.py:60(errstate)
+       30    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/linalg/_util.py:60(linalg_common_type)
+       30    0.000    0.000    0.000    0.000 {built-in method cupy_backends.cuda.libs.cublas.cgetrsBatched}
+       60    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupyx/_ufunc_config.py:75(seterr)
+       30    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/solving.py:417(execute)
+       30    0.000    0.000    0.000    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+       90    0.000    0.000    0.000    0.000 {method 'reshape' of 'cupy._core.core._ndarray_base' objects}
+       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:250(squared_magnitude_sum)
+       90    0.000    0.000    0.000    0.000 {method 'transpose' of 'cupy._core.core._ndarray_base' objects}
+       30    0.000    0.000    0.000    0.000 /root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py:141(__exit__)
+       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:628(check_timed_outputs)
+       30    0.000    0.000    0.000    0.000 /root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py:132(__enter__)
+     1160    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}
+
+
+         8692 function calls (8592 primitive calls) in 0.023 seconds
+
+   Ordered by: internal time
+   List reduced from 211 to 50 due to restriction <50>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       10    0.003    0.000    0.017    0.002 {built-in method jittor_core.sync}
+       30    0.002    0.000    0.004    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/linalg/_util.py:132(_check_cublas_info_array_if_synchronization_allowed)
+       30    0.001    0.000    0.001    0.000 {method 'any' of 'cupy._core.core._ndarray_base' objects}
+       60    0.001    0.000    0.001    0.000 {built-in method cupy._core.core.ascontiguousarray}
+       60    0.001    0.000    0.001    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/_creation/ranges.py:9(arange)
+       30    0.001    0.000    0.011    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/cublas.py:25(batched_gesv)
+       90    0.001    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/build/init_cupy.py:50(cvt)
+       30    0.001    0.000    0.001    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/_manipulation/basic.py:12(copyto)
+      120    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/_creation/basic.py:13(empty)
+       30    0.000    0.000    0.000    0.000 {built-in method cupy_backends.cuda.libs.cublas.cgetrsBatched}
+       30    0.000    0.000    0.000    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+       30    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/_core/function.py:101(_run_call)
+       90    0.000    0.000    0.000    0.000 {method 'reshape' of 'cupy._core.core._ndarray_base' objects}
+       30    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/_core/function.py:174(_rebind_saved_inputs)
+       90    0.000    0.000    0.000    0.000 {method 'transpose' of 'cupy._core.core._ndarray_base' objects}
+       30    0.000    0.000    0.011    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/linalg/_solve.py:14(solve)
+       10    0.000    0.000    0.002    0.000 {built-in method jittor_core.grad}
+       30    0.000    0.000    0.013    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/solving.py:388(_solve_forward)
+       30    0.000    0.000    0.000    0.000 {built-in method cupy_backends.cuda.libs.cublas.cgetrfBatched}
+     1160    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}
+       30    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/build/init_cupy.py:57(numpy2cupy_impl)
+       30    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/linalg/_util.py:60(linalg_common_type)
+       60    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/linalg/_util.py:102(_common_type_internal)
+       60    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupyx/_ufunc_config.py:112(geterr)
+       10    0.000    0.000    0.003    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1818(_gradients_for_args)
+       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1778(_prepare_gradient_args)
+   170/70    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:122(leaves)
+       30    0.000    0.000    0.001    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/numpy/core/fromnumeric.py:71(_wrapreduction)
+       30    0.000    0.000    0.000    0.000 {built-in method cupy.cuda.device.get_cublas_handle}
+       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/nn/functional/matrix.py:651(matmul)
+       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/solving.py:357(solve)
+       30    0.000    0.000    0.000    0.000 {built-in method jittor_core.ops.numpy_code}
+      220    0.000    0.000    0.000    0.000 {built-in method builtins.getattr}
+       40    0.000    0.000    0.000    0.000 {built-in method jittor_core._kernel_select}
+       20    0.000    0.000    0.000    0.000 {built-in method jittor_core._fast_transpose}
+       60    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupyx/_ufunc_config.py:75(seterr)
+       20    0.000    0.000    0.000    0.000 {built-in method jittor_core.ops.copy}
+       90    0.000    0.000    0.000    0.000 {method 'tape' of 'jittor_core.Var' objects}
+       40    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py:100(_pure_tree_flatten)
+       30    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupy/_manipulation/basic.py:115(_can_memcpy)
+       60    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/numpy/core/_internal.py:250(__init__)
+       60    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/lib/python3.11/site-packages/cupyx/_ufunc_config.py:60(errstate)
+       10    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/solving.py:426(grad)
+       30    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/linalg/solving.py:417(execute)
+       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:477(check_device)
+       60    0.000    0.000    0.000    0.000 <frozen importlib._bootstrap>:1207(_handle_fromlist)
+       30    0.000    0.000    0.000    0.000 /root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py:104(__init__)
+       50    0.000    0.000    0.000    0.000 {built-in method numpy.empty}
+       30    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/_core/function.py:97(__call__)
+       30    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/build/init_cupy.py:79(numpy2cupy)
+
+

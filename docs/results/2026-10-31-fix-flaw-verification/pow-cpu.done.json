@@ -1,0 +1,77 @@
+{
+  "label": "pow-cpu",
+  "command": [
+    "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+    "-B",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/pow_edges.py",
+    "--backend",
+    "jittor",
+    "--device",
+    "cpu",
+    "--output",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/pow-jittor-cpu.json"
+  ],
+  "cwd": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+  "seconds": 241.67633528541774,
+  "exit_code": 0,
+  "timeout": false,
+  "before": {
+    "core_head": "b930ee102a6722b2cd3024bef1a6b58e0bf54701",
+    "core_tree": "971f5612e5ce7e55eee545cff39d2717e61f3d23",
+    "core_status": "",
+    "plugin_head": "0feb7324f51bfe7234dcacbc57c49e4ccd673e35",
+    "plugin_tree": "64e6a242201016944882147900543557508b2809",
+    "plugin_status": "",
+    "tc_head": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "tc_tree": "b5320e736d7322a731c4c7db1f25be7f7191bc0a",
+    "tc_status": "M docs/source/advance.rst\n M docs/source/api/backends.rst\n M docs/source/faq.rst\n M docs/source/index.rst\n M docs/source/infras.rst\n M docs/source/public/platform/index.html\n M docs/source/quickstart.rst\n M docs/source/sharpbits.rst\n?? docs/source/api/backends/jittor_backend.rst\n?? docs/source/jittor.rst",
+    "runtime_hashes": {
+      "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+      "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+      "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+      "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+      "src/jittor_tensorcircuit/backend.py": "86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d"
+    }
+  },
+  "after": {
+    "core_head": "b930ee102a6722b2cd3024bef1a6b58e0bf54701",
+    "core_tree": "971f5612e5ce7e55eee545cff39d2717e61f3d23",
+    "core_status": "",
+    "plugin_head": "0feb7324f51bfe7234dcacbc57c49e4ccd673e35",
+    "plugin_tree": "64e6a242201016944882147900543557508b2809",
+    "plugin_status": "",
+    "tc_head": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "tc_tree": "b5320e736d7322a731c4c7db1f25be7f7191bc0a",
+    "tc_status": "M docs/source/advance.rst\n M docs/source/api/backends.rst\n M docs/source/faq.rst\n M docs/source/index.rst\n M docs/source/infras.rst\n M docs/source/public/platform/index.html\n M docs/source/quickstart.rst\n M docs/source/sharpbits.rst\n?? docs/source/api/backends/jittor_backend.rst\n?? docs/source/jittor.rst",
+    "runtime_hashes": {
+      "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+      "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+      "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+      "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+      "src/jittor_tensorcircuit/backend.py": "86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d"
+    }
+  },
+  "source_unchanged": true,
+  "hardware_before": {},
+  "hardware_after": {},
+  "environment": {
+    "LC_ALL": "C",
+    "JT_BACKEND": "cpu",
+    "JT_USE_CUDA": "0",
+    "JT_BUILD_USE_MKL": "0",
+    "JT_BUILD_USE_BLAS": "1",
+    "JT_USE_PARALLEL_OP_COMPILER": "16",
+    "OMP_NUM_THREADS": "1",
+    "OMP_THREAD_LIMIT": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_PROC_BIND": "false",
+    "OMP_PLACES": "cores",
+    "NVIDIA_TF32_OVERRIDE": "0",
+    "JTTC_TORCH_PYTHON": "/tmp/jttc-p3-lab-20261027.t8BDQQ/_state/torch-reference/bin/python",
+    "CUDA_VISIBLE_DEVICES": "",
+    "JT_BUILD_NVCC_PATH": "",
+    "PYTHONPATH": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python"
+  },
+  "launcher_sha256": "d3d0eb13772f82000a88629672908b0f4895e36848129ca5804496af20e95f68"
+}

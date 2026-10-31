@@ -125,7 +125,7 @@ def _is_complex_operand(value: Any) -> bool:
 
 
 def _complex_integer_power(base: Tensor, exponent: int) -> Tensor:
-    """``base ** exponent`` by binary exponentiation; Jittor only squares natively."""
+    """Keep the adapter's integer-power path and its higher-order AD contract."""
     if exponent < 0:
         return jt.ones_like(base) / _complex_integer_power(base, -exponent)
     result = None
@@ -996,8 +996,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             # A scalar 1.0 has derivative one at zero, just like integer 1.
             # The log/where path below loses that derivative at a zero base.
             return _complex_integer_power(a, int(b))
-        # Jittor has no complex pow kernel. Use the principal branch
-        # exp(b * log(a)), as torch.pow does for complex operands.
+        # Retain the adapter's principal-branch decomposition and zero-base
+        # contract; newer Jittor versions also provide native complex pow.
         base = self.convert_to_tensor(a)
         exponent = self.convert_to_tensor(b)
         if not isinstance(base, jt.Var) or not isinstance(exponent, jt.Var):
@@ -1620,12 +1620,13 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
     def to_dlpack(self, a: Tensor) -> Any:
         if isinstance(a, jt.Var):
-            # Native export also rejects noncontiguous storage. Keep this
-            # adapter-level diagnostic, without a host fetch or implicit copy.
+            # Keep the adapter's conservative contiguous-only beta contract,
+            # even when newer Jittor versions support strided DLPack export.
+            # Diagnose here without a host fetch or implicit copy.
             a.sync()
             if not a._storage_is_contiguous():
                 raise NotImplementedError(
-                    "Jittor DLPack export requires contiguous storage; "
+                    "This adapter's DLPack export requires contiguous storage; "
                     "call .contiguous() explicitly before to_dlpack()."
                 )
         elif self.is_tensor(a):

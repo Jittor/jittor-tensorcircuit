@@ -1,0 +1,9 @@
+[i 1031 14:05:15.152892 28 compiler.py:635] Jittor(2.0.0) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor
+[i 1031 14:05:15.153293 28 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1031 14:05:15.153478 28 compiler.py:637] cache_path: /tmp/jttc-fix-flaw-20261031.Lu4gnM/cache-unit-cpu/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/56e642312307/default/cfgde764b01
+[i 1031 14:05:15.168648 28 __init__.py:1160] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1031 14:05:15.176754 28 __init__.py:1160] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1031 14:05:17.204495 28 __init__.py:1160] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1031 14:05:23.552746 28 env_report.py:212] environment set 5 setting(s): nvcc_path='' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_cuda='0' from JT_USE_CUDA, use_mkl='0' from JT_BUILD_USE_MKL, use_parallel_op_compiler='16' from JT_USE_PARALLEL_OP_COMPILER
+AD_EDGES_SOURCE {"file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/__init__.py", "commit": "b930ee102a6722b2cd3024bef1a6b58e0bf54701", "device": "cpu", "python": "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python"}
+CALLBACK_RETRY [{"attempt": 0, "type": "RuntimeError", "message": "deliberately rejected derivative"}, {"attempt": 1, "type": "RuntimeError", "message": "deliberately rejected derivative"}]

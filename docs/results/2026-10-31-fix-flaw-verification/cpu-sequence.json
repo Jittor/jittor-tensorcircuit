@@ -1,0 +1,66 @@
+[
+  {
+    "args": [
+      "ad-edges-cpu",
+      "core",
+      "--device",
+      "cpu",
+      "--",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py"
+    ],
+    "exit_code": 0
+  },
+  {
+    "args": [
+      "saved-sync-cpu",
+      "script",
+      "--device",
+      "cpu",
+      "--",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/saved_sync_probe.py"
+    ],
+    "exit_code": 0
+  },
+  {
+    "args": [
+      "callback-retry-cpu",
+      "script",
+      "--device",
+      "cpu",
+      "--",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py",
+      "--probe-callback-retry"
+    ],
+    "exit_code": 0
+  },
+  {
+    "args": [
+      "pow-cpu",
+      "script",
+      "--device",
+      "cpu",
+      "--",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/pow_edges.py",
+      "--backend",
+      "jittor",
+      "--device",
+      "cpu",
+      "--output",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/pow-jittor-cpu.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "args": [
+      "integer-zero-cpu",
+      "core",
+      "--device",
+      "cpu",
+      "--",
+      "tests/ops/test_integer_mod_floors.py::TestIntegerModFloorsCpu",
+      "-k",
+      "zero"
+    ],
+    "exit_code": 0
+  }
+]

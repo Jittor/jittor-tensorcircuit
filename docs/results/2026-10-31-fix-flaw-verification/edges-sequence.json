@@ -1,0 +1,69 @@
+[
+  {
+    "command": [
+      "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/run.py",
+      "saved-sync",
+      "script",
+      "--",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/saved_sync_probe.py"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/run.py",
+      "interop",
+      "script",
+      "--",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/interop_probe.py",
+      "--output",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/interop.json"
+    ],
+    "exit_code": 1
+  },
+  {
+    "command": [
+      "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/run.py",
+      "pow-edges",
+      "script",
+      "--",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/pow_edges.py",
+      "--backend",
+      "jittor",
+      "--device",
+      "cuda",
+      "--output",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/pow-jittor-cuda.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/run.py",
+      "dlpack-plugin-before",
+      "plugin",
+      "--",
+      "tests/test_dlpack_layouts.py"
+    ],
+    "exit_code": 1
+  },
+  {
+    "command": [
+      "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/run.py",
+      "spectral",
+      "script",
+      "--",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral_probe.py",
+      "--backend",
+      "jittor",
+      "--output",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral-jittor.json"
+    ],
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,34 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 23 items
+
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_saved_inputs_forward_first_second[lazy-nested-float32] PASSED [  4%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_saved_inputs_forward_first_second[lazy-nested-complex64] PASSED [  8%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_saved_inputs_forward_first_second[lazy-shared_cycle-float32] PASSED [ 13%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_saved_inputs_forward_first_second[lazy-shared_cycle-complex64] PASSED [ 17%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_saved_inputs_forward_first_second[sync-execute-nested-float32] PASSED [ 21%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_saved_inputs_forward_first_second[sync-execute-nested-complex64] PASSED [ 26%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_saved_inputs_forward_first_second[sync-execute-shared_cycle-float32] PASSED [ 30%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_saved_inputs_forward_first_second[sync-execute-shared_cycle-complex64] PASSED [ 34%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_broadcast_joint_grads_and_cross_hvp[lazy-broadcast_both-float64] PASSED [ 39%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_broadcast_joint_grads_and_cross_hvp[lazy-broadcast_both-complex128] PASSED [ 43%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_broadcast_joint_grads_and_cross_hvp[lazy-batched_right_matrix-float64] PASSED [ 47%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_broadcast_joint_grads_and_cross_hvp[lazy-batched_right_matrix-complex128] PASSED [ 52%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_broadcast_joint_grads_and_cross_hvp[materialized-broadcast_both-float64] PASSED [ 56%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_broadcast_joint_grads_and_cross_hvp[materialized-broadcast_both-complex128] PASSED [ 60%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_broadcast_joint_grads_and_cross_hvp[materialized-batched_right_matrix-float64] PASSED [ 65%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_broadcast_joint_grads_and_cross_hvp[materialized-batched_right_matrix-complex128] PASSED [ 69%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_self_alias_and_hvp[lazy-float64] PASSED [ 73%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_self_alias_and_hvp[lazy-complex128] PASSED [ 78%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_self_alias_and_hvp[materialized-float64] PASSED [ 82%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_transpose_self_alias_and_hvp[materialized-complex128] PASSED [ 86%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_callback_second_derivative_explicitly_rejected[numpy_code] PASSED [ 91%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_callback_second_derivative_explicitly_rejected[code] PASSED [ 95%]
+../../../jittor-tensorcircuit/docs/results/2026-10-30-fix-flaw-verification/ad_edges.py::test_callback_second_derivative_explicitly_rejected[code_multi_grad] PASSED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/ad-edges-cpu.xml -
+======================== 23 passed in 245.90s (0:04:05) ========================

@@ -1,0 +1,4805 @@
+{
+  "schema_version": 1,
+  "scope": "JSON-only CPU analysis; no aggregate numeric pass claim",
+  "priority": "nonzero diagonal gaps; rotated near-degeneracy may also amplify factorization error",
+  "source_gates": {
+    "jittor": {
+      "backend_matches": true,
+      "complete": true,
+      "source_before": {
+        "revision": "b930ee102a6722b2cd3024bef1a6b58e0bf54701",
+        "tree": "971f5612e5ce7e55eee545cff39d2717e61f3d23",
+        "root": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031",
+        "status": ""
+      },
+      "source_after": {
+        "revision": "b930ee102a6722b2cd3024bef1a6b58e0bf54701",
+        "tree": "971f5612e5ce7e55eee545cff39d2717e61f3d23",
+        "root": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031",
+        "status": ""
+      },
+      "source_unchanged": true,
+      "framework_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/__init__.py",
+      "requested_device": "cuda:0",
+      "script_sha256": "0c49d71778a3e1e84ac4444d36a04709b54343aac972ac2357af0c9238d44b62"
+    },
+    "torch": {
+      "backend_matches": true,
+      "complete": true,
+      "source_before": {
+        "git_available": false,
+        "reason": "fatal: not a git repository (or any of the parent directories): .git"
+      },
+      "source_after": {
+        "git_available": false,
+        "reason": "fatal: not a git repository (or any of the parent directories): .git"
+      },
+      "source_unchanged": null,
+      "framework_file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+      "requested_device": "cuda:0",
+      "script_sha256": "0c49d71778a3e1e84ac4444d36a04709b54343aac972ac2357af0c9238d44b62"
+    }
+  },
+  "same_probe_script": true,
+  "same_case_names": true,
+  "longdouble_mantissa_bits": 63,
+  "cases": [
+    {
+      "name": "eigh/complex64/diagonal_above",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "independent_diagonal_oracle": {
+        "actual_gap": 3.0517578125e-05,
+        "input_based_core_threshold": 7.629627361893654e-06,
+        "gap_over_input_based_core_threshold": 3.9998779334126766,
+        "input_gap_below_threshold": false,
+        "expected_gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "real": [
+            [
+              0.0,
+              10158.080078125
+            ],
+            [
+              10158.080078125,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              7536.64013671875
+            ],
+            [
+              -7536.64013671875,
+              0.0
+            ]
+          ]
+        },
+        "expected_hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "real": [
+            [
+              263711002.90560007,
+              232679863.21920013
+            ],
+            [
+              232679863.21920013,
+              -263711002.90560007
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              154726200.76160002
+            ],
+            [
+              -154726200.76160002,
+              -0.0
+            ]
+          ]
+        }
+      },
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.0517578125e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629627361893654e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "independent diagonal formula",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 17887.84701544599,
+              "reference_l2": 17887.84701544599,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 11.379669616814093,
+              "actual_l2": 543366576.1092998,
+              "reference_l2": 543366559.5218426,
+              "relative_l2": 3.245018389753758e-08,
+              "actual_over_reference_l2": 1.0000000305271954
+            }
+          },
+          "actual_gradient": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                0.0,
+                10158.080078125
+              ],
+              [
+                10158.080078125,
+                0.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                7536.64013671875
+              ],
+              [
+                -7536.64013671875,
+                0.0
+              ]
+            ]
+          },
+          "actual_hvp": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                263711008.0,
+                232679872.0
+              ],
+              [
+                232679872.0,
+                -263711008.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                154726208.0
+              ],
+              [
+                -154726208.0,
+                0.0
+              ]
+            ]
+          },
+          "probe_reference_vs_independent": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 17887.84701544599,
+              "reference_l2": 17887.84701544599,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 543366559.5218426,
+              "reference_l2": 543366559.5218426,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.0517578125e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629627361893654e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "independent diagonal formula",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 17887.84701544599,
+              "reference_l2": 17887.84701544599,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 11.379669616814093,
+              "actual_l2": 543366576.1092998,
+              "reference_l2": 543366559.5218426,
+              "relative_l2": 3.245018389753758e-08,
+              "actual_over_reference_l2": 1.0000000305271954
+            }
+          },
+          "actual_gradient": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                0.0,
+                10158.080078125
+              ],
+              [
+                10158.080078125,
+                0.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                7536.64013671875
+              ],
+              [
+                -7536.64013671875,
+                0.0
+              ]
+            ]
+          },
+          "actual_hvp": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                263711008.0,
+                232679872.0
+              ],
+              [
+                232679872.0,
+                -263711008.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                154726208.0
+              ],
+              [
+                -154726208.0,
+                0.0
+              ]
+            ]
+          },
+          "probe_reference_vs_independent": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 17887.84701544599,
+              "reference_l2": 17887.84701544599,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 543366559.5218426,
+              "reference_l2": 543366559.5218426,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 0.15000000596046448,
+          "reference_l2": 0.15000000596046448,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 1.0,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 17887.84701544599,
+          "reference_l2": 17887.84701544599,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 543366576.1092998,
+          "reference_l2": 543366576.1092998,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        }
+      }
+    },
+    {
+      "name": "eigh/complex64/diagonal_below",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "independent_diagonal_oracle": {
+        "actual_gap": 1.9073486328125e-06,
+        "input_based_core_threshold": 7.629409083165228e-06,
+        "gap_over_input_based_core_threshold": 0.2499995231637513,
+        "input_gap_below_threshold": true,
+        "expected_gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "real": [
+            [
+              0.0,
+              162529.28125
+            ],
+            [
+              162529.28125,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              120586.2421875
+            ],
+            [
+              -120586.2421875,
+              0.0
+            ]
+          ]
+        },
+        "expected_hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "real": [
+            [
+              67510016743.83362,
+              59566044984.115234
+            ],
+            [
+              59566044984.115234,
+              -67510016743.83362
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              39609907394.969604
+            ],
+            [
+              -39609907394.969604,
+              -0.0
+            ]
+          ]
+        }
+      },
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.9073486328125e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629409083165228e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "independent diagonal formula",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 202377.8868071905,
+              "actual_l2": 0.0,
+              "reference_l2": 286205.55224713584,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 71533617823.28438,
+              "actual_l2": 0.0,
+              "reference_l2": 139101839237.5917,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            }
+          },
+          "actual_gradient": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "actual_hvp": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "probe_reference_vs_independent": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 286205.55224713584,
+              "reference_l2": 286205.55224713584,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 139101839237.5917,
+              "reference_l2": 139101839237.5917,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.9073486328125e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629409083165228e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "independent diagonal formula",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 286205.55224713584,
+              "reference_l2": 286205.55224713584,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2913.195421904408,
+              "actual_l2": 139101843483.98074,
+              "reference_l2": 139101839237.5917,
+              "relative_l2": 3.245018389753758e-08,
+              "actual_over_reference_l2": 1.0000000305271954
+            }
+          },
+          "actual_gradient": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                0.0,
+                162529.28125
+              ],
+              [
+                162529.28125,
+                0.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                120586.2421875
+              ],
+              [
+                -120586.2421875,
+                0.0
+              ]
+            ]
+          },
+          "actual_hvp": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                67510018048.0,
+                59566047232.0
+              ],
+              [
+                59566047232.0,
+                -67510018048.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                39609909248.0
+              ],
+              [
+                -39609909248.0,
+                0.0
+              ]
+            ]
+          },
+          "probe_reference_vs_independent": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 286205.55224713584,
+              "reference_l2": 286205.55224713584,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 139101839237.5917,
+              "reference_l2": 139101839237.5917,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 0.15000000596046448,
+          "reference_l2": 0.15000000596046448,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 1.0,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 202377.8868071905,
+          "actual_l2": 0.0,
+          "reference_l2": 286205.55224713584,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 71533620721.16615,
+          "actual_l2": 0.0,
+          "reference_l2": 139101843483.98074,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        }
+      }
+    },
+    {
+      "name": "svd/complex64/diagonal_above",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "independent_diagonal_oracle": {
+        "actual_gap": 3.0517578125e-05,
+        "input_based_core_threshold": 7.629627361893654e-06,
+        "gap_over_input_based_core_threshold": 3.9998779334126766,
+        "input_gap_below_threshold": false,
+        "expected_gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "real": [
+            [
+              0.0,
+              10158.080078125
+            ],
+            [
+              10158.080078125,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              7536.64013671875
+            ],
+            [
+              -7536.64013671875,
+              0.0
+            ]
+          ]
+        },
+        "expected_hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "real": [
+            [
+              263711002.90560007,
+              232679863.21920013
+            ],
+            [
+              232679863.21920013,
+              -263711002.90560007
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              154726200.76160002
+            ],
+            [
+              -154726200.76160002,
+              -0.0
+            ]
+          ]
+        }
+      },
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.057718276977539e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629627361893654e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "independent diagonal formula",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 24.463510982848014,
+              "actual_l2": 17853.250386431824,
+              "reference_l2": 17887.84701544599,
+              "relative_l2": 0.0019340856943450464,
+              "actual_over_reference_l2": 0.9980659143057131
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1079853.1319635673,
+              "actual_l2": 541266697.3410381,
+              "reference_l2": 543366559.5218426,
+              "relative_l2": 0.003864540693735977,
+              "actual_over_reference_l2": 0.9961354593064169
+            }
+          },
+          "actual_gradient": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                0.0,
+                10138.43359375
+              ],
+              [
+                10138.43359375,
+                0.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                7522.0634765625
+              ],
+              [
+                -7522.0634765625,
+                0.0
+              ]
+            ]
+          },
+          "actual_hvp": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                262691872.0,
+                231780672.0
+              ],
+              [
+                231780672.0,
+                -262691872.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                154128256.0
+              ],
+              [
+                -154128256.0,
+                0.0
+              ]
+            ]
+          },
+          "probe_reference_vs_independent": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 17887.84701544599,
+              "reference_l2": 17887.84701544599,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 543366559.5218426,
+              "reference_l2": 543366559.5218426,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.0517578125e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629627361893654e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "independent diagonal formula",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.19228674334350096,
+              "actual_l2": 17888.11894979624,
+              "reference_l2": 17887.84701544599,
+              "relative_l2": 1.5202193984894916e-05,
+              "actual_over_reference_l2": 1.0000152021844784
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 8527.079254446473,
+              "actual_l2": 543383130.9348946,
+              "reference_l2": 543366559.5218426,
+              "relative_l2": 3.049767951448354e-05,
+              "actual_over_reference_l2": 1.000030497668216
+            }
+          },
+          "actual_gradient": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                0.0,
+                10158.234375
+              ],
+              [
+                10158.234375,
+                0.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                7536.7548828125
+              ],
+              [
+                -7536.7548828125,
+                0.0
+              ]
+            ]
+          },
+          "actual_hvp": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                263719040.0,
+                232686960.0
+              ],
+              [
+                232686960.0,
+                -263719040.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                154730928.0
+              ],
+              [
+                -154730928.0,
+                0.0
+              ]
+            ]
+          },
+          "probe_reference_vs_independent": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 17887.84701544599,
+              "reference_l2": 17887.84701544599,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 543366559.5218426,
+              "reference_l2": 543366559.5218426,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 0.15000000596046448,
+          "reference_l2": 0.15000000596046448,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 1.0,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 24.655797608531966,
+          "actual_l2": 17853.250386431824,
+          "reference_l2": 17888.11894979624,
+          "relative_l2": 0.0019492582460443224,
+          "actual_over_reference_l2": 0.9980507417542182
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 1088380.2086256437,
+          "actual_l2": 541266697.3410381,
+          "reference_l2": 543383130.9348946,
+          "relative_l2": 0.0038949195759646685,
+          "actual_over_reference_l2": 0.9961050804241658
+        }
+      }
+    },
+    {
+      "name": "svd/complex64/diagonal_below",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "independent_diagonal_oracle": {
+        "actual_gap": 1.9073486328125e-06,
+        "input_based_core_threshold": 7.629409083165228e-06,
+        "gap_over_input_based_core_threshold": 0.2499995231637513,
+        "input_gap_below_threshold": true,
+        "expected_gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "real": [
+            [
+              0.0,
+              162529.28125
+            ],
+            [
+              162529.28125,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              120586.2421875
+            ],
+            [
+              -120586.2421875,
+              0.0
+            ]
+          ]
+        },
+        "expected_hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "real": [
+            [
+              67510016743.83362,
+              59566044984.115234
+            ],
+            [
+              59566044984.115234,
+              -67510016743.83362
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              39609907394.969604
+            ],
+            [
+              -39609907394.969604,
+              -0.0
+            ]
+          ]
+        }
+      },
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.9669532775878906e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629409083165228e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "independent diagonal formula",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 202377.8868071905,
+              "actual_l2": 0.0,
+              "reference_l2": 286205.55224713584,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 71533617823.28438,
+              "actual_l2": 0.0,
+              "reference_l2": 139101839237.5917,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            }
+          },
+          "actual_gradient": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "actual_hvp": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "probe_reference_vs_independent": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 286205.55224713584,
+              "reference_l2": 286205.55224713584,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 139101839237.5917,
+              "reference_l2": 139101839237.5917,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.9073486328125e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629409083165228e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "independent diagonal formula",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.1953125,
+              "actual_l2": 286205.8284570147,
+              "reference_l2": 286205.55224713584,
+              "relative_l2": 9.650881481240002e-07,
+              "actual_over_reference_l2": 1.000000965075194
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 139235.38810793112,
+              "actual_l2": 139102110921.74918,
+              "reference_l2": 139101839237.5917,
+              "relative_l2": 1.9532319116262864e-06,
+              "actual_over_reference_l2": 1.0000019531313098
+            }
+          },
+          "actual_gradient": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                0.0,
+                162529.4375
+              ],
+              [
+                162529.4375,
+                0.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                120586.359375
+              ],
+              [
+                -120586.359375,
+                0.0
+              ]
+            ]
+          },
+          "actual_hvp": {
+            "shape": [
+              2,
+              2
+            ],
+            "real": [
+              [
+                67510149120.0,
+                59566161920.0
+              ],
+              [
+                59566161920.0,
+                -67510149120.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                39609982976.0
+              ],
+              [
+                -39609982976.0,
+                0.0
+              ]
+            ]
+          },
+          "probe_reference_vs_independent": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.15000000596046448,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 286205.55224713584,
+              "reference_l2": 286205.55224713584,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0,
+              "actual_l2": 139101839237.5917,
+              "reference_l2": 139101839237.5917,
+              "relative_l2": 0.0,
+              "actual_over_reference_l2": 1.0
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 0.15000000596046448,
+          "reference_l2": 0.15000000596046448,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 1.0,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 202378.08211706884,
+          "actual_l2": 0.0,
+          "reference_l2": 286205.8284570147,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 71533757046.85634,
+          "actual_l2": 0.0,
+          "reference_l2": 139102110921.74918,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        }
+      }
+    },
+    {
+      "name": "eigh/complex128/above",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 5.684341886080802e-14
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.4210854715202408e-14
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 4.773959005888173e-15,
+              "actual_l2": 0.054829520033515246,
+              "reference_l2": 0.05482952003352002,
+              "relative_l2": 8.706913726345979e-14,
+              "actual_over_reference_l2": 0.999999999999913
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 4.485424681236641e-15,
+              "actual_l2": 1.0000000000000004,
+              "reference_l2": 1.0,
+              "relative_l2": 7.255686436886013e-15,
+              "actual_over_reference_l2": 1.0000000000000004
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 6186086817.311093,
+              "actual_l2": 11661406283045.656,
+              "reference_l2": 11671220781995.998,
+              "relative_l2": 0.000840914513885381,
+              "actual_over_reference_l2": 0.9991590854861147
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1.460335754065889e+23,
+              "actual_l2": 1.3682936603941345e+26,
+              "reference_l2": 1.3705978023628237e+26,
+              "relative_l2": 0.001681121890548073,
+              "actual_over_reference_l2": 0.998318878109452
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 5.684341886080802e-14
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.4210854715202408e-14
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 4.773959005888173e-15,
+              "actual_l2": 0.054829520033515246,
+              "reference_l2": 0.05482952003352002,
+              "relative_l2": 8.706913726345979e-14,
+              "actual_over_reference_l2": 0.999999999999913
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 4.485424681236641e-15,
+              "actual_l2": 1.0000000000000004,
+              "reference_l2": 1.0,
+              "relative_l2": 7.255686436886013e-15,
+              "actual_over_reference_l2": 1.0000000000000004
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 6186086817.311093,
+              "actual_l2": 11661406283045.656,
+              "reference_l2": 11671220781995.998,
+              "relative_l2": 0.0008409145138853676,
+              "actual_over_reference_l2": 0.9991590854861147
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1.460335754065889e+23,
+              "actual_l2": 1.3682936603941345e+26,
+              "reference_l2": 1.3705978023628237e+26,
+              "relative_l2": 0.001681121890547966,
+              "actual_over_reference_l2": 0.9983188781094521
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 0.054829520033515246,
+          "reference_l2": 0.054829520033515246,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 1.0000000000000004,
+          "reference_l2": 1.0000000000000004,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.00048828125,
+          "actual_l2": 11661406283045.656,
+          "reference_l2": 11661406283045.656,
+          "relative_l2": 4.1871558039265364e-17,
+          "actual_over_reference_l2": 1.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 17179869184.0,
+          "actual_l2": 1.3682936603941345e+26,
+          "reference_l2": 1.3682936603941345e+26,
+          "relative_l2": 1.4037686664758925e-16,
+          "actual_over_reference_l2": 0.9999999999999999
+        }
+      }
+    },
+    {
+      "name": "eigh/complex128/below",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.552713678800501e-15
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.421085471520203e-14
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.5673907444456745e-16,
+              "actual_l2": 0.058200565856843106,
+              "reference_l2": 0.05820056585684336,
+              "relative_l2": 4.411281413931123e-15,
+              "actual_over_reference_l2": 0.9999999999999956
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 4.440908975010995e-16,
+              "actual_l2": 1.0000000000000002,
+              "reference_l2": 1.0,
+              "relative_l2": 5.6899061731242415e-16,
+              "actual_over_reference_l2": 1.0000000000000002
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 119048432559070.34,
+              "actual_l2": 0.0,
+              "reference_l2": 189573377683737.72,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.2616417639015456e+28,
+              "actual_l2": 0.0,
+              "reference_l2": 3.6083293218025146e+28,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.552713678800501e-15
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.421085471520203e-14
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.5673907444456745e-16,
+              "actual_l2": 0.058200565856843106,
+              "reference_l2": 0.05820056585684336,
+              "relative_l2": 4.411281413931123e-15,
+              "actual_over_reference_l2": 0.9999999999999956
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 4.440908975010995e-16,
+              "actual_l2": 1.0000000000000002,
+              "reference_l2": 1.0,
+              "relative_l2": 5.6899061731242415e-16,
+              "actual_over_reference_l2": 1.0000000000000002
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1755153308015.7139,
+              "actual_l2": 186778461918775.97,
+              "reference_l2": 189573377683737.72,
+              "relative_l2": 0.014743187039819819,
+              "actual_over_reference_l2": 0.9852568129601802
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 6.619602109331963e+26,
+              "actual_l2": 3.5027170857224566e+28,
+              "reference_l2": 3.6083293218025146e+28,
+              "relative_l2": 0.029269012515548438,
+              "actual_over_reference_l2": 0.9707309874844515
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 0.058200565856843106,
+          "reference_l2": 0.058200565856843106,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 1.0000000000000002,
+          "reference_l2": 1.0000000000000002,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 117293279251054.62,
+          "actual_l2": 0.0,
+          "reference_l2": 186778461918775.97,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 2.1954457428082264e+28,
+          "actual_l2": 0.0,
+          "reference_l2": 3.5027170857224566e+28,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        }
+      }
+    },
+    {
+      "name": "eigh/complex64/above",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.0517578125e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629510946571827e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.569215837452954e-06,
+              "actual_l2": 0.05482694134116173,
+              "reference_l2": 0.05482951055699918,
+              "relative_l2": 4.685826685945101e-05,
+              "actual_over_reference_l2": 0.9999531417331405
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.4456632301045734e-06,
+              "actual_l2": 1.000000013470346,
+              "reference_l2": 1.0,
+              "relative_l2": 3.884538260396506e-06,
+              "actual_over_reference_l2": 1.000000013470346
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 11.49368463572654,
+              "actual_l2": 21721.04688654875,
+              "reference_l2": 21739.343184801473,
+              "relative_l2": 0.0008416396263848135,
+              "actual_over_reference_l2": 0.9991583785169039
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 504201.39863187075,
+              "actual_l2": 474722250.5593511,
+              "reference_l2": 475521661.68429923,
+              "relative_l2": 0.001681206480878096,
+              "actual_over_reference_l2": 0.9983188754806318
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.0517578125e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629510946571827e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.569215837452954e-06,
+              "actual_l2": 0.05482694134116173,
+              "reference_l2": 0.05482951055699918,
+              "relative_l2": 4.685826685945101e-05,
+              "actual_over_reference_l2": 0.9999531417331405
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.4456632301045734e-06,
+              "actual_l2": 1.000000013470346,
+              "reference_l2": 1.0,
+              "relative_l2": 3.884538260396506e-06,
+              "actual_over_reference_l2": 1.000000013470346
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 11.495050674013228,
+              "actual_l2": 21721.045321018773,
+              "reference_l2": 21739.343184801473,
+              "relative_l2": 0.0008417112834288747,
+              "actual_over_reference_l2": 0.9991583065032299
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 504201.39863187075,
+              "actual_l2": 474722273.89313334,
+              "reference_l2": 475521661.68429923,
+              "relative_l2": 0.001681157503007692,
+              "actual_over_reference_l2": 0.9983189245504938
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 0.05482694134116173,
+          "reference_l2": 0.05482694134116173,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 1.000000013470346,
+          "reference_l2": 1.000000013470346,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0013810679320049757,
+          "actual_l2": 21721.04688654875,
+          "reference_l2": 21721.045321018773,
+          "relative_l2": 9.268592459546497e-08,
+          "actual_over_reference_l2": 1.0000000720743385
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 32.0,
+          "actual_l2": 474722250.5593511,
+          "reference_l2": 474722273.89313334,
+          "relative_l2": 7.149680426538171e-08,
+          "actual_over_reference_l2": 0.999999950847509
+        }
+      }
+    },
+    {
+      "name": "eigh/complex64/batch_below_above",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [
+              2
+            ],
+            "dtype": "float128",
+            "real": [
+              1.6689300537109375e-06,
+              3.0279159545898438e-05
+            ]
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [
+              2
+            ],
+            "dtype": "float128",
+            "real": [
+              7.629400897712912e-06,
+              7.629509127582423e-06
+            ]
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.20820311588589513,
+              "actual_l2": 0.09871325641870499,
+              "reference_l2": 0.10948985946719014,
+              "relative_l2": 1.901574418846391,
+              "actual_over_reference_l2": 0.9015744188463911
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.22983158696033523,
+              "actual_l2": 1.414213438788673,
+              "reference_l2": 1.414213562373095,
+              "relative_l2": 0.2365445707509794,
+              "actual_over_reference_l2": 0.9999999126126171
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 221744.99119828898,
+              "actual_l2": 21866.67618702109,
+              "reference_l2": 353774.95672379446,
+              "relative_l2": 0.9981146640448629,
+              "actual_over_reference_l2": 0.061809565011390094
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 78466466760.24585,
+              "actual_l2": 481831266.42796326,
+              "reference_l2": 125189979887.58093,
+              "relative_l2": 0.9999927993344945,
+              "actual_over_reference_l2": 0.0038488005738210184
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [
+              2
+            ],
+            "dtype": "float128",
+            "real": [
+              1.6689300537109375e-06,
+              3.0279159545898438e-05
+            ]
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [
+              2
+            ],
+            "dtype": "float128",
+            "real": [
+              7.629400897712912e-06,
+              7.629509127582423e-06
+            ]
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.20820310843531453,
+              "actual_l2": 0.09871324896812439,
+              "reference_l2": 0.10948985946719014,
+              "relative_l2": 1.9015743507982574,
+              "actual_over_reference_l2": 0.9015743507982574
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.22983158696033523,
+              "actual_l2": 1.414213438788673,
+              "reference_l2": 1.414213562373095,
+              "relative_l2": 0.2365445707509794,
+              "actual_over_reference_l2": 0.9999999126126171
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 114768.31973752037,
+              "actual_l2": 327822.18477179855,
+              "reference_l2": 353774.95672379446,
+              "relative_l2": 0.4603699242644578,
+              "actual_over_reference_l2": 0.9266404490800115
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 134348453331.2003,
+              "actual_l2": 181684693328.27603,
+              "reference_l2": 125189979887.58093,
+              "relative_l2": 1.521631258886716,
+              "actual_over_reference_l2": 1.4512718469275787
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 7.450580596923828e-09,
+          "actual_l2": 0.09871325641870499,
+          "reference_l2": 0.09871324896812439,
+          "relative_l2": 7.54770071374077e-08,
+          "actual_over_reference_l2": 1.000000075477007
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 1.414213438788673,
+          "reference_l2": 1.414213438788673,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 231289.03269241596,
+          "actual_l2": 21866.67618702109,
+          "reference_l2": 327822.18477179855,
+          "relative_l2": 0.9977728843746864,
+          "actual_over_reference_l2": 0.06670285661796434
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 93431670710.56393,
+          "actual_l2": 481831266.42796326,
+          "reference_l2": 181684693328.27603,
+          "relative_l2": 0.999996483391251,
+          "actual_over_reference_l2": 0.002652019042448276
+        }
+      }
+    },
+    {
+      "name": "eigh/complex64/below",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.9073486328125e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629401807207614e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1.485843168363976e-07,
+              "actual_l2": 0.0582004077732563,
+              "reference_l2": 0.05820055635757314,
+              "relative_l2": 2.552970729755981e-06,
+              "actual_over_reference_l2": 0.9999974470292703
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1.4029551083935102e-07,
+              "actual_l2": 0.9999999972164267,
+              "reference_l2": 1.0,
+              "relative_l2": 2.2312176050116574e-07,
+              "actual_over_reference_l2": 0.9999999972164267
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 221744.99119828898,
+              "actual_l2": 0.0,
+              "reference_l2": 353107.93912599294,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 78466466760.24585,
+              "actual_l2": 0.0,
+              "reference_l2": 125189078257.10345,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            }
+          }
+        },
+        "torch": {
+          "status": "exception",
+          "physical_device_checked_before_host_fetch": false,
+          "policy_control": false,
+          "factor_reported_gap": null,
+          "factor_reported_core_tolerance": null,
+          "error_type": "RuntimeError",
+          "error": "linalg_eigh_backward: The eigenvectors in the complex case are specified up to multiplication by e^{i phi}. The specified loss function depends on this quantity, so it is ill-defined."
+        }
+      }
+    },
+    {
+      "name": "eigh/complex64/exact_repeat_policy",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": true,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 0.0
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.62939453125e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "classification": "exact-repeat policy only; no unique selected-projector derivative"
+        },
+        "torch": {
+          "status": "exception",
+          "physical_device_checked_before_host_fetch": false,
+          "policy_control": true,
+          "factor_reported_gap": null,
+          "factor_reported_core_tolerance": null,
+          "error_type": "RuntimeError",
+          "error": "linalg_eigh_backward: The eigenvectors in the complex case are specified up to multiplication by e^{i phi}. The specified loss function depends on this quantity, so it is ill-defined."
+        }
+      }
+    },
+    {
+      "name": "eigh/float32/above",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.0517578125e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629510946571827e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.1938207530498854e-06,
+              "actual_l2": 0.020382702350616455,
+              "reference_l2": 0.020384896171369505,
+              "relative_l2": 0.00010761991302811229,
+              "actual_over_reference_l2": 0.9998923800869719
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.4526292027038377e-06,
+              "actual_l2": 0.9999999562381208,
+              "reference_l2": 1.0,
+              "relative_l2": 3.876072875918264e-06,
+              "actual_over_reference_l2": 0.9999999562381208
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 9.84223571831717,
+              "actual_l2": 18581.518734394005,
+              "reference_l2": 18597.185730731682,
+              "relative_l2": 0.0008424568923862095,
+              "actual_over_reference_l2": 0.9991575609038639
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 407897.38367909193,
+              "actual_l2": 359305794.86619776,
+              "reference_l2": 359910510.5032835,
+              "relative_l2": 0.0016802641058591239,
+              "actual_over_reference_l2": 0.9983198166782068
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.0517578125e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629510946571827e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.1938207530498854e-06,
+              "actual_l2": 0.020382702350616455,
+              "reference_l2": 0.020384896171369505,
+              "relative_l2": 0.00010761991302811229,
+              "actual_over_reference_l2": 0.9998923800869719
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.4526292027038377e-06,
+              "actual_l2": 0.9999999562381208,
+              "reference_l2": 1.0,
+              "relative_l2": 3.876072875918264e-06,
+              "actual_over_reference_l2": 0.9999999562381208
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 9.84223571831717,
+              "actual_l2": 18581.518734394005,
+              "reference_l2": 18597.185730731682,
+              "relative_l2": 0.0008424568923862095,
+              "actual_over_reference_l2": 0.9991575609038639
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 407897.38367909193,
+              "actual_l2": 359305805.69093174,
+              "reference_l2": 359910510.5032835,
+              "relative_l2": 0.0016802341211631009,
+              "actual_over_reference_l2": 0.9983198467543886
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 0.020382702350616455,
+          "reference_l2": 0.020382702350616455,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 0.9999999562381208,
+          "reference_l2": 0.9999999562381208,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 18581.518734394005,
+          "reference_l2": 18581.518734394005,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 16.0,
+          "actual_l2": 359305794.86619776,
+          "reference_l2": 359305805.69093174,
+          "relative_l2": 4.4530313027457466e-08,
+          "actual_over_reference_l2": 0.9999999698732005
+        }
+      }
+    },
+    {
+      "name": "eigh/float32/below",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.9073486328125e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629401807207614e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1.454688576506269e-07,
+              "actual_l2": 0.02326977252960205,
+              "reference_l2": 0.0232699179984597,
+              "relative_l2": 6.2513695862725375e-06,
+              "actual_over_reference_l2": 0.9999937486304137
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1.9155523955927123e-07,
+              "actual_l2": 1.0000001145631674,
+              "reference_l2": 1.0,
+              "relative_l2": 2.8086788171711407e-07,
+              "actual_over_reference_l2": 1.0000001145631674
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 189844.72958126053,
+              "actual_l2": 0.0,
+              "reference_l2": 302311.68640308053,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 63589919531.73576,
+              "actual_l2": 0.0,
+              "reference_l2": 94638281382.32378,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.9073486328125e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629401807207614e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1.454688576506269e-07,
+              "actual_l2": 0.02326977252960205,
+              "reference_l2": 0.0232699179984597,
+              "relative_l2": 6.2513695862725375e-06,
+              "actual_over_reference_l2": 0.9999937486304137
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1.9155523955927123e-07,
+              "actual_l2": 1.0000001145631674,
+              "reference_l2": 1.0,
+              "relative_l2": 2.8086788171711407e-07,
+              "actual_over_reference_l2": 1.0000001145631674
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2798.85458126053,
+              "actual_l2": 297854.6930445551,
+              "reference_l2": 302311.68640308053,
+              "relative_l2": 0.014743040246951939,
+              "actual_over_reference_l2": 0.9852569597571468
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1861172011.7357635,
+              "actual_l2": 91868345751.81645,
+              "reference_l2": 94638281382.32378,
+              "relative_l2": 0.02926865948811705,
+              "actual_over_reference_l2": 0.970731340531035
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 0.02326977252960205,
+          "reference_l2": 0.02326977252960205,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0,
+          "actual_l2": 1.0000001145631674,
+          "reference_l2": 1.0000001145631674,
+          "relative_l2": 0.0,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 187045.875,
+          "actual_l2": 0.0,
+          "reference_l2": 297854.6930445551,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 61728751616.0,
+          "actual_l2": 0.0,
+          "reference_l2": 91868345751.81645,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        }
+      }
+    },
+    {
+      "name": "svd/complex128/above",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 5.717648576819556e-14
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.4210854715202408e-14
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.00041604654590740586,
+              "actual_l2": 0.055245566579427426,
+              "reference_l2": 0.05482952003352002,
+              "relative_l2": 0.00758800269732538,
+              "actual_over_reference_l2": 1.0075880026973254
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0003954935164775617,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0006276133700623181,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 51335908516.02998,
+              "actual_l2": 11595011649283.666,
+              "reference_l2": 11671220781995.998,
+              "relative_l2": 0.006589317834990409,
+              "actual_over_reference_l2": 0.9934703374963233
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1.2690217869635364e+24,
+              "actual_l2": 1.352385276835402e+26,
+              "reference_l2": 1.3705978023628237e+26,
+              "relative_l2": 0.013556099715586965,
+              "actual_over_reference_l2": 0.9867119839999565
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 5.639932965095795e-14
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.4210854715202404e-14
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0002858814271117921,
+              "actual_l2": 0.05511540146063181,
+              "reference_l2": 0.05482952003352002,
+              "relative_l2": 0.005214005647633219,
+              "actual_over_reference_l2": 1.0052140056476333
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.00027178349705476193,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.00043126599068872985,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 50065483784.06505,
+              "actual_l2": 11754299306984.156,
+              "reference_l2": 11671220781995.998,
+              "relative_l2": 0.007144502837669451,
+              "actual_over_reference_l2": 1.0071182378039079
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1.1434427905248429e+24,
+              "actual_l2": 1.3899166210319784e+26,
+              "reference_l2": 1.3705978023628237e+26,
+              "relative_l2": 0.014218520133601963,
+              "actual_over_reference_l2": 1.0140951770357798
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.00013016511879561377,
+          "actual_l2": 0.055245566579427426,
+          "reference_l2": 0.05511540146063181,
+          "relative_l2": 0.002361683220044926,
+          "actual_over_reference_l2": 1.0023616832200448
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.00012371001942279976,
+          "actual_l2": 1.0,
+          "reference_l2": 1.0,
+          "relative_l2": 0.00019634739265984256,
+          "actual_over_reference_l2": 1.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 101401387757.82748,
+          "actual_l2": 11595011649283.666,
+          "reference_l2": 11754299306984.156,
+          "relative_l2": 0.013554243864281834,
+          "actual_over_reference_l2": 0.986448562050326
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 2.4124645774883793e+24,
+          "actual_l2": 1.352385276835402e+26,
+          "reference_l2": 1.3899166210319784e+26,
+          "relative_l2": 0.027015444807754686,
+          "actual_over_reference_l2": 0.9729974132054696
+        }
+      }
+    },
+    {
+      "name": "svd/complex128/below",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.1086244689504383e-15
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.4210854715202026e-14
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.20820056585684335,
+              "actual_l2": 0.15,
+              "reference_l2": 0.05820056585684336,
+              "relative_l2": 3.577294529557613,
+              "actual_over_reference_l2": 2.577294529557613
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.22983159285059018,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.33452454915260865,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 119048432559070.34,
+              "actual_l2": 0.0,
+              "reference_l2": 189573377683737.72,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 2.2616417639015456e+28,
+              "actual_l2": 0.0,
+              "reference_l2": 3.6083293218025146e+28,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 2.9976021664879227e-15
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.4210854715202026e-14
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0010001910077069992,
+              "actual_l2": 0.05920075686455036,
+              "reference_l2": 0.05820056585684336,
+              "relative_l2": 0.01718524541783977,
+              "actual_over_reference_l2": 1.0171852454178398
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0009458978213475968,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0015070944709886878,
+              "actual_over_reference_l2": 1.0000000000000002
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 19853980853460.54,
+              "actual_l2": 221433730650583.6,
+              "reference_l2": 189573377683737.72,
+              "relative_l2": 0.1680792192329406,
+              "actual_over_reference_l2": 1.168063434624233
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 8.11755472718773e+27,
+              "actual_l2": 4.920196747519972e+28,
+              "reference_l2": 3.6083293218025146e+28,
+              "relative_l2": 0.363645297913532,
+              "actual_over_reference_l2": 1.3635664344135097
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.20920075686455036,
+          "actual_l2": 0.15,
+          "reference_l2": 0.05920075686455036,
+          "relative_l2": 3.533751390091105,
+          "actual_over_reference_l2": 2.533751390091105
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.23077749067193778,
+          "actual_l2": 1.0,
+          "reference_l2": 1.0,
+          "relative_l2": 0.33598868328884335,
+          "actual_over_reference_l2": 0.9999999999999999
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 138902413396494.0,
+          "actual_l2": 0.0,
+          "reference_l2": 221433730650583.6,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 3.0733972366203186e+28,
+          "actual_l2": 0.0,
+          "reference_l2": 4.920196747519972e+28,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        }
+      }
+    },
+    {
+      "name": "svd/complex64/above",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.057718276977539e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629510946571827e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0004160342044201154,
+              "actual_l2": 0.055245544761419296,
+              "reference_l2": 0.05482951055699918,
+              "relative_l2": 0.007587778920397588,
+              "actual_over_reference_l2": 1.0075877789203975
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0003955051885164067,
+              "actual_l2": 1.000000054428822,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0006276101380045545,
+              "actual_over_reference_l2": 1.000000054428822
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 42.57459884496857,
+              "actual_l2": 21681.59028348097,
+              "reference_l2": 21739.343184801473,
+              "relative_l2": 0.0028005724110773725,
+              "actual_over_reference_l2": 0.9973433925381481
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2082729.3986318707,
+              "actual_l2": 472868503.11829334,
+              "reference_l2": 475521661.68429923,
+              "relative_l2": 0.0061954090982552406,
+              "actual_over_reference_l2": 0.994420530588221
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.0517578125e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629510946571827e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.00038123379880521113,
+              "actual_l2": 0.05444827675819397,
+              "reference_l2": 0.05482951055699918,
+              "relative_l2": 0.0069530768181651275,
+              "actual_over_reference_l2": 0.9930469231818349
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.00036261294484458924,
+              "actual_l2": 0.9999999249484433,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0005751588258036498,
+              "actual_over_reference_l2": 0.9999999249484431
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 17.84689784404145,
+              "actual_l2": 21718.4069264265,
+              "reference_l2": 21739.343184801473,
+              "relative_l2": 0.0012603104154288562,
+              "actual_over_reference_l2": 0.9990369415397238
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 994096.8080881494,
+              "actual_l2": 474727270.3166975,
+              "reference_l2": 475521661.68429923,
+              "relative_l2": 0.002984141085426962,
+              "actual_over_reference_l2": 0.9983294317975169
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0007972680032253265,
+          "actual_l2": 0.055245544761419296,
+          "reference_l2": 0.05444827675819397,
+          "relative_l2": 0.01464266732932636,
+          "actual_over_reference_l2": 1.0146426673293263
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0007581181332735603,
+          "actual_l2": 1.000000054428822,
+          "reference_l2": 0.9999999249484433,
+          "relative_l2": 0.0012027689387551692,
+          "actual_over_reference_l2": 1.0000001294803884
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 35.03549894415585,
+          "actual_l2": 21681.59028348097,
+          "reference_l2": 21718.4069264265,
+          "relative_l2": 0.002400370230620833,
+          "actual_over_reference_l2": 0.9983048184394808
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 1946400.0,
+          "actual_l2": 472868503.11829334,
+          "reference_l2": 474727270.3166975,
+          "relative_l2": 0.006481546637952699,
+          "actual_over_reference_l2": 0.9960845577774284
+        }
+      }
+    },
+    {
+      "name": "svd/complex64/batch_below_above",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [
+              2
+            ],
+            "dtype": "float128",
+            "real": [
+              1.7285346984863281e-06,
+              3.063678741455078e-05
+            ]
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [
+              2
+            ],
+            "dtype": "float128",
+            "real": [
+              7.629400897712912e-06,
+              7.629510946571827e-06
+            ]
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.20796236527506673,
+              "actual_l2": 0.09847250580787659,
+              "reference_l2": 0.10948985946719014,
+              "relative_l2": 1.8993755795018166,
+              "actual_over_reference_l2": 0.8993755795018166
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.22983158696033523,
+              "actual_l2": 1.4142135859370268,
+              "reference_l2": 1.414213562373095,
+              "relative_l2": 0.23654471134900287,
+              "actual_over_reference_l2": 1.0000000166622158
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 221744.99119828898,
+              "actual_l2": 21613.17002855786,
+              "reference_l2": 353774.95672379446,
+              "relative_l2": 0.9981146121834096,
+              "actual_over_reference_l2": 0.061092990382109164
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 78466466760.24585,
+              "actual_l2": 470638638.87502974,
+              "reference_l2": 125189979887.58093,
+              "relative_l2": 0.999992798562894,
+              "actual_over_reference_l2": 0.0037593954348235973
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [
+              2
+            ],
+            "dtype": "float128",
+            "real": [
+              2.205371856689453e-06,
+              3.063678741455078e-05
+            ]
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [
+              2
+            ],
+            "dtype": "float128",
+            "real": [
+              7.629402716702316e-06,
+              7.629510946571827e-06
+            ]
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.009347574239414569,
+              "actual_l2": 0.10014228522777557,
+              "reference_l2": 0.10948985946719014,
+              "relative_l2": 0.08537388105987727,
+              "actual_over_reference_l2": 0.9146261189401227
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.009133128537864802,
+              "actual_l2": 1.414213572846828,
+              "reference_l2": 1.414213562373095,
+              "relative_l2": 0.010233585917335407,
+              "actual_over_reference_l2": 1.0000000074060476
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 31427.821536975025,
+              "actual_l2": 300726.41480133747,
+              "reference_l2": 353774.95672379446,
+              "relative_l2": 0.1514372277074532,
+              "actual_over_reference_l2": 0.8500500362893861
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 19730596808.24585,
+              "actual_l2": 90935502541.81395,
+              "reference_l2": 125189979887.58093,
+              "relative_l2": 0.2787160983284547,
+              "actual_over_reference_l2": 0.726380039548476
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.19861479103565216,
+          "actual_l2": 0.09847250580787659,
+          "reference_l2": 0.10014228522777557,
+          "relative_l2": 1.9833259305387225,
+          "actual_over_reference_l2": 0.9833259305387225
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.22069845842247277,
+          "actual_l2": 1.4142135859370268,
+          "reference_l2": 1.414213572846828,
+          "relative_l2": 0.2265921838526647,
+          "actual_over_reference_l2": 1.0000000092561683
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 190317.17171035658,
+          "actual_l2": 21613.17002855786,
+          "reference_l2": 300726.41480133747,
+          "relative_l2": 0.9974140168714656,
+          "actual_over_reference_l2": 0.07186987562378154
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 58735890432.0,
+          "actual_l2": 470638638.87502974,
+          "reference_l2": 90935502541.81395,
+          "relative_l2": 0.999986606901014,
+          "actual_over_reference_l2": 0.005175521393953047
+        }
+      }
+    },
+    {
+      "name": "svd/complex64/below",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.7285346984863281e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629400897712912e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.20820056231803763,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.05820055635757314,
+              "relative_l2": 3.577295052626181,
+              "actual_over_reference_l2": 2.577295052626181
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.22983158696033523,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.33452454003906634,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 221744.99119828898,
+              "actual_l2": 0.0,
+              "reference_l2": 353107.93912599294,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 78466466760.24585,
+              "actual_l2": 0.0,
+              "reference_l2": 125189078257.10345,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 2.205371856689453e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629402716702316e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.00958576010651456,
+              "actual_l2": 0.04861479625105858,
+              "reference_l2": 0.05820055635757314,
+              "relative_l2": 0.16470220744319822,
+              "actual_over_reference_l2": 0.8352977925568018
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.009133128537864802,
+              "actual_l2": 0.9999999816789342,
+              "reference_l2": 1.0,
+              "relative_l2": 0.014467877560153535,
+              "actual_over_reference_l2": 0.9999999816789342
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 31427.821536975025,
+              "actual_l2": 299948.7413663566,
+              "reference_l2": 353107.93912599294,
+              "relative_l2": 0.1517230186125875,
+              "actual_over_reference_l2": 0.849453405405681
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 19730596808.24585,
+              "actual_l2": 90934284633.62708,
+              "reference_l2": 125189078257.10345,
+              "relative_l2": 0.27871810331302493,
+              "actual_over_reference_l2": 0.7263755424963942
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.19861480221152306,
+          "actual_l2": 0.15000000596046448,
+          "reference_l2": 0.04861479625105858,
+          "relative_l2": 4.085480502393307,
+          "actual_over_reference_l2": 3.085480502393307
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.22069845842247277,
+          "actual_l2": 1.0,
+          "reference_l2": 0.9999999816789342,
+          "relative_l2": 0.3204497483733073,
+          "actual_over_reference_l2": 1.000000018321066
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 190317.17171035658,
+          "actual_l2": 0.0,
+          "reference_l2": 299948.7413663566,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 58735890432.0,
+          "actual_l2": 0.0,
+          "reference_l2": 90934284633.62708,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        }
+      }
+    },
+    {
+      "name": "svd/complex64/exact_repeat_policy",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": true,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 0.0
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629394076502649e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "classification": "exact-repeat policy only; no unique selected-projector derivative"
+        },
+        "torch": {
+          "status": "exception",
+          "physical_device_checked_before_host_fetch": false,
+          "policy_control": true,
+          "factor_reported_gap": null,
+          "factor_reported_core_tolerance": null,
+          "error_type": "RuntimeError",
+          "error": "svd_backward: The singular vectors in the complex case are specified up to multiplication by e^{i phi}. The specified loss function depends on this phase term, making it ill-defined."
+        }
+      }
+    },
+    {
+      "name": "svd/float32/above",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.057718276977539e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629510946571827e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.000355910885057497,
+              "actual_l2": 0.020740807056427002,
+              "reference_l2": 0.020384896171369505,
+              "relative_l2": 0.01745953877152302,
+              "actual_over_reference_l2": 1.017459538771523
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.000395467979317804,
+              "actual_l2": 0.9999999830712711,
+              "reference_l2": 1.0,
+              "relative_l2": 0.000627578319164706,
+              "actual_over_reference_l2": 0.9999999830712711
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 35.26801696831717,
+              "actual_l2": 18549.60997979586,
+              "reference_l2": 18597.185730731682,
+              "relative_l2": 0.0027074298615277765,
+              "actual_over_reference_l2": 0.9974417768567422
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1592185.383679092,
+              "actual_l2": 357849238.196375,
+              "reference_l2": 359910510.5032835,
+              "relative_l2": 0.006317301324845339,
+              "actual_over_reference_l2": 0.9942728199184123
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 3.039836883544922e-05
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629510946571827e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0003461498740100384,
+              "actual_l2": 0.020038746297359467,
+              "reference_l2": 0.020384896171369505,
+              "relative_l2": 0.016980703315830688,
+              "actual_over_reference_l2": 0.9830192966841693
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.0003848760300816101,
+              "actual_l2": 1.0000000097531478,
+              "reference_l2": 1.0,
+              "relative_l2": 0.0006104941632012351,
+              "actual_over_reference_l2": 1.0000000097531478
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 38.57963928168283,
+              "actual_l2": 18650.21298683607,
+              "reference_l2": 18597.185730731682,
+              "relative_l2": 0.0029795735033386977,
+              "actual_over_reference_l2": 1.0028513591718753
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 1731974.616320908,
+              "actual_l2": 362185476.63666594,
+              "reference_l2": 359910510.5032835,
+              "relative_l2": 0.00683796848656081,
+              "actual_over_reference_l2": 1.0063209216374405
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0007020607590675354,
+          "actual_l2": 0.020740807056427002,
+          "reference_l2": 0.020038746297359467,
+          "relative_l2": 0.0350351638096265,
+          "actual_over_reference_l2": 1.0350351638096265
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.0007803440093994141,
+          "actual_l2": 0.9999999830712711,
+          "reference_l2": 1.0000000097531478,
+          "relative_l2": 0.0012380723484762843,
+          "actual_over_reference_l2": 0.9999999733181235
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 73.84765625,
+          "actual_l2": 18549.60997979586,
+          "reference_l2": 18650.21298683607,
+          "relative_l2": 0.0056697998045499125,
+          "actual_over_reference_l2": 0.9946057984908151
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 3324160.0,
+          "actual_l2": 357849238.196375,
+          "reference_l2": 362185476.63666594,
+          "relative_l2": 0.013069806989044102,
+          "actual_over_reference_l2": 0.9880275750409481
+        }
+      }
+    },
+    {
+      "name": "svd/float32/below",
+      "both_present": true,
+      "input_hashes_match": true,
+      "input_arrays_match": true,
+      "case_contract_matches": true,
+      "backends": {
+        "jittor": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.7285346984863281e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629400897712912e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.17326992395892418,
+              "actual_l2": 0.15000000596046448,
+              "reference_l2": 0.0232699179984597,
+              "relative_l2": 7.446090870212494,
+              "actual_over_reference_l2": 6.446090870212494
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.2298315920575256,
+              "actual_l2": 1.0,
+              "reference_l2": 1.0,
+              "relative_l2": 0.33452454792556024,
+              "actual_over_reference_l2": 1.0
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 189844.72958126053,
+              "actual_l2": 0.0,
+              "reference_l2": 302311.68640308053,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": true,
+              "reference_is_exact_zero": false,
+              "max_abs": 63589919531.73576,
+              "actual_l2": 0.0,
+              "reference_l2": 94638281382.32378,
+              "relative_l2": 1.0,
+              "actual_over_reference_l2": 0.0
+            }
+          }
+        },
+        "torch": {
+          "status": "ok",
+          "physical_device_checked_before_host_fetch": true,
+          "policy_control": false,
+          "factor_reported_gap": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 1.9073486328125e-06
+          },
+          "factor_reported_core_tolerance": {
+            "shape": [],
+            "dtype": "float128",
+            "real": 7.629401807207614e-06
+          },
+          "output_finite": {
+            "loss": true,
+            "projector": true,
+            "gradient": true,
+            "hvp": true,
+            "spectrum": true
+          },
+          "reference_kind": "probe long-double analytic oracle",
+          "oracle_errors": {
+            "loss": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.004098493788388138,
+              "actual_l2": 0.019171424210071564,
+              "reference_l2": 0.0232699179984597,
+              "relative_l2": 0.17612841560762818,
+              "actual_over_reference_l2": 0.8238715843923718
+            },
+            "projector": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 0.004548222635566673,
+              "actual_l2": 1.0000000587176319,
+              "reference_l2": 1.0,
+              "relative_l2": 0.007223677552431597,
+              "actual_over_reference_l2": 1.0000000587176319
+            },
+            "gradient": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 3614.968503078446,
+              "actual_l2": 297068.58938824065,
+              "reference_l2": 302311.68640308053,
+              "relative_l2": 0.02008345068050936,
+              "actual_over_reference_l2": 0.9826566512289933
+            },
+            "hvp": {
+              "shape_match": true,
+              "actual_finite": true,
+              "reference_finite": true,
+              "actual_is_exact_zero": false,
+              "reference_is_exact_zero": false,
+              "max_abs": 2487275167.4594574,
+              "actual_l2": 92032959998.21518,
+              "reference_l2": 94638281382.32378,
+              "relative_l2": 0.040985241978768905,
+              "actual_over_reference_l2": 0.9724707449664739
+            }
+          }
+        }
+      },
+      "jittor_vs_torch": {
+        "loss": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.16917143017053604,
+          "actual_l2": 0.15000000596046448,
+          "reference_l2": 0.019171424210071564,
+          "relative_l2": 8.824145160882889,
+          "actual_over_reference_l2": 7.824145160882888
+        },
+        "projector": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": false,
+          "reference_is_exact_zero": false,
+          "max_abs": 0.22528336942195892,
+          "actual_l2": 1.0,
+          "reference_l2": 1.0000000587176319,
+          "relative_l2": 0.3275015001512609,
+          "actual_over_reference_l2": 0.9999999412823716
+        },
+        "gradient": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 187528.84375,
+          "actual_l2": 0.0,
+          "reference_l2": 297068.58938824065,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "actual_finite": true,
+          "reference_finite": true,
+          "actual_is_exact_zero": true,
+          "reference_is_exact_zero": false,
+          "max_abs": 62434107392.0,
+          "actual_l2": 0.0,
+          "reference_l2": 92032959998.21518,
+          "relative_l2": 1.0,
+          "actual_over_reference_l2": 0.0
+        }
+      }
+    }
+  ],
+  "inputs": {
+    "jittor": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral-jittor.json",
+      "sha256": "c12ca5364acf85a4975430843d1745d69483e68434317c00bc8f0a85df1a6099"
+    },
+    "torch": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral-torch.json",
+      "sha256": "bcb1d4acfaf1abd3d8defe21694382af7301dbc652ff19b5adc33043fa10750d"
+    }
+  },
+  "summary_script_sha256": "78118425006be4dfd0250e2b8b2d6dc6103ddec3f2d8c3a879a0f190e835e685"
+}

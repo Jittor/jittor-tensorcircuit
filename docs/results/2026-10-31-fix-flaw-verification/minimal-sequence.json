@@ -1,0 +1,28 @@
+[
+  {
+    "command": [
+      "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/run.py",
+      "native-qr",
+      "script",
+      "--",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261030.IkDZJJ/native_qr_lifetime.py",
+      "--output",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/native-qr.json"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/run.py",
+      "linalg-plugin",
+      "plugin",
+      "--",
+      "tests/test_native_linalg_ad.py",
+      "tests/test_complex_svd_joint_ad.py",
+      "tests/test_mps_qr_regression.py"
+    ],
+    "exit_code": 0
+  }
+]

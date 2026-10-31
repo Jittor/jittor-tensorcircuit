@@ -1,0 +1,380 @@
+{
+  "schema": 1,
+  "backend": "jittor",
+  "case": {
+    "name": "zero/cuda0/int64/fmod/tensor",
+    "suite": "zero",
+    "source_device": 0,
+    "current_device": 0,
+    "dtype": "int64",
+    "operation": "fmod",
+    "divisor_kind": "tensor"
+  },
+  "status": "completed",
+  "phase": "done",
+  "observations": {
+    "input": {
+      "dtype": "int64",
+      "shape": [
+        6
+      ],
+      "real": {
+        "values": [
+          7,
+          -7,
+          0,
+          9,
+          -9,
+          -7
+        ],
+        "nan": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "negative_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "signbit": [
+          false,
+          true,
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      "imag": {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nan": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "negative_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "signbit": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "device": {
+        "location": "device",
+        "device_id": 0,
+        "driver_allocation_device": 0,
+        "dtype": "int64"
+      },
+      "device_check_passed": true,
+      "current_after_device_sync": {
+        "framework": 0,
+        "driver": {
+          "ordinal": 0,
+          "query_code": 0
+        }
+      },
+      "current_after_host_fetch": {
+        "framework": 0,
+        "driver": {
+          "ordinal": 0,
+          "query_code": 0
+        }
+      }
+    },
+    "divisor": {
+      "dtype": "int64",
+      "shape": [
+        6
+      ],
+      "real": {
+        "values": [
+          0,
+          0,
+          0,
+          4,
+          -4,
+          4
+        ],
+        "nan": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "negative_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "signbit": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ]
+      },
+      "imag": {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nan": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "negative_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "signbit": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "device": {
+        "location": "device",
+        "device_id": 0,
+        "driver_allocation_device": 0,
+        "dtype": "int64"
+      },
+      "device_check_passed": true,
+      "current_after_device_sync": {
+        "framework": 0,
+        "driver": {
+          "ordinal": 0,
+          "query_code": 0
+        }
+      },
+      "current_after_host_fetch": {
+        "framework": 0,
+        "driver": {
+          "ordinal": 0,
+          "query_code": 0
+        }
+      }
+    },
+    "value": {
+      "dtype": "int64",
+      "shape": [
+        6
+      ],
+      "real": {
+        "values": [
+          0,
+          0,
+          0,
+          1,
+          -1,
+          -3
+        ],
+        "nan": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "negative_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "signbit": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ]
+      },
+      "imag": {
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "nan": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "negative_inf": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "signbit": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "device": {
+        "location": "device",
+        "device_id": 0,
+        "driver_allocation_device": 0,
+        "dtype": "int64"
+      },
+      "device_check_passed": true,
+      "current_after_device_sync": {
+        "framework": 0,
+        "driver": {
+          "ordinal": 0,
+          "query_code": 0
+        }
+      },
+      "current_after_host_fetch": {
+        "framework": 0,
+        "driver": {
+          "ordinal": 0,
+          "query_code": 0
+        }
+      }
+    }
+  },
+  "python": "3.11.13 (main, Jun 12 2025, 12:41:02) [Clang 20.1.4 ]",
+  "pid": 3299535,
+  "cuda_visible_devices": "0,1",
+  "framework": {
+    "version": "2.0.0",
+    "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261031/python/jittor/__init__.py"
+  },
+  "numpy_version": "1.26.4",
+  "visible_device_count": 2,
+  "current_before_operation": {
+    "framework": 0,
+    "driver": {
+      "ordinal": 0,
+      "query_code": 0
+    }
+  },
+  "zero_divisor_indices": [
+    0,
+    1,
+    2
+  ],
+  "zero_contract": "native_cuda_observation_only; no CPU-exception assumption; zero-divisor values may be unspecified by the framework",
+  "current_after_operation": {
+    "framework": 0,
+    "driver": {
+      "ordinal": 0,
+      "query_code": 0
+    }
+  },
+  "all_recorded_devices_correct": true
+}

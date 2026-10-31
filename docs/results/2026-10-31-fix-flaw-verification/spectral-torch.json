@@ -1,0 +1,6263 @@
+{
+  "kind": "cuda_spectral_boundary_diagnostic",
+  "backend": "torch",
+  "metadata": {
+    "cuda_runtime": "12.1",
+    "device_name": "NVIDIA L20Z",
+    "device_properties": "_CudaDeviceProperties(name='NVIDIA L20Z', major=9, minor=0, total_memory=80994MB, multi_processor_count=132, uuid=04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, L2_cache_size=50MB)",
+    "framework_file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+    "framework_version": "2.5.1+cu121",
+    "source": {
+      "git_available": false,
+      "reason": "fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "requested_device": "cuda:0",
+    "cuda_visible_devices": "0"
+  },
+  "python": "3.11.13 (main, Jun 12 2025, 12:41:02) [Clang 20.1.4 ]",
+  "executable": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/bin/python",
+  "platform": "Linux-5.10.134-013.8.2.kangaroo.al8.x86_64-x86_64-with-glibc2.35",
+  "numpy": "1.26.4",
+  "script_sha256": "0c49d71778a3e1e84ac4444d36a04709b54343aac972ac2357af0c9238d44b62",
+  "oracle": "2x2 largest projector analytic gradient/HVP, Hermitian-projected SPD domain",
+  "oracle_longdouble_mantissa_bits": 63,
+  "notes": [
+    "No aggregate pass claim: inspect numeric errors, not status=ok.",
+    "Exact-repeat selected-projector derivatives are non-unique.",
+    "c128 near machine precision is ill-conditioned; factorization rounding must be distinguished from the regularization policy.",
+    "SVD input is Hermitian projected, not an unrestricted perturbation test."
+  ],
+  "cases": [
+    {
+      "name": "eigh/float32/below",
+      "operation": "eigh",
+      "dtype": "float32",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.9999991655349731,
+              4.319060167290445e-07
+            ],
+            [
+              4.319060167290445e-07,
+              1.0000008344650269
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ]
+        }
+      },
+      "input_sha256": "3862da851348a32194a0d3289edc8b185b5c32c45fb405670707f0c3097b9185",
+      "spectra": [
+        {
+          "actual_gap": 1.8792282334316372e-06,
+          "core_tolerance": 7.629401699936804e-06,
+          "actual_gap_over_core_tolerance": 0.2463139715722667,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999990603858833,
+            1.0000009396141167
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.0232699179984597
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              0.05595333658240023,
+              0.2298315920575256
+            ],
+            [
+              0.2298315920575256,
+              0.9440466634175998
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              98260.65600307845,
+              189844.72958126053
+            ],
+            [
+              189844.72958126053,
+              -98260.65600307845
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              63589919531.73576,
+              -20845246111.459457
+            ],
+            [
+              -20845246111.459457,
+              -63589919531.73576
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": 0.02326977252960205
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.0559532605111599,
+              0.22983145713806152
+            ],
+            [
+              0.22983145713806152,
+              0.9440468549728394
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              96811.9296875,
+              187045.875
+            ],
+            [
+              187045.875,
+              -96811.9296875
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              61728751616.0,
+              -20235067392.0
+            ],
+            [
+              -20235067392.0,
+              -61728747520.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            0.9999990463256836,
+            1.0000009536743164
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 1.454688576517382e-07,
+          "reference_l2": 0.0232699179984597,
+          "relative_l2": 6.251369586320294e-06
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 1.9155523958675575e-07,
+          "reference_l2": 1.0,
+          "relative_l2": 2.808678817365927e-07
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 2798.854581260524,
+          "reference_l2": 302311.68640308053,
+          "relative_l2": 0.014743040246951925
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 1861172011.7357616,
+          "reference_l2": 94638281382.32378,
+          "relative_l2": 0.029268659488117015
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 1.9073486328125e-06
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629401807207614e-06
+      }
+    },
+    {
+      "name": "eigh/float32/above",
+      "operation": "eigh",
+      "dtype": "float32",
+      "policy_control": false,
+      "target_gap_ratios": [
+        4.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.9999864101409912,
+              6.910496267664712e-06
+            ],
+            [
+              6.910496267664712e-06,
+              1.0000135898590088
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ]
+        }
+      },
+      "input_sha256": "4640fd16a28885849c119203ca9095553be3af782433c24defaed018f5e998dd",
+      "spectra": [
+        {
+          "actual_gap": 3.0491915423218213e-05,
+          "core_tolerance": 7.629510848676389e-06,
+          "actual_gap_over_core_tolerance": 3.996575406732415,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999847540422884,
+            1.0000152459577116
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.020384896171369505
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              0.05431271469285918,
+              0.2266337214881123
+            ],
+            [
+              0.2266337214881123,
+              0.9456872853071409
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              5960.555779551226,
+              11721.750438843317
+            ],
+            [
+              11721.750438843317,
+              -5960.555779551226
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              243494745.3836791,
+              -74014165.91372465
+            ],
+            [
+              -74014165.91372465,
+              -243494745.3836791
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": 0.020382702350616455
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.054311469197273254,
+              0.2266312688589096
+            ],
+            [
+              0.2266312688589096,
+              0.9456884860992432
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              5955.47021484375,
+              11711.908203125
+            ],
+            [
+              11711.908203125,
+              -5955.47021484375
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              243086848.0,
+              -73885800.0
+            ],
+            [
+              -73885800.0,
+              -243086864.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            0.9999847412109375,
+            1.0000152587890625
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 2.1938207530498583e-06,
+          "reference_l2": 0.020384896171369505,
+          "relative_l2": 0.00010761991302811096
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 2.4526292026924806e-06,
+          "reference_l2": 1.0,
+          "relative_l2": 3.876072875913212e-06
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 9.84223571831726,
+          "reference_l2": 18597.185730731682,
+          "relative_l2": 0.000842456892386222
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 407897.383679095,
+          "reference_l2": 359910510.5032835,
+          "relative_l2": 0.0016802341211631078
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 3.0517578125e-05
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629510946571827e-06
+      }
+    },
+    {
+      "name": "eigh/complex64/below",
+      "operation": "eigh",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.9999991655349731,
+              3.489919322419155e-07
+            ],
+            [
+              3.489919322419155e-07,
+              1.0000008344650269
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              2.5445515916544537e-07
+            ],
+            [
+              -2.5445515916544537e-07,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "d9a0de76c9806b3e8063f37524c54aee03f8fb628f3c42c3585fb798b2af548c",
+      "spectra": [
+        {
+          "actual_gap": 1.8792282222665304e-06,
+          "core_tolerance": 7.629401699936761e-06,
+          "actual_gap_over_core_tolerance": 0.2463139701088366,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999990603858888,
+            1.0000009396141112
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.05820055635757314
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.05595333394417444,
+              0.18571024429432928
+            ],
+            [
+              0.18571024429432928,
+              0.9440466660558255
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.13540407500827542
+            ],
+            [
+              -0.13540407500827542,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              114768.31973752037,
+              178163.92943242018
+            ],
+            [
+              178163.92943242018,
+              -114768.31973752037
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              132016.87532557666
+            ],
+            [
+              -132016.87532557666,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              78466466760.24585,
+              -32567045726.594345
+            ],
+            [
+              -32567045726.594345,
+              -78466466760.24585
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -24870741529.69172
+            ],
+            [
+              24870741529.69172,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "exception",
+      "error_type": "RuntimeError",
+      "error": "linalg_eigh_backward: The eigenvectors in the complex case are specified up to multiplication by e^{i phi}. The specified loss function depends on this quantity, so it is ill-defined.",
+      "traceback": "Traceback (most recent call last):\n  File \"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral_probe.py\", line 346, in main\n    arrays = execute_case(framework, args.backend, case)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral_probe.py\", line 273, in execute_case\n    hvp = framework.autograd.grad((gradient * direction.conj()).real.sum(), x)[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/autograd/__init__.py\", line 496, in grad\n    result = _engine_run_backward(\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/autograd/graph.py\", line 825, in _engine_run_backward\n    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: linalg_eigh_backward: The eigenvectors in the complex case are specified up to multiplication by e^{i phi}. The specified loss function depends on this quantity, so it is ill-defined.\n"
+    },
+    {
+      "name": "eigh/complex64/above",
+      "operation": "eigh",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        4.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.9999864101409912,
+              5.583870915870648e-06
+            ],
+            [
+              5.583870915870648e-06,
+              1.0000135898590088
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              4.071282546647126e-06
+            ],
+            [
+              -4.071282546647126e-06,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "d1373a9b226029f6d0b26f78597cb681c62dd95ecb8dcf90053ea7582099964f",
+      "spectra": [
+        {
+          "actual_gap": 3.049191524706212e-05,
+          "core_tolerance": 7.629510848675716e-06,
+          "actual_gap_over_core_tolerance": 3.996575383643988,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999847540423765,
+            1.0000152459576235
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.05482951055699918
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.054312712118060935,
+              0.18312627693692185
+            ],
+            [
+              0.18312627693692185,
+              0.9456872878819391
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.13352006634084396
+            ],
+            [
+              -0.13352006634084396,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              6967.480198625291,
+              11009.479746655368
+            ],
+            [
+              11009.479746655368,
+              -6967.480198625291
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              8157.517786866106
+            ],
+            [
+              -8157.517786866106,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              301379561.3986319,
+              -118323507.91127668
+            ],
+            [
+              -118323507.91127668,
+              -301379561.3986319
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -90721181.71759504
+            ],
+            [
+              90721181.71759504,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": 0.05482694134116173
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.054311469197273254,
+              0.18312430381774902
+            ],
+            [
+              0.18312430381774902,
+              0.9456885457038879
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.13351862132549286
+            ],
+            [
+              -0.13351862132549286,
+              1.1492907958654541e-08
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              6961.541015625,
+              11000.244140625
+            ],
+            [
+              11000.244140625,
+              -6961.54052734375
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              8150.673828125
+            ],
+            [
+              -8150.673828125,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              300875360.0,
+              -118120496.0
+            ],
+            [
+              -118120496.0,
+              -300875424.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -90565808.0
+            ],
+            [
+              90565808.0,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            0.9999847412109375,
+            1.0000152587890625
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 2.569215837455617e-06,
+          "reference_l2": 0.05482951055699918,
+          "relative_l2": 4.685826685949958e-05
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 2.4456632301119006e-06,
+          "reference_l2": 1.0,
+          "relative_l2": 3.88453826042246e-06
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 11.495050674013044,
+          "reference_l2": 21739.343184801473,
+          "relative_l2": 0.0008417112834288631
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 504201.3986318896,
+          "reference_l2": 475521661.6842993,
+          "relative_l2": 0.0016811575030077428
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 3.0517578125e-05
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629510946571827e-06
+      }
+    },
+    {
+      "name": "eigh/complex128/below",
+      "operation": "eigh",
+      "dtype": "complex128",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.9999999999999984,
+              6.500481517043872e-16
+            ],
+            [
+              6.500481517043872e-16,
+              1.0000000000000016
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              4.739596821235366e-16
+            ],
+            [
+              -4.739596821235366e-16,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.4,
+              0.31
+            ],
+            [
+              0.31,
+              -0.15
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23
+            ],
+            [
+              -0.23,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.11,
+              0.27
+            ],
+            [
+              0.27,
+              -0.11
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17
+            ],
+            [
+              -0.17,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "c5bb0f00f6c04c0c4b10afa49674c86b7f1ad9269c0e5b7fda9183f96c560b0e",
+      "spectra": [
+        {
+          "actual_gap": 3.5003353565350177e-15,
+          "core_tolerance": 1.421085471520203e-14,
+          "actual_gap_over_core_tolerance": 0.24631420324004455,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999999999999982,
+            1.0000000000000018
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.05820056585684336
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.05595333699287803,
+              0.18571024930247537
+            ],
+            [
+              0.18571024930247537,
+              0.9440466630071219
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.1354040781374472
+            ],
+            [
+              -0.1354040781374472,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              61615772886810.516,
+              95651029125223.28
+            ],
+            [
+              95651029125223.28,
+              -61615772886810.516
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              70876017961347.17
+            ],
+            [
+              -70876017961347.17,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              2.2616417639015456e+28,
+              -9.386812036368589e+27
+            ],
+            [
+              -9.386812036368589e+27,
+              -2.2616417639015456e+28
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -7.168503170153873e+27
+            ],
+            [
+              7.168503170153873e+27,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float64",
+          "real": 0.058200565856843106
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.055953336992877904,
+              0.1857102493024752
+            ],
+            [
+              0.1857102493024752,
+              0.9440466630071224
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.13540407813744704
+            ],
+            [
+              -0.13540407813744704,
+              1.2243112672426736e-18
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              60707360022537.14,
+              94240828112278.89
+            ],
+            [
+              94240828112278.89,
+              -60707360022537.14
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              69831079571905.42
+            ],
+            [
+              -69831079571905.42,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              2.195445742808226e+28,
+              -9.112069317394985e+27
+            ],
+            [
+              -9.112069317394985e+27,
+              -2.1954457428082264e+28
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -6.958688161148868e+27
+            ],
+            [
+              6.958688161148868e+27,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float64",
+          "real": [
+            0.9999999999999982,
+            1.0000000000000018
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 2.5621052588548077e-16,
+          "reference_l2": 0.05820056585684336,
+          "relative_l2": 4.402199911864859e-15
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 3.973619823320018e-16,
+          "reference_l2": 1.0,
+          "relative_l2": 5.245816009375275e-16
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 1755153308015.7192,
+          "reference_l2": 189573377683737.72,
+          "relative_l2": 0.014743187039819857
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 6.619602109331976e+26,
+          "reference_l2": 3.608329321802515e+28,
+          "relative_l2": 0.02926901251554849
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 3.552713678800501e-15
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 1.421085471520203e-14
+      }
+    },
+    {
+      "name": "eigh/complex128/above",
+      "operation": "eigh",
+      "dtype": "complex128",
+      "policy_control": false,
+      "target_gap_ratios": [
+        4.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.9999999999999747,
+              1.0400770427270194e-14
+            ],
+            [
+              1.0400770427270194e-14,
+              1.0000000000000253
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              7.583354913976586e-15
+            ],
+            [
+              -7.583354913976586e-15,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.4,
+              0.31
+            ],
+            [
+              0.31,
+              -0.15
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23
+            ],
+            [
+              -0.23,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.11,
+              0.27
+            ],
+            [
+              0.27,
+              -0.11
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17
+            ],
+            [
+              -0.17,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "515c7ae282a859df902c5003910cf33776018f0a9567cb1f87cf657294cc457a",
+      "spectra": [
+        {
+          "actual_gap": 5.6795618404869154e-14,
+          "core_tolerance": 1.4210854715202408e-14,
+          "actual_gap_over_core_tolerance": 3.996636341944349,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999999999999716,
+            1.0000000000000284
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.05482952003352002
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.054312715093468376,
+              0.18312628191012925
+            ],
+            [
+              0.18312628191012925,
+              0.9456872849065316
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.13352006945180928
+            ],
+            [
+              -0.13352006945180928,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              3740637474740.287,
+              5910669301972.799
+            ],
+            [
+              5910669301972.799,
+              -3740637474740.287
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              4379533874321.858
+            ],
+            [
+              -4379533874321.858,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              8.686673835429474e+25,
+              -3.4104430030449583e+25
+            ],
+            [
+              -3.4104430030449583e+25,
+              -8.686673835429474e+25
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -2.6148600329533456e+25
+            ],
+            [
+              2.6148600329533456e+25,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float64",
+          "real": 0.054829520033515246
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.05431271509346607,
+              0.18312628191012564
+            ],
+            [
+              0.18312628191012564,
+              0.9456872849065343
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.1335200694518066
+            ],
+            [
+              -0.1335200694518066,
+              -8.707845625646783e-18
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              3737491918396.52,
+              5905698934370.023
+            ],
+            [
+              5905698934370.023,
+              -3737491918396.5205
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              4375851060722.9106
+            ],
+            [
+              -4375851060722.9106,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              8.672070477888817e+25,
+              -3.404709632655853e+25
+            ],
+            [
+              -3.404709632655853e+25,
+              -8.672070477888815e+25
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -2.610464134511075e+25
+            ],
+            [
+              2.610464134511075e+25,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float64",
+          "real": [
+            0.9999999999999716,
+            1.0000000000000284
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 4.774304595330653e-15,
+          "reference_l2": 0.05482952003352002,
+          "relative_l2": 8.707544024481489e-14
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 4.489838521458823e-15,
+          "reference_l2": 1.0,
+          "relative_l2": 7.267060841953651e-15
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 6186086817.310813,
+          "reference_l2": 11671220781995.996,
+          "relative_l2": 0.0008409145138853488
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 1.4603357540659637e+23,
+          "reference_l2": 1.3705978023628237e+26,
+          "relative_l2": 0.001681121890548041
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 5.684341886080802e-14
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 1.4210854715202408e-14
+      }
+    },
+    {
+      "name": "eigh/complex64/batch_below_above",
+      "operation": "eigh",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25,
+        4.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                0.9999991655349731,
+                3.489919322419155e-07
+              ],
+              [
+                3.489919322419155e-07,
+                1.0000008344650269
+              ]
+            ],
+            [
+              [
+                0.9999864101409912,
+                4.612499196809949e-06
+              ],
+              [
+                4.612499196809949e-06,
+                1.0000135898590088
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                2.5445515916544537e-07
+              ],
+              [
+                -2.5445515916544537e-07,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                5.145853720023297e-06
+              ],
+              [
+                -5.145853720023297e-06,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                0.4000000059604645,
+                0.3100000023841858
+              ],
+              [
+                0.3100000023841858,
+                -0.15000000596046448
+              ]
+            ],
+            [
+              [
+                0.4000000059604645,
+                0.3100000023841858
+              ],
+              [
+                0.3100000023841858,
+                -0.15000000596046448
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                0.23000000417232513
+              ],
+              [
+                -0.23000000417232513,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                0.23000000417232513
+              ],
+              [
+                -0.23000000417232513,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                0.10999999940395355,
+                0.27000001072883606
+              ],
+              [
+                0.27000001072883606,
+                -0.10999999940395355
+              ]
+            ],
+            [
+              [
+                0.10999999940395355,
+                0.27000001072883606
+              ],
+              [
+                0.27000001072883606,
+                -0.10999999940395355
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                0.17000000178813934
+              ],
+              [
+                -0.17000000178813934,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                0.17000000178813934
+              ],
+              [
+                -0.17000000178813934,
+                0.0
+              ]
+            ]
+          ]
+        }
+      },
+      "input_sha256": "61efc4c7b49f12a7069f11c11bc7a58ba1f94b34801d71a0fa0773ec5ee05c58",
+      "spectra": [
+        {
+          "actual_gap": 1.8792282222665304e-06,
+          "core_tolerance": 7.629401699936761e-06,
+          "actual_gap_over_core_tolerance": 0.2463139701088366,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999990603858888,
+            1.0000009396141112
+          ]
+        },
+        {
+          "actual_gap": 3.0491915468019733e-05,
+          "core_tolerance": 7.62951084867656e-06,
+          "actual_gap_over_core_tolerance": 3.9965754126044613,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999847540422659,
+            1.000015245957734
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.10948985946719014
+        },
+        "projector": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              [
+                0.05595333394417444,
+                0.18571024429432928
+              ],
+              [
+                0.18571024429432928,
+                0.9440466660558255
+              ]
+            ],
+            [
+              [
+                0.05431271534770386,
+                0.1512695783788195
+              ],
+              [
+                0.1512695783788195,
+                0.9456872846522961
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                0.13540407500827542
+              ],
+              [
+                -0.13540407500827542,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                0.168761248384685
+              ],
+              [
+                -0.168761248384685,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              [
+                114768.31973752037,
+                178163.92943242018
+              ],
+              [
+                178163.92943242018,
+                -114768.31973752037
+              ]
+            ],
+            [
+              [
+                6863.988767323266,
+                10897.982936294724
+              ],
+              [
+                10897.982936294724,
+                -6863.988767323266
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                132016.87532557666
+              ],
+              [
+                -132016.87532557666,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                8358.904933102594
+              ],
+              [
+                -8358.904933102594,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              [
+                78466466760.24585,
+                -32567045726.594345
+              ],
+              [
+                -32567045726.594345,
+                -78466466760.24585
+              ]
+            ],
+            [
+              [
+                304033456.9491802,
+                -90044291.54251131
+              ],
+              [
+                -90044291.54251131,
+                -304033456.9491802
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                -24870741529.69172
+              ],
+              [
+                24870741529.69172,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                -111042232.9100018
+              ],
+              [
+                111042232.9100018,
+                0.0
+              ]
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": -0.09871324896812439
+        },
+        "projector": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            [
+              [
+                0.05431145802140236,
+                0.1512679159641266
+              ],
+              [
+                0.1512679159641266,
+                0.9456883668899536
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                0.16875939071178436
+              ],
+              [
+                -0.16875939071178436,
+                8.586440003455209e-09
+              ]
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                0.0,
+                185747.765625
+              ],
+              [
+                185747.765625,
+                0.0
+              ]
+            ],
+            [
+              [
+                6912.1357421875,
+                10974.572265625
+              ],
+              [
+                10974.572265625,
+                -6912.134765625
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                137812.859375
+              ],
+              [
+                -137812.859375,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                8417.6552734375
+              ],
+              [
+                -8417.6552734375,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                88176361472.0,
+                77800554496.0
+              ],
+              [
+                77800554496.0,
+                -88176361472.0
+              ]
+            ],
+            [
+              [
+                308323360.0,
+                -91310144.0
+              ],
+              [
+                -91310144.0,
+                -308323296.0
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                51735392256.0
+              ],
+              [
+                -51735392256.0,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                -112604928.0
+              ],
+              [
+                112604928.0,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.9999991655349731,
+              1.0000008344650269
+            ],
+            [
+              0.9999847412109375,
+              1.0000150203704834
+            ]
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.20820310843531453,
+          "reference_l2": 0.10948985946719014,
+          "relative_l2": 1.9015743507982574
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.22983158696033523,
+          "reference_l2": 1.4142135623730951,
+          "relative_l2": 0.23654457075097943
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 114768.31973752037,
+          "reference_l2": 353774.95672379446,
+          "relative_l2": 0.4603699242644578
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 134348453331.2003,
+          "reference_l2": 125189979887.58093,
+          "relative_l2": 1.521631258886716
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [
+          2
+        ],
+        "dtype": "float128",
+        "real": [
+          1.6689300537109375e-06,
+          3.0279159545898438e-05
+        ]
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [
+          2
+        ],
+        "dtype": "float128",
+        "real": [
+          7.629400897712912e-06,
+          7.629509127582423e-06
+        ]
+      }
+    },
+    {
+      "name": "eigh/complex64/diagonal_below",
+      "operation": "eigh",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0000019073486328
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "a3334698ed5dceec16240a5fb8018fba3321dfbe80ad8154bf392d2bd6cd48e7",
+      "spectra": [
+        {
+          "actual_gap": 1.9073486328125e-06,
+          "core_tolerance": 7.629409083165228e-06,
+          "actual_gap_over_core_tolerance": 0.2499995231637513,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            1.0,
+            1.0000019073486328
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": -0.15000000596046448
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.0,
+              162529.28125
+            ],
+            [
+              162529.28125,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              120586.2421875
+            ],
+            [
+              -120586.2421875,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              67510016743.83362,
+              59566044984.115234
+            ],
+            [
+              59566044984.115234,
+              -67510016743.83362
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              39609907394.969604
+            ],
+            [
+              -39609907394.969604,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": -0.15000000596046448
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.0,
+              162529.28125
+            ],
+            [
+              162529.28125,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              120586.2421875
+            ],
+            [
+              -120586.2421875,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              67510018048.0,
+              59566047232.0
+            ],
+            [
+              59566047232.0,
+              -67510018048.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              39609909248.0
+            ],
+            [
+              -39609909248.0,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            1.0,
+            1.0000019073486328
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0,
+          "reference_l2": 0.15000000596046448,
+          "relative_l2": 0.0
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0,
+          "reference_l2": 286205.55224713584,
+          "relative_l2": 0.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 2913.195421904408,
+          "reference_l2": 139101839237.5917,
+          "relative_l2": 3.245018389753758e-08
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 1.9073486328125e-06
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629409083165228e-06
+      }
+    },
+    {
+      "name": "eigh/complex64/diagonal_above",
+      "operation": "eigh",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        4.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.000030517578125
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "416670f8fea0ce1bc729602d0f1001c37bc86660ea4ab3e21657f0bed2b04502",
+      "spectra": [
+        {
+          "actual_gap": 3.0517578125e-05,
+          "core_tolerance": 7.629627361893654e-06,
+          "actual_gap_over_core_tolerance": 3.9998779334126766,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            1.0,
+            1.000030517578125
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": -0.15000000596046448
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.0,
+              10158.080078125
+            ],
+            [
+              10158.080078125,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              7536.64013671875
+            ],
+            [
+              -7536.64013671875,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              263711002.90560007,
+              232679863.21920013
+            ],
+            [
+              232679863.21920013,
+              -263711002.90560007
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              154726200.76160002
+            ],
+            [
+              -154726200.76160002,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": -0.15000000596046448
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.0,
+              10158.080078125
+            ],
+            [
+              10158.080078125,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              7536.64013671875
+            ],
+            [
+              -7536.64013671875,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              263711008.0,
+              232679872.0
+            ],
+            [
+              232679872.0,
+              -263711008.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              154726208.0
+            ],
+            [
+              -154726208.0,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            1.0,
+            1.000030517578125
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0,
+          "reference_l2": 0.15000000596046448,
+          "relative_l2": 0.0
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0,
+          "reference_l2": 17887.84701544599,
+          "relative_l2": 0.0
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 11.379669616814093,
+          "reference_l2": 543366559.5218426,
+          "relative_l2": 3.245018389753758e-08
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 3.0517578125e-05
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629627361893654e-06
+      }
+    },
+    {
+      "name": "eigh/complex64/exact_repeat_policy",
+      "operation": "eigh",
+      "dtype": "complex64",
+      "policy_control": true,
+      "target_gap_ratios": [
+        0.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "665320acc9b85110607036e25740177bf3938c0e38656ff0eab16d0183316d9f",
+      "spectra": [
+        {
+          "actual_gap": 0.0,
+          "core_tolerance": 7.62939453125e-06,
+          "actual_gap_over_core_tolerance": 0.0,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "reference": null,
+      "status": "exception",
+      "error_type": "RuntimeError",
+      "error": "linalg_eigh_backward: The eigenvectors in the complex case are specified up to multiplication by e^{i phi}. The specified loss function depends on this quantity, so it is ill-defined.",
+      "traceback": "Traceback (most recent call last):\n  File \"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral_probe.py\", line 346, in main\n    arrays = execute_case(framework, args.backend, case)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral_probe.py\", line 273, in execute_case\n    hvp = framework.autograd.grad((gradient * direction.conj()).real.sum(), x)[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/autograd/__init__.py\", line 496, in grad\n    result = _engine_run_backward(\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/autograd/graph.py\", line 825, in _engine_run_backward\n    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: linalg_eigh_backward: The eigenvectors in the complex case are specified up to multiplication by e^{i phi}. The specified loss function depends on this quantity, so it is ill-defined.\n"
+    },
+    {
+      "name": "svd/float32/below",
+      "operation": "svd",
+      "dtype": "float32",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.9999991655349731,
+              4.319060167290445e-07
+            ],
+            [
+              4.319060167290445e-07,
+              1.0000008344650269
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ]
+        }
+      },
+      "input_sha256": "3862da851348a32194a0d3289edc8b185b5c32c45fb405670707f0c3097b9185",
+      "spectra": [
+        {
+          "actual_gap": 1.8792282334316372e-06,
+          "core_tolerance": 7.629401699936804e-06,
+          "actual_gap_over_core_tolerance": 0.2463139715722667,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999990603858833,
+            1.0000009396141167
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.0232699179984597
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              0.05595333658240023,
+              0.2298315920575256
+            ],
+            [
+              0.2298315920575256,
+              0.9440466634175998
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              98260.65600307845,
+              189844.72958126053
+            ],
+            [
+              189844.72958126053,
+              -98260.65600307845
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              63589919531.73576,
+              -20845246111.459457
+            ],
+            [
+              -20845246111.459457,
+              -63589919531.73576
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": 0.019171424210071564
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.053628623485565186,
+              0.22528336942195892
+            ],
+            [
+              0.22528336942195892,
+              0.9463714361190796
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              94645.6875,
+              187528.84375
+            ],
+            [
+              187528.84375,
+              -94645.6875
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              62434107392.0,
+              -18357970944.0
+            ],
+            [
+              -18357970944.0,
+              -62434107392.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            1.0000009536743164,
+            0.9999990463256836
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0040984937883881386,
+          "reference_l2": 0.0232699179984597,
+          "relative_l2": 0.17612841560762824
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.004548222635566674,
+          "reference_l2": 1.0,
+          "relative_l2": 0.007223677552431608
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 3614.968503078451,
+          "reference_l2": 302311.68640308053,
+          "relative_l2": 0.020083450680509363
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 2487275167.4594555,
+          "reference_l2": 94638281382.32378,
+          "relative_l2": 0.04098524197876887
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 1.9073486328125e-06
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629401807207614e-06
+      }
+    },
+    {
+      "name": "svd/float32/above",
+      "operation": "svd",
+      "dtype": "float32",
+      "policy_control": false,
+      "target_gap_ratios": [
+        4.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.9999864101409912,
+              6.910496267664712e-06
+            ],
+            [
+              6.910496267664712e-06,
+              1.0000135898590088
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ]
+        }
+      },
+      "input_sha256": "4640fd16a28885849c119203ca9095553be3af782433c24defaed018f5e998dd",
+      "spectra": [
+        {
+          "actual_gap": 3.0491915423218213e-05,
+          "core_tolerance": 7.629510848676389e-06,
+          "actual_gap_over_core_tolerance": 3.996575406732415,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999847540422884,
+            1.0000152459577116
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.020384896171369505
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              0.05431271469285918,
+              0.2266337214881123
+            ],
+            [
+              0.2266337214881123,
+              0.9456872853071409
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              5960.555779551226,
+              11721.750438843317
+            ],
+            [
+              11721.750438843317,
+              -5960.555779551226
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float128",
+          "real": [
+            [
+              243494745.3836791,
+              -74014165.91372465
+            ],
+            [
+              -74014165.91372465,
+              -243494745.3836791
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": 0.020038746297359467
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              0.054117217659950256,
+              0.2262488454580307
+            ],
+            [
+              0.2262488454580307,
+              0.9458827972412109
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              5967.39990234375,
+              11760.330078125
+            ],
+            [
+              11760.330078125,
+              -5967.3994140625
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              245226720.0,
+              -73844616.0
+            ],
+            [
+              -73844616.0,
+              -245226672.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            1.0000152587890625,
+            0.999984860420227
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0003461498740100384,
+          "reference_l2": 0.020384896171369505,
+          "relative_l2": 0.016980703315830684
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0003848760300815987,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0006104941632012305
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 38.57963928168274,
+          "reference_l2": 18597.185730731682,
+          "relative_l2": 0.0029795735033386886
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 1731974.616320905,
+          "reference_l2": 359910510.5032835,
+          "relative_l2": 0.006837968486560797
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 3.039836883544922e-05
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629510946571827e-06
+      }
+    },
+    {
+      "name": "svd/complex64/below",
+      "operation": "svd",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.9999991655349731,
+              3.489919322419155e-07
+            ],
+            [
+              3.489919322419155e-07,
+              1.0000008344650269
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              2.5445515916544537e-07
+            ],
+            [
+              -2.5445515916544537e-07,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "d9a0de76c9806b3e8063f37524c54aee03f8fb628f3c42c3585fb798b2af548c",
+      "spectra": [
+        {
+          "actual_gap": 1.8792282222665304e-06,
+          "core_tolerance": 7.629401699936761e-06,
+          "actual_gap_over_core_tolerance": 0.2463139701088366,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999990603858888,
+            1.0000009396141112
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.05820055635757314
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.05595333394417444,
+              0.18571024429432928
+            ],
+            [
+              0.18571024429432928,
+              0.9440466660558255
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.13540407500827542
+            ],
+            [
+              -0.13540407500827542,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              114768.31973752037,
+              178163.92943242018
+            ],
+            [
+              178163.92943242018,
+              -114768.31973752037
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              132016.87532557666
+            ],
+            [
+              -132016.87532557666,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              78466466760.24585,
+              -32567045726.594345
+            ],
+            [
+              -32567045726.594345,
+              -78466466760.24585
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -24870741529.69172
+            ],
+            [
+              24870741529.69172,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": 0.04861479625105858
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.051344018429517746,
+              0.1783304214477539
+            ],
+            [
+              0.1783304214477539,
+              0.9486559629440308
+            ]
+          ],
+          "imag": [
+            [
+              3.526459124714165e-10,
+              0.13002334535121918
+            ],
+            [
+              -0.13002334535121918,
+              -4.28083834097423e-18
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              93616.21875,
+              152919.09375
+            ],
+            [
+              152919.09375,
+              -93616.234375
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              113297.734375
+            ],
+            [
+              -113297.734375,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              58735869952.0,
+              -20699654144.0
+            ],
+            [
+              -20699654144.0,
+              -58735890432.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -16004460544.0
+            ],
+            [
+              16004460544.0,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            1.000001072883606,
+            0.9999988675117493
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.009585760106514562,
+          "reference_l2": 0.05820055635757314,
+          "relative_l2": 0.16470220744319825
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.009133128537864807,
+          "reference_l2": 1.0,
+          "relative_l2": 0.014467877560153542
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 31427.821536975018,
+          "reference_l2": 353107.9391259929,
+          "relative_l2": 0.15172301861258747
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 19730596808.245842,
+          "reference_l2": 125189078257.10344,
+          "relative_l2": 0.27871810331302493
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 2.205371856689453e-06
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629402716702316e-06
+      }
+    },
+    {
+      "name": "svd/complex64/above",
+      "operation": "svd",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        4.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.9999864101409912,
+              5.583870915870648e-06
+            ],
+            [
+              5.583870915870648e-06,
+              1.0000135898590088
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              4.071282546647126e-06
+            ],
+            [
+              -4.071282546647126e-06,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "d1373a9b226029f6d0b26f78597cb681c62dd95ecb8dcf90053ea7582099964f",
+      "spectra": [
+        {
+          "actual_gap": 3.049191524706212e-05,
+          "core_tolerance": 7.629510848675716e-06,
+          "actual_gap_over_core_tolerance": 3.996575383643988,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999847540423765,
+            1.0000152459576235
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.05482951055699918
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.054312712118060935,
+              0.18312627693692185
+            ],
+            [
+              0.18312627693692185,
+              0.9456872878819391
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.13352006634084396
+            ],
+            [
+              -0.13352006634084396,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              6967.480198625291,
+              11009.479746655368
+            ],
+            [
+              11009.479746655368,
+              -6967.480198625291
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              8157.517786866106
+            ],
+            [
+              -8157.517786866106,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              301379561.3986319,
+              -118323507.91127668
+            ],
+            [
+              -118323507.91127668,
+              -301379561.3986319
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -90721181.71759504
+            ],
+            [
+              90721181.71759504,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": 0.05444827675819397
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.05412851274013519,
+              0.18283326923847198
+            ],
+            [
+              0.18283326923847198,
+              0.9458714127540588
+            ]
+          ],
+          "imag": [
+            [
+              -8.777005788829229e-10,
+              0.13330644369125366
+            ],
+            [
+              -0.13330644369125366,
+              -7.95254749630931e-18
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              6949.63330078125,
+              11003.4404296875
+            ],
+            [
+              11003.4404296875,
+              -6949.63427734375
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              8153.0048828125
+            ],
+            [
+              -8153.0048828125,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              301243200.0,
+              -117514480.0
+            ],
+            [
+              -117514480.0,
+              -301243264.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -90143512.0
+            ],
+            [
+              90143512.0,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            1.0000152587890625,
+            0.9999847412109375
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0003812337988052138,
+          "reference_l2": 0.05482951055699918,
+          "relative_l2": 0.006953076818165176
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.00036261294484459655,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0005751588258036756
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 17.846897844041422,
+          "reference_l2": 21739.343184801473,
+          "relative_l2": 0.0012603104154288497
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 994096.8080881505,
+          "reference_l2": 475521661.6842993,
+          "relative_l2": 0.0029841410854269724
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 3.0517578125e-05
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629510946571827e-06
+      }
+    },
+    {
+      "name": "svd/complex128/below",
+      "operation": "svd",
+      "dtype": "complex128",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.9999999999999984,
+              6.500481517043872e-16
+            ],
+            [
+              6.500481517043872e-16,
+              1.0000000000000016
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              4.739596821235366e-16
+            ],
+            [
+              -4.739596821235366e-16,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.4,
+              0.31
+            ],
+            [
+              0.31,
+              -0.15
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23
+            ],
+            [
+              -0.23,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.11,
+              0.27
+            ],
+            [
+              0.27,
+              -0.11
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17
+            ],
+            [
+              -0.17,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "c5bb0f00f6c04c0c4b10afa49674c86b7f1ad9269c0e5b7fda9183f96c560b0e",
+      "spectra": [
+        {
+          "actual_gap": 3.5003353565350177e-15,
+          "core_tolerance": 1.421085471520203e-14,
+          "actual_gap_over_core_tolerance": 0.24631420324004455,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999999999999982,
+            1.0000000000000018
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.05820056585684336
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.05595333699287803,
+              0.18571024930247537
+            ],
+            [
+              0.18571024930247537,
+              0.9440466630071219
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.1354040781374472
+            ],
+            [
+              -0.1354040781374472,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              61615772886810.516,
+              95651029125223.28
+            ],
+            [
+              95651029125223.28,
+              -61615772886810.516
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              70876017961347.17
+            ],
+            [
+              -70876017961347.17,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              2.2616417639015456e+28,
+              -9.386812036368589e+27
+            ],
+            [
+              -9.386812036368589e+27,
+              -2.2616417639015456e+28
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -7.168503170153873e+27
+            ],
+            [
+              7.168503170153873e+27,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float64",
+          "real": 0.05920075686455036
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.056444197649085336,
+              0.18647456076217675
+            ],
+            [
+              0.18647456076217675,
+              0.9435558023509147
+            ]
+          ],
+          "imag": [
+            [
+              5.291970847916421e-19,
+              0.13596134888044317
+            ],
+            [
+              -0.13596134888044317,
+              3.078959119586168e-35
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              72267337625977.9,
+              111602458012728.84
+            ],
+            [
+              111602458012728.84,
+              -72267337625977.89
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              82696867007690.28
+            ],
+            [
+              -82696867007690.28,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              3.0733972366203186e+28,
+              -1.2963418525109089e+28
+            ],
+            [
+              -1.2963418525109089e+28,
+              -3.0733972366203173e+28
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -9.888858602064435e+27
+            ],
+            [
+              9.888858602064435e+27,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float64",
+          "real": [
+            1.0000000000000016,
+            0.9999999999999986
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0010001910077069996,
+          "reference_l2": 0.05820056585684336,
+          "relative_l2": 0.01718524541783978
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0009458978213476062,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0015070944709887142
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 19853980853460.535,
+          "reference_l2": 189573377683737.72,
+          "relative_l2": 0.16807921923294059
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 8.117554727187729e+27,
+          "reference_l2": 3.608329321802515e+28,
+          "relative_l2": 0.36364529791353195
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 2.9976021664879227e-15
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 1.4210854715202026e-14
+      }
+    },
+    {
+      "name": "svd/complex128/above",
+      "operation": "svd",
+      "dtype": "complex128",
+      "policy_control": false,
+      "target_gap_ratios": [
+        4.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.9999999999999747,
+              1.0400770427270194e-14
+            ],
+            [
+              1.0400770427270194e-14,
+              1.0000000000000253
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              7.583354913976586e-15
+            ],
+            [
+              -7.583354913976586e-15,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.4,
+              0.31
+            ],
+            [
+              0.31,
+              -0.15
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23
+            ],
+            [
+              -0.23,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.11,
+              0.27
+            ],
+            [
+              0.27,
+              -0.11
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17
+            ],
+            [
+              -0.17,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "515c7ae282a859df902c5003910cf33776018f0a9567cb1f87cf657294cc457a",
+      "spectra": [
+        {
+          "actual_gap": 5.6795618404869154e-14,
+          "core_tolerance": 1.4210854715202408e-14,
+          "actual_gap_over_core_tolerance": 3.996636341944349,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999999999999716,
+            1.0000000000000284
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.05482952003352002
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.054312715093468376,
+              0.18312628191012925
+            ],
+            [
+              0.18312628191012925,
+              0.9456872849065316
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.13352006945180928
+            ],
+            [
+              -0.13352006945180928,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              3740637474740.287,
+              5910669301972.799
+            ],
+            [
+              5910669301972.799,
+              -3740637474740.287
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              4379533874321.858
+            ],
+            [
+              -4379533874321.858,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              8.686673835429474e+25,
+              -3.4104430030449583e+25
+            ],
+            [
+              -3.4104430030449583e+25,
+              -8.686673835429474e+25
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -2.6148600329533456e+25
+            ],
+            [
+              2.6148600329533456e+25,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float64",
+          "real": 0.05511540146063181
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              0.054451022389339056,
+              0.18334589045205477
+            ],
+            [
+              0.18334589045205477,
+              0.945548977610661
+            ]
+          ],
+          "imag": [
+            [
+              -1.170764382630198e-18,
+              0.13368018927439432
+            ],
+            [
+              -0.13368018927439432,
+              1.488630833297209e-35
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              3771782013307.9004,
+              5950888245893.701
+            ],
+            [
+              5950888245893.701,
+              -3771782013307.8994
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              4409349796518.225
+            ],
+            [
+              -4409349796518.225,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex128",
+          "real": [
+            [
+              8.801018114481958e+25,
+              -3.471921767586014e+25
+            ],
+            [
+              -3.471921767586014e+25,
+              -8.801018114481957e+25
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -2.661061829302445e+25
+            ],
+            [
+              2.661061829302445e+25,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float64",
+          "real": [
+            1.0000000000000282,
+            0.9999999999999718
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.00028588142711179177,
+          "reference_l2": 0.05482952003352002,
+          "relative_l2": 0.0052140056476332125
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.00027178349705475743,
+          "reference_l2": 1.0,
+          "relative_l2": 0.00043126599068871917
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 50065483784.06532,
+          "reference_l2": 11671220781995.996,
+          "relative_l2": 0.007144502837669466
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 1.1434427905248354e+24,
+          "reference_l2": 1.3705978023628237e+26,
+          "relative_l2": 0.01421852013360189
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 5.639932965095795e-14
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 1.4210854715202404e-14
+      }
+    },
+    {
+      "name": "svd/complex64/batch_below_above",
+      "operation": "svd",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25,
+        4.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                0.9999991655349731,
+                3.489919322419155e-07
+              ],
+              [
+                3.489919322419155e-07,
+                1.0000008344650269
+              ]
+            ],
+            [
+              [
+                0.9999864101409912,
+                4.612499196809949e-06
+              ],
+              [
+                4.612499196809949e-06,
+                1.0000135898590088
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                2.5445515916544537e-07
+              ],
+              [
+                -2.5445515916544537e-07,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                5.145853720023297e-06
+              ],
+              [
+                -5.145853720023297e-06,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                0.4000000059604645,
+                0.3100000023841858
+              ],
+              [
+                0.3100000023841858,
+                -0.15000000596046448
+              ]
+            ],
+            [
+              [
+                0.4000000059604645,
+                0.3100000023841858
+              ],
+              [
+                0.3100000023841858,
+                -0.15000000596046448
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                0.23000000417232513
+              ],
+              [
+                -0.23000000417232513,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                0.23000000417232513
+              ],
+              [
+                -0.23000000417232513,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                0.10999999940395355,
+                0.27000001072883606
+              ],
+              [
+                0.27000001072883606,
+                -0.10999999940395355
+              ]
+            ],
+            [
+              [
+                0.10999999940395355,
+                0.27000001072883606
+              ],
+              [
+                0.27000001072883606,
+                -0.10999999940395355
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                0.17000000178813934
+              ],
+              [
+                -0.17000000178813934,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                0.17000000178813934
+              ],
+              [
+                -0.17000000178813934,
+                0.0
+              ]
+            ]
+          ]
+        }
+      },
+      "input_sha256": "61efc4c7b49f12a7069f11c11bc7a58ba1f94b34801d71a0fa0773ec5ee05c58",
+      "spectra": [
+        {
+          "actual_gap": 1.8792282222665304e-06,
+          "core_tolerance": 7.629401699936761e-06,
+          "actual_gap_over_core_tolerance": 0.2463139701088366,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999990603858888,
+            1.0000009396141112
+          ]
+        },
+        {
+          "actual_gap": 3.0491915468019733e-05,
+          "core_tolerance": 7.62951084867656e-06,
+          "actual_gap_over_core_tolerance": 3.9965754126044613,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999847540422659,
+            1.000015245957734
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.10948985946719014
+        },
+        "projector": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              [
+                0.05595333394417444,
+                0.18571024429432928
+              ],
+              [
+                0.18571024429432928,
+                0.9440466660558255
+              ]
+            ],
+            [
+              [
+                0.05431271534770386,
+                0.1512695783788195
+              ],
+              [
+                0.1512695783788195,
+                0.9456872846522961
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                0.13540407500827542
+              ],
+              [
+                -0.13540407500827542,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                0.168761248384685
+              ],
+              [
+                -0.168761248384685,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              [
+                114768.31973752037,
+                178163.92943242018
+              ],
+              [
+                178163.92943242018,
+                -114768.31973752037
+              ]
+            ],
+            [
+              [
+                6863.988767323266,
+                10897.982936294724
+              ],
+              [
+                10897.982936294724,
+                -6863.988767323266
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                132016.87532557666
+              ],
+              [
+                -132016.87532557666,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                8358.904933102594
+              ],
+              [
+                -8358.904933102594,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              [
+                78466466760.24585,
+                -32567045726.594345
+              ],
+              [
+                -32567045726.594345,
+                -78466466760.24585
+              ]
+            ],
+            [
+              [
+                304033456.9491802,
+                -90044291.54251131
+              ],
+              [
+                -90044291.54251131,
+                -304033456.9491802
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                -24870741529.69172
+              ],
+              [
+                24870741529.69172,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                -111042232.9100018
+              ],
+              [
+                111042232.9100018,
+                0.0
+              ]
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": 0.10014228522777557
+        },
+        "projector": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                0.05134401470422745,
+                0.1783304214477539
+              ],
+              [
+                0.1783304214477539,
+                0.9486559629440308
+              ]
+            ],
+            [
+              [
+                0.05442968010902405,
+                0.15142302215099335
+              ],
+              [
+                0.15142302215099335,
+                0.9455703496932983
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                3.526459124714165e-10,
+                0.13002334535121918
+              ],
+              [
+                -0.13002334535121918,
+                -4.28083834097423e-18
+              ]
+            ],
+            [
+              [
+                -6.9958439041784e-10,
+                0.16893242299556732
+              ],
+              [
+                -0.16893242299556732,
+                5.116285796569112e-18
+              ]
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                93616.21875,
+                152919.09375
+              ],
+              [
+                152919.09375,
+                -93616.234375
+              ]
+            ],
+            [
+              [
+                6839.02099609375,
+                10844.830078125
+              ],
+              [
+                10844.830078125,
+                -6839.02099609375
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                113297.734375
+              ],
+              [
+                -113297.734375,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                8317.572265625
+              ],
+              [
+                -8317.572265625,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              [
+                58735869952.0,
+                -20699654144.0
+              ],
+              [
+                -20699654144.0,
+                -58735890432.0
+              ]
+            ],
+            [
+              [
+                300944512.0,
+                -89552744.0
+              ],
+              [
+                -89552744.0,
+                -300944576.0
+              ]
+            ]
+          ],
+          "imag": [
+            [
+              [
+                0.0,
+                -16004460544.0
+              ],
+              [
+                16004460544.0,
+                0.0
+              ]
+            ],
+            [
+              [
+                0.0,
+                -110286168.0
+              ],
+              [
+                110286168.0,
+                0.0
+              ]
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            [
+              1.000001072883606,
+              0.9999988675117493
+            ],
+            [
+              1.0000152587890625,
+              0.999984622001648
+            ]
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.009347574239414572,
+          "reference_l2": 0.10948985946719014,
+          "relative_l2": 0.0853738810598773
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.009133128537864807,
+          "reference_l2": 1.4142135623730951,
+          "relative_l2": 0.010233585917335412
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 31427.821536975018,
+          "reference_l2": 353774.95672379446,
+          "relative_l2": 0.1514372277074532
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 19730596808.245842,
+          "reference_l2": 125189979887.58093,
+          "relative_l2": 0.2787160983284546
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [
+          2
+        ],
+        "dtype": "float128",
+        "real": [
+          2.205371856689453e-06,
+          3.063678741455078e-05
+        ]
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [
+          2
+        ],
+        "dtype": "float128",
+        "real": [
+          7.629402716702316e-06,
+          7.629510946571827e-06
+        ]
+      }
+    },
+    {
+      "name": "svd/complex64/diagonal_below",
+      "operation": "svd",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0000019073486328
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "a3334698ed5dceec16240a5fb8018fba3321dfbe80ad8154bf392d2bd6cd48e7",
+      "spectra": [
+        {
+          "actual_gap": 1.9073486328125e-06,
+          "core_tolerance": 7.629409083165228e-06,
+          "actual_gap_over_core_tolerance": 0.2499995231637513,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            1.0,
+            1.0000019073486328
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": -0.15000000596046448
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.0,
+              162529.28125
+            ],
+            [
+              162529.28125,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              120586.2421875
+            ],
+            [
+              -120586.2421875,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              67510016743.83362,
+              59566044984.115234
+            ],
+            [
+              59566044984.115234,
+              -67510016743.83362
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              39609907394.969604
+            ],
+            [
+              -39609907394.969604,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": -0.15000000596046448
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.0,
+              162529.4375
+            ],
+            [
+              162529.4375,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              120586.359375
+            ],
+            [
+              -120586.359375,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              67510149120.0,
+              59566161920.0
+            ],
+            [
+              59566161920.0,
+              -67510149120.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              39609982976.0
+            ],
+            [
+              -39609982976.0,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            1.0000019073486328,
+            1.0
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0,
+          "reference_l2": 0.15000000596046448,
+          "relative_l2": 0.0
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.1953125,
+          "reference_l2": 286205.55224713584,
+          "relative_l2": 9.650881481240002e-07
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 139235.38810793112,
+          "reference_l2": 139101839237.5917,
+          "relative_l2": 1.9532319116262864e-06
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 1.9073486328125e-06
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629409083165228e-06
+      }
+    },
+    {
+      "name": "svd/complex64/diagonal_above",
+      "operation": "svd",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        4.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.000030517578125
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "416670f8fea0ce1bc729602d0f1001c37bc86660ea4ab3e21657f0bed2b04502",
+      "spectra": [
+        {
+          "actual_gap": 3.0517578125e-05,
+          "core_tolerance": 7.629627361893654e-06,
+          "actual_gap_over_core_tolerance": 3.9998779334126766,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            1.0,
+            1.000030517578125
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": -0.15000000596046448
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.0,
+              10158.080078125
+            ],
+            [
+              10158.080078125,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              7536.64013671875
+            ],
+            [
+              -7536.64013671875,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              263711002.90560007,
+              232679863.21920013
+            ],
+            [
+              232679863.21920013,
+              -263711002.90560007
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              154726200.76160002
+            ],
+            [
+              -154726200.76160002,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": -0.15000000596046448
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.0,
+              10158.234375
+            ],
+            [
+              10158.234375,
+              0.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              7536.7548828125
+            ],
+            [
+              -7536.7548828125,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              263719040.0,
+              232686960.0
+            ],
+            [
+              232686960.0,
+              -263719040.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              154730928.0
+            ],
+            [
+              -154730928.0,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "float32",
+          "real": [
+            1.000030517578125,
+            1.0
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0,
+          "reference_l2": 0.15000000596046448,
+          "relative_l2": 0.0
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0,
+          "reference_l2": 1.0,
+          "relative_l2": 0.0
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.19228674334350096,
+          "reference_l2": 17887.84701544599,
+          "relative_l2": 1.5202193984894916e-05
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 8527.079254446473,
+          "reference_l2": 543366559.5218426,
+          "relative_l2": 3.049767951448354e-05
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 3.0517578125e-05
+      },
+      "factor_reported_core_tolerance": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629627361893654e-06
+      }
+    },
+    {
+      "name": "svd/complex64/exact_repeat_policy",
+      "operation": "svd",
+      "dtype": "complex64",
+      "policy_control": true,
+      "target_gap_ratios": [
+        0.0
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "665320acc9b85110607036e25740177bf3938c0e38656ff0eab16d0183316d9f",
+      "spectra": [
+        {
+          "actual_gap": 0.0,
+          "core_tolerance": 7.62939453125e-06,
+          "actual_gap_over_core_tolerance": 0.0,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "reference": null,
+      "status": "exception",
+      "error_type": "RuntimeError",
+      "error": "svd_backward: The singular vectors in the complex case are specified up to multiplication by e^{i phi}. The specified loss function depends on this phase term, making it ill-defined.",
+      "traceback": "Traceback (most recent call last):\n  File \"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral_probe.py\", line 346, in main\n    arrays = execute_case(framework, args.backend, case)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261031.Zlx0p4/spectral_probe.py\", line 273, in execute_case\n    hvp = framework.autograd.grad((gradient * direction.conj()).real.sum(), x)[0]\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/autograd/__init__.py\", line 496, in grad\n    result = _engine_run_backward(\n             ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/autograd/graph.py\", line 825, in _engine_run_backward\n    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: svd_backward: The singular vectors in the complex case are specified up to multiplication by e^{i phi}. The specified loss function depends on this phase term, making it ill-defined.\n"
+    }
+  ],
+  "complete": true,
+  "source_after": {
+    "git_available": false,
+    "reason": "fatal: not a git repository (or any of the parent directories): .git"
+  },
+  "completed_cases": 17,
+  "exception_cases": 3
+}

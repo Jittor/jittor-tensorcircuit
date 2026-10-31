@@ -290,9 +290,11 @@ installed distribution may still supply that version, so use the source hashes
 and Git metadata. Without `--plugin-source`, the original noneditable
 `0.1.0b1` wheel requirement remains strict; source fallback is never automatic.
 
-For the current P3 development baseline, first install the Jittor source and
-dependencies documented in [the installation guide](../../docs/installation.md).
-Use that environment's explicit `--jittor-python`, set
+For the fixed historical P3 example below, use the matching Jittor source and
+dependency environment; these pins do not select the current candidate.
+See [the development plan](../../docs/development-plan.md#固定基线) for current
+source pins and acceptance scope. Use the historical environment's explicit
+`--jittor-python`, set
 `JT_BUILD_USE_BLAS=1 JT_BUILD_USE_MKL=0` before its first Jittor import, and add:
 
 ```text
@@ -304,9 +306,9 @@ Use that environment's explicit `--jittor-python`, set
 This pins Jittor `8657475f` (including `a4d3d41a`); TensorCircuit remains
 `e606e50b`. It does not repin the published beta wheel. Keep the Python paths,
 thread count, allowed CPU cores and GPU fixed across backends and rounds;
-reverse `--backend-order` for the second round. Current results and the numerical
-limitations of the CPU n20 oracle are documented in
-[the current performance baseline](../../docs/performance.md#current-baseline).
+reverse `--backend-order` for the second round. Historical results and the numerical
+limitations of the CPU n20 oracle retain their original sources in
+[the performance report](../../docs/performance.md#current-baseline).
 
 Measure baseline and candidate with otherwise identical inputs, interpreters,
 profile settings, workload arguments, and repeat counts. Use separate source
@@ -314,7 +316,7 @@ checkouts or finish one run before editing the candidate. Retain both result
 directories and compare source provenance as well as full correctness checks;
 do not overwrite the release baseline with candidate results.
 
-For the current metadata/equal-batch matmul A/B, keep the same core for the
+For the historical metadata/equal-batch matmul A/B, keep the same core for the
 baseline and candidate plugin. Use `JT_USE_PARALLEL_OP_COMPILER=16`,
 `--threads 1 --warmup 3 --repeat 30 --forward-mode inference`, and these four
 configurations on each device:
@@ -364,6 +366,24 @@ timeouts, native crashes, and mismatches produce no ratio and a nonzero exit.
 Missing or mismatched NumPy, SciPy, TensorCircuit-NG or TensorNetwork-NG versions
 also make the pair incomparable, even when both workers finish successfully.
 Raw times from failed comparisons are diagnostic evidence, not performance wins.
+
+Worker logs flush coarse `[performance] stage=... event=begin|end` markers for
+setup, first-call, warmup, samples, repeatability, output validation, MPS dense
+validation (when applicable), and finalization. Markers stay outside timed
+regions and sample loops; no per-sample progress is recorded. The first-call
+stage also includes its untimed device checks and initial output capture, so a
+stage boundary is not a kernel-level timing boundary.
+
+The last `begin` without a matching `end` identifies only the last unfinished
+coarse stage. It does not prove a deadlock, compilation wait, or any other cause;
+inspect the retained worker log and process/compiler evidence separately.
+`--timeout` limits the whole worker, including import/setup, warmup, samples,
+and the final untimed validation. It is not a single-call latency. Historical
+timeouts recorded before these markers existed remain unlocalized: do not
+invent or backfill a stage from the missing final JSON or from a later rerun.
+Stage logging adds small untimed I/O overhead; keep tool versions fixed across
+compared workers and do not pool frozen older runs with newly instrumented ones.
+
 These small workloads identify candidates for profiling; they do not establish
 general PyTorch parity or distinguish adapter cost from Jittor kernel cost.
 
