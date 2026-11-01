@@ -1,0 +1,6082 @@
+{
+  "schema_version": 1,
+  "generator": {
+    "file": "summarize_interop.py",
+    "sha256": "793c0bc01c7850b7a70c1b884fd72b1fda4393f2fa7af853f68fd4b0760a85cd",
+    "numpy_version": "1.26.4"
+  },
+  "expected_core": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+  "receipts": {
+    "capture-counterexamples": {
+      "file": "capture-counterexamples.done.json",
+      "sha256": "0e80b617fe432a2f884f5b91a12a9cae4054e587e520c0b535e77b8d207c0896",
+      "pass": true,
+      "issues": [],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "core_head": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+      "core_tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+      "runtime_hashes": {
+        "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+        "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+        "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+        "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+        "src/jittor_tensorcircuit/backend.py": "09cf208cd37782364104283c4537dd288c1011e3a4a0deb6345e845ddcea8571"
+      },
+      "environment": {
+        "LC_ALL": "C",
+        "JT_BACKEND": "cuda",
+        "JT_USE_CUDA": "1",
+        "JT_BUILD_USE_MKL": "0",
+        "JT_BUILD_USE_BLAS": "1",
+        "JT_USE_PARALLEL_OP_COMPILER": "16",
+        "OMP_NUM_THREADS": "1",
+        "OMP_THREAD_LIMIT": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_PROC_BIND": "false",
+        "OMP_PLACES": "cores",
+        "NVIDIA_TF32_OVERRIDE": "0",
+        "JTTC_TORCH_PYTHON": "/tmp/jttc-p3-lab-20261027.t8BDQQ/_state/torch-reference/bin/python",
+        "CUDA_VISIBLE_DEVICES": "0,1",
+        "JT_BUILD_NVCC_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc",
+        "CUDA_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux",
+        "PYTHONPATH": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python"
+      },
+      "command": [
+        "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+        "-B",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/docs/results/2026-10-31-fix-flaw-verification/interop_probe.py",
+        "--case",
+        "capture-direct",
+        "--case",
+        "capture-mixed",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/capture-counterexamples.json"
+      ],
+      "hardware_before": {
+        "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+        "processes": "",
+        "boundary_valid": true
+      },
+      "hardware_after": {
+        "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+        "processes": "",
+        "boundary_valid": true
+      }
+    },
+    "placement-jittor-source0": {
+      "file": "placement-jittor-source0.done.json",
+      "sha256": "81e74b77e62be9241c69481da0b208241d0aaa0bb5b388474b6a061de727724e",
+      "pass": true,
+      "issues": [],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "core_head": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+      "core_tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+      "runtime_hashes": {
+        "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+        "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+        "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+        "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+        "src/jittor_tensorcircuit/backend.py": "09cf208cd37782364104283c4537dd288c1011e3a4a0deb6345e845ddcea8571"
+      },
+      "environment": {
+        "LC_ALL": "C",
+        "JT_BACKEND": "cuda",
+        "JT_USE_CUDA": "1",
+        "JT_BUILD_USE_MKL": "0",
+        "JT_BUILD_USE_BLAS": "1",
+        "JT_USE_PARALLEL_OP_COMPILER": "16",
+        "OMP_NUM_THREADS": "1",
+        "OMP_THREAD_LIMIT": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_PROC_BIND": "false",
+        "OMP_PLACES": "cores",
+        "NVIDIA_TF32_OVERRIDE": "0",
+        "JTTC_TORCH_PYTHON": "/tmp/jttc-p3-lab-20261027.t8BDQQ/_state/torch-reference/bin/python",
+        "CUDA_VISIBLE_DEVICES": "0,1",
+        "JT_BUILD_NVCC_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc",
+        "CUDA_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux",
+        "PYTHONPATH": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python"
+      },
+      "command": [
+        "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+        "-B",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/docs/results/2026-10-31-fix-flaw-verification/gradient_placement_batch.py",
+        "--backend",
+        "jittor",
+        "--source",
+        "0",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source0.json"
+      ],
+      "hardware_before": {
+        "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+        "processes": "",
+        "boundary_valid": true
+      },
+      "hardware_after": {
+        "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+        "processes": "",
+        "boundary_valid": true
+      }
+    },
+    "placement-torch-source0": {
+      "file": "placement-torch-source0.done.json",
+      "sha256": "2d9908d060cff1e6d6bc754294c967bfd3b61d8adb5815e95a04cb6d338a5863",
+      "pass": true,
+      "issues": [],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "core_head": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+      "core_tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+      "runtime_hashes": {
+        "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+        "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+        "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+        "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+        "src/jittor_tensorcircuit/backend.py": "09cf208cd37782364104283c4537dd288c1011e3a4a0deb6345e845ddcea8571"
+      },
+      "environment": {
+        "LC_ALL": "C",
+        "JT_BACKEND": "cuda",
+        "JT_USE_CUDA": "1",
+        "JT_BUILD_USE_MKL": "0",
+        "JT_BUILD_USE_BLAS": "1",
+        "JT_USE_PARALLEL_OP_COMPILER": "16",
+        "OMP_NUM_THREADS": "1",
+        "OMP_THREAD_LIMIT": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_PROC_BIND": "false",
+        "OMP_PLACES": "cores",
+        "NVIDIA_TF32_OVERRIDE": "0",
+        "JTTC_TORCH_PYTHON": "/tmp/jttc-p3-lab-20261027.t8BDQQ/_state/torch-reference/bin/python",
+        "CUDA_VISIBLE_DEVICES": "0,1",
+        "JT_BUILD_NVCC_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc",
+        "CUDA_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux",
+        "PYTHONPATH": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python"
+      },
+      "command": [
+        "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/bin/python",
+        "-B",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/docs/results/2026-10-31-fix-flaw-verification/gradient_placement_batch.py",
+        "--backend",
+        "torch",
+        "--source",
+        "0",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source0.json"
+      ],
+      "hardware_before": {
+        "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+        "processes": "",
+        "boundary_valid": true
+      },
+      "hardware_after": {
+        "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+        "processes": "",
+        "boundary_valid": true
+      }
+    },
+    "placement-jittor-source1": {
+      "file": "placement-jittor-source1.done.json",
+      "sha256": "89678813f2242e45ef2851343caa36f2528f6f79ab25a525871db13916aeb009",
+      "pass": true,
+      "issues": [],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "core_head": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+      "core_tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+      "runtime_hashes": {
+        "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+        "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+        "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+        "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+        "src/jittor_tensorcircuit/backend.py": "09cf208cd37782364104283c4537dd288c1011e3a4a0deb6345e845ddcea8571"
+      },
+      "environment": {
+        "LC_ALL": "C",
+        "JT_BACKEND": "cuda",
+        "JT_USE_CUDA": "1",
+        "JT_BUILD_USE_MKL": "0",
+        "JT_BUILD_USE_BLAS": "1",
+        "JT_USE_PARALLEL_OP_COMPILER": "16",
+        "OMP_NUM_THREADS": "1",
+        "OMP_THREAD_LIMIT": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_PROC_BIND": "false",
+        "OMP_PLACES": "cores",
+        "NVIDIA_TF32_OVERRIDE": "0",
+        "JTTC_TORCH_PYTHON": "/tmp/jttc-p3-lab-20261027.t8BDQQ/_state/torch-reference/bin/python",
+        "CUDA_VISIBLE_DEVICES": "0,1",
+        "JT_BUILD_NVCC_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc",
+        "CUDA_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux",
+        "PYTHONPATH": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python"
+      },
+      "command": [
+        "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+        "-B",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/docs/results/2026-10-31-fix-flaw-verification/gradient_placement_batch.py",
+        "--backend",
+        "jittor",
+        "--source",
+        "1",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source1.json"
+      ],
+      "hardware_before": {
+        "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+        "processes": "",
+        "boundary_valid": true
+      },
+      "hardware_after": {
+        "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+        "processes": "",
+        "boundary_valid": true
+      }
+    },
+    "placement-torch-source1": {
+      "file": "placement-torch-source1.done.json",
+      "sha256": "138e14b2547f01979b3c91319f0692136df7b065e99cf176363390aee43e4fbe",
+      "pass": true,
+      "issues": [],
+      "exit_code": 0,
+      "source_unchanged": true,
+      "core_head": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+      "core_tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+      "runtime_hashes": {
+        "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+        "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+        "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+        "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+        "src/jittor_tensorcircuit/backend.py": "09cf208cd37782364104283c4537dd288c1011e3a4a0deb6345e845ddcea8571"
+      },
+      "environment": {
+        "LC_ALL": "C",
+        "JT_BACKEND": "cuda",
+        "JT_USE_CUDA": "1",
+        "JT_BUILD_USE_MKL": "0",
+        "JT_BUILD_USE_BLAS": "1",
+        "JT_USE_PARALLEL_OP_COMPILER": "16",
+        "OMP_NUM_THREADS": "1",
+        "OMP_THREAD_LIMIT": "1",
+        "MKL_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_PROC_BIND": "false",
+        "OMP_PLACES": "cores",
+        "NVIDIA_TF32_OVERRIDE": "0",
+        "JTTC_TORCH_PYTHON": "/tmp/jttc-p3-lab-20261027.t8BDQQ/_state/torch-reference/bin/python",
+        "CUDA_VISIBLE_DEVICES": "0,1",
+        "JT_BUILD_NVCC_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc",
+        "CUDA_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux",
+        "PYTHONPATH": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python"
+      },
+      "command": [
+        "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/bin/python",
+        "-B",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/docs/results/2026-10-31-fix-flaw-verification/gradient_placement_batch.py",
+        "--backend",
+        "torch",
+        "--source",
+        "1",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source1.json"
+      ],
+      "hardware_before": {
+        "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+        "processes": "",
+        "boundary_valid": true
+      },
+      "hardware_after": {
+        "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+        "processes": "",
+        "boundary_valid": true
+      }
+    }
+  },
+  "capture": {
+    "framework_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+    "pass": true,
+    "issues": [],
+    "cases": [
+      {
+        "case": "capture-direct",
+        "completed": true,
+        "pass": true,
+        "issues": [],
+        "steps": [
+          {
+            "phase": "eager",
+            "input": 2.0,
+            "value": 4.0,
+            "value_shape": [],
+            "expected_value": 4.0,
+            "gradient": [
+              4.0
+            ],
+            "gradient_shape": [
+              1
+            ],
+            "expected_gradient": 4.0,
+            "dtype": null,
+            "ambient": null,
+            "physical_device": {
+              "probe_asserted_location": "device",
+              "probe_asserted_device_id": 0,
+              "driver_allocation_device": null
+            },
+            "error": null,
+            "stats": {
+              "eager": 1,
+              "captured": 0,
+              "replayed": 0,
+              "graph": 0
+            },
+            "outcome": "eager_numeric",
+            "pass": true,
+            "issues": []
+          },
+          {
+            "phase": "captured",
+            "input": 3.0,
+            "value": 9.0,
+            "value_shape": [],
+            "expected_value": 9.0,
+            "gradient": null,
+            "gradient_shape": null,
+            "expected_gradient": 6.0,
+            "dtype": null,
+            "ambient": null,
+            "physical_device": {
+              "probe_asserted_location": "device",
+              "probe_asserted_device_id": 0,
+              "driver_allocation_device": null
+            },
+            "error": {
+              "type": "RuntimeError",
+              "message": "jt.grad: the loss depends on the result of a captured or replayed jt.capture_step call, which has no autograd history: its values were copied out of the recorded step, so the gradient that flows into the step would silently be dropped. Compute the gradient inside the step function, or call the step under jt.no_grad() (or with stop_grad inputs and parameters) to use its result as a constant."
+            },
+            "stats": {
+              "eager": 1,
+              "captured": 1,
+              "replayed": 0,
+              "graph": 0
+            },
+            "outcome": "explicit_external_ad_rejection",
+            "pass": true,
+            "issues": []
+          },
+          {
+            "phase": "replayed",
+            "input": 4.0,
+            "value": 16.0,
+            "value_shape": [],
+            "expected_value": 16.0,
+            "gradient": null,
+            "gradient_shape": null,
+            "expected_gradient": 8.0,
+            "dtype": null,
+            "ambient": null,
+            "physical_device": {
+              "probe_asserted_location": "device",
+              "probe_asserted_device_id": 0,
+              "driver_allocation_device": null
+            },
+            "error": {
+              "type": "RuntimeError",
+              "message": "jt.grad: the loss depends on the result of a captured or replayed jt.capture_step call, which has no autograd history: its values were copied out of the recorded step, so the gradient that flows into the step would silently be dropped. Compute the gradient inside the step function, or call the step under jt.no_grad() (or with stop_grad inputs and parameters) to use its result as a constant."
+            },
+            "stats": {
+              "eager": 1,
+              "captured": 1,
+              "replayed": 1,
+              "graph": 0
+            },
+            "outcome": "explicit_external_ad_rejection",
+            "pass": true,
+            "issues": []
+          }
+        ]
+      },
+      {
+        "case": "capture-mixed",
+        "completed": true,
+        "pass": true,
+        "issues": [],
+        "steps": [
+          {
+            "phase": "eager",
+            "input": 2.0,
+            "value": 6.0,
+            "value_shape": [],
+            "expected_value": 6.0,
+            "gradient": [
+              5.0
+            ],
+            "gradient_shape": [
+              1
+            ],
+            "expected_gradient": 5.0,
+            "dtype": null,
+            "ambient": null,
+            "physical_device": {
+              "probe_asserted_location": "device",
+              "probe_asserted_device_id": 0,
+              "driver_allocation_device": null
+            },
+            "error": null,
+            "stats": {
+              "eager": 1,
+              "captured": 0,
+              "replayed": 0,
+              "graph": 0
+            },
+            "outcome": "eager_numeric",
+            "pass": true,
+            "issues": []
+          },
+          {
+            "phase": "captured",
+            "input": 3.0,
+            "value": 12.0,
+            "value_shape": [],
+            "expected_value": 12.0,
+            "gradient": null,
+            "gradient_shape": null,
+            "expected_gradient": 7.0,
+            "dtype": null,
+            "ambient": null,
+            "physical_device": {
+              "probe_asserted_location": "device",
+              "probe_asserted_device_id": 0,
+              "driver_allocation_device": null
+            },
+            "error": {
+              "type": "RuntimeError",
+              "message": "jt.grad: the loss depends on the result of a captured or replayed jt.capture_step call, which has no autograd history: its values were copied out of the recorded step, so the gradient that flows into the step would silently be dropped. Compute the gradient inside the step function, or call the step under jt.no_grad() (or with stop_grad inputs and parameters) to use its result as a constant."
+            },
+            "stats": {
+              "eager": 1,
+              "captured": 1,
+              "replayed": 0,
+              "graph": 0
+            },
+            "outcome": "explicit_external_ad_rejection",
+            "pass": true,
+            "issues": []
+          },
+          {
+            "phase": "replayed",
+            "input": 4.0,
+            "value": 20.0,
+            "value_shape": [],
+            "expected_value": 20.0,
+            "gradient": null,
+            "gradient_shape": null,
+            "expected_gradient": 9.0,
+            "dtype": null,
+            "ambient": null,
+            "physical_device": {
+              "probe_asserted_location": "device",
+              "probe_asserted_device_id": 0,
+              "driver_allocation_device": null
+            },
+            "error": {
+              "type": "RuntimeError",
+              "message": "jt.grad: the loss depends on the result of a captured or replayed jt.capture_step call, which has no autograd history: its values were copied out of the recorded step, so the gradient that flows into the step would silently be dropped. Compute the gradient inside the step function, or call the step under jt.no_grad() (or with stop_grad inputs and parameters) to use its result as a constant."
+            },
+            "stats": {
+              "eager": 1,
+              "captured": 1,
+              "replayed": 1,
+              "graph": 0
+            },
+            "outcome": "explicit_external_ad_rejection",
+            "pass": true,
+            "issues": []
+          }
+        ]
+      }
+    ],
+    "metadata_limit": "Capture probe asserts source/loss/successful-gradient Var location=device and device_id=0 before host fetch. It does not persist their dtypes, CUDA driver allocation or ambient device; null is not a successful metadata check.",
+    "scope": "Two scalar functions, direct and mixed outside-AD paths, three calls each, record=False. A rejected captured/replayed gradient is a safety pass, not support for external AD, CUDA graph replay or all closure/pytree cases.",
+    "file": "capture-counterexamples.json",
+    "sha256": "48a5b71342eb8cb9bb3f198961aa6d6f7c76efcecf033ee6788fea0e5fb09602"
+  },
+  "placement_batches": {
+    "placement-jittor-source0": {
+      "label": "placement-jittor-source0",
+      "file": "placement-jittor-source0.json",
+      "sha256": "9c5ef4fa822eb13c1284797bfab30a85aa8ddc47e5ae8b3dd0303bdcaacf3ad7",
+      "probe_hashes": {
+        "gradient_placement_batch.py": "5063c4adee2864350d9ff5d724a602ab91f0e77db07a951fcc2083dba213f091",
+        "gradient_placement_controls.py": "38783e16f5fbddc0864d9e4e90c506de631368d00aa19f41cb56e23af1b8a79b",
+        "pow_device_probe.py": "b026361ba26efdc9eb1a4dd9291dbe4ddd773c7c30af9a704ee82615df696e1c"
+      },
+      "completed": true,
+      "pass": true,
+      "issues": [],
+      "children": {
+        "scalar-loss": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+            "version": "2.0.0"
+          },
+          "source_device": 0,
+          "ambient_device": 1,
+          "source_before_import": {
+            "device_id": 0,
+            "location": "device",
+            "driver_allocation_device": 0
+          },
+          "import_before_switch": {
+            "device_id": 0,
+            "location": "device",
+            "driver_allocation_device": 0
+          },
+          "ambient_before": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 1.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 1.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-jittor-source0-children-qjyx6cas/scalar-loss.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source0-children-qjyx6cas/scalar-loss.json",
+            "sha256": "139389c0065783efc2ea572643a4babb092141f4b5f7463d6d1bfbb89c8c32d5",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "float-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+            "version": "2.0.0"
+          },
+          "source_device": 0,
+          "ambient_device": 1,
+          "source_before_import": {
+            "device_id": 0,
+            "location": "device",
+            "driver_allocation_device": 0
+          },
+          "import_before_switch": {
+            "device_id": 0,
+            "location": "device",
+            "driver_allocation_device": 0
+          },
+          "ambient_before": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-jittor-source0-children-qjyx6cas/float-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source0-children-qjyx6cas/float-sum.json",
+            "sha256": "9b3f1f5ef3fcd540b959c4896f7c8ec543609ed11bec61629efe606aaf6a4ff1",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "complex-real-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+            "version": "2.0.0"
+          },
+          "source_device": 0,
+          "ambient_device": 1,
+          "source_before_import": {
+            "device_id": 0,
+            "location": "device",
+            "driver_allocation_device": 0
+          },
+          "import_before_switch": {
+            "device_id": 0,
+            "location": "device",
+            "driver_allocation_device": 0
+          },
+          "ambient_before": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-jittor-source0-children-qjyx6cas/complex-real-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source0-children-qjyx6cas/complex-real-sum.json",
+            "sha256": "e6e44cde16cc961c6b7ca1882fb749b8a13ae02ae5bd941d0b8bb10d90a8b502",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "clone-real-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+            "version": "2.0.0"
+          },
+          "source_device": 0,
+          "ambient_device": 1,
+          "source_before_import": {
+            "device_id": 0,
+            "location": "device",
+            "driver_allocation_device": 0
+          },
+          "import_before_switch": {
+            "device_id": 0,
+            "location": "device",
+            "driver_allocation_device": 0
+          },
+          "ambient_before": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-jittor-source0-children-qjyx6cas/clone-real-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source0-children-qjyx6cas/clone-real-sum.json",
+            "sha256": "b2b8a0d89d5043d32cd4824031f909d537821c0d7988884a161e605d614feed4",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "ones-like": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+            "version": "2.0.0"
+          },
+          "source_device": 0,
+          "ambient_device": 1,
+          "source_before_import": {
+            "device_id": 0,
+            "location": "device",
+            "driver_allocation_device": 0
+          },
+          "import_before_switch": {
+            "device_id": 0,
+            "location": "device",
+            "driver_allocation_device": 0
+          },
+          "ambient_before": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "ones_like": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "device",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": false,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-jittor-source0-children-qjyx6cas/ones-like.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source0-children-qjyx6cas/ones-like.json",
+            "sha256": "610137e352431f049741d3c0c61eeef04f918b224c9445375c1341233fb81819",
+            "returncode": 0,
+            "timed_out": false
+          }
+        }
+      }
+    },
+    "placement-torch-source0": {
+      "label": "placement-torch-source0",
+      "file": "placement-torch-source0.json",
+      "sha256": "c80a62b2f9ab32eb971c8fb0a3e3d3df7d930764e3f63c18a3247e56316912ca",
+      "probe_hashes": {
+        "gradient_placement_batch.py": "5063c4adee2864350d9ff5d724a602ab91f0e77db07a951fcc2083dba213f091",
+        "gradient_placement_controls.py": "38783e16f5fbddc0864d9e4e90c506de631368d00aa19f41cb56e23af1b8a79b",
+        "pow_device_probe.py": "b026361ba26efdc9eb1a4dd9291dbe4ddd773c7c30af9a704ee82615df696e1c"
+      },
+      "completed": true,
+      "pass": true,
+      "issues": [],
+      "children": {
+        "scalar-loss": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+            "version": "2.5.1+cu121"
+          },
+          "source_device": 0,
+          "ambient_device": 1,
+          "source_before_import": {
+            "device_id": 0,
+            "location": "cuda",
+            "driver_allocation_device": 0
+          },
+          "import_before_switch": {
+            "device_id": 0,
+            "location": "cuda",
+            "driver_allocation_device": 0
+          },
+          "ambient_before": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 1.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 1.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-torch-source0-children-t_2y4duq/scalar-loss.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source0-children-t_2y4duq/scalar-loss.json",
+            "sha256": "66f76c0883650cc496a8e46ef5f840b95f9342173d21efce2b383a78c92cb142",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "float-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+            "version": "2.5.1+cu121"
+          },
+          "source_device": 0,
+          "ambient_device": 1,
+          "source_before_import": {
+            "device_id": 0,
+            "location": "cuda",
+            "driver_allocation_device": 0
+          },
+          "import_before_switch": {
+            "device_id": 0,
+            "location": "cuda",
+            "driver_allocation_device": 0
+          },
+          "ambient_before": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-torch-source0-children-t_2y4duq/float-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source0-children-t_2y4duq/float-sum.json",
+            "sha256": "438f7b36c26c2f5aa791e0d90c2f337352376b04ddb49f886d5b7bc2271ceda2",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "complex-real-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+            "version": "2.5.1+cu121"
+          },
+          "source_device": 0,
+          "ambient_device": 1,
+          "source_before_import": {
+            "device_id": 0,
+            "location": "cuda",
+            "driver_allocation_device": 0
+          },
+          "import_before_switch": {
+            "device_id": 0,
+            "location": "cuda",
+            "driver_allocation_device": 0
+          },
+          "ambient_before": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-torch-source0-children-t_2y4duq/complex-real-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source0-children-t_2y4duq/complex-real-sum.json",
+            "sha256": "2e3e7bd8f04a6178560f3cfa23734bdeda2be317a8acbb2b7df7500c136a6993",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "clone-real-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+            "version": "2.5.1+cu121"
+          },
+          "source_device": 0,
+          "ambient_device": 1,
+          "source_before_import": {
+            "device_id": 0,
+            "location": "cuda",
+            "driver_allocation_device": 0
+          },
+          "import_before_switch": {
+            "device_id": 0,
+            "location": "cuda",
+            "driver_allocation_device": 0
+          },
+          "ambient_before": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-torch-source0-children-t_2y4duq/clone-real-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source0-children-t_2y4duq/clone-real-sum.json",
+            "sha256": "1d7d5e2a13383253910708b6626d3c1e79a3a193e62009df97cedd4a5376344f",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "ones-like": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+            "version": "2.5.1+cu121"
+          },
+          "source_device": 0,
+          "ambient_device": 1,
+          "source_before_import": {
+            "device_id": 0,
+            "location": "cuda",
+            "driver_allocation_device": 0
+          },
+          "import_before_switch": {
+            "device_id": 0,
+            "location": "cuda",
+            "driver_allocation_device": 0
+          },
+          "ambient_before": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 1,
+            "driver": {
+              "ordinal": 1,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "ones_like": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 0,
+                "location": "cuda",
+                "driver_allocation_device": 0
+              },
+              "ambient_after_sync": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 1,
+                "driver": {
+                  "ordinal": 1,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": false,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-torch-source0-children-t_2y4duq/ones-like.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source0-children-t_2y4duq/ones-like.json",
+            "sha256": "8d6267a44e5815a53b2594032d94eaf5b3cedb380c30ea068b967895146142aa",
+            "returncode": 0,
+            "timed_out": false
+          }
+        }
+      }
+    },
+    "placement-jittor-source1": {
+      "label": "placement-jittor-source1",
+      "file": "placement-jittor-source1.json",
+      "sha256": "3f32abf5dc0e76228e7d47361c29dbd5a2f5121f24bc6c0c072b78a0e5d2a04d",
+      "probe_hashes": {
+        "gradient_placement_batch.py": "5063c4adee2864350d9ff5d724a602ab91f0e77db07a951fcc2083dba213f091",
+        "gradient_placement_controls.py": "38783e16f5fbddc0864d9e4e90c506de631368d00aa19f41cb56e23af1b8a79b",
+        "pow_device_probe.py": "b026361ba26efdc9eb1a4dd9291dbe4ddd773c7c30af9a704ee82615df696e1c"
+      },
+      "completed": true,
+      "pass": true,
+      "issues": [],
+      "children": {
+        "scalar-loss": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+            "version": "2.0.0"
+          },
+          "source_device": 1,
+          "ambient_device": 0,
+          "source_before_import": {
+            "device_id": 1,
+            "location": "device",
+            "driver_allocation_device": 1
+          },
+          "import_before_switch": {
+            "device_id": 1,
+            "location": "device",
+            "driver_allocation_device": 1
+          },
+          "ambient_before": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 1.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 1.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-jittor-source1-children-b9qfmq0m/scalar-loss.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source1-children-b9qfmq0m/scalar-loss.json",
+            "sha256": "bb4ae106f9b1e1fa8fad8d7721659be5ae15a955b6143f2053279797a19b075e",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "float-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+            "version": "2.0.0"
+          },
+          "source_device": 1,
+          "ambient_device": 0,
+          "source_before_import": {
+            "device_id": 1,
+            "location": "device",
+            "driver_allocation_device": 1
+          },
+          "import_before_switch": {
+            "device_id": 1,
+            "location": "device",
+            "driver_allocation_device": 1
+          },
+          "ambient_before": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-jittor-source1-children-b9qfmq0m/float-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source1-children-b9qfmq0m/float-sum.json",
+            "sha256": "4cabc7bc0b689c9b8292ae563777f915aeb3db618fc442d91e757cb6bae9166f",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "complex-real-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+            "version": "2.0.0"
+          },
+          "source_device": 1,
+          "ambient_device": 0,
+          "source_before_import": {
+            "device_id": 1,
+            "location": "device",
+            "driver_allocation_device": 1
+          },
+          "import_before_switch": {
+            "device_id": 1,
+            "location": "device",
+            "driver_allocation_device": 1
+          },
+          "ambient_before": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-jittor-source1-children-b9qfmq0m/complex-real-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source1-children-b9qfmq0m/complex-real-sum.json",
+            "sha256": "c1710ca15109df5848202d60df6a891d39b411512bc445bab2642effa6f89bf8",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "clone-real-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+            "version": "2.0.0"
+          },
+          "source_device": 1,
+          "ambient_device": 0,
+          "source_before_import": {
+            "device_id": 1,
+            "location": "device",
+            "driver_allocation_device": 1
+          },
+          "import_before_switch": {
+            "device_id": 1,
+            "location": "device",
+            "driver_allocation_device": 1
+          },
+          "ambient_before": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-jittor-source1-children-b9qfmq0m/clone-real-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source1-children-b9qfmq0m/clone-real-sum.json",
+            "sha256": "436172f020af1f01ed1a61412694db16183c9cf9bb37fac3f1d344a1d20de05b",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "ones-like": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+            "version": "2.0.0"
+          },
+          "source_device": 1,
+          "ambient_device": 0,
+          "source_before_import": {
+            "device_id": 1,
+            "location": "device",
+            "driver_allocation_device": 1
+          },
+          "import_before_switch": {
+            "device_id": 1,
+            "location": "device",
+            "driver_allocation_device": 1
+          },
+          "ambient_before": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "ones_like": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "device",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": false,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-jittor-source1-children-b9qfmq0m/ones-like.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-jittor-source1-children-b9qfmq0m/ones-like.json",
+            "sha256": "7df97d11b451ece0a5c66d3d27db9c5aca212f59e4e36849c40fe26457916642",
+            "returncode": 0,
+            "timed_out": false
+          }
+        }
+      }
+    },
+    "placement-torch-source1": {
+      "label": "placement-torch-source1",
+      "file": "placement-torch-source1.json",
+      "sha256": "dbcd28200d47f72f36bdce027a6dd6607ee2cc05215a9d873804dac4257075b2",
+      "probe_hashes": {
+        "gradient_placement_batch.py": "5063c4adee2864350d9ff5d724a602ab91f0e77db07a951fcc2083dba213f091",
+        "gradient_placement_controls.py": "38783e16f5fbddc0864d9e4e90c506de631368d00aa19f41cb56e23af1b8a79b",
+        "pow_device_probe.py": "b026361ba26efdc9eb1a4dd9291dbe4ddd773c7c30af9a704ee82615df696e1c"
+      },
+      "completed": true,
+      "pass": true,
+      "issues": [],
+      "children": {
+        "scalar-loss": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+            "version": "2.5.1+cu121"
+          },
+          "source_device": 1,
+          "ambient_device": 0,
+          "source_before_import": {
+            "device_id": 1,
+            "location": "cuda",
+            "driver_allocation_device": 1
+          },
+          "import_before_switch": {
+            "device_id": 1,
+            "location": "cuda",
+            "driver_allocation_device": 1
+          },
+          "ambient_before": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 2.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 1.0,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 1.0,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-torch-source1-children-1i6uneix/scalar-loss.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source1-children-1i6uneix/scalar-loss.json",
+            "sha256": "4f6ef9c87df3677304f46d9eb61020b8f0080da2bf244bd088fbce097a08aa1a",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "float-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+            "version": "2.5.1+cu121"
+          },
+          "source_device": 1,
+          "ambient_device": 0,
+          "source_before_import": {
+            "device_id": 1,
+            "location": "cuda",
+            "driver_allocation_device": 1
+          },
+          "import_before_switch": {
+            "device_id": 1,
+            "location": "cuda",
+            "driver_allocation_device": 1
+          },
+          "ambient_before": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-torch-source1-children-1i6uneix/float-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source1-children-1i6uneix/float-sum.json",
+            "sha256": "51d2ba1a56ea3fd26a4c2cb91575d3d871a18263ce998b6e040b0bc00943cf3a",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "complex-real-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+            "version": "2.5.1+cu121"
+          },
+          "source_device": 1,
+          "ambient_device": 0,
+          "source_before_import": {
+            "device_id": 1,
+            "location": "cuda",
+            "driver_allocation_device": 1
+          },
+          "import_before_switch": {
+            "device_id": 1,
+            "location": "cuda",
+            "driver_allocation_device": 1
+          },
+          "ambient_before": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-torch-source1-children-1i6uneix/complex-real-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source1-children-1i6uneix/complex-real-sum.json",
+            "sha256": "607feaadd04f7f85bc567cda52f9d25b485509737f0889b112bd45cfa45b7949",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "clone-real-sum": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+            "version": "2.5.1+cu121"
+          },
+          "source_device": 1,
+          "ambient_device": 0,
+          "source_before_import": {
+            "device_id": 1,
+            "location": "cuda",
+            "driver_allocation_device": 1
+          },
+          "import_before_switch": {
+            "device_id": 1,
+            "location": "cuda",
+            "driver_allocation_device": 1
+          },
+          "ambient_before": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "value": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "loss": {
+              "actual": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "expected": {
+                "dtype": "float64",
+                "shape": [],
+                "real": 0.25,
+                "imag": 0.0
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "gradient": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": true,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-torch-source1-children-1i6uneix/clone-real-sum.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source1-children-1i6uneix/clone-real-sum.json",
+            "sha256": "94393638fa4a25d8805c31ccdbaa4a476c6b75838ffed9d453b551f8a2fd5e7d",
+            "returncode": 0,
+            "timed_out": false
+          }
+        },
+        "ones-like": {
+          "status": "completed",
+          "completed": true,
+          "framework": {
+            "file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+            "version": "2.5.1+cu121"
+          },
+          "source_device": 1,
+          "ambient_device": 0,
+          "source_before_import": {
+            "device_id": 1,
+            "location": "cuda",
+            "driver_allocation_device": 1
+          },
+          "import_before_switch": {
+            "device_id": 1,
+            "location": "cuda",
+            "driver_allocation_device": 1
+          },
+          "ambient_before": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "ambient_after": {
+            "framework": 0,
+            "driver": {
+              "ordinal": 0,
+              "query_code": 0
+            }
+          },
+          "observations": {
+            "source": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "import": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  0.0,
+                  1.0,
+                  -0.75
+                ],
+                "imag": [
+                  0.0,
+                  1.0,
+                  0.25
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            },
+            "ones_like": {
+              "actual": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "expected": {
+                "dtype": "complex128",
+                "shape": [
+                  3
+                ],
+                "real": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "imag": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "physical_device": {
+                "device_id": 1,
+                "location": "cuda",
+                "driver_allocation_device": 1
+              },
+              "ambient_after_sync": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "ambient_after_fetch": {
+                "framework": 0,
+                "driver": {
+                  "ordinal": 0,
+                  "query_code": 0
+                }
+              },
+              "pass": true,
+              "issues": []
+            }
+          },
+          "gradient_applicable": false,
+          "error": null,
+          "pass": true,
+          "issues": [],
+          "provenance": {
+            "file": "placement-torch-source1-children-1i6uneix/ones-like.json",
+            "original_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/placement-torch-source1-children-1i6uneix/ones-like.json",
+            "sha256": "bd7c79789d0a1acb6f0db0834d203a2a984d4d6a339d126d0ee42051368e952e",
+            "returncode": 0,
+            "timed_out": false
+          }
+        }
+      }
+    }
+  },
+  "placement_pairs": [
+    {
+      "case": "scalar-loss",
+      "source_device": 0,
+      "ambient_device": 1,
+      "numeric_matches_torch": {
+        "source": true,
+        "import": true,
+        "value": true,
+        "loss": true,
+        "gradient": true
+      },
+      "pass": true,
+      "issues": []
+    },
+    {
+      "case": "float-sum",
+      "source_device": 0,
+      "ambient_device": 1,
+      "numeric_matches_torch": {
+        "source": true,
+        "import": true,
+        "value": true,
+        "loss": true,
+        "gradient": true
+      },
+      "pass": true,
+      "issues": []
+    },
+    {
+      "case": "complex-real-sum",
+      "source_device": 0,
+      "ambient_device": 1,
+      "numeric_matches_torch": {
+        "source": true,
+        "import": true,
+        "value": true,
+        "loss": true,
+        "gradient": true
+      },
+      "pass": true,
+      "issues": []
+    },
+    {
+      "case": "clone-real-sum",
+      "source_device": 0,
+      "ambient_device": 1,
+      "numeric_matches_torch": {
+        "source": true,
+        "import": true,
+        "value": true,
+        "loss": true,
+        "gradient": true
+      },
+      "pass": true,
+      "issues": []
+    },
+    {
+      "case": "ones-like",
+      "source_device": 0,
+      "ambient_device": 1,
+      "numeric_matches_torch": {
+        "source": true,
+        "import": true,
+        "ones_like": true
+      },
+      "pass": true,
+      "issues": []
+    },
+    {
+      "case": "scalar-loss",
+      "source_device": 1,
+      "ambient_device": 0,
+      "numeric_matches_torch": {
+        "source": true,
+        "import": true,
+        "value": true,
+        "loss": true,
+        "gradient": true
+      },
+      "pass": true,
+      "issues": []
+    },
+    {
+      "case": "float-sum",
+      "source_device": 1,
+      "ambient_device": 0,
+      "numeric_matches_torch": {
+        "source": true,
+        "import": true,
+        "value": true,
+        "loss": true,
+        "gradient": true
+      },
+      "pass": true,
+      "issues": []
+    },
+    {
+      "case": "complex-real-sum",
+      "source_device": 1,
+      "ambient_device": 0,
+      "numeric_matches_torch": {
+        "source": true,
+        "import": true,
+        "value": true,
+        "loss": true,
+        "gradient": true
+      },
+      "pass": true,
+      "issues": []
+    },
+    {
+      "case": "clone-real-sum",
+      "source_device": 1,
+      "ambient_device": 0,
+      "numeric_matches_torch": {
+        "source": true,
+        "import": true,
+        "value": true,
+        "loss": true,
+        "gradient": true
+      },
+      "pass": true,
+      "issues": []
+    },
+    {
+      "case": "ones-like",
+      "source_device": 1,
+      "ambient_device": 0,
+      "numeric_matches_torch": {
+        "source": true,
+        "import": true,
+        "ones_like": true
+      },
+      "pass": true,
+      "issues": []
+    }
+  ],
+  "summary": {
+    "capture_cases_completed": 2,
+    "capture_cases_passed": 2,
+    "capture_explicit_ad_rejections": 4,
+    "placement_children_completed": 20,
+    "placement_children_passed": 20,
+    "placement_pairs_passed": 10,
+    "placement_pairs_expected": 10,
+    "all_pass": true
+  },
+  "issues": [],
+  "scope": "Independent finite analytic values plus two-way CUDA placement/ambient controls against separately executed genuine Torch. Saved driver-allocation checks precede host fetch. No claim about every autograd path, disconnected targets, arbitrary alias/pytree cases or NPU/ACL."
+}

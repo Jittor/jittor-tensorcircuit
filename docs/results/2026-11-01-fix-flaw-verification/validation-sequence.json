@@ -1,0 +1,39 @@
+{
+  "complete": true,
+  "steps": [
+    {
+      "label": "plugin-linalg-cuda",
+      "exit_code": 0
+    },
+    {
+      "label": "upstream-spectral-cuda",
+      "exit_code": 0
+    },
+    {
+      "label": "upstream-solve-cuda",
+      "exit_code": 0
+    },
+    {
+      "label": "upstream-hvp-cuda",
+      "exit_code": 0
+    },
+    {
+      "label": "upstream-sgd-cuda",
+      "exit_code": 0
+    },
+    {
+      "label": "plugin-device-sampling-cuda",
+      "exit_code": 0
+    },
+    {
+      "label": "plugin-linalg-cpu",
+      "exit_code": 0
+    },
+    {
+      "label": "upstream-spectral-cpu",
+      "exit_code": 0
+    }
+  ],
+  "sequence_sha256": "c0bf741acbf96cf13ab720b4a2f0ec907aa74fb32b253c8d185c76dab33244d7",
+  "scope": "Targeted regressions only; not a complete CPU/CUDA beta acceptance."
+}

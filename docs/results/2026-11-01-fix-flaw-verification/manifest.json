@@ -1,0 +1,2280 @@
+{
+  "schema_version": 1,
+  "description": "Byte-exact raw evidence and reviewed report for Jittor fix-flaw d373fc34b verification. Paths are relative to this directory; the manifest excludes itself.",
+  "file_count": 284,
+  "total_bytes": 5168430,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 16106,
+      "sha256": "e7ec07c5437edfeba105479ee4563c63a656bfa8643196d5354088dd343942fc",
+      "roles": [
+        "reviewed-report"
+      ]
+    },
+    {
+      "path": "cache-key-audit.md",
+      "bytes": 9678,
+      "sha256": "02550db5cfaa9584349a06e076dc3e5552e3453b615e1ec3f11daf5a9162a542",
+      "roles": [
+        "source-resolution-audit-not-core-performance"
+      ]
+    },
+    {
+      "path": "capture-counterexamples.done.json",
+      "bytes": 5093,
+      "sha256": "0e80b617fe432a2f884f5b91a12a9cae4054e587e520c0b535e77b8d207c0896",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "capture-counterexamples.json",
+      "bytes": 4822,
+      "sha256": "48a5b71342eb8cb9bb3f198961aa6d6f7c76efcecf033ee6788fea0e5fb09602",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "capture-counterexamples.log",
+      "bytes": 4621,
+      "sha256": "1ae13afb7283a642c19a89f370b3777c596936a5b4a0c2c9571aa30e27a3c9c0",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "critical-sequence.json",
+      "bytes": 2010,
+      "sha256": "6a8c792d9d31fcc3afd3ec62178d626438f42e792b9c1c586b7890fa5336d99b",
+      "roles": [
+        "completed-sequence-not-a-pass-inference"
+      ]
+    },
+    {
+      "path": "formal-sequence.json",
+      "bytes": 145,
+      "sha256": "2ae1f96f5803b1c94eee50ce9c8d4655de20af1082713de4da098b7dc03136e2",
+      "roles": [
+        "completed-sequence-not-a-pass-inference"
+      ]
+    },
+    {
+      "path": "gradient_placement_batch.py",
+      "bytes": 5314,
+      "sha256": "5063c4adee2864350d9ff5d724a602ab91f0e77db07a951fcc2083dba213f091",
+      "roles": [
+        "unchanged-reused-standalone-probe"
+      ]
+    },
+    {
+      "path": "gradient_placement_controls.py",
+      "bytes": 6926,
+      "sha256": "38783e16f5fbddc0864d9e4e90c506de631368d00aa19f41cb56e23af1b8a79b",
+      "roles": [
+        "unchanged-reused-standalone-probe"
+      ]
+    },
+    {
+      "path": "interop-summary.json",
+      "bytes": 178136,
+      "sha256": "352475e4c60a3db2c4da6665e8ba10276e8da95d5af08f3e3c533550bdd09e08",
+      "roles": [
+        "offline-summary-not-a-pass-inference"
+      ]
+    },
+    {
+      "path": "interop_probe.py",
+      "bytes": 14770,
+      "sha256": "ed3bd33bb03eab5691b8b710235d032ac3db7b0385e84567e316b9d48ed665bf",
+      "roles": [
+        "unchanged-reused-standalone-probe"
+      ]
+    },
+    {
+      "path": "mps-startup-observations.json",
+      "bytes": 88972,
+      "sha256": "402669a8aaaf0f2e56893fe126c697ec5dceb7b5f55b61cf66000230f3da7bcb",
+      "roles": [
+        "read-only-first-call-snapshots"
+      ]
+    },
+    {
+      "path": "mps-startup-observations.md",
+      "bytes": 5795,
+      "sha256": "43518084884d13c42ff97711cf682c290db3417445ca62b67906d1452e7d1871",
+      "roles": [
+        "read-only-first-call-observation-scope"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward.done.json",
+      "bytes": 5999,
+      "sha256": "c34552f98e1aa14f3af07b9b5c70faa41ddc27ca76492bc93350e7ac2ac28d24",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward.log",
+      "bytes": 61,
+      "sha256": "03594174d587bb04428db84a6a13a119f3c9bba520be8043df01600afe83da0d",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward/inputs.npz",
+      "bytes": 67052,
+      "sha256": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward/report.json",
+      "bytes": 13920,
+      "sha256": "906a39e130845c45db3b1bf579d431de190d70bd0ac51c91971c676a710c6bd9",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward/request.json",
+      "bytes": 1315,
+      "sha256": "42d436de256ed59c24f9740f74fedb984324c79fd1a398d6fa3e675d14fb518a",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward/vqe_forward-jittor.json",
+      "bytes": 4427,
+      "sha256": "0e65bd576a6fa29ed25ec3882c7d86bd0a6c11d42c94e58744ac900e77c907eb",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward/vqe_forward-jittor.log",
+      "bytes": 2009,
+      "sha256": "8d52549608fe0b1fdb7f969c73e8be149e52291d13624f8d9232cac3eed5529b",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward/vqe_forward-jittor.npz",
+      "bytes": 268,
+      "sha256": "c7e8989a42a5aa20ed1794e5ae6c2ba4defe136723c75a3a081a9217cd21ad5b",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward/vqe_forward-pytorch.json",
+      "bytes": 5046,
+      "sha256": "30aab5cc2e5da84aaa46d45ae55ed236bfc0fd5c4a02ba50b2936596b6d2ed9d",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward/vqe_forward-pytorch.log",
+      "bytes": 580,
+      "sha256": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_forward/vqe_forward-pytorch.npz",
+      "bytes": 268,
+      "sha256": "55a2bba5a45b1cb1f3a766aa754821ef6cf26f7971f1854a5cef9c5b6d00d8b7",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad.done.json",
+      "bytes": 6022,
+      "sha256": "5783bd7d0e759462b6a7330e03a22da3869acf821cc14be91942f59287e03dc1",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad.log",
+      "bytes": 82,
+      "sha256": "7b3c048a8eefafcd5b193714c74adf8dbf253bebed5b3ba7220cbd08f165c578",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad/inputs.npz",
+      "bytes": 67052,
+      "sha256": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad/report.json",
+      "bytes": 14288,
+      "sha256": "623f87b232fd46575836f6320f1c17fc8b77ca776677097b922e81f07527cdb8",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad/request.json",
+      "bytes": 1336,
+      "sha256": "5b616905678aedd3f0a646410a10d2be341583045d1d85fe4c9ab740b6ef3fb4",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.json",
+      "bytes": 4522,
+      "sha256": "76ff8e8e173b6e0d01a8735151609f5b40e1a355d6a00d318aecb12cc31a595c",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.log",
+      "bytes": 2009,
+      "sha256": "2241ddf0783d1b37c8bebbffcaf19566ab16ddbf1cde2d94a9236969b39f2df1",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.npz",
+      "bytes": 900,
+      "sha256": "495309125a4f0f72be3d21db0be57226be9a8629630fa8c6b10455e1bbcbf0ce",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.json",
+      "bytes": 5149,
+      "sha256": "2e77ed921ebd1c28f88930ace808d2acd55fc1776fbd29cedd9c6a2f5b1275e3",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.log",
+      "bytes": 580,
+      "sha256": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.npz",
+      "bytes": 900,
+      "sha256": "58045cf502a544280cdbd8aa1640e56089d88ec4133f1c4218de8d3833bcdb7d",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad.done.json",
+      "bytes": 6018,
+      "sha256": "c6ac95db6746b7dece5787e4a39793aa9ea92b57b0d983d84f94411ffa0614d2",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad.log",
+      "bytes": 82,
+      "sha256": "938da9b85058bedad1e028ffc243c3b186ee80b260491dcc57099c24c44263ec",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/inputs.npz",
+      "bytes": 67052,
+      "sha256": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz",
+      "bytes": 66940,
+      "sha256": "ba8a140cef901168210022023d1239fae68409565766c73ce5d2cb88e8d8281b",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor.json",
+      "bytes": 4781,
+      "sha256": "d699e41ec656a476df7ecd0c441112521d49fb2d49edb9e1d8e7117166cd3428",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor.log",
+      "bytes": 2113,
+      "sha256": "fe5862375389580abda5a35b9303eef8a7c72cb8af5899acf7baed62a350dded",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor.npz",
+      "bytes": 900,
+      "sha256": "8e681a1a1a3d35bca46f7f813b863d6229c8e1038abeee387fd63510851d98d4",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz",
+      "bytes": 66940,
+      "sha256": "2a3893ce0cbb2530636b76f1eda9d47af01492251588548be345640e1debe6ab",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.json",
+      "bytes": 5387,
+      "sha256": "9c4d61e37c7a535dbf6b130c19ff753ec0c197d3c7291c97018feeea4e32313b",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.log",
+      "bytes": 684,
+      "sha256": "0b4c5954b1514ef450634a0b13036b176e34a2ed27516930c2e8fc376a81b2f2",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.npz",
+      "bytes": 900,
+      "sha256": "901aec0fa1b529806cbfbd5b2a06eaf473259d1716db99948947d2cde1443713",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/report.json",
+      "bytes": 15006,
+      "sha256": "11a23fece87a5cdfa117d0bc50c02d1ffc3ef6e1093b143df110337496508b17",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps12-mps_value_and_grad/request.json",
+      "bytes": 1332,
+      "sha256": "edffe6a1f753d3b68df12d5a05804897760a85a4729a14103060cca581f08ce3",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps4-mps_value_and_grad.done.json",
+      "bytes": 6014,
+      "sha256": "2253efc0faa0b0a58f120f490ba7befbf7e648ff0f7bb8b40f4cf409a01829c4",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps4-mps_value_and_grad.log",
+      "bytes": 88,
+      "sha256": "ed9bcf685f4e48985bd0dcf918931b638f00f73252a18738d9609ad4a6e9d8c2",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps4-mps_value_and_grad/inputs.npz",
+      "bytes": 66412,
+      "sha256": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor.log",
+      "bytes": 2597,
+      "sha256": "2c3763f471334d09f10f50b19b88cd92906c4b475631e08ba9763416ce2af457",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz",
+      "bytes": 1340,
+      "sha256": "24237c3b536ce745cdea10b756968892eba6e6d60c36ab5cf76358bcfacacefe",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.json",
+      "bytes": 5472,
+      "sha256": "bbfc1edd83653e02ee2dd5232923568c2231acf024399bbe389c5703363fae79",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.log",
+      "bytes": 684,
+      "sha256": "0b4c5954b1514ef450634a0b13036b176e34a2ed27516930c2e8fc376a81b2f2",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.npz",
+      "bytes": 580,
+      "sha256": "1adb17e868b2eec75e77d616d36b602592bf650357039ef37581ceaf55030be8",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps4-mps_value_and_grad/report.json",
+      "bytes": 9301,
+      "sha256": "439bca8117099185ecbc66a98a7082be59507c73ccd624b9265bb00cc14028cb",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-mps4-mps_value_and_grad/request.json",
+      "bytes": 1329,
+      "sha256": "a80ad5b0639e9b7a5247dc47ac8ee1bbb8e9e8abb36e014c14e33afdaae18295",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad.done.json",
+      "bytes": 6063,
+      "sha256": "4a9b6bab036d2e073402627d7267b328282de92468f8c1d98b1e88efd16dc539",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad.log",
+      "bytes": 88,
+      "sha256": "1dc70d33d75938c7add97b4010ea0f4ffcffbdd24b45f1731b0229514a2072f7",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad/inputs.npz",
+      "bytes": 70764,
+      "sha256": "0a6e33cf60c4a9c484695200361da21bb189e7f0cce6139a9446f1499fca5ed8",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad/report.json",
+      "bytes": 14920,
+      "sha256": "0f749ece05a2268154ee33cb0b2e7c45782b10ba8678f1cd8b7ed78af07e3bd8",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad/request.json",
+      "bytes": 1368,
+      "sha256": "0e102647f19d51a3ebad9c965497b69a00784a436a5e976b70568f55ade49c24",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.json",
+      "bytes": 4735,
+      "sha256": "16c450ca81e488a805af67426e26280cee4984ece2beb2da38cc63fbd9e10335",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.log",
+      "bytes": 2009,
+      "sha256": "79ee8067a11fee34da2f0c660cc3c8606dc49388ceb8b7bd09f89e86363bedfd",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.npz",
+      "bytes": 37650,
+      "sha256": "36e44fdffa4a423410bd26f6d8aef33ac8fcd11d9747759abbd63da753907c3d",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.json",
+      "bytes": 5362,
+      "sha256": "46f2bdb15521fc878a3783fb1df45cd7861e43ba956872f5d5ce2f0ba6a31303",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.log",
+      "bytes": 580,
+      "sha256": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.npz",
+      "bytes": 37650,
+      "sha256": "028e98ea2f3d75668498b3c007795bf1ed6798e3ed4a7d47ee6974a405cb0332",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward.done.json",
+      "bytes": 5999,
+      "sha256": "acfa31eef8369fed4a22ed271adf3763f886bf590cff4f713a08fb2318bae2e7",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward.log",
+      "bytes": 61,
+      "sha256": "79edc6c8ccbe022dce7c9fd068e91eaf5059aae47fc27f80f7eb19b8268064ac",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward/inputs.npz",
+      "bytes": 67052,
+      "sha256": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward/report.json",
+      "bytes": 13923,
+      "sha256": "3fe2fb855599eb0d8979771ff5bbce9981e9b916219b8ff60a158689c39dcb56",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward/request.json",
+      "bytes": 1314,
+      "sha256": "c89dbcc98abd3333a3d342eb784e8aa6ddc581972bad86c00a1be9938232a676",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward/vqe_forward-jittor.json",
+      "bytes": 4425,
+      "sha256": "de115e2cdfec5a1c75b59d9dc9c22c3c971cd7aa21ccba8759e9f8b225e79cc2",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward/vqe_forward-jittor.log",
+      "bytes": 2009,
+      "sha256": "79527abf0f04a0798c06374d801cb1aaf19db5493a852fc11facab7d5c56076e",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward/vqe_forward-jittor.npz",
+      "bytes": 268,
+      "sha256": "c7e8989a42a5aa20ed1794e5ae6c2ba4defe136723c75a3a081a9217cd21ad5b",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward/vqe_forward-pytorch.json",
+      "bytes": 5052,
+      "sha256": "887561300b8b1e89d7987a47f1a623e3a55e3bb3eb8b2ee70aca28c0f102ef0e",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward/vqe_forward-pytorch.log",
+      "bytes": 580,
+      "sha256": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_forward/vqe_forward-pytorch.npz",
+      "bytes": 268,
+      "sha256": "55a2bba5a45b1cb1f3a766aa754821ef6cf26f7971f1854a5cef9c5b6d00d8b7",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad.done.json",
+      "bytes": 6019,
+      "sha256": "14150b0712ade0fb121acad6b459ca2abba34efb84452feb9b39fb7252e51569",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad.log",
+      "bytes": 82,
+      "sha256": "296dde6663b065f2251326230b6d9ad08af69ef7c1cac1e4fbd71f46e5fddbc3",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad/inputs.npz",
+      "bytes": 67052,
+      "sha256": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad/report.json",
+      "bytes": 14284,
+      "sha256": "734f85bc7819c4cd0199a140ff0adf80ff754b69b4f466dfc3cce979d16f214f",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad/request.json",
+      "bytes": 1335,
+      "sha256": "46a9e1f8a0f98c0a8f23510e0da53e4d3ea307212b55793daf2b5b6b674cc52f",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.json",
+      "bytes": 4520,
+      "sha256": "68b1dce348080a3936a47acc475ffbb37761ecc3f595280858ca81b55930c31d",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.log",
+      "bytes": 2009,
+      "sha256": "b97706e184f2156ff01d7e150bb6f9d575b370e7bb5b48c13577f6257f2eb69a",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.npz",
+      "bytes": 900,
+      "sha256": "495309125a4f0f72be3d21db0be57226be9a8629630fa8c6b10455e1bbcbf0ce",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.json",
+      "bytes": 5149,
+      "sha256": "9b6496839058e84a117be37a40fd2985c77df1f1841a2e3ebced8446daf7cdee",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.log",
+      "bytes": 580,
+      "sha256": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.npz",
+      "bytes": 900,
+      "sha256": "58045cf502a544280cdbd8aa1640e56089d88ec4133f1c4218de8d3833bcdb7d",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad.done.json",
+      "bytes": 6017,
+      "sha256": "c7d5941cf42e2e140edc9ce281658e22746d8b7894cc06bb8cf813219e53178f",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad.log",
+      "bytes": 82,
+      "sha256": "c8fbbc4aee18f036c392995fc3a6363b7bb050da8f96d12cea00559ed9df5cfb",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/inputs.npz",
+      "bytes": 67052,
+      "sha256": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz",
+      "bytes": 66940,
+      "sha256": "ba8a140cef901168210022023d1239fae68409565766c73ce5d2cb88e8d8281b",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor.json",
+      "bytes": 4778,
+      "sha256": "8f498540fd01dab4beb48ea370db10d50c7f071a3e8212293ad736a829ea0126",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor.log",
+      "bytes": 2113,
+      "sha256": "231242803ba28d2e3d4e01defec4c60bb4101e27da5e79d749bb641ac84ea670",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor.npz",
+      "bytes": 900,
+      "sha256": "8e681a1a1a3d35bca46f7f813b863d6229c8e1038abeee387fd63510851d98d4",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz",
+      "bytes": 66940,
+      "sha256": "2a3893ce0cbb2530636b76f1eda9d47af01492251588548be345640e1debe6ab",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.json",
+      "bytes": 5391,
+      "sha256": "c717842244947167413804e7bb8757763c69905f36e9e67d4529cd8e49b50003",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.log",
+      "bytes": 684,
+      "sha256": "0b4c5954b1514ef450634a0b13036b176e34a2ed27516930c2e8fc376a81b2f2",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.npz",
+      "bytes": 900,
+      "sha256": "901aec0fa1b529806cbfbd5b2a06eaf473259d1716db99948947d2cde1443713",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/report.json",
+      "bytes": 15005,
+      "sha256": "a4654313c3c69a26270ad9a17c952f922012ec4b9ecf4a454a2274c98d05f8ef",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps12-mps_value_and_grad/request.json",
+      "bytes": 1331,
+      "sha256": "266f467b07d566bda32b8139a8e2c13b6e17eedf3ecdba232951642719afab15",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad.done.json",
+      "bytes": 6014,
+      "sha256": "70e68c7b84faee00468acdac7ccb489caf930114e42b801f4ebeef1b7cc2f4ea",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad.log",
+      "bytes": 82,
+      "sha256": "c8fbbc4aee18f036c392995fc3a6363b7bb050da8f96d12cea00559ed9df5cfb",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/inputs.npz",
+      "bytes": 66412,
+      "sha256": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz",
+      "bytes": 1340,
+      "sha256": "1a2da60c0096342dff5e072ff62ca4cef25e14d21973245d9d57cfc85540b091",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor.json",
+      "bytes": 4863,
+      "sha256": "aae7beee49f435d5375522ea65802fe2d80879e348e607884f3cd0e0dce94693",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor.log",
+      "bytes": 2113,
+      "sha256": "28d9373592267e3f987626fd078ac999599dd345104b47d6ca6075eb1ed67ce3",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor.npz",
+      "bytes": 580,
+      "sha256": "e13e4328833e315cab1373f2d93b1b5d52c67bb20b6feb5a7efc7e4f73ebf424",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz",
+      "bytes": 1340,
+      "sha256": "24237c3b536ce745cdea10b756968892eba6e6d60c36ab5cf76358bcfacacefe",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.json",
+      "bytes": 5468,
+      "sha256": "dbf8ae796ea254fb62a4b507e4060aa10cd7e5a859fcbeebca11fdfb18139138",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.log",
+      "bytes": 684,
+      "sha256": "0b4c5954b1514ef450634a0b13036b176e34a2ed27516930c2e8fc376a81b2f2",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.npz",
+      "bytes": 580,
+      "sha256": "1adb17e868b2eec75e77d616d36b602592bf650357039ef37581ceaf55030be8",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/report.json",
+      "bytes": 15132,
+      "sha256": "b6df6bb94cbde392509c225ab6d7845006e911ff2f945e08d39bf95062325944",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-mps4-mps_value_and_grad/request.json",
+      "bytes": 1328,
+      "sha256": "976f0e0102d514ef63c7e2cd302fd3666fdeccf9f96027492c2497dff861fb27",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad.done.json",
+      "bytes": 6061,
+      "sha256": "f13ed187b83a94f0bd4ad47ff852fadd8b0bdcd3caf0251f574c9ea6c4038afe",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad.log",
+      "bytes": 88,
+      "sha256": "1b2fd667f0f83322bc575bee8fccbb878a4d56985cae9cecdd461493b8d2fc4a",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad/inputs.npz",
+      "bytes": 70764,
+      "sha256": "0a6e33cf60c4a9c484695200361da21bb189e7f0cce6139a9446f1499fca5ed8",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad/report.json",
+      "bytes": 14911,
+      "sha256": "571ddaa0d085838f1fdf2ddd0059956a1fcc22b09d6be0d299060edd1c3569e9",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad/request.json",
+      "bytes": 1367,
+      "sha256": "570030b111e550f7d876c670a82fec02a2b2029346559d5671db0b95a740f9a2",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.json",
+      "bytes": 4729,
+      "sha256": "c79667584de6270883865843f3f2953a876eb5d10d0520aa0867c861900c5d61",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.log",
+      "bytes": 2009,
+      "sha256": "86a2fbe7a348aec525c7e74007f23f5e0125108a2003a78f0f5067b5d6909800",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.npz",
+      "bytes": 37650,
+      "sha256": "36e44fdffa4a423410bd26f6d8aef33ac8fcd11d9747759abbd63da753907c3d",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.json",
+      "bytes": 5360,
+      "sha256": "1810bca45dde427685f5091528301baa10a9b165d1b5726a6ba2cf0c206ef127",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.log",
+      "bytes": 580,
+      "sha256": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.npz",
+      "bytes": 37650,
+      "sha256": "028e98ea2f3d75668498b3c007795bf1ed6798e3ed4a7d47ee6974a405cb0332",
+      "roles": [
+        "formal-performance"
+      ]
+    },
+    {
+      "path": "performance-environment-preflight.json",
+      "bytes": 1132,
+      "sha256": "3cbe68ee666f7ee7a7743e7101a8d480000d449b08d492f3f5b80b325a199a84",
+      "roles": [
+        "framework-free-environment-preflight"
+      ]
+    },
+    {
+      "path": "performance-import.done.json",
+      "bytes": 4981,
+      "sha256": "217c27230f96a17bc514cfd77014bee08e079614bed58e8f468987a935dad6e1",
+      "roles": [
+        "initialization"
+      ]
+    },
+    {
+      "path": "performance-import.log",
+      "bytes": 23817,
+      "sha256": "0cacd3b731baf6fd63c35a6fe23db443ccc288e7da57a23ca82a0e2bedb1abec",
+      "roles": [
+        "initialization"
+      ]
+    },
+    {
+      "path": "performance-installed-smoke-verified.done.json",
+      "bytes": 5331,
+      "sha256": "447ac697e5305992ff9f7aeb01b831052cb5fdecfe141bb9c9c74075941ba5c3",
+      "roles": [
+        "initialization"
+      ]
+    },
+    {
+      "path": "performance-installed-smoke-verified.log",
+      "bytes": 1896,
+      "sha256": "844b63661b5144b82e5c3446c7f7d3b2c5e7c2c17bc44af96437c63371c8ed47",
+      "roles": [
+        "initialization"
+      ]
+    },
+    {
+      "path": "performance-installed-smoke.done.json",
+      "bytes": 5319,
+      "sha256": "4b1491455f56fc64c6362428fce3686399bea46c1430bdf7aaa3ffa8a548e526",
+      "roles": [
+        "initialization"
+      ]
+    },
+    {
+      "path": "performance-installed-smoke.log",
+      "bytes": 1543,
+      "sha256": "0bba362bdcb94f7dab0a7a1aaf6ca51c9e32bbe41f6a1bec650a23a72a6bcb79",
+      "roles": [
+        "initialization"
+      ]
+    },
+    {
+      "path": "performance-r1-formal-sequence.json",
+      "bytes": 672,
+      "sha256": "09111caf02422f9e11ac762e5f758cbeb298ef91ae6794d0e5bb730b2d0db743",
+      "roles": [
+        "completed-sequence-not-a-pass-inference"
+      ]
+    },
+    {
+      "path": "performance-r2-formal-sequence.json",
+      "bytes": 672,
+      "sha256": "082d5c681567c1bd295fd8e984863de134db12f3572dbdac46920953f8256159",
+      "roles": [
+        "completed-sequence-not-a-pass-inference"
+      ]
+    },
+    {
+      "path": "performance-requirements.txt",
+      "bytes": 479,
+      "sha256": "d567fc4e3a50ae2e52a93f6f919c44f2724dbb024626ba22db129c68d7dc2ed5",
+      "roles": [
+        "dedicated-performance-environment-pins"
+      ]
+    },
+    {
+      "path": "performance-summary.json",
+      "bytes": 109903,
+      "sha256": "cc613423f356a99cf78bded098f1acc2f8ade40bdba130a159d2b9e76828dc41",
+      "roles": [
+        "offline-summary-not-a-pass-inference"
+      ]
+    },
+    {
+      "path": "performance_summary.py",
+      "bytes": 35174,
+      "sha256": "84f41bbc45832187e640f81a37a2da29909fadcb7d0847dc1973bfce1fe891e7",
+      "roles": [
+        "executed-offline-audit"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/clone-real-sum.json",
+      "bytes": 13565,
+      "sha256": "b2b8a0d89d5043d32cd4824031f909d537821c0d7988884a161e605d614feed4",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/clone-real-sum.stderr.log",
+      "bytes": 1425,
+      "sha256": "a4fa94a446cf2d660e20abebe4680669770aef75850c5864fff7e2aaee7af053",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/clone-real-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/complex-real-sum.json",
+      "bytes": 13567,
+      "sha256": "e6e44cde16cc961c6b7ca1882fb749b8a13ae02ae5bd941d0b8bb10d90a8b502",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/complex-real-sum.stderr.log",
+      "bytes": 1425,
+      "sha256": "e0acc0247bbadb124934964bbaa036ad7c27b596ca6ad1f67ef055ca8a17f913",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/complex-real-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/float-sum.json",
+      "bytes": 13530,
+      "sha256": "9b3f1f5ef3fcd540b959c4896f7c8ec543609ed11bec61629efe606aaf6a4ff1",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/float-sum.stderr.log",
+      "bytes": 1425,
+      "sha256": "0220ee6d9e74ccb761d4062ca7e05b64d0bec8a94fdb0e654e60f5bff05ae4a1",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/float-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/ones-like.json",
+      "bytes": 8972,
+      "sha256": "610137e352431f049741d3c0c61eeef04f918b224c9445375c1341233fb81819",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/ones-like.stderr.log",
+      "bytes": 1425,
+      "sha256": "d97e0aed560cf5154d59854cb2e6d6633bf59ca288ec06852a344287eb799c1f",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/ones-like.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/scalar-loss.json",
+      "bytes": 10380,
+      "sha256": "139389c0065783efc2ea572643a4babb092141f4b5f7463d6d1bfbb89c8c32d5",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/scalar-loss.stderr.log",
+      "bytes": 1425,
+      "sha256": "a86f7a08a9544c222661a0d82cd5bdc511143afc53df3a59787b9c1a9ab6e587",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0-children-qjyx6cas/scalar-loss.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0.done.json",
+      "bytes": 5091,
+      "sha256": "81e74b77e62be9241c69481da0b208241d0aaa0bb5b388474b6a061de727724e",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0.json",
+      "bytes": 8097,
+      "sha256": "9c5ef4fa822eb13c1284797bfab30a85aa8ddc47e5ae8b3dd0303bdcaacf3ad7",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-jittor-source0.log",
+      "bytes": 102,
+      "sha256": "f6f5cb43ca53cecb5d5aaaaf1c43ce83b80d5ab401cc8cac9282c4a6f8ed34d5",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/clone-real-sum.json",
+      "bytes": 13565,
+      "sha256": "436172f020af1f01ed1a61412694db16183c9cf9bb37fac3f1d344a1d20de05b",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/clone-real-sum.stderr.log",
+      "bytes": 1425,
+      "sha256": "bdd4bc3cf3dbba53ce833396415ba2c73b26f3e9aff53f23ced507f81efa31a6",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/clone-real-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/complex-real-sum.json",
+      "bytes": 13567,
+      "sha256": "c1710ca15109df5848202d60df6a891d39b411512bc445bab2642effa6f89bf8",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/complex-real-sum.stderr.log",
+      "bytes": 1425,
+      "sha256": "9044a793388715461e0dab843eafbd229aa9bbbaa74b4094f57a5a21ef1dc40c",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/complex-real-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/float-sum.json",
+      "bytes": 13530,
+      "sha256": "4cabc7bc0b689c9b8292ae563777f915aeb3db618fc442d91e757cb6bae9166f",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/float-sum.stderr.log",
+      "bytes": 1425,
+      "sha256": "34e99eb3f88710d790b0df23fe4cf1f272ebd9dc1d9f0ecb24e93b0e2e9a76e9",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/float-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/ones-like.json",
+      "bytes": 8972,
+      "sha256": "7df97d11b451ece0a5c66d3d27db9c5aca212f59e4e36849c40fe26457916642",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/ones-like.stderr.log",
+      "bytes": 1425,
+      "sha256": "591eb4cfd16ff965ff61f1ba991ecf507b07c08500a0c41841530c05cfe14514",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/ones-like.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/scalar-loss.json",
+      "bytes": 10380,
+      "sha256": "bb4ae106f9b1e1fa8fad8d7721659be5ae15a955b6143f2053279797a19b075e",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/scalar-loss.stderr.log",
+      "bytes": 1425,
+      "sha256": "268113508296b680c36b672cf9245a6e390c66c9f2a9432373241148ee537e4f",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1-children-b9qfmq0m/scalar-loss.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1.done.json",
+      "bytes": 5091,
+      "sha256": "89678813f2242e45ef2851343caa36f2528f6f79ab25a525871db13916aeb009",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1.json",
+      "bytes": 8099,
+      "sha256": "3f32abf5dc0e76228e7d47361c29dbd5a2f5121f24bc6c0c072b78a0e5d2a04d",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-jittor-source1.log",
+      "bytes": 102,
+      "sha256": "f6f5cb43ca53cecb5d5aaaaf1c43ce83b80d5ab401cc8cac9282c4a6f8ed34d5",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/clone-real-sum.json",
+      "bytes": 13518,
+      "sha256": "1d7d5e2a13383253910708b6626d3c1e79a3a193e62009df97cedd4a5376344f",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/clone-real-sum.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/clone-real-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/complex-real-sum.json",
+      "bytes": 13520,
+      "sha256": "2e3e7bd8f04a6178560f3cfa23734bdeda2be317a8acbb2b7df7500c136a6993",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/complex-real-sum.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/complex-real-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/float-sum.json",
+      "bytes": 13483,
+      "sha256": "438f7b36c26c2f5aa791e0d90c2f337352376b04ddb49f886d5b7bc2271ceda2",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/float-sum.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/float-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/ones-like.json",
+      "bytes": 8929,
+      "sha256": "8d6267a44e5815a53b2594032d94eaf5b3cedb380c30ea068b967895146142aa",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/ones-like.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/ones-like.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/scalar-loss.json",
+      "bytes": 10333,
+      "sha256": "66f76c0883650cc496a8e46ef5f840b95f9342173d21efce2b383a78c92cb142",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/scalar-loss.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0-children-t_2y4duq/scalar-loss.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source0.done.json",
+      "bytes": 5089,
+      "sha256": "2d9908d060cff1e6d6bc754294c967bfd3b61d8adb5815e95a04cb6d338a5863",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-torch-source0.json",
+      "bytes": 8084,
+      "sha256": "c80a62b2f9ab32eb971c8fb0a3e3d3df7d930764e3f63c18a3247e56316912ca",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-torch-source0.log",
+      "bytes": 102,
+      "sha256": "f6f5cb43ca53cecb5d5aaaaf1c43ce83b80d5ab401cc8cac9282c4a6f8ed34d5",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/clone-real-sum.json",
+      "bytes": 13518,
+      "sha256": "94393638fa4a25d8805c31ccdbaa4a476c6b75838ffed9d453b551f8a2fd5e7d",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/clone-real-sum.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/clone-real-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/complex-real-sum.json",
+      "bytes": 13520,
+      "sha256": "607feaadd04f7f85bc567cda52f9d25b485509737f0889b112bd45cfa45b7949",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/complex-real-sum.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/complex-real-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/float-sum.json",
+      "bytes": 13483,
+      "sha256": "51d2ba1a56ea3fd26a4c2cb91575d3d871a18263ce998b6e040b0bc00943cf3a",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/float-sum.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/float-sum.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/ones-like.json",
+      "bytes": 8929,
+      "sha256": "bd7c79789d0a1acb6f0db0834d203a2a984d4d6a339d126d0ee42051368e952e",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/ones-like.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/ones-like.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/scalar-loss.json",
+      "bytes": 10333,
+      "sha256": "4f6ef9c87df3677304f46d9eb61020b8f0080da2bf244bd088fbce097a08aa1a",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/scalar-loss.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1-children-1i6uneix/scalar-loss.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "roles": [
+        "correctness-observations-not-a-pass-claim-isolated-child"
+      ]
+    },
+    {
+      "path": "placement-torch-source1.done.json",
+      "bytes": 5090,
+      "sha256": "138e14b2547f01979b3c91319f0692136df7b065e99cf176363390aee43e4fbe",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-torch-source1.json",
+      "bytes": 8082,
+      "sha256": "dbcd28200d47f72f36bdce027a6dd6607ee2cc05215a9d873804dac4257075b2",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "placement-torch-source1.log",
+      "bytes": 102,
+      "sha256": "f6f5cb43ca53cecb5d5aaaaf1c43ce83b80d5ab401cc8cac9282c4a6f8ed34d5",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "plugin-device-sampling-cuda.done.json",
+      "bytes": 5083,
+      "sha256": "dfa96850ef3f16896324e773ddab3c3938a2dbaa2769d9e42033b0e6e03d1b02",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "plugin-device-sampling-cuda.log",
+      "bytes": 4167,
+      "sha256": "5cff642b89e8e9db15a14b295849357464292441ded35c1649adce6605c62395",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "plugin-device-sampling-cuda.xml",
+      "bytes": 4423,
+      "sha256": "844943c34f3b699b72db411a4a4a3abbd4733f016977cae0f9f2d952f86b02dc",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "plugin-linalg-cpu.done.json",
+      "bytes": 4431,
+      "sha256": "5ac2392b0e8931d4abc34d75151aaf4c670d6a6f41c207e4ea6dd5916257e1ec",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "plugin-linalg-cpu.log",
+      "bytes": 6068,
+      "sha256": "0b6a1b28a1c16b29ede839633b70967cd9b6df6cfc28badd84624c73df1f9672",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "plugin-linalg-cpu.xml",
+      "bytes": 6942,
+      "sha256": "f2ce9625cfb196db54e211f80d074c7376d22ae890c93dead6dbccbbcf6238bc",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "plugin-linalg-cuda.done.json",
+      "bytes": 5049,
+      "sha256": "91671276d0c5e8e8f45ee85cddd8d72586f1fcc4414b5cb274bf19d7cd23bd78",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "plugin-linalg-cuda.log",
+      "bytes": 6069,
+      "sha256": "d2407c44363c3aca0847dd2729971ea7cc8e6243240f1c143ddc1902db1cd76f",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "plugin-linalg-cuda.xml",
+      "bytes": 6957,
+      "sha256": "4ae71031ce514ff5454f2e9f1f4f5f5ceb58884d71ee856efad9443c80bfb6fd",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "pow_device_probe.py",
+      "bytes": 16397,
+      "sha256": "b026361ba26efdc9eb1a4dd9291dbe4ddd773c7c30af9a704ee82615df696e1c",
+      "roles": [
+        "unchanged-reused-standalone-probe"
+      ]
+    },
+    {
+      "path": "profile-sequence-plan.json",
+      "bytes": 12717,
+      "sha256": "ae04779c7b10353c6c64599ba4cf848ea9e544c25e044f1f71bf8e24226c355c",
+      "roles": [
+        "diagnostic-profile-sequence-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-sequence.json",
+      "bytes": 2842,
+      "sha256": "30f5b596e67d85738a842a3c94b451f0ba4a8ff5b81761007a3f76b8ce513525",
+      "roles": [
+        "diagnostic-profile-sequence-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-native.done.json",
+      "bytes": 5439,
+      "sha256": "0ba44e3f4c0df7dc1e2cbf3841cb859cdf775f4b6a94c969567cdbc5be4f29ac",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-native.json",
+      "bytes": 4732,
+      "sha256": "72dcbd068319b071baf380061a339117ad01cb941dcf2bb07b9eac93e23eb25e",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-native.log",
+      "bytes": 2009,
+      "sha256": "2739c8d77b5d2311f9711650c8785af630ad49c9d60606e9342007a60e68a30d",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-native.npz",
+      "bytes": 37650,
+      "sha256": "36e44fdffa4a423410bd26f6d8aef33ac8fcd11d9747759abbd63da753907c3d",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-native.profile.json",
+      "bytes": 16296,
+      "sha256": "a5d7ee1be51db2fdcd61e7ef1cbeb2ef794a99bd4b3915130fe9ba8a5487c8f8",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-native.profile.npz",
+      "bytes": 37650,
+      "sha256": "611f984a902e64495b65f48346097b833d4d702d54b6035bbc96310dbb90eaf4",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-native.profile.txt",
+      "bytes": 4132,
+      "sha256": "0ca3fc3f36353293a4dccb6c27544b63c871af673bd43993068c9c596cb49c14",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-native.request.json",
+      "bytes": 1752,
+      "sha256": "42f0594f7789b3e453cb5cdc74a1bb958699c2b45066426e17aa048e8cafc26c",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-native.trace.json",
+      "bytes": 195725,
+      "sha256": "fd7efff59283f6c583e73016e091a72c7df0e3616e92e6f97f060cc5f29f2c4e",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-python.done.json",
+      "bytes": 5439,
+      "sha256": "0611447b92537f24f649668bda47f353272897dabb793f4c23d12fedd2992e49",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-python.json",
+      "bytes": 4730,
+      "sha256": "57d6b2a26351b5cb62de1a4742d467d3009e3552d8dc8ae51ac9802319849507",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-python.log",
+      "bytes": 2009,
+      "sha256": "4b5d72e6a73e2e7de3590700e173a4402b7483a347940696edfe5b51ddfde38e",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-python.npz",
+      "bytes": 37650,
+      "sha256": "36e44fdffa4a423410bd26f6d8aef33ac8fcd11d9747759abbd63da753907c3d",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-python.prof",
+      "bytes": 21161,
+      "sha256": "8251fcf64733bf9356505eccd6da0ae504b13b24edd6d7308f75253567e44976",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-python.profile.json",
+      "bytes": 86205,
+      "sha256": "0e5b4a81253678bcde125ce96e595cbccb178842b01a52cad5e3db52e798a41a",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-python.profile.npz",
+      "bytes": 37650,
+      "sha256": "36e44fdffa4a423410bd26f6d8aef33ac8fcd11d9747759abbd63da753907c3d",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-python.profile.txt",
+      "bytes": 17370,
+      "sha256": "2feb93a55187a1b4628e05485e9afffe606a1cc367a4d37cdb6ba6c9429903e6",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "profile-solve32b4-python.request.json",
+      "bytes": 1752,
+      "sha256": "32f1f9cf65647137df22e9708442d95f7a2a76ff0046d4db36c23f32f3ce996d",
+      "roles": [
+        "solve-profile-not-formal-performance"
+      ]
+    },
+    {
+      "path": "rejected-performance-environment/interruption.json",
+      "bytes": 1108,
+      "sha256": "b6ae6f48d111cd7bf1c666c90a608fe184408c9e1c7d1fa9cc35eb90bb9e7886",
+      "roles": [
+        "rejected-environment-manually-interrupted-not-timeout-not-formal"
+      ]
+    },
+    {
+      "path": "rejected-performance-environment/perf-r1-mps4-mps_value_and_grad.log",
+      "bytes": 55,
+      "sha256": "ad0868a4fabee000bb706f7cb3c4a8ef1a3045723fe9fded8c6230c3868ddec8",
+      "roles": [
+        "rejected-environment-manually-interrupted-not-timeout-not-formal"
+      ]
+    },
+    {
+      "path": "rejected-performance-environment/perf-r1-mps4-mps_value_and_grad/inputs.npz",
+      "bytes": 66412,
+      "sha256": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+      "roles": [
+        "rejected-environment-manually-interrupted-not-timeout-not-formal"
+      ]
+    },
+    {
+      "path": "rejected-performance-environment/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor.log",
+      "bytes": 2503,
+      "sha256": "4e9b37a60b69dd8f0d22d8268318853bd4a314c322bab8d6770cc703d1476740",
+      "roles": [
+        "rejected-environment-manually-interrupted-not-timeout-not-formal"
+      ]
+    },
+    {
+      "path": "rejected-performance-environment/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz",
+      "bytes": 1340,
+      "sha256": "24237c3b536ce745cdea10b756968892eba6e6d60c36ab5cf76358bcfacacefe",
+      "roles": [
+        "rejected-environment-manually-interrupted-not-timeout-not-formal"
+      ]
+    },
+    {
+      "path": "rejected-performance-environment/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.json",
+      "bytes": 5463,
+      "sha256": "c41e661689b32543c5f05452ed83ae1a63370c25b95eab98706d4181ceb55f81",
+      "roles": [
+        "rejected-environment-manually-interrupted-not-timeout-not-formal"
+      ]
+    },
+    {
+      "path": "rejected-performance-environment/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.log",
+      "bytes": 684,
+      "sha256": "0b4c5954b1514ef450634a0b13036b176e34a2ed27516930c2e8fc376a81b2f2",
+      "roles": [
+        "rejected-environment-manually-interrupted-not-timeout-not-formal"
+      ]
+    },
+    {
+      "path": "rejected-performance-environment/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.npz",
+      "bytes": 580,
+      "sha256": "1adb17e868b2eec75e77d616d36b602592bf650357039ef37581ceaf55030be8",
+      "roles": [
+        "rejected-environment-manually-interrupted-not-timeout-not-formal"
+      ]
+    },
+    {
+      "path": "rejected-performance-environment/perf-r1-mps4-mps_value_and_grad/request.json",
+      "bytes": 1317,
+      "sha256": "62c75d2a9d4fb7c6f94098a60794225811b35c4ac6de3ab3600df079da644bce",
+      "roles": [
+        "rejected-environment-manually-interrupted-not-timeout-not-formal"
+      ]
+    },
+    {
+      "path": "smoke-cuda.done.json",
+      "bytes": 5194,
+      "sha256": "74fe2c89ec6f5e73c918262f1899ea51a53030f41aaac2b105ecfc1960cf9246",
+      "roles": [
+        "initialization"
+      ]
+    },
+    {
+      "path": "smoke-cuda.log",
+      "bytes": 23844,
+      "sha256": "c284d1b400d6369644b5a6b397a48c88b43db643279c26f72f622ee7ebf2d1ad",
+      "roles": [
+        "initialization"
+      ]
+    },
+    {
+      "path": "spectral-jittor.done.json",
+      "bytes": 5013,
+      "sha256": "cb89657efe398c832b2fc1d1aa9a2123dbd766b9dad46239e1160fcc87f9633c",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "spectral-jittor.json",
+      "bytes": 145079,
+      "sha256": "b7d10bb0cf1a6a58c306791aa34c60e3f55bb956f1c6050ce17434f92186ade0",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "spectral-jittor.log",
+      "bytes": 15643,
+      "sha256": "992503321fa83bc4d3c957e24e19c1972a471c9645b5e75b77515da8ff50d3eb",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "spectral-summary.json",
+      "bytes": 1407432,
+      "sha256": "6efe2a2e3a8750968d3d91a9480b96add1ed6f132d1533e16a9023269d65c695",
+      "roles": [
+        "offline-summary-not-a-pass-inference"
+      ]
+    },
+    {
+      "path": "spectral-torch.done.json",
+      "bytes": 5012,
+      "sha256": "19a34d652dfba7dcf1d630f30ea55716d3dda14762512613110d295928d13e6c",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "spectral-torch.json",
+      "bytes": 141699,
+      "sha256": "0e0499e60f40d6b5db57343908e79a1230a1d01b8f4314254773c87e1cb6fb54",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "spectral-torch.log",
+      "bytes": 12189,
+      "sha256": "3af86ab03c541b8f5841585b4a613c89868246566848eb3356063fd998773707",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "spectral_probe.py",
+      "bytes": 18745,
+      "sha256": "c68eef2b1f230350cf5c2202dd80a864cc6f5f9cbd93943d8440716f53b17eaa",
+      "roles": [
+        "executed-standalone-probe"
+      ]
+    },
+    {
+      "path": "summarize_interop.py",
+      "bytes": 23787,
+      "sha256": "793c0bc01c7850b7a70c1b884fd72b1fda4393f2fa7af853f68fd4b0760a85cd",
+      "roles": [
+        "executed-offline-audit"
+      ]
+    },
+    {
+      "path": "summarize_spectral.py",
+      "bytes": 33430,
+      "sha256": "9843eb8eec5a70f4b2bffd2afdb20ee6903708b9e0f7710b3d367351e21c7a90",
+      "roles": [
+        "executed-offline-audit"
+      ]
+    },
+    {
+      "path": "summarize_verification.py",
+      "bytes": 18177,
+      "sha256": "6cfb5566af198a5544ab443c472db8cb1ac27e8cbf24dd6e180dff2b7b74cfc9",
+      "roles": [
+        "executed-offline-audit"
+      ]
+    },
+    {
+      "path": "upstream-boundaries-cuda.done.json",
+      "bytes": 5698,
+      "sha256": "e302dde0d174de3193a9aea84c903a5d50c07ad57384c4a9c9ebd1083de2b039",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-boundaries-cuda.log",
+      "bytes": 1824,
+      "sha256": "dbea704058e334c6d83866de48e71c918c6b8c6a800a9882101949d18fa26d7f",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-boundaries-cuda.xml",
+      "bytes": 1238,
+      "sha256": "c5301dff97c7d0c18ccaea67af49308c163334c14d15e310194dd167b12284e7",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-hvp-cuda.done.json",
+      "bytes": 5152,
+      "sha256": "835a790e8e0554af0d010012eab9d890bbc0148e4efb7a324053e6f405ae9b65",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-hvp-cuda.log",
+      "bytes": 2885,
+      "sha256": "bf42dcd831cf1f87cb05b4e4481546d366fa9b2b5f695ed26272bbd30ee5e0fc",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-hvp-cuda.xml",
+      "bytes": 2474,
+      "sha256": "fa7add356e5cfd8c8b5aa3a5e396db53c08964476c4809c37d3fd1763783ada6",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-sgd-cuda.done.json",
+      "bytes": 5011,
+      "sha256": "0473a05dbd666d541d58517b2026d27bbc365ed80f85dac139c6101e805a9794",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-sgd-cuda.log",
+      "bytes": 1313,
+      "sha256": "bf8264d83a96af465e20d6f01ad7a9456be240fbecd32c672c36a2faaa81adc3",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-sgd-cuda.xml",
+      "bytes": 609,
+      "sha256": "6eca6218e4f6f02c1afdd7ce6ae59a89bac6a8d7060c9a22baf60c758b440243",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-solve-cuda.done.json",
+      "bytes": 5365,
+      "sha256": "19c16d5687423d614d830c4135b27b1692d1b2cdfde7efba3268866e4c3cd739",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-solve-cuda.log",
+      "bytes": 1475,
+      "sha256": "8d4ca1aec0edd76a524f27a9b40499027d338711d882e69187efdd9db2782358",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-solve-cuda.xml",
+      "bytes": 821,
+      "sha256": "57a0673a413454a95ca1263564cd538a1e6403e451154c419d99e25eb39ada57",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-spectral-cpu.done.json",
+      "bytes": 4383,
+      "sha256": "e72be420be109b158394fa81c0eef9e31a013d74c71bca369e34886a42ac9499",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-spectral-cpu.log",
+      "bytes": 17655,
+      "sha256": "e02e79da5eef98e30397da0617df63f8feddbc5709b6059be320da11a8dc36db",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-spectral-cpu.xml",
+      "bytes": 34638,
+      "sha256": "ff734feb97cb59f124062a9695c794a84787f7e218028035c1867803b8c6c4e3",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-spectral-cuda.done.json",
+      "bytes": 5001,
+      "sha256": "7664c4fee8ad046b5a4c088f5c345be0962206ee1845aec91bc60a6ca01f641a",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-spectral-cuda.log",
+      "bytes": 9114,
+      "sha256": "3ae94ad2919977a68b5754f213433bad49c68dc33206c1e65fedbf553afc38af",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "upstream-spectral-cuda.xml",
+      "bytes": 9764,
+      "sha256": "eebc80bce67a4f8da59d47f7b35acbdba75971ab42b779d3421f6cd6499b55b1",
+      "roles": [
+        "correctness-observations-not-a-pass-claim"
+      ]
+    },
+    {
+      "path": "validation-sequence.json",
+      "bytes": 793,
+      "sha256": "c4f31adf75f8e4cd9d0f2a6fd54c686522163c17e04ee074c39497f60f446bcd",
+      "roles": [
+        "completed-sequence-not-a-pass-inference"
+      ]
+    },
+    {
+      "path": "verification-summary.json",
+      "bytes": 231788,
+      "sha256": "44dd7c3e3911e52e1ffc5c9608762017ea13feab128840bea1416cad0e8d6e50",
+      "roles": [
+        "offline-summary-not-a-pass-inference"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,475 @@
+{
+  "backend": "jittor",
+  "case": "ones-like",
+  "source_device": 0,
+  "ambient_device": 1,
+  "status": "completed",
+  "observations": {
+    "ones_like": {
+      "actual": {
+        "dtype": "complex128",
+        "shape": [
+          3
+        ],
+        "real": {
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            false
+          ]
+        },
+        "imag": {
+          "values": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "expected": {
+        "dtype": "complex128",
+        "shape": [
+          3
+        ],
+        "real": {
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            false
+          ]
+        },
+        "imag": {
+          "values": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "shape_equal": true,
+      "dtype_equal": true,
+      "numeric_equal": true,
+      "device": {
+        "device_id": 0,
+        "location": "device",
+        "driver_allocation_device": 0
+      },
+      "device_correct": true,
+      "ambient_after_sync": {
+        "framework": 1,
+        "driver": {
+          "ordinal": 1,
+          "query_code": 0
+        }
+      },
+      "ambient_after_fetch": {
+        "framework": 1,
+        "driver": {
+          "ordinal": 1,
+          "query_code": 0
+        }
+      }
+    },
+    "source": {
+      "actual": {
+        "dtype": "complex128",
+        "shape": [
+          3
+        ],
+        "real": {
+          "values": [
+            0.0,
+            1.0,
+            -0.75
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            true
+          ]
+        },
+        "imag": {
+          "values": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "expected": {
+        "dtype": "complex128",
+        "shape": [
+          3
+        ],
+        "real": {
+          "values": [
+            0.0,
+            1.0,
+            -0.75
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            true
+          ]
+        },
+        "imag": {
+          "values": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "shape_equal": true,
+      "dtype_equal": true,
+      "numeric_equal": true,
+      "device": {
+        "device_id": 0,
+        "location": "device",
+        "driver_allocation_device": 0
+      },
+      "device_correct": true,
+      "ambient_after_sync": {
+        "framework": 1,
+        "driver": {
+          "ordinal": 1,
+          "query_code": 0
+        }
+      },
+      "ambient_after_fetch": {
+        "framework": 1,
+        "driver": {
+          "ordinal": 1,
+          "query_code": 0
+        }
+      }
+    },
+    "import": {
+      "actual": {
+        "dtype": "complex128",
+        "shape": [
+          3
+        ],
+        "real": {
+          "values": [
+            0.0,
+            1.0,
+            -0.75
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            true
+          ]
+        },
+        "imag": {
+          "values": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "expected": {
+        "dtype": "complex128",
+        "shape": [
+          3
+        ],
+        "real": {
+          "values": [
+            0.0,
+            1.0,
+            -0.75
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            true
+          ]
+        },
+        "imag": {
+          "values": [
+            0.0,
+            1.0,
+            0.25
+          ],
+          "nan": [
+            false,
+            false,
+            false
+          ],
+          "positive_inf": [
+            false,
+            false,
+            false
+          ],
+          "negative_inf": [
+            false,
+            false,
+            false
+          ],
+          "signbit": [
+            false,
+            false,
+            false
+          ]
+        }
+      },
+      "shape_equal": true,
+      "dtype_equal": true,
+      "numeric_equal": true,
+      "device": {
+        "device_id": 0,
+        "location": "device",
+        "driver_allocation_device": 0
+      },
+      "device_correct": true,
+      "ambient_after_sync": {
+        "framework": 1,
+        "driver": {
+          "ordinal": 1,
+          "query_code": 0
+        }
+      },
+      "ambient_after_fetch": {
+        "framework": 1,
+        "driver": {
+          "ordinal": 1,
+          "query_code": 0
+        }
+      }
+    }
+  },
+  "verdict": "completed does not mean placement passed",
+  "framework": {
+    "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+    "version": "2.0.0"
+  },
+  "source_before_import": {
+    "device_id": 0,
+    "location": "device",
+    "driver_allocation_device": 0
+  },
+  "import_before_switch": {
+    "device_id": 0,
+    "location": "device",
+    "driver_allocation_device": 0
+  },
+  "ambient_before": {
+    "framework": 1,
+    "driver": {
+      "ordinal": 1,
+      "query_code": 0
+    }
+  },
+  "ambient_after": {
+    "framework": 1,
+    "driver": {
+      "ordinal": 1,
+      "query_code": 0
+    }
+  },
+  "all_numeric_equal": true,
+  "all_devices_correct": true
+}

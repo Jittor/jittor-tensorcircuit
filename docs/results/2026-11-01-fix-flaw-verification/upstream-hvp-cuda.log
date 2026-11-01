@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 52 items / 38 deselected / 14 selected
+
+tests/linalg/test_linalg_higher_order.py::test_batched_solve_first_and_second_order[cuda-real] PASSED [  7%]
+tests/linalg/test_linalg_higher_order.py::test_batched_solve_first_and_second_order[cuda-complex] PASSED [ 14%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-eigh values-real] PASSED [ 21%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-eigh values-complex] PASSED [ 28%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-eigh vectors-real] PASSED [ 35%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-eigh vectors-complex] PASSED [ 42%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-svd values-real] PASSED [ 50%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-svd values-complex] PASSED [ 57%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-svd vectors tall-real] PASSED [ 64%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-svd vectors tall-complex] PASSED [ 71%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-svd vectors wide-real] PASSED [ 78%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-svd vectors wide-complex] PASSED [ 85%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-svd reconstruction-real] PASSED [ 92%]
+tests/linalg/test_linalg_higher_order.py::test_first_and_second_order_match_finite_differences[cuda-svd reconstruction-complex] PASSED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/upstream-hvp-cuda.xml -
+JITTOR-SESSION-COMPLETE collected=14 executed=14
+================================= skip reasons =================================
+0 skipped: insufficient-devices
+0 skipped: accelerator
+0 skipped: backend
+0 skipped: mpi
+0 skipped: declared
+0 skipped: torch
+0 skipped: network
+0 skipped: manual
+0 skipped: opt-in
+0 skipped: environment
+0 skipped: other
+other skipped: 0
+================ 14 passed, 38 deselected in 497.21s (0:08:17) =================

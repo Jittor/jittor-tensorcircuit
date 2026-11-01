@@ -1,0 +1,3144 @@
+{
+  "schema_version": 1,
+  "state": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv",
+  "device": "cuda:0",
+  "gpu_uuid": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611",
+  "baseline": {
+    "core_head": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+    "core_tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+    "core_status": "",
+    "plugin_head": "70fe430da24530f0b204c32137460a4f3573a1b3",
+    "plugin_tree": "c8954337de260ce8e912af188048e088a708866d",
+    "plugin_status": "M backend-capabilities.overrides.toml\n M docs/backend-capabilities.json\n M docs/jittor-core-gaps.md",
+    "tc_head": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "tc_tree": "b5320e736d7322a731c4c7db1f25be7f7191bc0a",
+    "tc_status": "M docs/source/advance.rst\n M docs/source/api/backends.rst\n M docs/source/faq.rst\n M docs/source/index.rst\n M docs/source/infras.rst\n M docs/source/public/platform/index.html\n M docs/source/quickstart.rst\n M docs/source/sharpbits.rst\n?? docs/source/api/backends/jittor_backend.rst\n?? docs/source/jittor.rst",
+    "runtime_hashes": {
+      "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+      "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+      "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+      "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+      "src/jittor_tensorcircuit/backend.py": "09cf208cd37782364104283c4537dd288c1011e3a4a0deb6345e845ddcea8571"
+    }
+  },
+  "anchor_audit": {
+    "label": "frozen-anchor",
+    "status": "passed",
+    "observed_status": "unknown",
+    "gates": {
+      "completion": {
+        "status": "passed",
+        "issues": []
+      },
+      "source": {
+        "status": "passed",
+        "issues": []
+      },
+      "device": {
+        "status": "passed",
+        "issues": []
+      },
+      "protocol": {
+        "status": "passed",
+        "issues": []
+      },
+      "numeric": {
+        "status": "passed",
+        "issues": []
+      },
+      "timing": {
+        "status": "passed",
+        "issues": []
+      },
+      "artifacts": {
+        "status": "passed",
+        "issues": []
+      }
+    },
+    "missing": [],
+    "artifacts_sha256": {
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/smoke-cuda.done.json": "74fe2c89ec6f5e73c918262f1899ea51a53030f41aaac2b105ecfc1960cf9246",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py": "210df1d0f46790e560428a3914db90788b1bce0f0a3fc94a412818c446854710",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py": "d9ceb696f8a4d34f9cf262acb555563e87a6d92379f03cba88efd02960d3fb90",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/run.py": "7db480bb81887f7e9e3cf67a74a7343d27e7232c6d3ecf5c10adc8da1b9a5501",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/performance.py": "a225ef8204d4085882a0aa9c4e5ccb87386b84be181ae7aa7c0c4cac65c047fd",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/performance-environment-preflight.json": "3cbe68ee666f7ee7a7743e7101a8d480000d449b08d492f3f5b80b325a199a84",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/performance-requirements.txt": "d567fc4e3a50ae2e52a93f6f919c44f2724dbb024626ba22db129c68d7dc2ed5",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/performance-installed-smoke-verified.done.json": "447ac697e5305992ff9f7aeb01b831052cb5fdecfe141bb9c9c74075941ba5c3",
+      "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/performance-installed-smoke-verified.log": "844b63661b5144b82e5c3446c7f7d3b2c5e7c2c17bc44af96437c63371c8ed47"
+    }
+  },
+  "installed_environment": {
+    "label": "performance-installed-smoke-verified",
+    "preflight": {
+      "python": "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+      "version": "3.11.13 (main, Jun 12 2025, 12:41:02) [Clang 20.1.4 ]",
+      "cwd": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+      "jittor_spec": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+      "expected_spec": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+      "framework_imported": false,
+      "cleared_environment": {
+        "PYTHONPATH": true,
+        "PYTHONHOME": true,
+        "VIRTUAL_ENV": true,
+        "VIRTUAL_ENV_PROMPT": true
+      },
+      "versions": {
+        "jittor": "2.0.0",
+        "jittor-tensorcircuit": "0.1.0b1",
+        "tensorcircuit-ng": "1.8.0",
+        "numpy": "1.26.4",
+        "scipy": "1.17.1",
+        "cupy-cuda12x": "13.6.0",
+        "tensornetwork-ng": "0.5.1"
+      },
+      "jittor_direct_url": {
+        "url": "file:///mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101",
+        "dir_info": {
+          "editable": true
+        }
+      }
+    },
+    "observation": {
+      "python": "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+      "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+      "cache": "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90",
+      "location": "device",
+      "device_id": 0,
+      "value": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "global_issues": [],
+  "generator_sha256": "84f41bbc45832187e640f81a37a2da29909fadcb7d0847dc1973bfce1fe891e7",
+  "formal": [
+    {
+      "label": "perf-r1-dense12-vqe_forward",
+      "status": "passed",
+      "observed_status": "complete",
+      "gates": {
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward/request.json": "42d436de256ed59c24f9740f74fedb984324c79fd1a398d6fa3e675d14fb518a",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward.done.json": "c34552f98e1aa14f3af07b9b5c70faa41ddc27ca76492bc93350e7ac2ac28d24",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward/report.json": "906a39e130845c45db3b1bf579d431de190d70bd0ac51c91971c676a710c6bd9",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward/vqe_forward-jittor.json": "0e65bd576a6fa29ed25ec3882c7d86bd0a6c11d42c94e58744ac900e77c907eb",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward/vqe_forward-pytorch.json": "30aab5cc2e5da84aaa46d45ae55ed236bfc0fd5c4a02ba50b2936596b6d2ed9d",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward/request.json": "c89dbcc98abd3333a3d342eb784e8aa6ddc581972bad86c00a1be9938232a676",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward/vqe_forward-jittor.log": "8d52549608fe0b1fdb7f969c73e8be149e52291d13624f8d9232cac3eed5529b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward/vqe_forward-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward/vqe_forward-jittor.npz": "c7e8989a42a5aa20ed1794e5ae6c2ba4defe136723c75a3a081a9217cd21ad5b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward/vqe_forward-pytorch.npz": "55a2bba5a45b1cb1f3a766aa754821ef6cf26f7971f1854a5cef9c5b6d00d8b7"
+      },
+      "case": "dense12",
+      "workload": "vqe_forward",
+      "round": 1,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.05692287627607584,
+          "p90_s": 0.05826499881222844,
+          "mean_s": 0.06000963880990942,
+          "max_s": 0.10546033643186092,
+          "max_sample_1based": 11,
+          "first_call_s": 25.921929394826293,
+          "setup_s": 36.50796994473785,
+          "warmup_samples_s": [
+            0.05850022844970226,
+            0.11117473803460598,
+            0.061179217882454395
+          ]
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.06319524860009551,
+          "p90_s": 0.06892861491069198,
+          "mean_s": 0.07278534273306529,
+          "max_s": 0.23950659483671188,
+          "max_sample_1based": 7,
+          "first_call_s": 0.5255499891936779,
+          "setup_s": 6.53983545769006,
+          "warmup_samples_s": [
+            0.0637846440076828,
+            0.06575720198452473,
+            0.06106122303754091
+          ]
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.9007461405253465,
+        "p90": 0.8452947863194414,
+        "mean": 0.8244742218222453,
+        "max": 0.44032330927572366
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 5.626678466796875e-05
+        },
+        "p50_jittor_over_pytorch": 0.9007461405253465,
+        "p90_jittor_over_pytorch": 0.8452947863194414
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "own_backend_dense_output_comparison": null,
+      "progress": {
+        "jittor": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        },
+        "pytorch": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        }
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 102.010816372931
+      }
+    },
+    {
+      "label": "perf-r1-dense12-vqe_value_and_grad",
+      "status": "passed",
+      "observed_status": "complete",
+      "gates": {
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad/request.json": "5b616905678aedd3f0a646410a10d2be341583045d1d85fe4c9ab740b6ef3fb4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad.done.json": "5783bd7d0e759462b6a7330e03a22da3869acf821cc14be91942f59287e03dc1",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad/report.json": "623f87b232fd46575836f6320f1c17fc8b77ca776677097b922e81f07527cdb8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.json": "76ff8e8e173b6e0d01a8735151609f5b40e1a355d6a00d318aecb12cc31a595c",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.json": "2e77ed921ebd1c28f88930ace808d2acd55fc1776fbd29cedd9c6a2f5b1275e3",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad/request.json": "46a9e1f8a0f98c0a8f23510e0da53e4d3ea307212b55793daf2b5b6b674cc52f",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.log": "2241ddf0783d1b37c8bebbffcaf19566ab16ddbf1cde2d94a9236969b39f2df1",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.npz": "495309125a4f0f72be3d21db0be57226be9a8629630fa8c6b10455e1bbcbf0ce",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.npz": "58045cf502a544280cdbd8aa1640e56089d88ec4133f1c4218de8d3833bcdb7d"
+      },
+      "case": "dense12",
+      "workload": "vqe_value_and_grad",
+      "round": 1,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.07348195416852832,
+          "p90_s": 0.07625746643170714,
+          "mean_s": 0.07772373299424847,
+          "max_s": 0.13666799571365118,
+          "max_sample_1based": 11,
+          "first_call_s": 95.90394835639745,
+          "setup_s": 36.653554941527545,
+          "warmup_samples_s": [
+            0.07662805821746588,
+            0.11328551359474659,
+            0.07572341989725828
+          ]
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.12155299773439765,
+          "p90_s": 0.1353651554323733,
+          "mean_s": 0.1299677312374115,
+          "max_s": 0.28456683084368706,
+          "max_sample_1based": 14,
+          "first_call_s": 0.874324407428503,
+          "setup_s": 6.780270513147116,
+          "warmup_samples_s": [
+            0.11981732025742531,
+            0.12469628360122442,
+            0.12236156687140465
+          ]
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.6045260547920986,
+        "p90": 0.5633463514900213,
+        "mean": 0.598023311280789,
+        "max": 0.48026678059581407
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 5.626678466796875e-05,
+          "gradient": 5.364418029785156e-06
+        },
+        "p50_jittor_over_pytorch": 0.6045260547920986,
+        "p90_jittor_over_pytorch": 0.5633463514900213
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.364418029785156e-06,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "own_backend_dense_output_comparison": null,
+      "progress": {
+        "jittor": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        },
+        "pytorch": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        }
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 175.26228657644242
+      }
+    },
+    {
+      "label": "perf-r1-mps12-mps_value_and_grad",
+      "status": "passed",
+      "observed_status": "complete",
+      "gates": {
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/request.json": "edffe6a1f753d3b68df12d5a05804897760a85a4729a14103060cca581f08ce3",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad.done.json": "c6ac95db6746b7dece5787e4a39793aa9ea92b57b0d983d84f94411ffa0614d2",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/report.json": "11a23fece87a5cdfa117d0bc50c02d1ffc3ef6e1093b143df110337496508b17",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor.json": "d699e41ec656a476df7ecd0c441112521d49fb2d49edb9e1d8e7117166cd3428",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.json": "9c4d61e37c7a535dbf6b130c19ff753ec0c197d3c7291c97018feeea4e32313b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/request.json": "266f467b07d566bda32b8139a8e2c13b6e17eedf3ecdba232951642719afab15",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor.log": "fe5862375389580abda5a35b9303eef8a7c72cb8af5899acf7baed62a350dded",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.log": "0b4c5954b1514ef450634a0b13036b176e34a2ed27516930c2e8fc376a81b2f2",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor.npz": "8e681a1a1a3d35bca46f7f813b863d6229c8e1038abeee387fd63510851d98d4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "901aec0fa1b529806cbfbd5b2a06eaf473259d1716db99948947d2cde1443713",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz": "ba8a140cef901168210022023d1239fae68409565766c73ce5d2cb88e8d8281b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "2a3893ce0cbb2530636b76f1eda9d47af01492251588548be345640e1debe6ab"
+      },
+      "case": "mps12",
+      "workload": "mps_value_and_grad",
+      "round": 1,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.3886380265466869,
+          "p90_s": 0.44253713656216864,
+          "mean_s": 0.3995894009868304,
+          "max_s": 0.49815732799470425,
+          "max_sample_1based": 19,
+          "first_call_s": 149.63069540262222,
+          "setup_s": 39.715438389219344,
+          "warmup_samples_s": [
+            0.43975852616131306,
+            0.3808203814551234,
+            0.38116281293332577
+          ]
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.6825631991960108,
+          "p90_s": 0.7242069663479925,
+          "mean_s": 0.6862160428116719,
+          "max_s": 0.9547543348744512,
+          "max_sample_1based": 15,
+          "first_call_s": 1.4041645070537925,
+          "setup_s": 6.679258333519101,
+          "warmup_samples_s": [
+            0.6660733111202717,
+            0.6418780209496617,
+            0.7956142649054527
+          ]
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.5693802815687433,
+        "p90": 0.6110644568827894,
+        "mean": 0.5823084510667662,
+        "max": 0.5217649292581753
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 4.1961669921875e-05,
+          "gradient": 1.531839370727539e-05
+        },
+        "p50_jittor_over_pytorch": 0.5693802815687433,
+        "p90_jittor_over_pytorch": 0.6110644568827894
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 4.1961669921875e-05,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.531839370727539e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.364418029785156e-06,
+            "passed": true
+          },
+          "mps_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 7.209760042314883e-07,
+            "passed": true
+          },
+          "dense_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 6.641473078161653e-07,
+            "passed": true
+          }
+        }
+      },
+      "own_backend_dense_output_comparison": {
+        "jittor": {
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "outputs": {
+            "value": {
+              "shape": [],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 4.100799560546875e-05,
+              "passed": true
+            },
+            "gradient": {
+              "shape": [
+                4,
+                2,
+                12
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 1.2814998626708984e-05,
+              "passed": true
+            }
+          }
+        },
+        "pytorch": {
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "outputs": {
+            "value": {
+              "shape": [],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 2.6702880859375e-05,
+              "passed": true
+            },
+            "gradient": {
+              "shape": [
+                4,
+                2,
+                12
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 1.5616416931152344e-05,
+              "passed": true
+            }
+          }
+        }
+      },
+      "progress": {
+        "jittor": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        },
+        "pytorch": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        }
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 264.00729506928474
+      }
+    },
+    {
+      "label": "perf-r1-mps4-mps_value_and_grad",
+      "status": "timeout",
+      "observed_status": "timeout",
+      "gates": {
+        "completion": {
+          "status": "failed",
+          "issues": [
+            "outer launcher failed or timed out"
+          ]
+        },
+        "source": {
+          "status": "incomplete",
+          "issues": []
+        },
+        "device": {
+          "status": "incomplete",
+          "issues": []
+        },
+        "protocol": {
+          "status": "incomplete",
+          "issues": []
+        },
+        "numeric": {
+          "status": "failed",
+          "issues": [
+            "recorded comparison: not_compared"
+          ]
+        },
+        "timing": {
+          "status": "incomplete",
+          "issues": []
+        },
+        "artifacts": {
+          "status": "incomplete",
+          "issues": []
+        }
+      },
+      "missing": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor.json",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor.npz"
+      ],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json": "a80ad5b0639e9b7a5247dc47ac8ee1bbb8e9e8abb36e014c14e33afdaae18295",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad.done.json": "2253efc0faa0b0a58f120f490ba7befbf7e648ff0f7bb8b40f4cf409a01829c4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/report.json": "439bca8117099185ecbc66a98a7082be59507c73ccd624b9265bb00cc14028cb",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.json": "bbfc1edd83653e02ee2dd5232923568c2231acf024399bbe389c5703363fae79",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/inputs.npz": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/request.json": "976f0e0102d514ef63c7e2cd302fd3666fdeccf9f96027492c2497dff861fb27",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor.log": "2c3763f471334d09f10f50b19b88cd92906c4b475631e08ba9763416ce2af457",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.log": "0b4c5954b1514ef450634a0b13036b176e34a2ed27516930c2e8fc376a81b2f2",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "1adb17e868b2eec75e77d616d36b602592bf650357039ef37581ceaf55030be8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "24237c3b536ce745cdea10b756968892eba6e6d60c36ab5cf76358bcfacacefe"
+      },
+      "case": "mps4",
+      "workload": "mps_value_and_grad",
+      "round": 1,
+      "statistics": {
+        "jittor": null,
+        "pytorch": {
+          "count": 35,
+          "p50_s": 0.10175370518118143,
+          "p90_s": 0.10651217605918646,
+          "mean_s": 0.10292711949774197,
+          "max_s": 0.12311530765146017,
+          "max_sample_1based": 27,
+          "first_call_s": 0.8267604447901249,
+          "setup_s": 6.741049844771624,
+          "warmup_samples_s": [
+            0.09895527735352516,
+            0.09768558293581009,
+            0.0983009459450841
+          ]
+        }
+      },
+      "jittor_over_pytorch": null,
+      "worker_statuses": {
+        "jittor": "timeout",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "not_compared",
+        "reason": "A worker did not complete"
+      },
+      "complete_output_comparison": null,
+      "dense_validation_comparison": null,
+      "own_backend_dense_output_comparison": {
+        "jittor": null,
+        "pytorch": {
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "outputs": {
+            "value": {
+              "shape": [],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 3.337860107421875e-06,
+              "passed": true
+            },
+            "gradient": {
+              "shape": [
+                2,
+                2,
+                4
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 1.329183578491211e-05,
+              "passed": true
+            }
+          }
+        }
+      },
+      "progress": {
+        "jittor": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "begin"
+            }
+          ],
+          "last_marker": {
+            "stage": "mps-dense-validation",
+            "event": "begin"
+          },
+          "unfinished_stages": [
+            "mps-dense-validation"
+          ],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        },
+        "pytorch": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        }
+      },
+      "launcher": {
+        "exit_code": 1,
+        "timeout": false,
+        "seconds": 933.7716539632529
+      }
+    },
+    {
+      "label": "perf-r1-solve32b4-solve_value_and_grad",
+      "status": "passed",
+      "observed_status": "complete",
+      "gates": {
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/request.json": "0e102647f19d51a3ebad9c965497b69a00784a436a5e976b70568f55ade49c24",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad.done.json": "4a9b6bab036d2e073402627d7267b328282de92468f8c1d98b1e88efd16dc539",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/report.json": "0f749ece05a2268154ee33cb0b2e7c45782b10ba8678f1cd8b7ed78af07e3bd8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.json": "16c450ca81e488a805af67426e26280cee4984ece2beb2da38cc63fbd9e10335",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.json": "46f2bdb15521fc878a3783fb1df45cd7861e43ba956872f5d5ce2f0ba6a31303",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/inputs.npz": "0a6e33cf60c4a9c484695200361da21bb189e7f0cce6139a9446f1499fca5ed8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad/request.json": "570030b111e550f7d876c670a82fec02a2b2029346559d5671db0b95a740f9a2",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.log": "79ee8067a11fee34da2f0c660cc3c8606dc49388ceb8b7bd09f89e86363bedfd",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.npz": "36e44fdffa4a423410bd26f6d8aef33ac8fcd11d9747759abbd63da753907c3d",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.npz": "028e98ea2f3d75668498b3c007795bf1ed6798e3ed4a7d47ee6974a405cb0332"
+      },
+      "case": "solve32b4",
+      "workload": "solve_value_and_grad",
+      "round": 1,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.0005452069453895092,
+          "p90_s": 0.0005689536221325398,
+          "mean_s": 0.0005424524967869123,
+          "max_s": 0.0006453711539506912,
+          "max_sample_1based": 1,
+          "first_call_s": 67.33408109936863,
+          "setup_s": 36.34495549276471,
+          "warmup_samples_s": [
+            0.0010109469294548035,
+            0.0006592441350221634,
+            0.0005821427330374718
+          ]
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.0009879190474748611,
+          "p90_s": 0.0010630070231854916,
+          "mean_s": 0.000998809685309728,
+          "max_s": 0.0010927263647317886,
+          "max_sample_1based": 4,
+          "first_call_s": 0.6304088234901428,
+          "setup_s": 6.57351481821388,
+          "warmup_samples_s": [
+            0.001401372253894806,
+            0.0011455509811639786,
+            0.0011147866025567055
+          ]
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.5518741103160911,
+        "p90": 0.5352303509976519,
+        "mean": 0.543098955451858,
+        "max": 0.5906063720802587
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 2.384185791015625e-07,
+          "gradient_left": 1.5032009414994718e-08,
+          "gradient_right": 4.532011033120398e-08
+        },
+        "p50_jittor_over_pytorch": 0.5518741103160911,
+        "p90_jittor_over_pytorch": 0.5352303509976519
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 2.384185791015625e-07,
+            "passed": true
+          },
+          "gradient_left": {
+            "shape": [
+              4,
+              32,
+              32
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 1.5032009414994718e-08,
+            "passed": true
+          },
+          "gradient_right": {
+            "shape": [
+              4,
+              32,
+              4
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 4.532011033120398e-08,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "own_backend_dense_output_comparison": null,
+      "progress": {
+        "jittor": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        },
+        "pytorch": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        }
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 138.67719605192542
+      }
+    },
+    {
+      "label": "perf-r2-dense12-vqe_forward",
+      "status": "passed",
+      "observed_status": "complete",
+      "gates": {
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward/request.json": "c89dbcc98abd3333a3d342eb784e8aa6ddc581972bad86c00a1be9938232a676",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward.done.json": "acfa31eef8369fed4a22ed271adf3763f886bf590cff4f713a08fb2318bae2e7",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward/report.json": "3fe2fb855599eb0d8979771ff5bbce9981e9b916219b8ff60a158689c39dcb56",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward/vqe_forward-jittor.json": "de115e2cdfec5a1c75b59d9dc9c22c3c971cd7aa21ccba8759e9f8b225e79cc2",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward/vqe_forward-pytorch.json": "887561300b8b1e89d7987a47f1a623e3a55e3bb3eb8b2ee70aca28c0f102ef0e",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_forward/request.json": "42d436de256ed59c24f9740f74fedb984324c79fd1a398d6fa3e675d14fb518a",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward/vqe_forward-jittor.log": "79527abf0f04a0798c06374d801cb1aaf19db5493a852fc11facab7d5c56076e",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward/vqe_forward-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward/vqe_forward-jittor.npz": "c7e8989a42a5aa20ed1794e5ae6c2ba4defe136723c75a3a081a9217cd21ad5b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_forward/vqe_forward-pytorch.npz": "55a2bba5a45b1cb1f3a766aa754821ef6cf26f7971f1854a5cef9c5b6d00d8b7"
+      },
+      "case": "dense12",
+      "workload": "vqe_forward",
+      "round": 2,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.05962328379973769,
+          "p90_s": 0.06176733924075962,
+          "mean_s": 0.06289152031143506,
+          "max_s": 0.11103225406259298,
+          "max_sample_1based": 11,
+          "first_call_s": 3.36266753077507,
+          "setup_s": 38.95723919663578,
+          "warmup_samples_s": [
+            0.06080378592014313,
+            0.0973021648824215,
+            0.06264495383948088
+          ]
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.062398083973675966,
+          "p90_s": 0.0642048878595233,
+          "mean_s": 0.06526928398137291,
+          "max_s": 0.140584422275424,
+          "max_sample_1based": 8,
+          "first_call_s": 0.14899153355509043,
+          "setup_s": 6.813048912212253,
+          "warmup_samples_s": [
+            0.06208864785730839,
+            0.06201823428273201,
+            0.06142440624535084
+          ]
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.9555306830397406,
+        "p90": 0.9620348434515312,
+        "mean": 0.9635699440089395,
+        "max": 0.7897905917703009
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 5.626678466796875e-05
+        },
+        "p50_jittor_over_pytorch": 0.9555306830397406,
+        "p90_jittor_over_pytorch": 0.9620348434515312
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "own_backend_dense_output_comparison": null,
+      "progress": {
+        "jittor": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        },
+        "pytorch": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        }
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 81.20568243041635
+      }
+    },
+    {
+      "label": "perf-r2-dense12-vqe_value_and_grad",
+      "status": "passed",
+      "observed_status": "complete",
+      "gates": {
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad/request.json": "46a9e1f8a0f98c0a8f23510e0da53e4d3ea307212b55793daf2b5b6b674cc52f",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad.done.json": "14150b0712ade0fb121acad6b459ca2abba34efb84452feb9b39fb7252e51569",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad/report.json": "734f85bc7819c4cd0199a140ff0adf80ff754b69b4f466dfc3cce979d16f214f",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.json": "68b1dce348080a3936a47acc475ffbb37761ecc3f595280858ca81b55930c31d",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.json": "9b6496839058e84a117be37a40fd2985c77df1f1841a2e3ebced8446daf7cdee",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-dense12-vqe_value_and_grad/request.json": "5b616905678aedd3f0a646410a10d2be341583045d1d85fe4c9ab740b6ef3fb4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.log": "b97706e184f2156ff01d7e150bb6f9d575b370e7bb5b48c13577f6257f2eb69a",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-jittor.npz": "495309125a4f0f72be3d21db0be57226be9a8629630fa8c6b10455e1bbcbf0ce",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-dense12-vqe_value_and_grad/vqe_value_and_grad-pytorch.npz": "58045cf502a544280cdbd8aa1640e56089d88ec4133f1c4218de8d3833bcdb7d"
+      },
+      "case": "dense12",
+      "workload": "vqe_value_and_grad",
+      "round": 2,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.07541634421795607,
+          "p90_s": 0.07844465505331755,
+          "mean_s": 0.07970450560872754,
+          "max_s": 0.14264228660613298,
+          "max_sample_1based": 11,
+          "first_call_s": 4.686977065168321,
+          "setup_s": 36.32438149768859,
+          "warmup_samples_s": [
+            0.08008348662406206,
+            0.12573867291212082,
+            0.07634362019598484
+          ]
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.12043475778773427,
+          "p90_s": 0.1324866721406579,
+          "mean_s": 0.12592582215244572,
+          "max_s": 0.23638117220252752,
+          "max_sample_1based": 13,
+          "first_call_s": 0.7445212323218584,
+          "setup_s": 6.413661074824631,
+          "warmup_samples_s": [
+            0.114386354573071,
+            0.1151542542502284,
+            0.11558558233082294
+          ]
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.6262008211190746,
+        "p90": 0.5920946898721613,
+        "mean": 0.6329480661419651,
+        "max": 0.6034418277777192
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 5.626678466796875e-05,
+          "gradient": 5.364418029785156e-06
+        },
+        "p50_jittor_over_pytorch": 0.6262008211190746,
+        "p90_jittor_over_pytorch": 0.5920946898721613
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.364418029785156e-06,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "own_backend_dense_output_comparison": null,
+      "progress": {
+        "jittor": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        },
+        "pytorch": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        }
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 84.2884736424312
+      }
+    },
+    {
+      "label": "perf-r2-mps12-mps_value_and_grad",
+      "status": "passed",
+      "observed_status": "complete",
+      "gates": {
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/request.json": "266f467b07d566bda32b8139a8e2c13b6e17eedf3ecdba232951642719afab15",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad.done.json": "c7d5941cf42e2e140edc9ce281658e22746d8b7894cc06bb8cf813219e53178f",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/report.json": "a4654313c3c69a26270ad9a17c952f922012ec4b9ecf4a454a2274c98d05f8ef",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor.json": "8f498540fd01dab4beb48ea370db10d50c7f071a3e8212293ad736a829ea0126",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.json": "c717842244947167413804e7bb8757763c69905f36e9e67d4529cd8e49b50003",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/inputs.npz": "dec04c3c0e0657d12882d66a05b66fc1da232bfa5e83b490ac997e187e3807b4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps12-mps_value_and_grad/request.json": "edffe6a1f753d3b68df12d5a05804897760a85a4729a14103060cca581f08ce3",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor.log": "231242803ba28d2e3d4e01defec4c60bb4101e27da5e79d749bb641ac84ea670",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.log": "0b4c5954b1514ef450634a0b13036b176e34a2ed27516930c2e8fc376a81b2f2",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor.npz": "8e681a1a1a3d35bca46f7f813b863d6229c8e1038abeee387fd63510851d98d4",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "901aec0fa1b529806cbfbd5b2a06eaf473259d1716db99948947d2cde1443713",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz": "ba8a140cef901168210022023d1239fae68409565766c73ce5d2cb88e8d8281b",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps12-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "2a3893ce0cbb2530636b76f1eda9d47af01492251588548be345640e1debe6ab"
+      },
+      "case": "mps12",
+      "workload": "mps_value_and_grad",
+      "round": 2,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.3831125139258802,
+          "p90_s": 0.4449605167843402,
+          "mean_s": 0.3960627463956674,
+          "max_s": 0.48140693083405495,
+          "max_sample_1based": 5,
+          "first_call_s": 9.390802319161594,
+          "setup_s": 36.39025936834514,
+          "warmup_samples_s": [
+            0.4589003901928663,
+            0.4007879178971052,
+            0.40398132987320423
+          ]
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.7077542841434479,
+          "p90_s": 0.821857771743089,
+          "mean_s": 0.7342783465360602,
+          "max_s": 0.9312885822728276,
+          "max_sample_1based": 7,
+          "first_call_s": 1.4518860140815377,
+          "setup_s": 6.433944444172084,
+          "warmup_samples_s": [
+            0.7251978823915124,
+            0.7231183582916856,
+            0.8471029298380017
+          ]
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.5413072340346735,
+        "p90": 0.5414081755783821,
+        "mean": 0.5393904753750176,
+        "max": 0.5169256232683237
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 4.1961669921875e-05,
+          "gradient": 1.531839370727539e-05
+        },
+        "p50_jittor_over_pytorch": 0.5413072340346735,
+        "p90_jittor_over_pytorch": 0.5414081755783821
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 4.1961669921875e-05,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.531839370727539e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.626678466796875e-05,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              4,
+              2,
+              12
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 5.364418029785156e-06,
+            "passed": true
+          },
+          "mps_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 7.209760042314883e-07,
+            "passed": true
+          },
+          "dense_state": {
+            "shape": [
+              4096
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 6.641473078161653e-07,
+            "passed": true
+          }
+        }
+      },
+      "own_backend_dense_output_comparison": {
+        "jittor": {
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "outputs": {
+            "value": {
+              "shape": [],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 4.100799560546875e-05,
+              "passed": true
+            },
+            "gradient": {
+              "shape": [
+                4,
+                2,
+                12
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 1.2814998626708984e-05,
+              "passed": true
+            }
+          }
+        },
+        "pytorch": {
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "outputs": {
+            "value": {
+              "shape": [],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 2.6702880859375e-05,
+              "passed": true
+            },
+            "gradient": {
+              "shape": [
+                4,
+                2,
+                12
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 1.5616416931152344e-05,
+              "passed": true
+            }
+          }
+        }
+      },
+      "progress": {
+        "jittor": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        },
+        "pytorch": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        }
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 121.99373894184828
+      }
+    },
+    {
+      "label": "perf-r2-mps4-mps_value_and_grad",
+      "status": "passed",
+      "observed_status": "complete",
+      "gates": {
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/request.json": "976f0e0102d514ef63c7e2cd302fd3666fdeccf9f96027492c2497dff861fb27",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad.done.json": "70e68c7b84faee00468acdac7ccb489caf930114e42b801f4ebeef1b7cc2f4ea",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/report.json": "b6df6bb94cbde392509c225ab6d7845006e911ff2f945e08d39bf95062325944",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor.json": "aae7beee49f435d5375522ea65802fe2d80879e348e607884f3cd0e0dce94693",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.json": "dbf8ae796ea254fb62a4b507e4060aa10cd7e5a859fcbeebca11fdfb18139138",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/inputs.npz": "494fd5c95da5ab3e053651f7d2ab1092338801c8749411e4e41dbf5ce7197868",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json": "a80ad5b0639e9b7a5247dc47ac8ee1bbb8e9e8abb36e014c14e33afdaae18295",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor.log": "28d9373592267e3f987626fd078ac999599dd345104b47d6ca6075eb1ed67ce3",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.log": "0b4c5954b1514ef450634a0b13036b176e34a2ed27516930c2e8fc376a81b2f2",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor.npz": "e13e4328833e315cab1373f2d93b1b5d52c67bb20b6feb5a7efc7e4f73ebf424",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch.npz": "1adb17e868b2eec75e77d616d36b602592bf650357039ef37581ceaf55030be8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-jittor-dense-validation.npz": "1a2da60c0096342dff5e072ff62ca4cef25e14d21973245d9d57cfc85540b091",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-mps4-mps_value_and_grad/mps_value_and_grad-pytorch-dense-validation.npz": "24237c3b536ce745cdea10b756968892eba6e6d60c36ab5cf76358bcfacacefe"
+      },
+      "case": "mps4",
+      "workload": "mps_value_and_grad",
+      "round": 2,
+      "statistics": {
+        "jittor": {
+          "count": 35,
+          "p50_s": 0.051673734560608864,
+          "p90_s": 0.055225408636033535,
+          "mean_s": 0.05312858082886253,
+          "max_s": 0.09090542979538441,
+          "max_sample_1based": 7,
+          "first_call_s": 7.862492726184428,
+          "setup_s": 36.08401592075825,
+          "warmup_samples_s": [
+            0.055348257534205914,
+            0.05442109704017639,
+            0.05556648038327694
+          ]
+        },
+        "pytorch": {
+          "count": 35,
+          "p50_s": 0.10058296471834183,
+          "p90_s": 0.10248731411993503,
+          "mean_s": 0.10059376704905715,
+          "max_s": 0.10406206548213959,
+          "max_sample_1based": 20,
+          "first_call_s": 0.8600456360727549,
+          "setup_s": 6.629569050855935,
+          "warmup_samples_s": [
+            0.09996200166642666,
+            0.09968235157430172,
+            0.09811167977750301
+          ]
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.5137424086206707,
+        "p90": 0.5388511652418406,
+        "mean": 0.5281498286365298,
+        "max": 0.8735693393572581
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 3.337860107421875e-06,
+          "gradient": 1.3232231140136719e-05
+        },
+        "p50_jittor_over_pytorch": 0.5137424086206707,
+        "p90_jittor_over_pytorch": 0.5388511652418406
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 3.337860107421875e-06,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              2,
+              2,
+              4
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.3232231140136719e-05,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 3.337860107421875e-06,
+            "passed": true
+          },
+          "gradient": {
+            "shape": [
+              2,
+              2,
+              4
+            ],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 1.3709068298339844e-06,
+            "passed": true
+          },
+          "mps_state": {
+            "shape": [
+              16
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 5.138200549481553e-07,
+            "passed": true
+          },
+          "dense_state": {
+            "shape": [
+              16
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 4.549127083919302e-07,
+            "passed": true
+          }
+        }
+      },
+      "own_backend_dense_output_comparison": {
+        "jittor": {
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "outputs": {
+            "value": {
+              "shape": [],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 1.0013580322265625e-05,
+              "passed": true
+            },
+            "gradient": {
+              "shape": [
+                2,
+                2,
+                4
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 2.205371856689453e-06,
+              "passed": true
+            }
+          }
+        },
+        "pytorch": {
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "outputs": {
+            "value": {
+              "shape": [],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 3.337860107421875e-06,
+              "passed": true
+            },
+            "gradient": {
+              "shape": [
+                2,
+                2,
+                4
+              ],
+              "dtype": "float32",
+              "finite": true,
+              "max_absolute_error": 1.329183578491211e-05,
+              "passed": true
+            }
+          }
+        }
+      },
+      "progress": {
+        "jittor": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        },
+        "pytorch": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "mps-dense-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        }
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 120.67799522541463
+      }
+    },
+    {
+      "label": "perf-r2-solve32b4-solve_value_and_grad",
+      "status": "passed",
+      "observed_status": "complete",
+      "gates": {
+        "completion": {
+          "status": "passed",
+          "issues": []
+        },
+        "source": {
+          "status": "passed",
+          "issues": []
+        },
+        "device": {
+          "status": "passed",
+          "issues": []
+        },
+        "protocol": {
+          "status": "passed",
+          "issues": []
+        },
+        "numeric": {
+          "status": "passed",
+          "issues": []
+        },
+        "timing": {
+          "status": "passed",
+          "issues": []
+        },
+        "artifacts": {
+          "status": "passed",
+          "issues": []
+        }
+      },
+      "missing": [],
+      "artifacts_sha256": {
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad/request.json": "570030b111e550f7d876c670a82fec02a2b2029346559d5671db0b95a740f9a2",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad.done.json": "f13ed187b83a94f0bd4ad47ff852fadd8b0bdcd3caf0251f574c9ea6c4038afe",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad/report.json": "571ddaa0d085838f1fdf2ddd0059956a1fcc22b09d6be0d299060edd1c3569e9",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.json": "c79667584de6270883865843f3f2953a876eb5d10d0520aa0867c861900c5d61",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.json": "1810bca45dde427685f5091528301baa10a9b165d1b5726a6ba2cf0c206ef127",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad/inputs.npz": "0a6e33cf60c4a9c484695200361da21bb189e7f0cce6139a9446f1499fca5ed8",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/request.json": "0e102647f19d51a3ebad9c965497b69a00784a436a5e976b70568f55ade49c24",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.log": "86a2fbe7a348aec525c7e74007f23f5e0125108a2003a78f0f5067b5d6909800",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-jittor.npz": "36e44fdffa4a423410bd26f6d8aef33ac8fcd11d9747759abbd63da753907c3d",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r2-solve32b4-solve_value_and_grad/solve_value_and_grad-pytorch.npz": "028e98ea2f3d75668498b3c007795bf1ed6798e3ed4a7d47ee6974a405cb0332"
+      },
+      "case": "solve32b4",
+      "workload": "solve_value_and_grad",
+      "round": 2,
+      "statistics": {
+        "jittor": {
+          "count": 30,
+          "p50_s": 0.00052651297301054,
+          "p90_s": 0.0005565970204770565,
+          "mean_s": 0.0005314944001535575,
+          "max_s": 0.0006441911682486534,
+          "max_sample_1based": 4,
+          "first_call_s": 4.79578641615808,
+          "setup_s": 36.57704134564847,
+          "warmup_samples_s": [
+            0.001035533845424652,
+            0.0006608506664633751,
+            0.0005712099373340607
+          ]
+        },
+        "pytorch": {
+          "count": 30,
+          "p50_s": 0.0011272644624114037,
+          "p90_s": 0.0011841543950140477,
+          "mean_s": 0.0011381929119427998,
+          "max_s": 0.0012453235685825348,
+          "max_sample_1based": 4,
+          "first_call_s": 0.6660579806193709,
+          "setup_s": 6.576367146335542,
+          "warmup_samples_s": [
+            0.0015656845644116402,
+            0.0012694569304585457,
+            0.0012295767664909363
+          ]
+        }
+      },
+      "jittor_over_pytorch": {
+        "p50": 0.46707138437083556,
+        "p90": 0.47003754140561504,
+        "mean": 0.46696337200549,
+        "max": 0.5172881847742522
+      },
+      "worker_statuses": {
+        "jittor": "ok",
+        "pytorch": "ok"
+      },
+      "recorded_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 2.384185791015625e-07,
+          "gradient_left": 1.5032009414994718e-08,
+          "gradient_right": 4.532011033120398e-08
+        },
+        "p50_jittor_over_pytorch": 0.46707138437083556,
+        "p90_jittor_over_pytorch": 0.47003754140561504
+      },
+      "complete_output_comparison": {
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "outputs": {
+          "value": {
+            "shape": [],
+            "dtype": "float32",
+            "finite": true,
+            "max_absolute_error": 2.384185791015625e-07,
+            "passed": true
+          },
+          "gradient_left": {
+            "shape": [
+              4,
+              32,
+              32
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 1.5032009414994718e-08,
+            "passed": true
+          },
+          "gradient_right": {
+            "shape": [
+              4,
+              32,
+              4
+            ],
+            "dtype": "complex64",
+            "finite": true,
+            "max_absolute_error": 4.532011033120398e-08,
+            "passed": true
+          }
+        }
+      },
+      "dense_validation_comparison": null,
+      "own_backend_dense_output_comparison": null,
+      "progress": {
+        "jittor": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        },
+        "pytorch": {
+          "events": [
+            {
+              "stage": "setup",
+              "event": "begin"
+            },
+            {
+              "stage": "setup",
+              "event": "end"
+            },
+            {
+              "stage": "first-call",
+              "event": "begin"
+            },
+            {
+              "stage": "first-call",
+              "event": "end"
+            },
+            {
+              "stage": "warmup",
+              "event": "begin"
+            },
+            {
+              "stage": "warmup",
+              "event": "end"
+            },
+            {
+              "stage": "samples",
+              "event": "begin"
+            },
+            {
+              "stage": "samples",
+              "event": "end"
+            },
+            {
+              "stage": "repeatability",
+              "event": "begin"
+            },
+            {
+              "stage": "repeatability",
+              "event": "end"
+            },
+            {
+              "stage": "output-validation",
+              "event": "begin"
+            },
+            {
+              "stage": "output-validation",
+              "event": "end"
+            },
+            {
+              "stage": "finalize",
+              "event": "begin"
+            },
+            {
+              "stage": "finalize",
+              "event": "end"
+            }
+          ],
+          "last_marker": {
+            "stage": "finalize",
+            "event": "end"
+          },
+          "unfinished_stages": [],
+          "scope": "Coarse current-worker boundaries only; no per-sample or compile/deadlock attribution."
+        }
+      },
+      "launcher": {
+        "exit_code": 0,
+        "timeout": false,
+        "seconds": 76.41761305462569
+      }
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "timeout": 1
+  },
+  "ratio_definition": "Jittor/PyTorch, <1 faster; all timed samples, no filtering, no cross-round pooling.",
+  "first_call_scope": "Preserved separately from steady-state ratios; includes workload cold work with evolving process-shared cache.",
+  "source_scope": "Every pair exactly matches the frozen source snapshot, including existing dirty documentation status; tool hashes checked separately.",
+  "device_scope": "Workers synchronize/check physical input/output placement before host fetch. UUID and idle checks bracket launches, not continuous exclusivity.",
+  "historical_scope": "No new/old core A/B or causal acceleration multiplier. Old reports are separate historical observations only.",
+  "profile_scope": "No profile or trace-instrumented sample is included in these formal ratios.",
+  "rejected_environment_scope": "The actively terminated old-editable attempt under rejected-performance-environment is separate evidence, not a formal row, a 900-second timeout, or an explanation of historical 10-31 timeouts. Formal rows require the dedicated 11-01 performance interpreter and actual d373 module provenance.",
+  "array_scope": "Full exported final outputs/gradients, plus untimed MPS dense states/gradients. First/final equality is enforced inside the pinned worker; every timed step is synchronized/device-checked but its arrays are not separately exported."
+}

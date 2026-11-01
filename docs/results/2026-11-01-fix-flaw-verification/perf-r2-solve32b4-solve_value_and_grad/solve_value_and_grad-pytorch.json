@@ -1,0 +1,132 @@
+{
+  "status": "ok",
+  "backend": "pytorch",
+  "workload": "solve_value_and_grad",
+  "precision": "complex64",
+  "execution": {
+    "requested_forward_mode": "inference",
+    "effective_mode": "value-and-grad",
+    "input_requires_grad": [
+      false,
+      false
+    ],
+    "grad_enabled_during_call": true,
+    "output_requires_grad": {
+      "value": [
+        false
+      ],
+      "gradient_left": [
+        false
+      ],
+      "gradient_right": [
+        false
+      ]
+    }
+  },
+  "validation": {},
+  "matrix_layout": "contiguous",
+  "device": "cuda",
+  "threads": 1,
+  "affinity": [
+    40
+  ],
+  "input_sha256": "0a6e33cf60c4a9c484695200361da21bb189e7f0cce6139a9446f1499fca5ed8",
+  "tensorcircuit": {
+    "revision": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "tree": "b5320e736d7322a731c4c7db1f25be7f7191bc0a"
+  },
+  "setup_s": 6.576367146335542,
+  "python": "3.11.13 (main, Jun 12 2025, 12:41:02) [Clang 20.1.4 ]",
+  "executable": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/bin/python",
+  "framework_version": "2.5.1+cu121",
+  "framework_file": "/tmp/jttc-torch-cuda-20261017.QC3JM8/venv/lib/python3.11/site-packages/torch/__init__.py",
+  "runtime_environment": {
+    "JITTOR_HOME": null,
+    "JT_BUILD_NVCC_PATH": null,
+    "JT_BUILD_USE_MKL": null,
+    "JT_BUILD_USE_BLAS": null,
+    "JT_BUILD_BLAS_LIB_PATH": null,
+    "JT_USE_PARALLEL_OP_COMPILER": "16",
+    "JITTOR_TORCH_SHIM": null,
+    "CUDA_PATH": null,
+    "CUDA_VISIBLE_DEVICES": "0",
+    "OMP_NUM_THREADS": "1",
+    "OMP_THREAD_LIMIT": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_PROC_BIND": "close",
+    "OMP_PLACES": "cores",
+    "NVIDIA_TF32_OVERRIDE": "0"
+  },
+  "versions": {
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "tensorcircuit-ng": "1.8.0",
+    "tensornetwork-ng": "0.5.1"
+  },
+  "output_shapes": {
+    "value": [],
+    "gradient_left": [
+      4,
+      32,
+      32
+    ],
+    "gradient_right": [
+      4,
+      32,
+      4
+    ]
+  },
+  "batching": null,
+  "provenance": {
+    "torch_config": "PyTorch built with:\n  - GCC 9.3\n  - C++ Version: 201703\n  - Intel(R) oneAPI Math Kernel Library Version 2024.2-Product Build 20240605 for Intel(R) 64 architecture applications\n  - Intel(R) MKL-DNN v3.5.3 (Git Hash 66f0cb9eb66affd2da3bf5f8d897376f04aae6af)\n  - OpenMP 201511 (a.k.a. OpenMP 4.5)\n  - LAPACK is enabled (usually provided by MKL)\n  - NNPACK is enabled\n  - CPU capability usage: AVX512\n  - CUDA Runtime 12.1\n  - NVCC architecture flags: -gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_60,code=sm_60;-gencode;arch=compute_70,code=sm_70;-gencode;arch=compute_75,code=sm_75;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_90,code=sm_90\n  - CuDNN 90.1  (built against CUDA 12.4)\n  - Magma 2.6.1\n  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CUDA_VERSION=12.1, CUDNN_VERSION=9.1.0, CXX_COMPILER=/opt/rh/devtoolset-9/root/usr/bin/c++, CXX_FLAGS= -D_GLIBCXX_USE_CXX11_ABI=0 -fabi-version=11 -fvisibility-inlines-hidden -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOROCTRACER -DLIBKINETO_NOXPUPTI=ON -DUSE_FBGEMM -DUSE_PYTORCH_QNNPACK -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE -O2 -fPIC -Wall -Wextra -Werror=return-type -Werror=non-virtual-dtor -Werror=bool-operation -Wnarrowing -Wno-missing-field-initializers -Wno-type-limits -Wno-array-bounds -Wno-unknown-pragmas -Wno-unused-parameter -Wno-strict-overflow -Wno-strict-aliasing -Wno-stringop-overflow -Wsuggest-override -Wno-psabi -Wno-error=old-style-cast -Wno-missing-braces -fdiagnostics-color=always -faligned-new -Wno-unused-but-set-variable -Wno-maybe-uninitialized -fno-math-errno -fno-trapping-math -Werror=format -Wno-stringop-overflow, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, TORCH_VERSION=2.5.1, USE_CUDA=ON, USE_CUDNN=ON, USE_CUSPARSELT=1, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=1, USE_NNPACK=ON, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, \n",
+    "device_policy": {
+      "policy": "cuda-default-device-context",
+      "requested_device": "cuda",
+      "actual_default_device": "cuda:0"
+    },
+    "vmap_native_opt_in": false
+  },
+  "first_call_s": 0.6660579806193709,
+  "warmup_samples_s": [
+    0.0015656845644116402,
+    0.0012694569304585457,
+    0.0012295767664909363
+  ],
+  "samples_s": [
+    0.001242874190211296,
+    0.0012039197608828545,
+    0.0011793263256549835,
+    0.0012453235685825348,
+    0.001180402934551239,
+    0.0011446624994277954,
+    0.001126505434513092,
+    0.0010864771902561188,
+    0.0011322274804115295,
+    0.0010725129395723343,
+    0.001139000989496708,
+    0.0011216560378670692,
+    0.0010966071859002113,
+    0.0011819582432508469,
+    0.001123674213886261,
+    0.001115637831389904,
+    0.0011556772515177727,
+    0.0011226795613765717,
+    0.0011369548738002777,
+    0.0011016791686415672,
+    0.0010897563770413399,
+    0.001138433814048767,
+    0.0010844580829143524,
+    0.0011233864352107048,
+    0.0011125784367322922,
+    0.0011709686368703842,
+    0.0011517098173499107,
+    0.0011280234903097153,
+    0.001125299371778965,
+    0.0011114152148365974
+  ],
+  "p50_s": 0.0011272644624114037,
+  "p90_s": 0.0011841543950140477,
+  "repeatability": "first and final complete outputs/gradients match"
+}

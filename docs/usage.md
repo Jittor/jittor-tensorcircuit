@@ -41,10 +41,10 @@ values, gradients = K.vvag(f, native=True)(x)
 条件与数据见[批处理性能与分层定位](performance.md#61-分层-profile-给出的具体方向)。
 
 `K.jit` 默认返回 eager callable，显式 `jit_compile=True` 会拒绝执行。
-Jittor 的算子 JIT 不等于 TensorCircuit 函数级 compile；`capture_step` 也不能
-直接替代可在返回值外继续求导的函数。新核心的 CUDA 定向测试中，直接对捕获结果
-求导会被拒绝，但与普通可微分支混用时仍可能静默丢失捕获分支的梯度；不要把直接拒绝当作
-所有外部求导路径的安全保证，见 [core-gaps §3.9](jittor-core-gaps.md#39-capture_step-混合路径静默丢失捕获分支梯度)。
+算子 JIT 不等于函数级 compile；`capture_step` 不支持穿过捕获/重放分支的外部 AD。
+`d373fc34b` 已测的 `record=False` 直接及混合求导路径均明确拒绝，不能据此声明
+外部 AD 或 CUDA graph replay 支持。插件尚未集成内部 AD capture，
+范围见[定向报告](results/2026-11-01-fix-flaw-verification/README.md)。
 
 ## 随机状态
 
@@ -79,9 +79,10 @@ host read 保留源张量的 GPU 驻留；旧核心或其他 allocator 路径可
 插件报告真实 residency，不按全局 CUDA flag 给 CPU 存储贴 GPU 标签。
 读回后仅在实际驻留改变时，才需通过 `K.device_move` 迁回 CUDA。
 
-多 GPU 求导还存在有界缺口：候选核心中，目标在 GPU0 而 ambient device 为 GPU1 时，
-已复现常量导数数值正确、实际梯度却分配在 GPU1，见 [core-gaps §3.20](jittor-core-gaps.md#320-多-gpu-常量导数的-placement-丢失)。
-这不等于同设备 pow 数值失败；使用多 GPU 时须另查梯度实际设备，不能只比较数值。
+`d373fc34b` 已验证 GPU0/GPU1 两种 source/ambient 方向的常量导数控制：
+梯度留在目标的实际设备，同步和读回不改变 ambient，见[定向报告](results/2026-11-01-fix-flaw-verification/README.md)。
+任意 GPU 间迁移、所有求导路径及 stream/互操作组合仍未完整验收；
+使用多 GPU 时须检查真实设备，不能只比较数值。
 
 DLPack 导入交给核心处理。`b930ee102` 的原生 CUDA 定向测试已覆盖可表示的
 正 stride、零 stride 与 offset view 的共享存储；负 stride 仍需同设备连续拷贝，
@@ -89,7 +90,10 @@ DLPack 导入交给核心处理。`b930ee102` 的原生 CUDA 定向测试已覆�
 新增的 stride 导出与 `copy=True` 支持不等于插件导出合同已经扩大。
 CuPy 13.6 的负 stride producer 存在元数据限制，插件不猜测修正。
 原生 CUDA 0 双向非默认 stream 控制已定向通过，不代表任意 stream、完整多 GPU
-互操作或插件 stride 导出均已验收，具体范围见[本轮报告](results/2026-10-31-fix-flaw-verification/README.md)。
+互操作或插件 stride 导出均已验收，具体范围见[10-31 定向报告](results/2026-10-31-fix-flaw-verification/README.md)。
+
+`d373fc34b` 的插件布局/所有权与 MPS 重复测量采样已通过定向门禁；
+CuPy 负 stride producer 的严格预期失败仍保留，见[11-01 定向报告](results/2026-11-01-fix-flaw-verification/README.md)。
 
 ## 线性代数与数值边界
 
@@ -97,10 +101,10 @@ CuPy 13.6 的负 stride producer 存在元数据限制，插件不猜测修正�
   确定动态 rank；MPS 梯度只在稳定 rank 区间验收，不属于函数级 compile 合同。
 - `eigh/eigvalsh` 在插件中先投影到 Hermitian 子空间，对齐合法 Hermitian 输入的
   完整梯度语义；不把非 Hermitian 输入或退化谱的高阶导数一并视为已支持。
-- 候选 `b930ee102` 的 `eigh/svd` 会截断阈值内非零谱隙对应的向量相关梯度；
-  CUDA complex64 已复现投影与损失正确而梯度/HVP 全零，这类近谱损失暂不声明
-  正确求导，见 [core-gaps §3.19](jittor-core-gaps.md#319-小但非零谱间隙被阈值截断的梯度边界)。
-  旧基线非退化输入的回归不覆盖该候选边界，也不表示所有 linalg 或谱值损失均失败。
+- `d373fc34b` 已修复 `eigh/svd` 旧固定阈值清零导数的对角反例，但旋转、批量
+  近重谱仍有前向或求导误差，不保证任意近谱精度。精确重谱处选定单个特征/奇异
+  向量的导数不唯一；边界见 [core-gaps §3.21](jittor-core-gaps.md#spectral-near-degenerate-precision)，
+  复验见[谱隙报告](results/2026-11-01-fix-flaw-verification/README.md)。
 - QR/RQ 普通 eager 的秩亏正则化限定一阶，高阶明确拒绝；原生 vmap 不进入该
   正则化分支。良态矩阵的定向高阶通过不扩展为任意输入支持。
 - `power` 的整数及整数值实数 Python 标量指数用可微乘法组合；通用 exp/log

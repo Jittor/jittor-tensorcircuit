@@ -1,0 +1,1885 @@
+{
+  "status": "ok",
+  "backend": "jittor",
+  "workload": "solve_value_and_grad",
+  "mode": "python",
+  "steps": 10,
+  "formal_comparison": false,
+  "request": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/profile-solve32b4-python.request.json",
+  "worker_result": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/profile-solve32b4-python.json",
+  "sources": {
+    "original_request": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-solve32b4-solve_value_and_grad/request.json",
+      "sha256": "0e102647f19d51a3ebad9c965497b69a00784a436a5e976b70568f55ade49c24"
+    },
+    "profile_tool": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/profile_workload.py",
+      "sha256": "30715d7277c83f19859a39ab259965978447d69d5245d49ce896f48cd3cad35a"
+    },
+    "worker_tool": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+      "sha256": "d9ceb696f8a4d34f9cf262acb555563e87a6d92379f03cba88efd02960d3fb90"
+    },
+    "runner_tool": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py",
+      "sha256": "210df1d0f46790e560428a3914db90788b1bce0f0a3fc94a412818c446854710"
+    }
+  },
+  "sources_unchanged": true,
+  "baseline_timing": {
+    "first_call_s": 4.720486867241561,
+    "warmup_samples_s": [
+      0.001024508848786354,
+      0.0006809951737523079,
+      0.0005947984755039215
+    ],
+    "samples_s": [
+      0.0006325738504528999,
+      0.0005690539255738258,
+      0.0005250750109553337,
+      0.0005896640941500664,
+      0.0005464963614940643,
+      0.0005631763488054276,
+      0.0005123764276504517,
+      0.0005329269915819168,
+      0.0005291150882840157,
+      0.0005111964419484138,
+      0.0005422858521342278,
+      0.000571289099752903,
+      0.000557977706193924,
+      0.0005094986408948898,
+      0.00060313381254673,
+      0.0005337269976735115,
+      0.0005090879276394844,
+      0.0005194954574108124,
+      0.0005195038393139839,
+      0.0005345745012164116,
+      0.0004874086007475853,
+      0.000546429306268692,
+      0.0005120933055877686,
+      0.0005214707925915718,
+      0.0004902677610516548,
+      0.0005081258714199066,
+      0.0005125124007463455,
+      0.0004934053868055344,
+      0.0005349200218915939,
+      0.0005087517201900482
+    ],
+    "p50_s": 0.0005270950496196747,
+    "p90_s": 0.0005731265991926193,
+    "repeatability": "first and final complete outputs/gradients match"
+  },
+  "validation": "profile final complete outputs match uninstrumented outputs",
+  "report": {
+    "summary": "         5722 function calls (5622 primitive calls) in 0.009 seconds\n\n   Ordered by: cumulative time\n   List reduced from 151 to 50 due to restriction <50>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n       10    0.000    0.000    0.009    0.001 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/profile_workload.py:219(once)\n       10    0.000    0.000    0.005    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:275(call)\n       10    0.000    0.000    0.005    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1869(wrapper)\n       10    0.000    0.000    0.004    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:485(synchronize)\n       10    0.004    0.000    0.004    0.000 {built-in method jittor_core.sync}\n       10    0.000    0.000    0.003    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1819(_gradients_for_args)\n       10    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py:312(grad)\n       10    0.000    0.000    0.002    0.000 {built-in method jittor_core.grad}\n       10    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:238(_grad)\n       30    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py:383(_solve_matrix)\n       10    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py:433(grad)\n       30    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:97(__call__)\n       30    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:101(_run_call)\n       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:562(<lambda>)\n       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1526(solve)\n       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py:388(wrapper)\n       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py:357(solve)\n       30    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py:421(execute)\n       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1779(_prepare_gradient_args)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py:651(matmul)\n       30    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:174(_rebind_saved_inputs)\n       30    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/dispatch.py:397(select_kernel)\n       30    0.000    0.000    0.000    0.000 {built-in method jittor_core._kernel_select}\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:263(squared_magnitude_sum)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:642(check_timed_outputs)\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:491(check_device)\n   170/70    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:135(leaves)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:638(check_timed_inputs)\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py:404(_T)\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py:301(_supports_cuda_solve)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py:552(_matmul_kernel_dispatch)\n       10    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/lib/python3.11/site-packages/numpy/lib/stride_tricks.py:433(broadcast_shapes)\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py:337(_cuda_solve_batched)\n      890    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}\n       90    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/backend_libraries.py:221(get_library_ops)\n       10    0.000    0.000    0.000    0.000 /root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/warnings.py:131(filterwarnings)\n       50    0.000    0.000    0.000    0.000 {built-in method builtins.any}\n       40    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py:1564(tree_flatten)\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1812(<listcomp>)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py:168(_cublas_batched_matmul)\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py:825(transpose_with_accelerator_kernel)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:895(sum)\n       40    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py:1576(tree_unflatten)\n       40    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py:100(_pure_tree_flatten)\n       40    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py:297(_has_cublas_solve_batched)\n       90    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/backend_libraries.py:107(get_library_ops)\n       90    0.000    0.000    0.000    0.000 {method 'tape' of 'jittor_core.Var' objects}\n       60    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py:287(_cublas_ops)\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/ops/tensor_protocol.py:52(clone)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:197(check_outputs)\n\n\n         5722 function calls (5622 primitive calls) in 0.009 seconds\n\n   Ordered by: internal time\n   List reduced from 151 to 50 due to restriction <50>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n       10    0.004    0.000    0.004    0.000 {built-in method jittor_core.sync}\n       30    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:101(_run_call)\n       30    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:174(_rebind_saved_inputs)\n       10    0.000    0.000    0.002    0.000 {built-in method jittor_core.grad}\n       10    0.000    0.000    0.003    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1819(_gradients_for_args)\n   170/70    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:135(leaves)\n       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1779(_prepare_gradient_args)\n      890    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py:651(matmul)\n       10    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py:357(solve)\n       90    0.000    0.000    0.000    0.000 {method 'tape' of 'jittor_core.Var' objects}\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:491(check_device)\n       20    0.000    0.000    0.000    0.000 {built-in method jittor_core._fast_transpose}\n       30    0.000    0.000    0.000    0.000 {built-in method jittor_core._kernel_select}\n       30    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:97(__call__)\n       20    0.000    0.000    0.000    0.000 {built-in method jittor_core.ops.copy}\n       10    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py:433(grad)\n      180    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:257(__setattr__)\n       20    0.000    0.000    0.000    0.000 {built-in method gen_ops_cublas_acc_matmul_cublas_batched_matmul_cu___hash129466.ops.cublas_solve_batched}\n       90    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/backend_libraries.py:107(get_library_ops)\n       30    0.000    0.000    0.000    0.000 {built-in method jittor_core.tape_together}\n       10    0.000    0.000    0.000    0.000 /tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/lib/python3.11/site-packages/numpy/lib/stride_tricks.py:416(_broadcast_shape)\n       10    0.000    0.000    0.005    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1869(wrapper)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:263(squared_magnitude_sum)\n       40    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py:190(_pure_tree_unflatten)\n       30    0.000    0.000    0.001    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py:421(execute)\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py:301(_supports_cuda_solve)\n       10    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:238(_grad)\n       40    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py:100(_pure_tree_flatten)\n       20    0.000    0.000    0.000    0.000 {built-in method numpy.empty}\n      350    0.000    0.000    0.000    0.000 {built-in method builtins.len}\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py:286(_check_matmul_shapes)\n       30    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/dispatch.py:397(select_kernel)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py:57(_broadcast_batch_dims)\n       30    0.000    0.000    0.002    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py:383(_solve_matrix)\n       90    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/backend_libraries.py:221(get_library_ops)\n       50    0.000    0.000    0.000    0.000 {built-in method builtins.any}\n       30    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:58(_new_call_context)\n      130    0.000    0.000    0.000    0.000 {method 'get' of 'dict' objects}\n       10    0.000    0.000    0.000    0.000 /root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/warnings.py:131(filterwarnings)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:895(sum)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/flags.py:80(__enter__)\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:137(<listcomp>)\n      280    0.000    0.000    0.000    0.000 {method 'pop' of 'list' objects}\n       10    0.000    0.000    0.009    0.001 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/profile_workload.py:219(once)\n       10    0.000    0.000    0.000    0.000 {built-in method gen_ops_cublas_acc_matmul_cublas_batched_matmul_cu___hash129466.ops.cublas_batched_matmul}\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py:404(_T)\n       10    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:198(<dictcomp>)\n       40    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py:69(_is_leaf)\n       20    0.000    0.000    0.000    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py:825(transpose_with_accelerator_kernel)\n\n\n",
+    "total_calls": 5722,
+    "primitive_calls": 5622,
+    "total_self_s": 0.009065037999999996,
+    "top_cumulative": [
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/profile_workload.py",
+        "line": 219,
+        "function": "once",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 3.3583e-05,
+        "cumulative_s": 0.009061041
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 275,
+        "function": "call",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.9344e-05,
+        "cumulative_s": 0.004730431
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1869,
+        "function": "wrapper",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 5.8702e-05,
+        "cumulative_s": 0.004711087
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 485,
+        "function": "synchronize",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.9097e-05,
+        "cumulative_s": 0.00384284
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.sync>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.003766634,
+        "cumulative_s": 0.003766634
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1819,
+        "function": "_gradients_for_args",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.000144651,
+        "cumulative_s": 0.0025722870000000004
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py",
+        "line": 312,
+        "function": "grad",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.4997e-05,
+        "cumulative_s": 0.002100694
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.grad>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.00026445900000000004,
+        "cumulative_s": 0.002084442
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 238,
+        "function": "_grad",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 5.0891000000000005e-05,
+        "cumulative_s": 0.001819983
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 383,
+        "function": "_solve_matrix",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 4.2862000000000004e-05,
+        "cumulative_s": 0.0018154730000000002
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 433,
+        "function": "grad",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 6.833800000000001e-05,
+        "cumulative_s": 0.0017108240000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 97,
+        "function": "__call__",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 7.317700000000001e-05,
+        "cumulative_s": 0.001709343
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 101,
+        "function": "_run_call",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 0.000334359,
+        "cumulative_s": 0.001576595
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 562,
+        "function": "<lambda>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.8688e-05,
+        "cumulative_s": 0.0014974930000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1526,
+        "function": "solve",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.4915e-05,
+        "cumulative_s": 0.0011839600000000002
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 388,
+        "function": "wrapper",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.9556e-05,
+        "cumulative_s": 0.001169045
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 357,
+        "function": "solve",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.00010442700000000001,
+        "cumulative_s": 0.0011176740000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 421,
+        "function": "execute",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 5.3608000000000006e-05,
+        "cumulative_s": 0.0005635400000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1779,
+        "function": "_prepare_gradient_args",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.000130977,
+        "cumulative_s": 0.000556391
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 651,
+        "function": "matmul",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.00010587300000000001,
+        "cumulative_s": 0.000499347
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 174,
+        "function": "_rebind_saved_inputs",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 0.000300942,
+        "cumulative_s": 0.00043395300000000005
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/dispatch.py",
+        "line": 397,
+        "function": "select_kernel",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 4.4206e-05,
+        "cumulative_s": 0.000370954
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core._kernel_select>",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 8.1675e-05,
+        "cumulative_s": 0.000326748
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 263,
+        "function": "squared_magnitude_sum",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 5.8631e-05,
+        "cumulative_s": 0.000294845
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 642,
+        "function": "check_timed_outputs",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.8752000000000003e-05,
+        "cumulative_s": 0.000253578
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 491,
+        "function": "check_device",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 0.000101506,
+        "cumulative_s": 0.000244444
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 135,
+        "function": "leaves",
+        "primitive_calls": 70,
+        "total_calls": 170,
+        "self_s": 0.000141509,
+        "cumulative_s": 0.00023760100000000002
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 638,
+        "function": "check_timed_inputs",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.8295e-05,
+        "cumulative_s": 0.000200609
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 404,
+        "function": "_T",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 3.0898e-05,
+        "cumulative_s": 0.00017154600000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 301,
+        "function": "_supports_cuda_solve",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 5.232e-05,
+        "cumulative_s": 0.00016922400000000002
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 552,
+        "function": "_matmul_kernel_dispatch",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.2817000000000001e-05,
+        "cumulative_s": 0.00016228500000000002
+      },
+      {
+        "file": "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/lib/python3.11/site-packages/numpy/lib/stride_tricks.py",
+        "line": 433,
+        "function": "broadcast_shapes",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.4109000000000002e-05,
+        "cumulative_s": 0.000154678
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 337,
+        "function": "_cuda_solve_batched",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 2.8289000000000003e-05,
+        "cumulative_s": 0.000149121
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.isinstance>",
+        "primitive_calls": 890,
+        "total_calls": 890,
+        "self_s": 0.00010821800000000001,
+        "cumulative_s": 0.000149011
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/backend_libraries.py",
+        "line": 221,
+        "function": "get_library_ops",
+        "primitive_calls": 90,
+        "total_calls": 90,
+        "self_s": 4.2408000000000005e-05,
+        "cumulative_s": 0.00014515100000000002
+      },
+      {
+        "file": "/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/warnings.py",
+        "line": 131,
+        "function": "filterwarnings",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 4.0552e-05,
+        "cumulative_s": 0.00013933900000000002
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.any>",
+        "primitive_calls": 50,
+        "total_calls": 50,
+        "self_s": 4.1875e-05,
+        "cumulative_s": 0.00013898800000000002
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 1564,
+        "function": "tree_flatten",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.7964000000000002e-05,
+        "cumulative_s": 0.000135391
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1812,
+        "function": "<listcomp>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 2.1037000000000002e-05,
+        "cumulative_s": 0.00012254
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 168,
+        "function": "_cublas_batched_matmul",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.1477e-05,
+        "cumulative_s": 0.000122492
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py",
+        "line": 825,
+        "function": "transpose_with_accelerator_kernel",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 3.0564e-05,
+        "cumulative_s": 0.000121576
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 895,
+        "function": "sum",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 3.5926e-05,
+        "cumulative_s": 0.00011683100000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 1576,
+        "function": "tree_unflatten",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.4144e-05,
+        "cumulative_s": 0.000112949
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 100,
+        "function": "_pure_tree_flatten",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 5.0708e-05,
+        "cumulative_s": 0.000107427
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 297,
+        "function": "_has_cublas_solve_batched",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.778e-05,
+        "cumulative_s": 0.00010436000000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/backend_libraries.py",
+        "line": 107,
+        "function": "get_library_ops",
+        "primitive_calls": 90,
+        "total_calls": 90,
+        "self_s": 6.7685e-05,
+        "cumulative_s": 0.000102743
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'tape' of 'jittor_core.Var' objects>",
+        "primitive_calls": 90,
+        "total_calls": 90,
+        "self_s": 0.000102297,
+        "cumulative_s": 0.000102297
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 287,
+        "function": "_cublas_ops",
+        "primitive_calls": 60,
+        "total_calls": 60,
+        "self_s": 2.2431000000000003e-05,
+        "cumulative_s": 0.000101927
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/ops/tensor_protocol.py",
+        "line": 52,
+        "function": "clone",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 2.0649e-05,
+        "cumulative_s": 9.78e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 197,
+        "function": "check_outputs",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.8918000000000003e-05,
+        "cumulative_s": 9.6526e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1074,
+        "function": "real",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.8362e-05,
+        "cumulative_s": 9.1415e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 190,
+        "function": "_pure_tree_unflatten",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 5.4879e-05,
+        "cumulative_s": 8.8805e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core._fast_transpose>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 8.780700000000001e-05,
+        "cumulative_s": 8.780700000000001e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 137,
+        "function": "<listcomp>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 3.4549000000000004e-05,
+        "cumulative_s": 8.491500000000001e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 187,
+        "function": "check_inputs",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.9291000000000002e-05,
+        "cumulative_s": 7.617000000000001e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 310,
+        "function": "_supports_cuda_solve_batched",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 2.8597e-05,
+        "cumulative_s": 7.5849e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.ops.copy>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 7.277000000000001e-05,
+        "cumulative_s": 7.277000000000001e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 257,
+        "function": "__setattr__",
+        "primitive_calls": 180,
+        "total_calls": 180,
+        "self_s": 6.820800000000001e-05,
+        "cumulative_s": 6.820800000000001e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method gen_ops_cublas_acc_matmul_cublas_batched_matmul_cu___hash129466.ops.cublas_solve_batched>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 6.8108e-05,
+        "cumulative_s": 6.8108e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.tape_together>",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 6.6182e-05,
+        "cumulative_s": 6.6182e-05
+      },
+      {
+        "file": "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/lib/python3.11/site-packages/numpy/lib/stride_tricks.py",
+        "line": 416,
+        "function": "_broadcast_shape",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 6.4751e-05,
+        "cumulative_s": 6.6092e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 198,
+        "function": "<dictcomp>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 3.0824e-05,
+        "cumulative_s": 6.6037e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/complex.py",
+        "line": 246,
+        "function": "_var_real",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.2469e-05,
+        "cumulative_s": 6.6035e-05
+      },
+      {
+        "file": "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/lib/python3.11/site-packages/numpy/lib/stride_tricks.py",
+        "line": 472,
+        "function": "<listcomp>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.4249e-05,
+        "cumulative_s": 6.4477e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 418,
+        "function": "__init__",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 3.0345e-05,
+        "cumulative_s": 6.3268e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 283,
+        "function": "_cusolver_ops",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 1.1933e-05,
+        "cumulative_s": 5.9796e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 58,
+        "function": "_new_call_context",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 4.1619e-05,
+        "cumulative_s": 5.9571e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.all>",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.6076000000000002e-05,
+        "cumulative_s": 5.5511000000000004e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/kernels/nn/full_reduce_cuda.py",
+        "line": 165,
+        "function": "reduce_entry",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.1287e-05,
+        "cumulative_s": 5.2987000000000006e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 57,
+        "function": "_broadcast_batch_dims",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 4.3698e-05,
+        "cumulative_s": 5.1670000000000005e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method numpy.empty>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 5.0228e-05,
+        "cumulative_s": 5.0228e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/dtypes.py",
+        "line": 51,
+        "function": "dtype_name",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 3.0236000000000003e-05,
+        "cumulative_s": 4.9838000000000006e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/flags.py",
+        "line": 80,
+        "function": "__enter__",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 3.5006e-05,
+        "cumulative_s": 4.8381e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 52,
+        "function": "_both_half",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.4390000000000001e-05,
+        "cumulative_s": 4.7782000000000004e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 177,
+        "function": "input_flags",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 8.983e-06,
+        "cumulative_s": 4.7505e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 139,
+        "function": "<listcomp>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 1.9039000000000002e-05,
+        "cumulative_s": 4.7327e-05
+      },
+      {
+        "file": "/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/re/__init__.py",
+        "line": 225,
+        "function": "compile",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 9.475e-06,
+        "cumulative_s": 4.7091e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.len>",
+        "primitive_calls": 350,
+        "total_calls": 350,
+        "self_s": 4.5745e-05,
+        "cumulative_s": 4.5745e-05
+      },
+      {
+        "file": "/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/warnings.py",
+        "line": 182,
+        "function": "_add_filter",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.7059000000000003e-05,
+        "cumulative_s": 4.5439e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 286,
+        "function": "_check_matmul_shapes",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 4.4749e-05,
+        "cumulative_s": 4.4749e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'get' of 'dict' objects>",
+        "primitive_calls": 130,
+        "total_calls": 130,
+        "self_s": 4.1113000000000004e-05,
+        "cumulative_s": 4.1113000000000004e-05
+      },
+      {
+        "file": "<frozen abc>",
+        "line": 117,
+        "function": "__instancecheck__",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 7.266e-06,
+        "cumulative_s": 4.0793e-05
+      },
+      {
+        "file": "/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/re/__init__.py",
+        "line": 272,
+        "function": "_compile",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.5877000000000003e-05,
+        "cumulative_s": 3.7616e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1802,
+        "function": "<genexpr>",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.7282e-05,
+        "cumulative_s": 3.6207e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 69,
+        "function": "_is_leaf",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 3.0691e-05,
+        "cumulative_s": 3.5288000000000005e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'pop' of 'list' objects>",
+        "primitive_calls": 280,
+        "total_calls": 280,
+        "self_s": 3.3773000000000003e-05,
+        "cumulative_s": 3.3773000000000003e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method _abc._abc_instancecheck>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.1332000000000001e-05,
+        "cumulative_s": 3.3527e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method gen_ops_cublas_acc_matmul_cublas_batched_matmul_cu___hash129466.ops.cublas_batched_matmul>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 3.1553e-05,
+        "cumulative_s": 3.1553e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/flags.py",
+        "line": 147,
+        "function": "__exit__",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.3237e-05,
+        "cumulative_s": 3.0215e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 32,
+        "function": "_contraction_scope",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.5657000000000002e-05,
+        "cumulative_s": 2.9594e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<function _route.<locals>.reduce_entry at 0x7f485d33b240>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.9301000000000003e-05,
+        "cumulative_s": 2.9301000000000003e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.getattr>",
+        "primitive_calls": 160,
+        "total_calls": 160,
+        "self_s": 2.9275000000000003e-05,
+        "cumulative_s": 2.9275000000000003e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'append' of 'list' objects>",
+        "primitive_calls": 250,
+        "total_calls": 250,
+        "self_s": 2.8587000000000003e-05,
+        "cumulative_s": 2.8587000000000003e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 680,
+        "function": "conj",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 7.340000000000001e-06,
+        "cumulative_s": 2.7968e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 152,
+        "function": "_unflatten_from_iter",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.2369000000000002e-05,
+        "cumulative_s": 2.7402000000000003e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 209,
+        "function": "<dictcomp>",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 2.6243000000000003e-05,
+        "cumulative_s": 2.6243000000000003e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 287,
+        "function": "_gradient_value",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.0922e-05,
+        "cumulative_s": 2.5155000000000002e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.ops.unary>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.4615e-05,
+        "cumulative_s": 2.4615e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 575,
+        "function": "_transpose_base_last2",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 1.4523000000000001e-05,
+        "cumulative_s": 2.4264e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1791,
+        "function": "<genexpr>",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 1.9241e-05,
+        "cumulative_s": 2.4058000000000002e-05
+      }
+    ],
+    "top_self": [
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.sync>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.003766634,
+        "cumulative_s": 0.003766634
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 101,
+        "function": "_run_call",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 0.000334359,
+        "cumulative_s": 0.001576595
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 174,
+        "function": "_rebind_saved_inputs",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 0.000300942,
+        "cumulative_s": 0.00043395300000000005
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.grad>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.00026445900000000004,
+        "cumulative_s": 0.002084442
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1819,
+        "function": "_gradients_for_args",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.000144651,
+        "cumulative_s": 0.0025722870000000004
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 135,
+        "function": "leaves",
+        "primitive_calls": 70,
+        "total_calls": 170,
+        "self_s": 0.000141509,
+        "cumulative_s": 0.00023760100000000002
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1779,
+        "function": "_prepare_gradient_args",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.000130977,
+        "cumulative_s": 0.000556391
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.isinstance>",
+        "primitive_calls": 890,
+        "total_calls": 890,
+        "self_s": 0.00010821800000000001,
+        "cumulative_s": 0.000149011
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 651,
+        "function": "matmul",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.00010587300000000001,
+        "cumulative_s": 0.000499347
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 357,
+        "function": "solve",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 0.00010442700000000001,
+        "cumulative_s": 0.0011176740000000001
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'tape' of 'jittor_core.Var' objects>",
+        "primitive_calls": 90,
+        "total_calls": 90,
+        "self_s": 0.000102297,
+        "cumulative_s": 0.000102297
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 491,
+        "function": "check_device",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 0.000101506,
+        "cumulative_s": 0.000244444
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core._fast_transpose>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 8.780700000000001e-05,
+        "cumulative_s": 8.780700000000001e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core._kernel_select>",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 8.1675e-05,
+        "cumulative_s": 0.000326748
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 97,
+        "function": "__call__",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 7.317700000000001e-05,
+        "cumulative_s": 0.001709343
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.ops.copy>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 7.277000000000001e-05,
+        "cumulative_s": 7.277000000000001e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 433,
+        "function": "grad",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 6.833800000000001e-05,
+        "cumulative_s": 0.0017108240000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 257,
+        "function": "__setattr__",
+        "primitive_calls": 180,
+        "total_calls": 180,
+        "self_s": 6.820800000000001e-05,
+        "cumulative_s": 6.820800000000001e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method gen_ops_cublas_acc_matmul_cublas_batched_matmul_cu___hash129466.ops.cublas_solve_batched>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 6.8108e-05,
+        "cumulative_s": 6.8108e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/backend_libraries.py",
+        "line": 107,
+        "function": "get_library_ops",
+        "primitive_calls": 90,
+        "total_calls": 90,
+        "self_s": 6.7685e-05,
+        "cumulative_s": 0.000102743
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.tape_together>",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 6.6182e-05,
+        "cumulative_s": 6.6182e-05
+      },
+      {
+        "file": "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/lib/python3.11/site-packages/numpy/lib/stride_tricks.py",
+        "line": 416,
+        "function": "_broadcast_shape",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 6.4751e-05,
+        "cumulative_s": 6.6092e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1869,
+        "function": "wrapper",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 5.8702e-05,
+        "cumulative_s": 0.004711087
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 263,
+        "function": "squared_magnitude_sum",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 5.8631e-05,
+        "cumulative_s": 0.000294845
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 190,
+        "function": "_pure_tree_unflatten",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 5.4879e-05,
+        "cumulative_s": 8.8805e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 421,
+        "function": "execute",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 5.3608000000000006e-05,
+        "cumulative_s": 0.0005635400000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 301,
+        "function": "_supports_cuda_solve",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 5.232e-05,
+        "cumulative_s": 0.00016922400000000002
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 238,
+        "function": "_grad",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 5.0891000000000005e-05,
+        "cumulative_s": 0.001819983
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 100,
+        "function": "_pure_tree_flatten",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 5.0708e-05,
+        "cumulative_s": 0.000107427
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method numpy.empty>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 5.0228e-05,
+        "cumulative_s": 5.0228e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.len>",
+        "primitive_calls": 350,
+        "total_calls": 350,
+        "self_s": 4.5745e-05,
+        "cumulative_s": 4.5745e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 286,
+        "function": "_check_matmul_shapes",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 4.4749e-05,
+        "cumulative_s": 4.4749e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/dispatch.py",
+        "line": 397,
+        "function": "select_kernel",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 4.4206e-05,
+        "cumulative_s": 0.000370954
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 57,
+        "function": "_broadcast_batch_dims",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 4.3698e-05,
+        "cumulative_s": 5.1670000000000005e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 383,
+        "function": "_solve_matrix",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 4.2862000000000004e-05,
+        "cumulative_s": 0.0018154730000000002
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_runtime/backend_libraries.py",
+        "line": 221,
+        "function": "get_library_ops",
+        "primitive_calls": 90,
+        "total_calls": 90,
+        "self_s": 4.2408000000000005e-05,
+        "cumulative_s": 0.00014515100000000002
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.any>",
+        "primitive_calls": 50,
+        "total_calls": 50,
+        "self_s": 4.1875e-05,
+        "cumulative_s": 0.00013898800000000002
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 58,
+        "function": "_new_call_context",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 4.1619e-05,
+        "cumulative_s": 5.9571e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'get' of 'dict' objects>",
+        "primitive_calls": 130,
+        "total_calls": 130,
+        "self_s": 4.1113000000000004e-05,
+        "cumulative_s": 4.1113000000000004e-05
+      },
+      {
+        "file": "/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/warnings.py",
+        "line": 131,
+        "function": "filterwarnings",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 4.0552e-05,
+        "cumulative_s": 0.00013933900000000002
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 895,
+        "function": "sum",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 3.5926e-05,
+        "cumulative_s": 0.00011683100000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/flags.py",
+        "line": 80,
+        "function": "__enter__",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 3.5006e-05,
+        "cumulative_s": 4.8381e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 137,
+        "function": "<listcomp>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 3.4549000000000004e-05,
+        "cumulative_s": 8.491500000000001e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'pop' of 'list' objects>",
+        "primitive_calls": 280,
+        "total_calls": 280,
+        "self_s": 3.3773000000000003e-05,
+        "cumulative_s": 3.3773000000000003e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/profile_workload.py",
+        "line": 219,
+        "function": "once",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 3.3583e-05,
+        "cumulative_s": 0.009061041
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method gen_ops_cublas_acc_matmul_cublas_batched_matmul_cu___hash129466.ops.cublas_batched_matmul>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 3.1553e-05,
+        "cumulative_s": 3.1553e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 404,
+        "function": "_T",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 3.0898e-05,
+        "cumulative_s": 0.00017154600000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 198,
+        "function": "<dictcomp>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 3.0824e-05,
+        "cumulative_s": 6.6037e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 69,
+        "function": "_is_leaf",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 3.0691e-05,
+        "cumulative_s": 3.5288000000000005e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py",
+        "line": 825,
+        "function": "transpose_with_accelerator_kernel",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 3.0564e-05,
+        "cumulative_s": 0.000121576
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/solving.py",
+        "line": 418,
+        "function": "__init__",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 3.0345e-05,
+        "cumulative_s": 6.3268e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/dtypes.py",
+        "line": 51,
+        "function": "dtype_name",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 3.0236000000000003e-05,
+        "cumulative_s": 4.9838000000000006e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<function _route.<locals>.reduce_entry at 0x7f485d33b240>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.9301000000000003e-05,
+        "cumulative_s": 2.9301000000000003e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.getattr>",
+        "primitive_calls": 160,
+        "total_calls": 160,
+        "self_s": 2.9275000000000003e-05,
+        "cumulative_s": 2.9275000000000003e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 197,
+        "function": "check_outputs",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.8918000000000003e-05,
+        "cumulative_s": 9.6526e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 310,
+        "function": "_supports_cuda_solve_batched",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 2.8597e-05,
+        "cumulative_s": 7.5849e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'append' of 'list' objects>",
+        "primitive_calls": 250,
+        "total_calls": 250,
+        "self_s": 2.8587000000000003e-05,
+        "cumulative_s": 2.8587000000000003e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 337,
+        "function": "_cuda_solve_batched",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 2.8289000000000003e-05,
+        "cumulative_s": 0.000149121
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 1564,
+        "function": "tree_flatten",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.7964000000000002e-05,
+        "cumulative_s": 0.000135391
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 297,
+        "function": "_has_cublas_solve_batched",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.778e-05,
+        "cumulative_s": 0.00010436000000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1802,
+        "function": "<genexpr>",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.7282e-05,
+        "cumulative_s": 3.6207e-05
+      },
+      {
+        "file": "/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/warnings.py",
+        "line": 182,
+        "function": "_add_filter",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.7059000000000003e-05,
+        "cumulative_s": 4.5439e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 209,
+        "function": "<dictcomp>",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 2.6243000000000003e-05,
+        "cumulative_s": 2.6243000000000003e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.all>",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.6076000000000002e-05,
+        "cumulative_s": 5.5511000000000004e-05
+      },
+      {
+        "file": "/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/re/__init__.py",
+        "line": 272,
+        "function": "_compile",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.5877000000000003e-05,
+        "cumulative_s": 3.7616e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 32,
+        "function": "_contraction_scope",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.5657000000000002e-05,
+        "cumulative_s": 2.9594e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.ops.unary>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.4615e-05,
+        "cumulative_s": 2.4615e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 1576,
+        "function": "tree_unflatten",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.4144e-05,
+        "cumulative_s": 0.000112949
+      },
+      {
+        "file": "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/lib/python3.11/site-packages/numpy/lib/stride_tricks.py",
+        "line": 433,
+        "function": "broadcast_shapes",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.4109000000000002e-05,
+        "cumulative_s": 0.000154678
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/flags.py",
+        "line": 147,
+        "function": "__exit__",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.3237e-05,
+        "cumulative_s": 3.0215e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/complex.py",
+        "line": 246,
+        "function": "_var_real",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.2469e-05,
+        "cumulative_s": 6.6035e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 287,
+        "function": "_cublas_ops",
+        "primitive_calls": 60,
+        "total_calls": 60,
+        "self_s": 2.2431000000000003e-05,
+        "cumulative_s": 0.000101927
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 152,
+        "function": "_unflatten_from_iter",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.2369000000000002e-05,
+        "cumulative_s": 2.7402000000000003e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py",
+        "line": 168,
+        "function": "_cublas_batched_matmul",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.1477e-05,
+        "cumulative_s": 0.000122492
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
+        "line": 26,
+        "function": "__init__",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 2.1431000000000002e-05,
+        "cumulative_s": 2.1431000000000002e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/kernels/nn/full_reduce_cuda.py",
+        "line": 165,
+        "function": "reduce_entry",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.1287e-05,
+        "cumulative_s": 5.2987000000000006e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1812,
+        "function": "<listcomp>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 2.1037000000000002e-05,
+        "cumulative_s": 0.00012254
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 287,
+        "function": "_gradient_value",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.0922e-05,
+        "cumulative_s": 2.5155000000000002e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/ops/tensor_protocol.py",
+        "line": 52,
+        "function": "clone",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 2.0649e-05,
+        "cumulative_s": 9.78e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method jittor_core.ops.conj>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 2.0628e-05,
+        "cumulative_s": 2.0628e-05
+      },
+      {
+        "file": "/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/warnings.py",
+        "line": 467,
+        "function": "__enter__",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.9725000000000002e-05,
+        "cumulative_s": 2.1571e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 388,
+        "function": "wrapper",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.9556e-05,
+        "cumulative_s": 0.001169045
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 275,
+        "function": "call",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.9344e-05,
+        "cumulative_s": 0.004730431
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 187,
+        "function": "check_inputs",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.9291000000000002e-05,
+        "cumulative_s": 7.617000000000001e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1791,
+        "function": "<genexpr>",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 1.9241e-05,
+        "cumulative_s": 2.4058000000000002e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 485,
+        "function": "synchronize",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.9097e-05,
+        "cumulative_s": 0.00384284
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'conj' of 'jittor_core.Var' objects>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 1.9072e-05,
+        "cumulative_s": 1.9072e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 139,
+        "function": "<listcomp>",
+        "primitive_calls": 20,
+        "total_calls": 20,
+        "self_s": 1.9039000000000002e-05,
+        "cumulative_s": 4.7327e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 642,
+        "function": "check_timed_outputs",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.8752000000000003e-05,
+        "cumulative_s": 0.000253578
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 562,
+        "function": "<lambda>",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.8688e-05,
+        "cumulative_s": 0.0014974930000000001
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1074,
+        "function": "real",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.8362e-05,
+        "cumulative_s": 9.1415e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+        "line": 638,
+        "function": "check_timed_inputs",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.8295e-05,
+        "cumulative_s": 0.000200609
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 154,
+        "function": "_reduction_axes",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.6844e-05,
+        "cumulative_s": 1.9017e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'location' of 'jittor_core.Var' objects>",
+        "primitive_calls": 50,
+        "total_calls": 50,
+        "self_s": 1.6787e-05,
+        "cumulative_s": 1.6787e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py",
+        "line": 210,
+        "function": "<setcomp>",
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_s": 1.6315000000000002e-05,
+        "cumulative_s": 1.6315000000000002e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'startswith' of 'str' objects>",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 1.5454e-05,
+        "cumulative_s": 1.5454e-05
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.id>",
+        "primitive_calls": 120,
+        "total_calls": 120,
+        "self_s": 1.5368000000000003e-05,
+        "cumulative_s": 1.5368000000000003e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/linalg/_helpers.py",
+        "line": 328,
+        "function": "_dense",
+        "primitive_calls": 40,
+        "total_calls": 40,
+        "self_s": 1.5093000000000001e-05,
+        "cumulative_s": 2.1461e-05
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py",
+        "line": 312,
+        "function": "grad",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.4997e-05,
+        "cumulative_s": 0.002100694
+      },
+      {
+        "file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+        "line": 1526,
+        "function": "solve",
+        "primitive_calls": 10,
+        "total_calls": 10,
+        "self_s": 1.4915e-05,
+        "cumulative_s": 0.0011839600000000002
+      }
+    ],
+    "device_timing_available": false,
+    "limitation": "Python call attribution, not GPU kernel timing"
+  }
+}

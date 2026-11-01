@@ -1,0 +1,1883 @@
+{
+  "schema_version": 1,
+  "core_head": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+  "scope": "Read-only new R1 startup observations, not a performance ratio or causal wall-time decomposition; no inference about historical 900-second timeouts.",
+  "snapshots": [
+    {
+      "captured_utc": "2026-11-01T09:27:51.116116+00:00",
+      "root_pid": 2132067,
+      "root_starttime_ticks": 735120345,
+      "request": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+      "request_sha256": "a80ad5b0639e9b7a5247dc47ac8ee1bbb8e9e8abb36e014c14e33afdaae18295",
+      "log_snapshot_sha256": "fd00af44d675150fc467e0b1a0bb1d163186ff2bba77004de04d4ddfb305ca5c",
+      "stage_lines": [
+        "[performance] stage=setup event=begin",
+        "[performance] stage=setup event=end",
+        "[performance] stage=first-call event=begin"
+      ],
+      "log_tail": [
+        "[performance] stage=setup event=end",
+        "[performance] stage=first-call event=begin",
+        "[i 1101 09:25:18.289040 60 compiler.py:125] Create cache dir: /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/cutt",
+        "[i 1101 09:25:18.297307 60 compile_extern.py:629] Downloading cutt...",
+        "Downloading https://codeload.github.com/Jittor/cutt/zip/v1.2 to /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/cutt/cutt-1.2.zip",
+        "",
+        "0.00B [00:00, ?B/s]",
+        "0.00B [00:00, ?B/s]",
+        "128kB [00:00, 673kB/s]",
+        "296kB [00:00, 581kB/s]",
+        "[i 1101 09:25:18.831912 60 compile_extern.py:641] installing cutt...",
+        "[i 1101 09:25:18.878462 60 __init__.py:542] Total mem: 1600.00GB, using 16 procs for compiling."
+      ],
+      "processes": [
+        {
+          "pid": 2132067,
+          "ppid": 2131294,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735120345,
+          "user_cpu_ticks": 312,
+          "system_cpu_ticks": 124,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2132067,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2132096,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2132097,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2132100,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2133163,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2133197,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2133198,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2133199,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2139883,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [
+            2132070,
+            2133181,
+            2133182,
+            2133183,
+            2133184,
+            2133185,
+            2133186,
+            2133187,
+            2133188,
+            2133189,
+            2133190,
+            2133191,
+            2133192,
+            2133193,
+            2133194,
+            2133195,
+            2133196,
+            2139885
+          ],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2132070,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735120451,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "tasks": [
+            {
+              "tid": 2132070,
+              "allowed_cpus": "40-47",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133181,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124058,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133181,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133182,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124058,
+          "user_cpu_ticks": 5,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133182,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133183,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124059,
+          "user_cpu_ticks": 4,
+          "system_cpu_ticks": 2,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133183,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133184,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124059,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133184,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133185,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124059,
+          "user_cpu_ticks": 5,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133185,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133186,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124060,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133186,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133187,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124060,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 2,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133187,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133188,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124061,
+          "user_cpu_ticks": 3,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133188,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133189,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124063,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133189,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133190,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124063,
+          "user_cpu_ticks": 1,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133190,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133191,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124063,
+          "user_cpu_ticks": 4,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133191,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133192,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124064,
+          "user_cpu_ticks": 3,
+          "system_cpu_ticks": 2,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133192,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133193,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124064,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133193,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133194,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124064,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133194,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133195,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124064,
+          "user_cpu_ticks": 1,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133195,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133196,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124066,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133196,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2139885,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735138502,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "sh",
+            "-c",
+            "unset LANGUAGE LC_MESSAGES; LC_ALL=C LANG=C; export LC_ALL LANG; \"/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc\" \"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cc\"  -I\"/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/include\" -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include\"       -std=c++14 -Xcompiler -fPIC  -Xcompiler -march=native  -Xcompiler -fdiagnostics-color=always  -lstdc++ -ldl -shared  -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/src\"  -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda\" -I/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11 -I/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11 -DHAS_ACCELERATOR -DHAS_CUDA -DIS_CUDA  -D__CUDA_API_PER_THREAD_DEFAULT_STREAM=1  -I\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90\" -L\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90\" -Xlinker -rpath=\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90\" -L\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b\" -Xlinker -rpath=\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b\"  -l:\"jit_utils_core.cpython-311-x86_64-linux-gnu\".so  -l:\"jittor_core.cpython-311-x86_64-linux-gnu\".so  -x cu --cudart=shared -ccbin=\"/usr/bin/g++\" --use_fast_math  --default-stream per-thread  -w  -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include\"  --generate-code=arch=compute_90,code=sm_90  --generate-code=arch=compute_90,code=compute_90     -MD -MF \"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.so.d.tmp.2132067\" -o \"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.so.tmp.2132067\" 2>&1 "
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2139885,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [
+            2139886
+          ],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2139886,
+          "ppid": 2139885,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735138505,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc",
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cc",
+            "-I/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/include",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include",
+            "-std",
+            "c++14",
+            "-Xcompiler",
+            "-fPIC",
+            "-Xcompiler",
+            "-march=native",
+            "-Xcompiler",
+            "-fdiagnostics-color=always",
+            "-lstdc++",
+            "-ldl",
+            "-shared",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/src",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda",
+            "-I/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11",
+            "-I/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11",
+            "-DHAS_ACCELERATOR",
+            "-DHAS_CUDA",
+            "-DIS_CUDA",
+            "-D__CUDA_API_PER_THREAD_DEFAULT_STREAM=1",
+            "-I/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90",
+            "-L/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90",
+            "-Xlinker",
+            "-rpath=/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90",
+            "-L/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b",
+            "-Xlinker",
+            "-rpath=/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b",
+            "-l:jit_utils_core.cpython-311-x86_64-linux-gnu.so",
+            "-l:jittor_core.cpython-311-x86_64-linux-gnu.so",
+            "-x",
+            "cu",
+            "--cudart",
+            "shared",
+            "-ccbin",
+            "/usr/bin/g++",
+            "--use_fast_math",
+            "--default-stream",
+            "per-thread",
+            "-w",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include",
+            "--generate-code",
+            "arch=compute_90,code=sm_90",
+            "--generate-code",
+            "arch=compute_90,code=compute_90",
+            "-MD",
+            "-MF",
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.so.d.tmp.2132067",
+            "-o",
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.so.tmp.2132067"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2139886,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [
+            2139939
+          ],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2139939,
+          "ppid": 2139886,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735139179,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "sh",
+            "-c",
+            "cudafe++ --c++14 --gnu_version=110400 -w --display_error_number --orig_src_file_name \"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cc\" --orig_src_path_name \"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cc\" --allow_managed  --m64 --parse_templates --gen_c_file_name \"/tmp/tmpxft_0020a6ee_00000000-6___opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cudafe1.cpp\" --stub_file_name \"tmpxft_0020a6ee_00000000-6___opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cudafe1.stub.c\" --gen_module_id_file --module_id_file_name \"/tmp/tmpxft_0020a6ee_00000000-4___opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.module_id\" \"/tmp/tmpxft_0020a6ee_00000000-5___opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cpp4.ii\" "
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2139939,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [
+            2139940
+          ],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2139940,
+          "ppid": 2139939,
+          "pgid": 2132067,
+          "state": "R",
+          "starttime_ticks": 735139183,
+          "user_cpu_ticks": 80,
+          "system_cpu_ticks": 14,
+          "argv": [
+            "cudafe++",
+            "--c++14",
+            "--gnu_version=110400",
+            "-w",
+            "--display_error_number",
+            "--orig_src_file_name",
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cc",
+            "--orig_src_path_name",
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cc",
+            "--allow_managed",
+            "--m64",
+            "--parse_templates",
+            "--gen_c_file_name",
+            "/tmp/tmpxft_0020a6ee_00000000-6___opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cudafe1.cpp",
+            "--stub_file_name",
+            "tmpxft_0020a6ee_00000000-6___opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cudafe1.stub.c",
+            "--gen_module_id_file",
+            "--module_id_file_name",
+            "/tmp/tmpxft_0020a6ee_00000000-4___opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.module_id",
+            "/tmp/tmpxft_0020a6ee_00000000-5___opkey0_reduce__Tx_complex64__Ty_complex64__Tz_complex64__OP_add__DIM_3__REDUCE_4__EMPTY____hash_f87d8cfe0f834bab_op.cpp4.ii"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2139940,
+              "allowed_cpus": "40",
+              "state": "R (running)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        }
+      ],
+      "vanished_during_snapshot": [],
+      "inspection_scope": "Only the exact verified worker and descendants discovered through its per-thread children files; no environ reads, signals, ptrace, synchronization or affinity writes."
+    },
+    {
+      "cutt_mappings": [
+        "7f1b40c00000-7f1b40c09000 r--p 00000000 fe:40 81871585                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/libcutt.so",
+        "7f1b40c09000-7f1b40c35000 r-xp 00009000 fe:40 81871585                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/libcutt.so",
+        "7f1b40c35000-7f1b40e85000 r--p 00035000 fe:40 81871585                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/libcutt.so",
+        "7f1b40e85000-7f1b40e86000 r--p 00284000 fe:40 81871585                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/libcutt.so",
+        "7f1b40e86000-7f1b40e87000 rw-p 00285000 fe:40 81871585                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/libcutt.so",
+        "7f1b40ed1000-7f1b40edc000 r--p 00000000 fe:40 81871607                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/custom_ops/gen_ops_cutt_test_cutt_transpose.cpython-311-x86_64-linux-gnu.so",
+        "7f1b40edc000-7f1b40eed000 r-xp 0000b000 fe:40 81871607                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/custom_ops/gen_ops_cutt_test_cutt_transpose.cpython-311-x86_64-linux-gnu.so",
+        "7f1b40eed000-7f1b40ef5000 r--p 0001c000 fe:40 81871607                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/custom_ops/gen_ops_cutt_test_cutt_transpose.cpython-311-x86_64-linux-gnu.so",
+        "7f1b40ef5000-7f1b40ef6000 ---p 00024000 fe:40 81871607                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/custom_ops/gen_ops_cutt_test_cutt_transpose.cpython-311-x86_64-linux-gnu.so",
+        "7f1b40ef6000-7f1b40ef7000 r--p 00024000 fe:40 81871607                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/custom_ops/gen_ops_cutt_test_cutt_transpose.cpython-311-x86_64-linux-gnu.so",
+        "7f1b40ef7000-7f1b40ef8000 rw-p 00025000 fe:40 81871607                   /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/custom_ops/gen_ops_cutt_test_cutt_transpose.cpython-311-x86_64-linux-gnu.so"
+      ],
+      "cutt_library_stats": [
+        {
+          "path": "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/custom_ops/gen_ops_cutt_test_cutt_transpose.cpython-311-x86_64-linux-gnu.so",
+          "bytes": 195000,
+          "mtime_ns": 1793525154089992400,
+          "mtime_utc": "2026-11-01T09:25:54.089993+00:00"
+        },
+        {
+          "path": "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/libcutt.so",
+          "bytes": 2691136,
+          "mtime_ns": 1793525141664963600,
+          "mtime_utc": "2026-11-01T09:25:41.664964+00:00"
+        }
+      ],
+      "captured_utc": "2026-11-01T09:28:27.407852+00:00",
+      "root_pid": 2132067,
+      "root_starttime_ticks": 735120345,
+      "request": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+      "request_sha256": "a80ad5b0639e9b7a5247dc47ac8ee1bbb8e9e8abb36e014c14e33afdaae18295",
+      "log_snapshot_sha256": "fd00af44d675150fc467e0b1a0bb1d163186ff2bba77004de04d4ddfb305ca5c",
+      "stage_lines": [
+        "[performance] stage=setup event=begin",
+        "[performance] stage=setup event=end",
+        "[performance] stage=first-call event=begin"
+      ],
+      "log_tail": [
+        "[performance] stage=setup event=end",
+        "[performance] stage=first-call event=begin",
+        "[i 1101 09:25:18.289040 60 compiler.py:125] Create cache dir: /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/cutt",
+        "[i 1101 09:25:18.297307 60 compile_extern.py:629] Downloading cutt...",
+        "Downloading https://codeload.github.com/Jittor/cutt/zip/v1.2 to /tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/cutt/cutt-1.2.zip",
+        "",
+        "0.00B [00:00, ?B/s]",
+        "0.00B [00:00, ?B/s]",
+        "128kB [00:00, 673kB/s]",
+        "296kB [00:00, 581kB/s]",
+        "[i 1101 09:25:18.831912 60 compile_extern.py:641] installing cutt...",
+        "[i 1101 09:25:18.878462 60 __init__.py:542] Total mem: 1600.00GB, using 16 procs for compiling."
+      ],
+      "processes": [
+        {
+          "pid": 2132067,
+          "ppid": 2131294,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735120345,
+          "user_cpu_ticks": 314,
+          "system_cpu_ticks": 126,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2132067,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2132096,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2132097,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2132100,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2133163,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2133197,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2133198,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2133199,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            },
+            {
+              "tid": 2139989,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [
+            2132070,
+            2133181,
+            2133182,
+            2133183,
+            2133184,
+            2133185,
+            2133186,
+            2133187,
+            2133188,
+            2133189,
+            2133190,
+            2133191,
+            2133192,
+            2133193,
+            2133194,
+            2133195,
+            2133196,
+            2141369
+          ],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2132070,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735120451,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "tasks": [
+            {
+              "tid": 2132070,
+              "allowed_cpus": "40-47",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133181,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124058,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133181,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133182,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124058,
+          "user_cpu_ticks": 5,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133182,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133183,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124059,
+          "user_cpu_ticks": 4,
+          "system_cpu_ticks": 2,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133183,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133184,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124059,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133184,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133185,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124059,
+          "user_cpu_ticks": 5,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133185,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133186,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124060,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133186,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133187,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124060,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 2,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133187,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133188,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124061,
+          "user_cpu_ticks": 3,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133188,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133189,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124063,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133189,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133190,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124063,
+          "user_cpu_ticks": 1,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133190,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133191,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124063,
+          "user_cpu_ticks": 4,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133191,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133192,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124064,
+          "user_cpu_ticks": 3,
+          "system_cpu_ticks": 2,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133192,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133193,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124064,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 1,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133193,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133194,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124064,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133194,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133195,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124064,
+          "user_cpu_ticks": 1,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133195,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2133196,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735124066,
+          "user_cpu_ticks": 2,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/request.json",
+            "jittor",
+            "mps_value_and_grad",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2133196,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2141369,
+          "ppid": 2132067,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735141864,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "sh",
+            "-c",
+            "unset LANGUAGE LC_MESSAGES; LC_ALL=C LANG=C; export LC_ALL LANG; \"/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc\" \"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.cc\"  -I\"/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/include\" -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include\"       -std=c++14 -Xcompiler -fPIC  -Xcompiler -march=native  -Xcompiler -fdiagnostics-color=always  -lstdc++ -ldl -shared  -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/src\"  -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda\" -I/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11 -I/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11 -DHAS_ACCELERATOR -DHAS_CUDA -DIS_CUDA  -D__CUDA_API_PER_THREAD_DEFAULT_STREAM=1  -I\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90\" -L\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90\" -Xlinker -rpath=\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90\" -L\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b\" -Xlinker -rpath=\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b\"  -l:\"jit_utils_core.cpython-311-x86_64-linux-gnu\".so  -l:\"jittor_core.cpython-311-x86_64-linux-gnu\".so  -x cu --cudart=shared -ccbin=\"/usr/bin/g++\" --use_fast_math  --default-stream per-thread  -w  -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include\"  --generate-code=arch=compute_90,code=sm_90  --generate-code=arch=compute_90,code=compute_90     -MD -MF \"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.d.tmp.2132067\" -o \"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp.2132067\" 2>&1 "
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2141369,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [
+            2141370
+          ],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2141370,
+          "ppid": 2141369,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735141866,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc",
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.cc",
+            "-I/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/include",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include",
+            "-std",
+            "c++14",
+            "-Xcompiler",
+            "-fPIC",
+            "-Xcompiler",
+            "-march=native",
+            "-Xcompiler",
+            "-fdiagnostics-color=always",
+            "-lstdc++",
+            "-ldl",
+            "-shared",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/src",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda",
+            "-I/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11",
+            "-I/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11",
+            "-DHAS_ACCELERATOR",
+            "-DHAS_CUDA",
+            "-DIS_CUDA",
+            "-D__CUDA_API_PER_THREAD_DEFAULT_STREAM=1",
+            "-I/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90",
+            "-L/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90",
+            "-Xlinker",
+            "-rpath=/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90",
+            "-L/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b",
+            "-Xlinker",
+            "-rpath=/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b",
+            "-l:jit_utils_core.cpython-311-x86_64-linux-gnu.so",
+            "-l:jittor_core.cpython-311-x86_64-linux-gnu.so",
+            "-x",
+            "cu",
+            "--cudart",
+            "shared",
+            "-ccbin",
+            "/usr/bin/g++",
+            "--use_fast_math",
+            "--default-stream",
+            "per-thread",
+            "-w",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include",
+            "--generate-code",
+            "arch=compute_90,code=sm_90",
+            "--generate-code",
+            "arch=compute_90,code=compute_90",
+            "-MD",
+            "-MF",
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.d.tmp.2132067",
+            "-o",
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90/jit/__opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp.2132067"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2141370,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [
+            2141819
+          ],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2141819,
+          "ppid": 2141370,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735142902,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "sh",
+            "-c",
+            "\"/usr/bin\"/g++ -std=c++14 -D__CUDA_ARCH_LIST__=900 -c -x c++ -fPIC -DFATBINFILE=\"\\\"/tmp/tmpxft_0020acba_00000000-8___opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp_dlink.fatbin.c\\\"\" -DREGISTERLINKBINARYFILE=\"\\\"/tmp/tmpxft_0020acba_00000000-7___opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp_dlink.reg.c\\\"\" -I. -D__NV_EXTRA_INITIALIZATION= -D__NV_EXTRA_FINALIZATION= -D__CUDA_INCLUDE_COMPILER_INTERNAL_HEADERS__  -fPIC -march=native -fdiagnostics-color=always -w -I\"/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/include\" -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include\" -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/src\" -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda\" -I\"/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11\" -I\"/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11\" -I\"/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90\" -I\"/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include\" \"-I/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/..//include\"    -D \"HAS_ACCELERATOR\" -D \"HAS_CUDA\" -D \"IS_CUDA\" -D \"__CUDA_API_PER_THREAD_DEFAULT_STREAM=1\" -D__CUDACC_VER_MAJOR__=12 -D__CUDACC_VER_MINOR__=2 -D__CUDACC_VER_BUILD__=140 -D__CUDA_API_VER_MAJOR__=12 -D__CUDA_API_VER_MINOR__=2 -DCUDA_API_PER_THREAD_DEFAULT_STREAM=1 -D__NVCC_DIAG_PRAGMA_SUPPORT__=1 -m64 \"/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/crt/link.stub\" -o \"/tmp/tmpxft_0020acba_00000000-13___opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp_dlink.o\" "
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2141819,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [
+            2141820
+          ],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2141820,
+          "ppid": 2141819,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735142905,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/usr/bin/g++",
+            "-std=c++14",
+            "-D__CUDA_ARCH_LIST__=900",
+            "-c",
+            "-x",
+            "c++",
+            "-fPIC",
+            "-DFATBINFILE=\"/tmp/tmpxft_0020acba_00000000-8___opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp_dlink.fatbin.c\"",
+            "-DREGISTERLINKBINARYFILE=\"/tmp/tmpxft_0020acba_00000000-7___opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp_dlink.reg.c\"",
+            "-I.",
+            "-D__NV_EXTRA_INITIALIZATION=",
+            "-D__NV_EXTRA_FINALIZATION=",
+            "-D__CUDA_INCLUDE_COMPILER_INTERNAL_HEADERS__",
+            "-fPIC",
+            "-march=native",
+            "-fdiagnostics-color=always",
+            "-w",
+            "-I/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/include",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/src",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda",
+            "-I/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11",
+            "-I/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11",
+            "-I/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90",
+            "-I/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include",
+            "-I/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/..//include",
+            "-D",
+            "HAS_ACCELERATOR",
+            "-D",
+            "HAS_CUDA",
+            "-D",
+            "IS_CUDA",
+            "-D",
+            "__CUDA_API_PER_THREAD_DEFAULT_STREAM=1",
+            "-D__CUDACC_VER_MAJOR__=12",
+            "-D__CUDACC_VER_MINOR__=2",
+            "-D__CUDACC_VER_BUILD__=140",
+            "-D__CUDA_API_VER_MAJOR__=12",
+            "-D__CUDA_API_VER_MINOR__=2",
+            "-DCUDA_API_PER_THREAD_DEFAULT_STREAM=1",
+            "-D__NVCC_DIAG_PRAGMA_SUPPORT__=1",
+            "-m64",
+            "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/crt/link.stub",
+            "-o",
+            "/tmp/tmpxft_0020acba_00000000-13___opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp_dlink.o"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2141820,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [
+            2141821
+          ],
+          "cutt_in_command": false
+        },
+        {
+          "pid": 2141821,
+          "ppid": 2141820,
+          "pgid": 2132067,
+          "state": "S",
+          "starttime_ticks": 735142908,
+          "user_cpu_ticks": 0,
+          "system_cpu_ticks": 0,
+          "argv": [
+            "/usr/lib/gcc/x86_64-linux-gnu/11/cc1plus",
+            "-quiet",
+            "-I",
+            ".",
+            "-I",
+            "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/include",
+            "-I",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include",
+            "-I",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/src",
+            "-I",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda",
+            "-I",
+            "/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11",
+            "-I",
+            "/prodcpfs/user/xiazhuo/Archive/stow/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/include/python3.11",
+            "-I",
+            "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgb40c076b/cu12.2.140_sm_90",
+            "-I",
+            "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/backends/cuda/include",
+            "-I",
+            "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/..//include",
+            "-imultiarch",
+            "x86_64-linux-gnu",
+            "-D_GNU_SOURCE",
+            "-D",
+            "__CUDA_ARCH_LIST__=900",
+            "-D",
+            "FATBINFILE=\"/tmp/tmpxft_0020acba_00000000-8___opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp_dlink.fatbin.c\"",
+            "-D",
+            "REGISTERLINKBINARYFILE=\"/tmp/tmpxft_0020acba_00000000-7___opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp_dlink.reg.c\"",
+            "-D",
+            "__NV_EXTRA_INITIALIZATION=",
+            "-D",
+            "__NV_EXTRA_FINALIZATION=",
+            "-D",
+            "__CUDA_INCLUDE_COMPILER_INTERNAL_HEADERS__",
+            "-D",
+            "HAS_ACCELERATOR",
+            "-D",
+            "HAS_CUDA",
+            "-D",
+            "IS_CUDA",
+            "-D",
+            "__CUDA_API_PER_THREAD_DEFAULT_STREAM=1",
+            "-D",
+            "__CUDACC_VER_MAJOR__=12",
+            "-D",
+            "__CUDACC_VER_MINOR__=2",
+            "-D",
+            "__CUDACC_VER_BUILD__=140",
+            "-D",
+            "__CUDA_API_VER_MAJOR__=12",
+            "-D",
+            "__CUDA_API_VER_MINOR__=2",
+            "-D",
+            "CUDA_API_PER_THREAD_DEFAULT_STREAM=1",
+            "-D",
+            "__NVCC_DIAG_PRAGMA_SUPPORT__=1",
+            "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/crt/link.stub",
+            "-march=sapphirerapids",
+            "-mmmx",
+            "-mpopcnt",
+            "-msse",
+            "-msse2",
+            "-msse3",
+            "-mssse3",
+            "-msse4.1",
+            "-msse4.2",
+            "-mavx",
+            "-mavx2",
+            "-mno-sse4a",
+            "-mno-fma4",
+            "-mno-xop",
+            "-mfma",
+            "-mavx512f",
+            "-mbmi",
+            "-mbmi2",
+            "-maes",
+            "-mpclmul",
+            "-mavx512vl",
+            "-mavx512bw",
+            "-mavx512dq",
+            "-mavx512cd",
+            "-mno-avx512er",
+            "-mno-avx512pf",
+            "-mavx512vbmi",
+            "-mavx512ifma",
+            "-mno-avx5124vnniw",
+            "-mno-avx5124fmaps",
+            "-mavx512vpopcntdq",
+            "-mavx512vbmi2",
+            "-mgfni",
+            "-mvpclmulqdq",
+            "-mavx512vnni",
+            "-mavx512bitalg",
+            "-mavx512bf16",
+            "-mno-avx512vp2intersect",
+            "-mno-3dnow",
+            "-madx",
+            "-mabm",
+            "-mcldemote",
+            "-mclflushopt",
+            "-mclwb",
+            "-mno-clzero",
+            "-mcx16",
+            "-mno-enqcmd",
+            "-mf16c",
+            "-mfsgsbase",
+            "-mfxsr",
+            "-mno-hle",
+            "-msahf",
+            "-mno-lwp",
+            "-mlzcnt",
+            "-mmovbe",
+            "-mmovdir64b",
+            "-mmovdiri",
+            "-mno-mwaitx",
+            "-mno-pconfig",
+            "-mno-pku",
+            "-mno-prefetchwt1",
+            "-mprfchw",
+            "-mno-ptwrite",
+            "-mrdpid",
+            "-mrdrnd",
+            "-mrdseed",
+            "-mno-rtm",
+            "-mserialize",
+            "-mno-sgx",
+            "-msha",
+            "-mno-shstk",
+            "-mno-tbm",
+            "-mtsxldtrk",
+            "-mvaes",
+            "-mwaitpkg",
+            "-mwbnoinvd",
+            "-mxsave",
+            "-mxsavec",
+            "-mxsaveopt",
+            "-mxsaves",
+            "-mamx-tile",
+            "-mamx-int8",
+            "-mamx-bf16",
+            "-mno-uintr",
+            "-mno-hreset",
+            "-mno-kl",
+            "-mno-widekl",
+            "-mavxvnni",
+            "--param",
+            "l1-cache-size=48",
+            "--param",
+            "l1-cache-line-size=64",
+            "--param",
+            "l2-cache-size=107520",
+            "-mtune=sapphirerapids",
+            "-quiet",
+            "-dumpdir",
+            "/tmp/",
+            "-dumpbase",
+            "tmpxft_0020acba_00000000-13___opkey0_array__T_float32__o_40000000__opkey1_unary__Tx_float32__Ty_complex64__OP_cast__DI___hash_f9be7a03a057ba1_op.so.tmp_dlink.stub",
+            "-dumpbase-ext",
+            ".stub",
+            "-m64",
+            "-w",
+            "-std=c++14",
+            "-fdiagnostics-color=always",
+            "-fPIC",
+            "-fasynchronous-unwind-tables",
+            "-fstack-protector-strong",
+            "-Wformat",
+            "-Wformat-security",
+            "-fstack-clash-protection",
+            "-fcf-protection",
+            "-o",
+            "/tmp/cciBPxbF.s"
+          ],
+          "affinity": [
+            40
+          ],
+          "tasks": [
+            {
+              "tid": 2141821,
+              "allowed_cpus": "40",
+              "state": "S (sleeping)"
+            }
+          ],
+          "children": [],
+          "cutt_in_command": false
+        }
+      ],
+      "vanished_during_snapshot": [],
+      "inspection_scope": "Only the exact verified worker and descendants discovered through its per-thread children files; no environ reads, signals, ptrace, synchronization or affinity writes."
+    }
+  ],
+  "final_observation": {
+    "label": "perf-r1-mps4-mps_value_and_grad",
+    "worker_status": "timeout",
+    "worker_timeout_s": 900,
+    "comparison_status": "not_compared",
+    "approved_ratio": null,
+    "outer_exit_code": 1,
+    "outer_timeout": false,
+    "outer_seconds": 933.7716539632529,
+    "source_unchanged": true,
+    "last_stage": "mps-dense-validation",
+    "last_stage_event": "begin",
+    "completed_stages": [
+      "setup",
+      "first-call",
+      "warmup",
+      "samples",
+      "repeatability",
+      "output-validation"
+    ],
+    "unproduced_jittor_outputs": [
+      "mps_value_and_grad-jittor.json",
+      "mps_value_and_grad-jittor.npz",
+      "mps_value_and_grad-jittor-dense-validation.npz"
+    ],
+    "final_evidence_sha256": {
+      "perf-r1-mps4-mps_value_and_grad.done.json": "2253efc0faa0b0a58f120f490ba7befbf7e648ff0f7bb8b40f4cf409a01829c4",
+      "perf-r1-mps4-mps_value_and_grad.log": "ed9bcf685f4e48985bd0dcf918931b638f00f73252a18738d9609ad4a6e9d8c2",
+      "perf-r1-mps4-mps_value_and_grad/request.json": "a80ad5b0639e9b7a5247dc47ac8ee1bbb8e9e8abb36e014c14e33afdaae18295",
+      "perf-r1-mps4-mps_value_and_grad/report.json": "439bca8117099185ecbc66a98a7082be59507c73ccd624b9265bb00cc14028cb",
+      "perf-r1-mps4-mps_value_and_grad/mps_value_and_grad-jittor.log": "2c3763f471334d09f10f50b19b88cd92906c4b475631e08ba9763416ce2af457"
+    },
+    "scope": "The 900-second limit applies to the entire worker process, not just dense validation. Stage markers have no durations. Completed timed-sample markers do not provide recoverable timings or approve a ratio without final Jittor arrays/metadata. Historical timeout stages remain unknown. Original snapshots and raw evidence are preserved."
+  }
+}

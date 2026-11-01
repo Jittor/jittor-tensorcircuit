@@ -1,0 +1,88 @@
+{
+  "label": "upstream-solve-cuda",
+  "command": [
+    "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+    "-m",
+    "pytest",
+    "-v",
+    "-ra",
+    "--junitxml",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/upstream-solve-cuda.xml",
+    "tests/linalg/test_lapack_paths.py::TestLapackPathsCUDA::test_a_batched_solve_takes_the_native_op",
+    "tests/linalg/test_lapack_paths.py::TestLapackPathsCUDA::test_batched_solve_matches_numpy",
+    "tests/linalg/test_lapack_paths.py::TestLapackPathsCUDA::test_singular_input_raises_linalg_error_from_the_native_ops",
+    "tests/linalg/test_lapack_paths.py::TestLapackPathsCUDA::test_a_batch_of_large_matrices_takes_cusolver_one_after_another"
+  ],
+  "cwd": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101",
+  "seconds": 245.37820838671178,
+  "exit_code": 0,
+  "timeout": false,
+  "before": {
+    "core_head": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+    "core_tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+    "core_status": "",
+    "plugin_head": "70fe430da24530f0b204c32137460a4f3573a1b3",
+    "plugin_tree": "c8954337de260ce8e912af188048e088a708866d",
+    "plugin_status": "M backend-capabilities.overrides.toml\n M docs/backend-capabilities.json\n M docs/jittor-core-gaps.md",
+    "tc_head": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "tc_tree": "b5320e736d7322a731c4c7db1f25be7f7191bc0a",
+    "tc_status": "M docs/source/advance.rst\n M docs/source/api/backends.rst\n M docs/source/faq.rst\n M docs/source/index.rst\n M docs/source/infras.rst\n M docs/source/public/platform/index.html\n M docs/source/quickstart.rst\n M docs/source/sharpbits.rst\n?? docs/source/api/backends/jittor_backend.rst\n?? docs/source/jittor.rst",
+    "runtime_hashes": {
+      "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+      "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+      "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+      "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+      "src/jittor_tensorcircuit/backend.py": "09cf208cd37782364104283c4537dd288c1011e3a4a0deb6345e845ddcea8571"
+    }
+  },
+  "after": {
+    "core_head": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+    "core_tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+    "core_status": "",
+    "plugin_head": "70fe430da24530f0b204c32137460a4f3573a1b3",
+    "plugin_tree": "c8954337de260ce8e912af188048e088a708866d",
+    "plugin_status": "M backend-capabilities.overrides.toml\n M docs/backend-capabilities.json\n M docs/jittor-core-gaps.md",
+    "tc_head": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "tc_tree": "b5320e736d7322a731c4c7db1f25be7f7191bc0a",
+    "tc_status": "M docs/source/advance.rst\n M docs/source/api/backends.rst\n M docs/source/faq.rst\n M docs/source/index.rst\n M docs/source/infras.rst\n M docs/source/public/platform/index.html\n M docs/source/quickstart.rst\n M docs/source/sharpbits.rst\n?? docs/source/api/backends/jittor_backend.rst\n?? docs/source/jittor.rst",
+    "runtime_hashes": {
+      "src/jittor_tensorcircuit/__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+      "src/jittor_tensorcircuit/_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+      "src/jittor_tensorcircuit/_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+      "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+      "src/jittor_tensorcircuit/backend.py": "09cf208cd37782364104283c4537dd288c1011e3a4a0deb6345e845ddcea8571"
+    }
+  },
+  "source_unchanged": true,
+  "hardware_before": {
+    "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+    "processes": "",
+    "boundary_valid": true
+  },
+  "hardware_after": {
+    "identity": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08\nGPU-16d54202-c791-a3a4-61ac-282173c8a225, NVIDIA L20Z, 550.127.08",
+    "processes": "",
+    "boundary_valid": true
+  },
+  "environment": {
+    "LC_ALL": "C",
+    "JT_BACKEND": "cuda",
+    "JT_USE_CUDA": "1",
+    "JT_BUILD_USE_MKL": "0",
+    "JT_BUILD_USE_BLAS": "1",
+    "JT_USE_PARALLEL_OP_COMPILER": "16",
+    "OMP_NUM_THREADS": "1",
+    "OMP_THREAD_LIMIT": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_PROC_BIND": "false",
+    "OMP_PLACES": "cores",
+    "NVIDIA_TF32_OVERRIDE": "0",
+    "JTTC_TORCH_PYTHON": "/tmp/jttc-p3-lab-20261027.t8BDQQ/_state/torch-reference/bin/python",
+    "CUDA_VISIBLE_DEVICES": "0,1",
+    "JT_BUILD_NVCC_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc",
+    "CUDA_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux",
+    "PYTHONPATH": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python"
+  },
+  "launcher_sha256": "7db480bb81887f7e9e3cf67a74a7343d27e7232c6d3ecf5c10adc8da1b9a5501"
+}

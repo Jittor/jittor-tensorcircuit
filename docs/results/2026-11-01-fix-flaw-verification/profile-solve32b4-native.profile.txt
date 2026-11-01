@@ -1,0 +1,44 @@
+jt.profile: 8.707 ms wall, 10 executor batches, 220 operators launched, 10 steps
+Host
+  Python + graph construction      3.970 ms  45.6%
+  executor planning                0.211 ms   2.4%
+  JIT compile / kernel lookup      0.218 ms   2.5%
+  operator launch                  4.237 ms  48.7%
+  waiting on device                0.071 ms   0.8%
+  device graph launch              0.000 ms   0.0%
+  (launch: 19.3 us per operator, of which allocation 2.2 us)
+Device
+  busy 1.556 ms (17.9% of wall), kernels 1.453 ms in 230 launches, copies/memsets 0.102 ms in 60
+  attributed to operators: 100.0%
+Verdict: host-bound (device idle 82% of wall time; host: 46% Python + graph construction, 54% executor planning/launch, 1% waiting on the device)
+
+operator                                          calls    host us  host%   wait us  device us   dev%  dev avg kernels  call site
+---------------------------------------------------------------------------------------------------------------------------------
+cublas_solve_batched                                 20     2259.8  55.7%               1374.6  88.3%     68.7     180  src/jittor_tensorcircuit/backend.py:1528
+cutt_transpose                                       20      236.5   5.8%                 37.5   2.4%      1.9      20  src/jittor_tensorcircuit/backend.py:1528
+cublas_batched_matmul                                10      376.0   9.3%                 31.7   2.0%      3.2      10  src/jittor_tensorcircuit/backend.py:1528
+fused(unary.conj)                                    20      156.7   3.9%                 28.4   1.8%      1.4      20  src/jittor_tensorcircuit/backend.py:1528
+fused(unary.conj, binary.multiply, unary.cast...     10      185.9   4.6%                 28.0   1.8%      2.8      20  src/jittor_tensorcircuit/backend.py:910
+copy                                                 20      360.2   8.9%                 26.7   1.7%      1.3      20  src/jittor_tensorcircuit/backend.py:1813
+fused(unary.conj x3, unary.cast, binary.multi...     10      166.2   4.1%                 14.6   0.9%      1.5      10  src/jittor_tensorcircuit/backend.py:1843
+fused(unary.negative)                                10       89.6   2.2%                 14.4   0.9%      1.4      10  src/jittor_tensorcircuit/backend.py:1528
+tape                                                 70      146.1   3.6%                  0.0   0.0%      0.0       0  src/jittor_tensorcircuit/backend.py:1528
+tapes                                                30       79.4   2.0%                  0.0   0.0%      0.0       0  src/jittor_tensorcircuit/backend.py:1528
+
+kernel                                                        calls   device us  issued by
+_Z16getrf_kernelWarpI6float2fLb1EEv14cublasLuParamsPKPT_         20       707.5  cublas_solve_batched
+_Z22batch_trsm_left_kernelI6float2Li64ELi4ELi3ELb0ELb1ELb...     20       244.2  cublas_solve_batched
+_Z22batch_trsm_left_kernelI6float2Li64ELi4ELi3ELb0ELb1ELb...     20       176.9  cublas_solve_batched
+_Z20laswp_kernel_reverseI6float2Lb0EEviPKPT_iiiPKiiii            20        73.8  cublas_solve_batched
+_ZN6jittor23solve_batched_transposeI6float2EEvxxxPKT_PS2_        40        68.9  cublas_solve_batched
+memcpy DtoD                                                      40        55.4  copy, cublas_solve_batched
+memcpy DtoH                                                      20        47.1  cublas_solve_batched
+_Z14transposeTiledIdEviii4int2iiPK15TensorConvInOutPKT_PS4_      20        37.5  cutt_transpose
+sm80_xmma_gemm_cf32cf32_f32f32_cf32_nn_n_tilesize32x32x8_...     10        31.7  cublas_batched_matmul
+_Z23func_6a61695147df66ee_0iiiPN6jittor9complex64ES1_iy          20        28.4  fused(unary.conj)
+
+  sampled us    launch us    device us    ops  Python call site
+         n/a       3344.1       1486.7    180  src/jittor_tensorcircuit/backend.py:1528
+         n/a        185.9         28.0     10  src/jittor_tensorcircuit/backend.py:910
+         n/a        360.2         26.7     20  src/jittor_tensorcircuit/backend.py:1813
+         n/a        166.2         14.6     10  src/jittor_tensorcircuit/backend.py:1843

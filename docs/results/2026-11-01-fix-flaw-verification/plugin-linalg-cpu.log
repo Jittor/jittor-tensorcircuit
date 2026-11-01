@@ -1,0 +1,59 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 48 items
+
+tests/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product[False-inv] PASSED [  2%]
+tests/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product[False-det] PASSED [  4%]
+tests/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product[True-inv] PASSED [  6%]
+tests/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product[True-det] PASSED [  8%]
+tests/test_native_linalg_ad.py::test_real_native_qr_backend_rq_hessian_vector_product[shape0-qr] PASSED [ 10%]
+tests/test_native_linalg_ad.py::test_real_native_qr_backend_rq_hessian_vector_product[shape0-backend_rq] PASSED [ 12%]
+tests/test_native_linalg_ad.py::test_real_native_qr_backend_rq_hessian_vector_product[shape1-qr] PASSED [ 14%]
+tests/test_native_linalg_ad.py::test_real_native_qr_backend_rq_hessian_vector_product[shape1-backend_rq] PASSED [ 16%]
+tests/test_native_linalg_ad.py::test_real_native_qr_backend_rq_hessian_vector_product[shape2-qr] PASSED [ 18%]
+tests/test_native_linalg_ad.py::test_real_native_qr_backend_rq_hessian_vector_product[shape2-backend_rq] PASSED [ 20%]
+tests/test_native_linalg_ad.py::test_real_native_qr_backend_rq_hessian_vector_product[shape3-qr] PASSED [ 22%]
+tests/test_native_linalg_ad.py::test_real_native_qr_backend_rq_hessian_vector_product[shape3-backend_rq] PASSED [ 25%]
+tests/test_native_linalg_ad.py::test_real_native_qr_backend_rq_hessian_vector_product[shape4-qr] PASSED [ 27%]
+tests/test_native_linalg_ad.py::test_real_native_qr_backend_rq_hessian_vector_product[shape4-backend_rq] PASSED [ 29%]
+tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product[False-inv] PASSED [ 31%]
+tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product[False-qr] PASSED [ 33%]
+tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product[False-svd] PASSED [ 35%]
+tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product[False-eigh] PASSED [ 37%]
+tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product[True-inv] PASSED [ 39%]
+tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product[True-qr] PASSED [ 41%]
+tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product[True-svd] PASSED [ 43%]
+tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product[True-eigh] PASSED [ 45%]
+tests/test_native_linalg_ad.py::test_solve_two_argument_hessian_vector_product[vector-float64] PASSED [ 47%]
+tests/test_native_linalg_ad.py::test_solve_two_argument_hessian_vector_product[vector-complex64] PASSED [ 50%]
+tests/test_native_linalg_ad.py::test_solve_two_argument_hessian_vector_product[matrix-float64] PASSED [ 52%]
+tests/test_native_linalg_ad.py::test_solve_two_argument_hessian_vector_product[matrix-complex64] PASSED [ 54%]
+tests/test_native_linalg_ad.py::test_solve_two_argument_hessian_vector_product[batched_matrix-float64] PASSED [ 56%]
+tests/test_native_linalg_ad.py::test_solve_two_argument_hessian_vector_product[batched_matrix-complex64] PASSED [ 58%]
+tests/test_native_linalg_ad.py::test_native_cumsum_one_dimensional_higher_ad[float32] PASSED [ 60%]
+tests/test_native_linalg_ad.py::test_native_cumsum_one_dimensional_higher_ad[float64] PASSED [ 62%]
+tests/test_native_linalg_ad.py::test_entangled_circuit_hessian PASSED    [ 64%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[backend-square-complex64] PASSED [ 66%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[backend-square-complex128] PASSED [ 68%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[backend-tall-complex64] PASSED [ 70%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[backend-tall-complex128] PASSED [ 72%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[backend-wide-complex64] PASSED [ 75%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[backend-wide-complex128] PASSED [ 77%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[backend-batched-tall-complex64] PASSED [ 79%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[backend-batched-tall-complex128] PASSED [ 81%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[native-square-complex64] PASSED [ 83%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[native-square-complex128] PASSED [ 85%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[native-tall-complex64] PASSED [ 87%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[native-tall-complex128] PASSED [ 89%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[native-wide-complex64] PASSED [ 91%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[native-wide-complex128] PASSED [ 93%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[native-batched-tall-complex64] PASSED [ 95%]
+tests/test_complex_svd_joint_ad.py::test_complex_svd_joint_reconstruction_gradient[native-batched-tall-complex128] PASSED [ 97%]
+tests/test_mps_qr_regression.py::test_untruncated_mps_eight_qubit_tfim_gradient_matches_dense PASSED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/plugin-linalg-cpu.xml -
+======================== 48 passed in 597.71s (0:09:57) ========================

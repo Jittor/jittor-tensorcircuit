@@ -1,0 +1,95 @@
+[
+  {
+    "mode": "python",
+    "label": "profile-solve32b4-python",
+    "formal_comparison": false,
+    "cupti": {
+      "path": "/tmp/jttc-cupti-20261028.rOMq2x/nvidia/cuda_cupti/lib/libcupti.so.12",
+      "sha256": "f62379902936a3a6d316d65a6836b3de45b0e891f77c5c6e7b54c371a693d566",
+      "version_from_sealed_install": "12.2.142"
+    },
+    "execution_status": 0,
+    "audit": {
+      "status": "passed",
+      "formal_comparison": false,
+      "complete_outputs": [
+        "value",
+        "gradient_left",
+        "gradient_right"
+      ],
+      "rtol": 0.0002,
+      "atol": 2e-05,
+      "baseline_vs_torch": {
+        "value": 2.384185791015625e-07,
+        "gradient_left": 1.5032009414994718e-08,
+        "gradient_right": 4.532011033120398e-08
+      },
+      "profile_vs_torch": {
+        "value": 2.384185791015625e-07,
+        "gradient_left": 1.5032009414994718e-08,
+        "gradient_right": 4.532011033120398e-08
+      },
+      "profile_vs_baseline": {
+        "value": 0.0,
+        "gradient_left": 0.0,
+        "gradient_right": 0.0
+      },
+      "device_gate": "worker synchronizes/checks every input/output before host fetch",
+      "numerical_scope": "complete final profiled step; not every profiled step",
+      "affinity": [
+        40
+      ],
+      "threads": 1
+    },
+    "status": "passed"
+  },
+  {
+    "mode": "native",
+    "label": "profile-solve32b4-native",
+    "formal_comparison": false,
+    "cupti": {
+      "path": "/tmp/jttc-cupti-20261028.rOMq2x/nvidia/cuda_cupti/lib/libcupti.so.12",
+      "sha256": "f62379902936a3a6d316d65a6836b3de45b0e891f77c5c6e7b54c371a693d566",
+      "version_from_sealed_install": "12.2.142"
+    },
+    "execution_status": 0,
+    "audit": {
+      "status": "passed",
+      "formal_comparison": false,
+      "complete_outputs": [
+        "value",
+        "gradient_left",
+        "gradient_right"
+      ],
+      "rtol": 0.0002,
+      "atol": 2e-05,
+      "baseline_vs_torch": {
+        "value": 2.384185791015625e-07,
+        "gradient_left": 1.5032009414994718e-08,
+        "gradient_right": 4.532011033120398e-08
+      },
+      "profile_vs_torch": {
+        "value": 4.76837158203125e-07,
+        "gradient_left": 1.5032009414994718e-08,
+        "gradient_right": 4.532011033120398e-08
+      },
+      "profile_vs_baseline": {
+        "value": 2.384185791015625e-07,
+        "gradient_left": 0.0,
+        "gradient_right": 0.0
+      },
+      "device_gate": "worker synchronizes/checks every input/output before host fetch",
+      "numerical_scope": "complete final profiled step; not every profiled step",
+      "affinity": [
+        40
+      ],
+      "threads": 1,
+      "device_attribution_available": true,
+      "device_note": null,
+      "native_step_boundaries": 10,
+      "native_batched_solve_calls": 20,
+      "numpy_code_calls": 0
+    },
+    "status": "passed"
+  }
+]

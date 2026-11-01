@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 7 items
+
+tests/core/test_step_capture.py::TestStepCaptureCuda::test_external_grad_through_a_replayed_result_raises PASSED [ 14%]
+tests/core/test_step_capture.py::TestStepCaptureCuda::test_external_grad_to_a_closure_parameter_raises PASSED [ 28%]
+tests/core/test_step_capture.py::TestStepCaptureCuda::test_a_grad_with_another_path_into_the_target_raises PASSED [ 42%]
+tests/core/test_step_capture.py::TestStepCaptureCuda::test_a_grad_that_does_not_reach_the_step_is_untouched PASSED [ 57%]
+tests/core/test_step_capture.py::TestStepCaptureCuda::test_constant_results_stay_usable PASSED [ 71%]
+tests/core/test_step_capture.py::TestStepCaptureCuda::test_a_step_with_its_own_backward_still_replays PASSED [ 85%]
+tests/backends/cuda/test_cuda_multi_device.py::TestSecondDevice::test_a_gradient_lands_on_its_target_s_device PASSED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/upstream-boundaries-cuda.xml -
+JITTOR-SESSION-COMPLETE collected=7 executed=7
+================================= skip reasons =================================
+0 skipped: insufficient-devices
+0 skipped: accelerator
+0 skipped: backend
+0 skipped: mpi
+0 skipped: declared
+0 skipped: torch
+0 skipped: network
+0 skipped: manual
+0 skipped: opt-in
+0 skipped: environment
+0 skipped: other
+other skipped: 0
+========================= 7 passed in 91.10s (0:01:31) =========================

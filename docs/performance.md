@@ -1,48 +1,113 @@
 # 正确性约束下的性能开发
 
-更新日期：2026-10-31。本文是性能报告的主要入口，区分固定源码的性能证据与候选验证；当前 `fix-flaw@b930ee102` 的范围见[本轮验证报告](results/2026-10-31-fix-flaw-verification/README.md)，历史逐次样本与 profile 保留原来源。
+更新日期：2026-11-01。本文是性能报告的主要入口，区分固定源码的性能证据与候选验证；当前 `fix-flaw@d373fc34b` 的范围见[本轮验证报告](results/2026-11-01-fix-flaw-verification/README.md)。旧核心的逐次样本与 profile 保留原来源，不改标为当前结果。
 
 目标是在保持回归正确性的前提下，让常见 TensorCircuit Jittor 工作流接近或超过 PyTorch。当前为第三阶段（性能优化）；`v0.1.0b1` 的功能验收不是性能对等声明，不以跳过测试或缩小支持合同换取速度。
 
 ## 当前 GPU 判定
 
 现阶段只推进 GPU 性能；CPU 既有计时保留为历史证据，暂不继续性能扫描，CPU 正确性回归要求不变。
-当前固定候选 `fix-flaw@b930ee102`，只汇总通过完整数值、来源与设备门禁的正式计时。原计划 10 个配对中 9 个通过，R1 n4 MPS 的 Jittor worker 900 秒超时，保留未比较；该时限不是单次调用耗时。下表是两轮 p50 耗时比 Jittor/PyTorch（越小越快）：
+当前固定候选为 `fix-flaw@d373fc34b`。正式 GPU 两轮共 10 个配对，
+独立 NumPy 审计为 **9 个通过、1 个 worker 超时**；完整输出数组、请求、设备、
+源码及样本统计的门禁通过后才保留下表比值。n4 MPS 的 R1 仍未比较，
+严格汇总命令因此返回 exit 1，不以 R2 成功覆盖，也不把这 10 个点当作接口覆盖率。
+比值为 p50 耗时 Jittor/PyTorch，小于 1 表示该测量点较快；完整审计见
+[performance-summary.json](results/2026-11-01-fix-flaw-verification/performance-summary.json)。
+
+| CUDA 工作负载 | d373 R1 p50 J/T | d373 R2 p50 J/T | 当前状态 |
+| --- | --- | --- | --- |
+| n12/d4 TFIM 前向 | 0.900746 | 0.955531 | 两轮稳态较快 |
+| 同线路 value-and-grad | 0.604526 | 0.626201 | 两轮稳态较快 |
+| batch4×32×32 solve value-and-grad | 0.551874 | 0.467071 | 两轮稳态较快；同请求 profile 确认原生路径 |
+| n4/d2 MPS value-and-grad | worker 超时，未比较 | 0.513742 | 仅 R2 有有效配对；不覆盖 R1 |
+| n12/d4 MPS value-and-grad | 0.569380 | 0.541307 | 两轮稳态较快 |
+
+这 9 个有效配对的 p90、均值和最大值也均较快，全部样本和长尾保留，不保证更长运行仍然如此。
+稳态优势不含启动成本：n12 MPS 的 first-call，R1 为 Jittor `149.631 s` / PyTorch `1.404 s`，
+R2 仍为 `9.391 / 1.452 s`；solve 相应为 `67.334 / 0.630 s` 和 `4.796 / 0.666 s`。
+因此不能用稳态比值宣称短任务全流程同样领先。固定 `complex64`、单线程、同一 L20Z，
+预热 3 次；n4 MPS 请求 35 个样本，其他点 30 个样本。R1 为 PyTorch-first，
+R2 反转后端顺序，不混合样本。该范围支持所测 dense、solve、MPS 的稳态优势，
+不代表所有主要 GPU 功能或规模都已快于 PyTorch，也不是新旧核心直接 A/B。
+
+本轮 n4 MPS 的阶段日志已记录 first-call、warmup、samples、repeatability、
+output-validation 全部结束，最后为 `mps-dense-validation begin`。
+900 秒约束的是整个 worker，不是该校验自身耗时；外层 receipt 为 exit 1、timeout false，
+与 worker timeout 不矛盾。Jittor 最终 JSON/NPZ 未写出，不能恢复其样本比值或认定完整差分通过。
+启动快照只证明采样时 CUTT 已加载、后续 JIT 编译仍进行，不能分解全部耗时，
+也不能据本轮新阶段日志推断 10-31 的旧超时原因，详见[启动观察](results/2026-11-01-fix-flaw-verification/mps-startup-observations.md)。
+
+本轮同请求 solve 的 Python/native 两个 10-step profile 均通过设备、来源及最终完整值/两路梯度门禁。
+native 记录 **20 次 `cublas_solve_batched`、0 次 `numpy_code`**，确认每个一阶 AD step
+实际为两次原生 solve；旧 CuPy 回调慢项在此范围闭合。插桩 wall 为 8.707 ms，
+其中 Python/构图 3.970 ms、operator launch 4.237 ms；device busy 1.556 ms（wall 的 17.9%），
+记录到 230 个 kernel、60 次 copy，报告未截断，记录的设备活动均可归属算子。
+这提示后续可继续评估 host 构图/提交开销，但不构成删除别名隔离、错误状态检查或高阶连接的理由。
+详见[11-01 报告](results/2026-11-01-fix-flaw-verification/README.md)；插桩计时不产生新的正式速度比。
+
+汇总记录 first-call、p90、均值、最大值，逐次样本保留在各 worker JSON。
+first-call 不等于逐项统一清空缓存后的冷编译，CPU 性能不在本轮范围。
+
+### b930 历史 GPU 测量（2026-10-31）
+
+以下表格及本小节诊断均固定于 `b930ee102`，不是当前 d373 的性能。
+原计划 10 个配对中 9 个通过，R1 n4 MPS 的 Jittor worker 900 秒超时，保留未比较；
+该时限不是单次调用耗时。下表是两轮 p50 耗时比 Jittor/PyTorch（越小越快）：
 
 | CUDA 工作负载 | 耗时比 | 所测范围内的判定 |
 | --- | --- | --- |
 | n12/d4 TFIM 前向 | 0.880 / 0.907 | 两轮较快 |
 | 同线路 value-and-grad | 0.603 / 0.622 | 两轮较快 |
-| batch4×32×32 solve value-and-grad | 1.887 / 1.959 | 两轮较慢，首要性能优化项 |
+| batch4×32×32 solve value-and-grad | 1.887 / 1.959 | 该核心两轮较慢，推动后续原生 batch 优化 |
 | n4/d2 MPS value-and-grad | 首轮超时 / 次轮 0.495 | 仅一次有效配对，首轮问题仍待定位 |
 | n12/d4 MPS value-and-grad | 0.550 / 0.551 | 两轮较快，长期稳定性另验 |
 
 这些有效 dense/MPS 配对的稳态 p90、均值和最大值也较快；solve 的相应统计量均较慢。
 稳态优势不包含启动成本：n12 MPS 的 first-call 在 R1 为 Jittor 151.6 秒 / PyTorch 1.739 秒，
-R2 仍为 9.273 / 1.448 秒。本轮未统一清空缓存，不是严格的 cold-cache 实验，
+R2 仍为 9.273 / 1.448 秒。该批未统一清空缓存，不是严格的 cold-cache 实验，
 也不能由此推导新旧核心的上游加速比；n4 R1 的 900 秒是整个 worker 时限，不是单 call 耗时。
 原生 QR 的旧残留图复现已闭合；n4/n12 MPS 各 204 次插桩调用通过完整门禁，
 每次 executor 增量恒为 39/269，结束后首次完整 GC 均归零，未重现旧阈值切图。
 但插桩可能改变 GC 节奏，不能替代未插桩长跑，也不能解释或覆盖首轮超时。
 随后 n4/n12 各 200 个未插桩样本通过完整数值、来源与设备门禁，p50 耗时比为 0.522/0.601。
-这是独立温态补测，不覆盖原两轮表或解释首轮超时。当前仍不宣称 GPU 主要功能整体领先。
+这是该核心上的独立温态补测，不覆盖原两轮表或解释首轮超时，也不能证明当前 GPU 主要功能整体领先。
 同请求 solve 的两个 10-step profile 也通过最终完整值/两路梯度门禁：native 中
 30 次 CuPy CUDA 回调占 operator-host 时间 83.8%，device busy 仅占插桩 wall 的 11.0%。
-这指向主机回调/提交瓶颈，不是 CPU solve 回退；诊断不生成新的速度比，详见[本轮报告](results/2026-10-31-fix-flaw-verification/README.md)。
+这指向当时的主机回调/提交瓶颈，不是 CPU solve 回退；诊断不生成新的速度比，也不代表 d373 的执行路径，详见[10-31 历史报告](results/2026-10-31-fix-flaw-verification/README.md)。
 
 ## 当前结论：哪些等待上游，哪些可以继续
 
 下文 2026-10-28 主表、全量回归及 profile 固定于 Jittor `2.0-refactor@8657475f`，不能重标为新核心的结果。metadata/matmul 已验收插件基线简称 `558b52a3`，指 `backend.py` 的 SHA256 前缀，不是 Git commit；其后的 `86cef497` 保留 CUDA-only 收缩规划缓存，在该旧核心上独立完成双端全量回归与两轮 CUDA A/B，见 [§6.3](#63-cuda-only-规划缓存候选)。两批性能比仍各属自己的源码。CPU BLAS/CUDA cuBLAS 的复数单矩阵和 batched dispatch 已实际验证，不再列作缺失实现。
 
-当前候选固定为 `514flowey/jittor:fix-flaw@b930ee102a6722b2cd3024bef1a6b58e0bf54701`（tree `971f5612e5ce7e55eee545cff39d2717e61f3d23`），测试时插件快照为 `0feb7324f51bfe7234dcacbc57c49e4ccd673e35`、运行时 `86cef497`，TC 固定 `e606e50b`。CUDA linalg/MPS 定向 48 passed，相关上游 CUDA 定向 150 passed；原生 QR 16 轮无残留图累积。同设备 pow 的 CPU/CUDA 各 58 项差分、同步 saved-input 的各 16 项高阶控制和最小 callback 重试已闭环。收尾插件 `backend.py` 的 `09cf208c` 只更新注释/docstring 及 DLPack 拒绝提示，不重标前述性能来源；其 DLPack CPU 27 passed、CUDA 26 passed/1 strict xfail，CUDA MPS sampling 3 passed，框架无关工具 204 passed，Black/mypy/capability/diff 四项静态检查通过。完整 CPU 回归已完成 1195 passed、8 个 CUDA 专用 skip、4 warnings（4079.88 秒），来源前后不变；完整 CUDA/core tier 与 wheel 尚未完成，三个独立 P1 正确性反例仍开放，不据此升级 beta 验收声明。上一候选 `81d0bdf2` 的定向结果、性能与诊断保留在[10-30 报告](results/2026-10-30-fix-flaw-verification/README.md)及 §8.4–§8.5；本轮也不是新旧核心 A/B。
+当前候选固定为 `514flowey/jittor:fix-flaw@d373fc34b4a1ad692d43ef104a4ebd9a501279f7`
+（tree `c2cc198c6518a5f8eff451b7b96bca3d009f6010`），插件固定 `70fe430d`，
+`backend.py` SHA256 前缀 `09cf208c`，TC 仍为 `e606e50b`。
+本轮已确认的定向证据及未完成范围见[11-01 报告](results/2026-11-01-fix-flaw-verification/README.md)；
+当前完整 CPU/CUDA、完整 core tier 与新 wheel 验收尚未执行，不升级 beta 声明。
+
+`b930ee102` 的性能（插件 `0feb7324` / 运行时 `86cef497`）、收尾回归及完整源码身份见
+[10-31 历史报告](results/2026-10-31-fix-flaw-verification/README.md)，不转记为 d373 结果。
+更早 `81d0bdf2` 的证据见[10-30 报告](results/2026-10-30-fix-flaw-verification/README.md)及 §8.4–§8.5；这些批次不是新旧核心的直接 A/B。
 
 - 插件不是没有优化空间：metadata/matmul 快照 `558b52a3` 的等 batch matmul 前向 p50 较原始旧插件在 CPU 降低约 55%、CUDA 降低约 58%–61%；该批所测 CPU n6/n12 线路前向降低约 8%–12%。这是固定核心下的插件收益，不是上游提交的加速比，也不是后续缓存的收益。
 - `558b52a3` 批次所测 CUDA n6/n12 前向 p50 为 PyTorch 的 0.91–0.98 倍，求导为 0.54–0.62 倍；CPU 相应前向为 1.38–1.57 倍，求导为 0.76–0.91 倍。该批 CPU batch matmul 前向仍落后，CUDA 同项为 0.78–0.91 倍。这些数值保持该快照身份，尾延迟并非一致改善，不能宣称主要功能全面超过 PyTorch，也不按小矩阵测试点数计算总体胜率。
 - 先前的 `tensordot` 全局规划缓存 `9e53d77f` 已撤回，但 GPU 收益值得单独推进，CPU 不稳定不构成否定 GPU 优化的理由。新 CUDA-only 实现的两轮 24 组 oracle/12 组直接 A/B 已通过：n6 求导 p50 下降约 5.7%–6.5%，前向只下降 0.9%–1.5%，未复现旧候选 6%–11% 的前向幅度；n12 求导第二轮及部分 p90 有回退。双端全量回归完成后按此有限范围保留，不宣称普遍加速，见 [§6.3](#63-cuda-only-规划缓存候选)。旧候选计时不重标为新实现，仍见 [§6.2](#62-未保留的-tensordot-规划缓存试验)。
 - 插件仍可推进 native `vmap/vvag` 扩围与集成。上一轮广覆盖扫描中，n6/b16 默认 loop 的两轮 p50 约为 PyTorch 的 9–12 倍，显式 native 约为 CPU 0.89 倍、CUDA 0.60–0.64 倍；这些保留原候选身份，且只是 opt-in 路径结果，不能当作当前默认性能或直接改变所有 pytree/aliasing/异常组合。
-- GPU batched solve 仍有清晰缺口：本轮两次正式 AD p50 为 PyTorch 的 1.887/1.959 倍。当前源码与同输入 Python/native profile 确认 batch 仍经 CuPy CUDA 回调；每次 AD 的 forward、伴随和高阶重连共执行三次 solve。优先扩围原生 batch、减少布局/状态同步及重复工作，但不能删除错误检查、高阶连接或 alias 隔离，见 [core-gaps §3.15](jittor-core-gaps.md#315-cuda-batched-solve-的原生路径扩围)。旧 profile 保持 `8657475f` 来源，不跨版本混算。MPS 旧原生 QR 持有链不再列为等待实现；插桩及温态未插桩长跑已各自通过，首轮超时与规模/启动边界仍保留。
+- CUDA batched solve 的旧慢项已在所测范围闭合：插件仍委托 `jt.linalg.solve`，d373 对匹配条件的 batch 输入走原生 cuBLAS，`known` 解复用避免一阶 AD 重算前向解。上游四项 CUDA 定向、正式 batch4×32×32 complex64 的两轮完整门禁和同请求 profile 均通过；每步两次原生 solve、无 `numpy_code`。后续 shape/layout/dtype 扩围属于新增覆盖，不继续把已解决的 CuPy 回调慢项列为核心缺口。布局复制、整批错误状态同步和高阶连接仍需保留；大矩阵等未测性能范围不外推，也不从历史跨框架比值反推纯上游加速倍数，证据见 [11-01 报告](results/2026-11-01-fix-flaw-verification/README.md)。
+- MPS 的旧 QR 持有链复现已在 b930 有界闭合，插桩及温态未插桩长跑各自通过；全局 live_ops 阈值、规模/启动边界仍需跟踪。d373 的 n4 R1 在正式样本结束后的 MPS/dense 校验阶段达到整个 worker 的 900 秒时限，保留未比较；尚不能量化各阶段耗时或归因为旧 QR 链。新阶段日志不能补造旧超时的数据，也不是逐样本机制 trace。
 
-正确性仍是性能结论的前提。当前候选的近非零谱隙向量梯度/HVP 截断、capture_step 混合外部 AD 漏报，以及有界多 GPU 梯度 placement 均按 P1 优先处理；分别见 [§3.19](jittor-core-gaps.md#319-小但非零谱间隙被阈值截断的梯度边界)、[§3.9](jittor-core-gaps.md#39-capture_step-混合路径静默丢失捕获分支梯度)及 [§3.20](jittor-core-gaps.md#320-多-gpu-常量导数的-placement-丢失)。同设备 pow CPU/CUDA 各 58 项差分通过不覆盖跨卡 AD placement：最小标量 `grad(x,x)` 已复现目标 GPU0、ambient GPU1 时梯度落在 GPU1；sum/real-sum/clone-real-sum 三项控制同样不符，普通 `ones_like` 控制则正确。这不要求出现 pow，也不泛化为所有多卡路径失败。旧 transpose 中间节点 AD、普通 lazy 保存容器及一般复数 pow kernel 缺失已闭合；本轮同步 saved-input、pow 数值/精度和最小 callback 异常重试也通过对应定向验证。capture 直接外部求导的明确拒绝已生效，但混合路径仍漏报；DLPack 新合同与插件修订测试已分别复验。各边界以[本轮验证报告](results/2026-10-31-fix-flaw-verification/README.md)及[核心缺口](jittor-core-gaps.md)为准。插件 transpose 守护、AD 包装复用与默认数学路径本轮不变；解除守护仍需独立集成回归及固定核心 A/B。
+正确性仍是性能结论的前提。d373 已在有界复验中关闭旧三项 P1 反例：
+四个 complex64 对角非零谱隙 eigh/SVD 梯度/HVP 解析控制不再被固定阈值清零；
+capture 的 direct/mixed 两类在实际捕获/重放后四次明确拒绝外部 AD；
+两种 source/ambient 方向的五类原生 AD placement 控制，10 对 Jittor/Torch 的
+完整值、shape/dtype、真实分配设备和 ambient 保持检查通过。
+这些不代表任意近重谱、通用 capture 外部 AD 或全部多 GPU 组合已支持。
+旋转/批量及 complex128 近重谱仍有精度边界，按
+[P2 §3.21](jittor-core-gaps.md#spectral-near-degenerate-precision)单独界定；
+精确重谱的非唯一导数不当作同一缺陷，也不将 20 个谱探针 completed 写成 20 项数值通过。
+当前完整范围见[11-01 报告](results/2026-11-01-fix-flaw-verification/README.md)；
+历史反例只保留在原报告，不继续列作当前 P1。插件 transpose 守护、AD 包装复用与默认数学路径不变，
+解除守护仍需独立集成回归和固定核心 A/B。
 
 核心问题是：在保持完整数值与 AD 合同的前提下，减少的是插件通用规划、调用方构图，还是核心提交与设备执行？下文分别给出性能与定位证据，不把所有慢项都转交上游。基线来源与未采用候选见 [§8](#current-baseline)，源码验收见[开发计划](development-plan.md#当前验收)。
 
@@ -82,7 +147,7 @@ R2 仍为 9.273 / 1.448 秒。本轮未统一清空缓存，不是严格的 cold
 
 实现位于 `tools/performance/`，使用 TensorCircuit-NG `examples/benchmark_jax_vs_torch_vqe.py` 的 TFIM Hamiltonian 与 RZZ/RX ansatz 作为参考。没有修改上游已弃用的 `benchmarks/`。
 
-双方采用相同的 `expectation_ps` Pauli 项求和和 `plain` 固定收缩顺序。主矩阵为 complex64 状态/矩阵与 float32 参数/损失/梯度，另设少量 complex128 控制组。这不复现原参考脚本的 sparse Hamiltonian、OMECO 路径搜索或函数编译时间，不能直接和其历史数字比较。广覆盖扫描包含以下 12 种 workload；本页主表是已验收 metadata/matmul 优化的八个测试点，后续规划缓存试验独立列在 §6.2–§6.3，不替代或混入广覆盖扫描：
+双方采用相同的 `expectation_ps` Pauli 项求和和 `plain` 固定收缩顺序。主矩阵为 complex64 状态/矩阵与 float32 参数/损失/梯度，另设少量 complex128 控制组。这不复现原参考脚本的 sparse Hamiltonian、OMECO 路径搜索或函数编译时间，不能直接和其历史数字比较。广覆盖扫描包含以下 12 种 workload；上述 10-28 历史主表是已验收 metadata/matmul 优化的八个测试点，后续规划缓存试验独立列在 §6.2–§6.3，不替代或混入广覆盖扫描：
 
 - `matmul`、QR、solve 各自的前向和 `value_and_grad`，覆盖适用的矩形、batch 与 transpose 输入；
 - 稠密 TFIM VQE 前向和 `value_and_grad`，包括 n16/n20 较大线路；
@@ -92,7 +157,7 @@ R2 仍为 9.273 / 1.448 秒。本轮未统一清空缓存，不是严格的 cold
 
 每个 backend/workload 在独立解释器执行，Jittor 和真实 PyTorch 不进入同一进程。记录固定输入、源码 commit/tree、安装 wheel 来源、框架/依赖版本、硬件、线程与 CPU affinity；先确认真实设备。NumPy/SciPy/TC/TN 版本不一致或缺失时不给性能比；核心源码检查包括 `backends/`。每次计时重新调用函数并同步全部结果，包括完整梯度，不对同一个已物化 lazy Var 重复同步冒充计算。host fetch、导入、设置和输入迁移不计入稳态时间。
 
-本轮每项首次调用后 warmup 3 次、采样 30 次，两轮反转配置及后端执行顺序，保持相同输入。记录 first-call、逐次样本、p50/p90、最大值和超过 10 倍中位数的样本。现有 JIT 缓存不清空，因此 first-call 不是清空缓存后的冷编译时间。首末完整输出先做进程内重现检查，再跨框架逐元素比较值和梯度的 shape/dtype/有限性；complex64 容差为 `rtol=2e-4, atol=2e-5`，complex128 为 `2e-8/2e-9`。全部通过才输出 Jittor/PyTorch 耗时比，比值大于 1 表示 Jittor 慢。失败、超时或缺少 oracle 时没有认可的性能比，原始样本仍保留。
+10-28 metadata/matmul 批次每项首次调用后 warmup 3 次、采样 30 次，两轮反转配置及后端执行顺序，保持相同输入。记录 first-call、逐次样本、p50/p90、最大值和超过 10 倍中位数的样本。现有 JIT 缓存不清空，因此 first-call 不是清空缓存后的冷编译时间。首末完整输出先做进程内重现检查，再跨框架逐元素比较值和梯度的 shape/dtype/有限性；complex64 容差为 `rtol=2e-4, atol=2e-5`，complex128 为 `2e-8/2e-9`。全部通过才输出 Jittor/PyTorch 耗时比，比值大于 1 表示 Jittor 慢。失败、超时或缺少 oracle 时没有认可的性能比，原始样本仍保留。
 
 前向显式 `inference`，AD 保持可求导；上下文切换和断言在计时窗外。CPU PyTorch 保持自然默认设备，不安装冗余 default-device context；CUDA 保留 TensorCircuit 张量工厂所需的 context。这里比较公开 eager 接口，不是裸 BLAS kernel，历史默认设备/前向协议的数据不可混用。
 
@@ -114,18 +179,18 @@ CPU 后端不只是测试工具：没有 GPU 的环境、小规模线路、交�
 
 ## 3. 优化顺序与责任划分
 
-正确性合同不因性能目标改变；下表是当前 GPU 性能侧的推进顺序。正式计时属于
-`b930ee102`；旧 profile 保持原来源，不冒充新核心的成本归因。
+正确性合同不因性能目标改变；下表是当前 GPU 性能侧的推进顺序。
+`d373fc34b` 的正式计时与 profile 见本文开头；后文历史倍数和 profile 保留各自旧核心来源。
 
 | 优先顺序 | 接口/机制 | 当前可以推进的工作 | 是否需要上游 |
 | --- | --- | --- | --- |
-| 1 | CUDA batched solve | AD p50 为 Torch 的 1.887/1.959 倍；新 profile 确认主机侧 CuPy 回调/提交占主导，继续优化 batch 路径 | 原生 batch 扩围与布局/状态同步优化；保留广播、错误检查、高阶连接及 alias 合同，见 [§3.15](jittor-core-gaps.md#315-cuda-batched-solve-的原生路径扩围) |
-| 2 | CUDA MPS 规模与启动边界 | 旧 QR 残留复现已闭合；n4/n12 各 204 次插桩调用稳定，各 200 个未插桩样本通过，保留 R1 900 秒超时 | 扩展规模及启动成本验证，首轮超时原因尚未定位；不按旧链条直接归因，见 [§3.14](jittor-core-gaps.md#314-全局-live_ops-阈值的规模与启动边界) |
-| 3 | 显式 native `vmap/vvag` 扩围与集成 | 已验证 n6/n8 线路较默认 loop 有优势；补实际线路、pytree/aliasing、异常及变换组合，保留 opt-in | 稠密基础路径无需等待 sparse；SparseVar/custom callback 缺规则另见 core-gaps §3.8 |
-| 4 | 密集线路前向及较大 state 求导 | CUDA-only contraction 缓存已保留、CPU 保持原路径；继续跟踪尾延迟并测试批量 Pauli 测量与已知常量复用 | 评估小常量上传、短 scalar 链融合与批量 shape 导出，见 core-gaps §3.16–§3.18；现有 state 已复用，不能重复计算其收益 |
-| 5 | 尚未覆盖的 GPU 家族与规模 | 补 SVD/eigh、截断 MPS、RNG、measure/sample 等 GPU 性能覆盖；CPU 多线程扫描暂缓 | 固定主线程/BLAS 配置和设备，只有可复现的核心需求才进入 core-gaps |
+| 1 | CUDA MPS 规模与启动边界 | b930 的有界长跑保留历史来源；d373 n12 两轮通过，n4 仅 R2 通过，R1 正式样本后的 dense 校验未结束即达时限 | 首轮启动与校验预算仍需区分；不将终止阶段当成全部耗时原因，不按旧链条直接归因，见 [§3.14](jittor-core-gaps.md#314-全局-live_ops-阈值的规模与启动边界) |
+| 2 | 显式 native `vmap/vvag` 扩围与集成 | 已验证 n6/n8 线路较默认 loop 有优势；补实际线路、pytree/aliasing、异常及变换组合，保留 opt-in | 稠密基础路径无需等待 sparse；SparseVar/custom callback 缺规则另见 core-gaps §3.8 |
+| 3 | 密集线路前向及较大 state 求导 | CUDA-only contraction 缓存已保留、CPU 保持原路径；继续跟踪尾延迟并测试批量 Pauli 测量与已知常量复用 | 评估小常量上传、短 scalar 链融合与批量 shape 导出，见 core-gaps §3.16–§3.18；现有 state 已复用，不能重复计算其收益 |
+| 4 | 尚未覆盖的 GPU 家族与规模 | 补 SVD/eigh、截断 MPS、RNG、measure/sample 等 GPU 性能覆盖；CPU 多线程扫描暂缓 | 固定主线程/BLAS 配置和设备，只有可复现的核心需求才进入 core-gaps |
+| 5 | CUDA solve 的额外规模/布局覆盖 | 旧慢项已有两轮正式优势与原生 profile 证据，按实际需求补其他 shape/layout/dtype | 尚无本轮新增必须上游修复项，不将未测范围写成已知缺陷；已闭合证据见 [11-01 报告](results/2026-11-01-fix-flaw-verification/README.md) |
 
-既有 AD 包装复用仍保留；目标 clone 承担别名隔离，不能因复制成本而直接删除。`capture_step` 内部 AD 的确定性整步可独立试验，但外部 AD 链尚不保留，不能直接替换 `K.jit`，见下节与 core-gaps §3.9。
+既有 AD 包装复用仍保留；目标 clone 承担别名隔离，不能因复制成本而直接删除。`capture_step` 内部 AD 的确定性整步可独立试验；捕获/重放结果不支持外部 AD，当前已测 direct/mixed 路径明确拒绝，不能直接替换 `K.jit`，见[下节](#4-图重放的已验证边界)与[11-01 报告](results/2026-11-01-fix-flaw-verification/README.md)。
 
 另一个可独立推进的插件候选是普通 Var 的 `cumsum`：固定核心已有原生 scan，
 插件仍保留 O(log N) 组合实现。接入前需补非连续输入/cotangent、非有限值、
@@ -134,7 +199,15 @@ CPU 后端不只是测试工具：没有 GPU 的环境、小规模线路、交�
 
 ## 4. 图重放的已验证边界
 
-固定核心已有 `jt.capture_step`。2026-10-27 在 `8657475f` 的 CPU/CUDA 独立探针以 `sum(x*x)`、新输入 `[2]/[3]/[4]` 复验：内部完成 value-and-grad 时结果正确，计数包含真实 capture/replay；但在返回值外部再调用 `jt.grad`，梯度为 `[4,0,0]` 而非 `[4,6,8]`。2026-10-30 在 `81d0bdf2` 的双端独立探针仍得到同一结果。新核心的 replay 保存读取者保护通过定向回归，但它不为返回 buffer copy 建立完整外部 AD 边；这是 step replay 与可组合函数的合同差异，见[新候选 replay 边界](results/2026-10-30-fix-flaw-verification/README.md#24-replay-与其他保留边界)。 `b930ee102` 已加入外部 AD 显式拒绝的源码保护，独立实测状态见[本轮报告](results/2026-10-31-fix-flaw-verification/README.md)；拒绝不是可组合外部 AD 的实现。
+固定核心已有 `jt.capture_step`。2026-10-27 的 `8657475f` 和 10-30 的
+`81d0bdf2` 探针曾验证：内部 AD 的数值正确，但对捕获/重放返回值再求导时
+静默丢失梯度；历史原始结果见[10-30 replay 边界](results/2026-10-30-fix-flaw-verification/README.md#24-replay-与其他保留边界)。
+`b930ee102` 加入拒绝保护后仍有 mixed 漏报，证据仅保留在[10-31 历史报告](results/2026-10-31-fix-flaw-verification/README.md)。
+
+当前 d373 的 direct/mixed 两类、`record=False` 独立探针已执行实际捕获及重放，
+四次外部 AD 均明确拒绝，eager 梯度和前向值正确。这个有界安全拒绝关闭旧反例，
+不等于为捕获输出实现了可组合外部 AD，也不是 CUDA graph 性能验收；
+来源和完整控制见[11-01 报告](results/2026-11-01-fix-flaw-verification/README.md)。
 
 这不是 TensorCircuit VQE capture 已通过，也不是 CUDA graph 性能结论。下一批可以测试完整确定性 VQE step；必须检查输入值变化、shape/dtype 变化、重复调用、输出副本/别名、真实设备，以及外部 AD 被明确拒绝。随机流、Python 副作用和优化器状态需单列合同，不能只凭一次 forward 数值正确就启用。
 
@@ -148,7 +221,7 @@ CPU 后端不只是测试工具：没有 GPU 的环境、小规模线路、交�
 
 | TensorFlow/示例中的做法 | Jittor 插件侧可借鉴的方向 | 边界 |
 | --- | --- | --- |
-| `jit` 调用 `tf.function`，复用跟踪后的数据流图 | 评估确定性、内部完成 AD 的整步 capture；优先减少实际重复构图 | 当前 replay 外部 AD 不完整；metadata 缓存不等于函数编译，不能替换 `K.jit` |
+| `jit` 调用 `tf.function`，复用跟踪后的数据流图 | 评估确定性、内部完成 AD 的整步 capture；优先减少实际重复构图 | 捕获/重放结果不支持外部 AD，已测路径明确拒绝；metadata 缓存不等于函数编译，不能替换 `K.jit` |
 | `vvag` 先建立并复用 `vmap(f)`，再对批量输出求导 | 已保留 callable 复用；继续扩展显式 native batching，减少重复 Python 构图 | 默认 loop 不自动改成 native，异常后不重跑用户函数 |
 | `_densify` 缓存编译 callable，而非每次张量结果 | 只复用固定结构；全局 shape/axes 缓存已撤回，CUDA-only 精简实现按有限收益保留 | 不按 Var 或 NumPy identity 缓存可能变化的 shape、数据或常量；不能因 TF 有缓存就推定 eager 缓存有收益 |
 | `vqe2` 先算一次 state，再批量测量 Pauli 项；`vqe4` 提前构造 sparse Hamiltonian | 增设相同算法的 Jittor/PyTorch workload，评估减少重复 TN 图操作 | 属于调用方式/算法变体，须单独验证和报告，不能混入现有 plain A/B |
@@ -195,7 +268,7 @@ CUDA **1190 passed、1 strict xfail**，双端 1191 节点同序，旧 1171 项�
 
 已有二维 matmul 分流只接受普通、同 dtype 的连续 dense Var，并检查收缩维、非空维及 live last-two-axis transpose view；其余输入保留原有 einsum 路径。检查读取 metadata，不增加 host fetch 或逐样本同步。`81d0bdf2` 已通过旧中间节点 AD 复现及广播、HVP、self-alias 等扩围，见[新候选验证报告 §2.1](results/2026-10-30-fix-flaw-verification/README.md#21-已闭合的旧复现)。插件本轮仍保留 transpose 守护，未改该数学路径；后续解除守护须独立验证实际 operand/base 梯度、布局和变换组合，并做固定新核心的性能 A/B，不能直接把核心修复等同于插件路径已经验收。
 
-本轮将这种保守分流扩展到 batch shape 完全一致的普通 dense Var，直接使用已有原生 batched matmul。广播 batch、未满足布局保护条件的输入、变换中的 BatchedVar 与未覆盖的 dtype 保留原路径，不把已有核心算子误列成上游缺失能力。
+10-28 metadata/matmul 批次将这种保守分流扩展到 batch shape 完全一致的普通 dense Var，直接使用已有原生 batched matmul。广播 batch、未满足布局保护条件的输入、变换中的 BatchedVar 与未覆盖的 dtype 保留原路径，不把已有核心算子误列成上游缺失能力。
 
 `shape_tuple` 对 Var/BatchedVar 的 shape 直接构造 tuple，省去逐轴重复 `int()` 与生成器调用；非 Jittor 输入仍归一化维度。没有缓存 shape、读取设备数据或增加同步。两项改动的 CPU/CUDA 定向各 135 项通过，包含真实 operand/base 梯度、broadcast/strided cotangent、别名、HVP、native batching、空张量及 lazy metadata；随后完成同源码双端全量回归，见 §5。
 
@@ -351,7 +424,7 @@ CPU、MPS、solve 或全部主要功能，而且多数跨框架优势原本已�
 
 ### 8.1 来源与公平比较
 
-旧核心 `8657475f` 的测量来源以 §1 为准；上一候选 `81d0bdf2` 的历史定向、性能抽测及诊断见 §8.4–§8.5 和[10-30 报告](results/2026-10-30-fix-flaw-verification/README.md)。当前 `b930ee102` 来源与有限范围见页首及[本轮报告](results/2026-10-31-fix-flaw-verification/README.md)，三批证据不混算。旧核心上的 220 对广覆盖扫描与 64 对插件 A/B 的 Jittor、TensorCircuit 和 PyTorch 固定版本相同，但插件候选不同。双方共用依赖版本一致，CPU BLAS 实现仍不同；CUDA 使用各自框架栈。因此对比的是公开 eager 工作流，不是相同底层 kernel。
+旧核心 `8657475f` 的测量来源以 §1 为准；上一候选 `81d0bdf2` 的历史定向、性能抽测及诊断见 §8.4–§8.5 和[10-30 报告](results/2026-10-30-fix-flaw-verification/README.md)。`b930ee102` 的正式性能与有限回归见[10-31 历史报告](results/2026-10-31-fix-flaw-verification/README.md)；当前 `d373fc34b` 的来源与范围见页首及[11-01 报告](results/2026-11-01-fix-flaw-verification/README.md)，各批证据不混算。旧核心上的 220 对广覆盖扫描与 64 对插件 A/B 的 Jittor、TensorCircuit 和 PyTorch 固定版本相同，但插件候选不同。双方共用依赖版本一致，CPU BLAS 实现仍不同；CUDA 使用各自框架栈。因此对比的是公开 eager 工作流，不是相同底层 kernel。
 
 220 对数据来自带秩亏 QR 因子复用的 f5 候选，216 对通过、4 对 CPU n20 能量差分失败；该候选后来撤回。恢复源码的独立正确性记录见[历史验收摘要](results/2026-10-28-p3-performance/correctness.json)。本轮 `558b52a3` 与精确旧插件 `6c0b4c26` 的 64 对/32 组 A/B 单独记录，不将整批历史数据重新标记为当前源码。包版本号 `0.1.0b1` 本身不足以区分发行 wheel、测量候选和开发源码。
 

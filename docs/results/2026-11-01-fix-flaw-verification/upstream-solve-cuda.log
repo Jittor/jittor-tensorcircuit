@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 4 items
+
+tests/linalg/test_lapack_paths.py::TestLapackPathsCUDA::test_a_batched_solve_takes_the_native_op PASSED [ 25%]
+tests/linalg/test_lapack_paths.py::TestLapackPathsCUDA::test_batched_solve_matches_numpy PASSED [ 50%]
+tests/linalg/test_lapack_paths.py::TestLapackPathsCUDA::test_singular_input_raises_linalg_error_from_the_native_ops PASSED [ 75%]
+tests/linalg/test_lapack_paths.py::TestLapackPathsCUDA::test_a_batch_of_large_matrices_takes_cusolver_one_after_another PASSED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/upstream-solve-cuda.xml -
+JITTOR-SESSION-COMPLETE collected=4 executed=4
+================================= skip reasons =================================
+0 skipped: insufficient-devices
+0 skipped: accelerator
+0 skipped: backend
+0 skipped: mpi
+0 skipped: declared
+0 skipped: torch
+0 skipped: network
+0 skipped: manual
+0 skipped: opt-in
+0 skipped: environment
+0 skipped: other
+other skipped: 0
+======================== 4 passed in 223.98s (0:03:43) =========================

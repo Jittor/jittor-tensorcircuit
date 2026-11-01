@@ -1,0 +1,139 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 110 items
+
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-distinct-float32-shape0] PASSED [  0%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-distinct-float32-shape1] PASSED [  1%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-distinct-float32-shape2] PASSED [  2%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-distinct-complex64-shape0] PASSED [  3%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-distinct-complex64-shape1] PASSED [  4%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-distinct-complex64-shape2] PASSED [  5%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-distinct-complex128-shape0] PASSED [  6%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-distinct-complex128-shape1] PASSED [  7%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-distinct-complex128-shape2] PASSED [  8%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-repeated-float32-shape0] PASSED [  9%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-repeated-float32-shape1] PASSED [ 10%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-repeated-float32-shape2] PASSED [ 10%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-repeated-complex64-shape0] PASSED [ 11%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-repeated-complex64-shape1] PASSED [ 12%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-repeated-complex64-shape2] PASSED [ 13%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-repeated-complex128-shape0] PASSED [ 14%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-repeated-complex128-shape1] PASSED [ 15%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-repeated-complex128-shape2] PASSED [ 16%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-zero-float32-shape0] PASSED [ 17%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-zero-float32-shape1] PASSED [ 18%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-zero-float32-shape2] PASSED [ 19%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-zero-complex64-shape0] PASSED [ 20%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-zero-complex64-shape1] PASSED [ 20%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-zero-complex64-shape2] PASSED [ 21%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-zero-complex128-shape0] PASSED [ 22%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-zero-complex128-shape1] PASSED [ 23%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cpu-zero-complex128-shape2] PASSED [ 24%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-distinct-float32-shape0] SKIPPED [ 25%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-distinct-float32-shape1] SKIPPED [ 26%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-distinct-float32-shape2] SKIPPED [ 27%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-distinct-complex64-shape0] SKIPPED [ 28%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-distinct-complex64-shape1] SKIPPED [ 29%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-distinct-complex64-shape2] SKIPPED [ 30%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-distinct-complex128-shape0] SKIPPED [ 30%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-distinct-complex128-shape1] SKIPPED [ 31%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-distinct-complex128-shape2] SKIPPED [ 32%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-repeated-float32-shape0] SKIPPED [ 33%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-repeated-float32-shape1] SKIPPED [ 34%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-repeated-float32-shape2] SKIPPED [ 35%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-repeated-complex64-shape0] SKIPPED [ 36%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-repeated-complex64-shape1] SKIPPED [ 37%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-repeated-complex64-shape2] SKIPPED [ 38%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-repeated-complex128-shape0] SKIPPED [ 39%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-repeated-complex128-shape1] SKIPPED [ 40%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-repeated-complex128-shape2] SKIPPED [ 40%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-zero-float32-shape0] SKIPPED [ 41%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-zero-float32-shape1] SKIPPED [ 42%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-zero-float32-shape2] SKIPPED [ 43%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-zero-complex64-shape0] SKIPPED [ 44%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-zero-complex64-shape1] SKIPPED [ 45%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-zero-complex64-shape2] SKIPPED [ 46%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-zero-complex128-shape0] SKIPPED [ 47%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-zero-complex128-shape1] SKIPPED [ 48%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_gradient_at_repeated_and_zero_singular_values[cuda-zero-complex128-shape2] SKIPPED [ 49%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_second_derivative_at_repeated_singular_values_is_finite[cpu] PASSED [ 50%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_svd_second_derivative_at_repeated_singular_values_is_finite[cuda] SKIPPED [ 50%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_eigh_gradient_at_repeated_eigenvalues_matches_a_split_pair[cpu-float32] PASSED [ 51%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_eigh_gradient_at_repeated_eigenvalues_matches_a_split_pair[cpu-complex64] PASSED [ 52%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_eigh_gradient_at_repeated_eigenvalues_matches_a_split_pair[cpu-complex128] PASSED [ 53%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_eigh_gradient_at_repeated_eigenvalues_matches_a_split_pair[cuda-float32] SKIPPED [ 54%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_eigh_gradient_at_repeated_eigenvalues_matches_a_split_pair[cuda-complex64] SKIPPED [ 55%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_eigh_gradient_at_repeated_eigenvalues_matches_a_split_pair[cuda-complex128] SKIPPED [ 56%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-2--19-float32-eigh] PASSED [ 57%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-2--19-float32-svd] PASSED [ 58%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-2--19-complex64-eigh] PASSED [ 59%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-2--19-complex64-svd] PASSED [ 60%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-2--15-float32-eigh] PASSED [ 60%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-2--15-float32-svd] PASSED [ 61%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-2--15-complex64-eigh] PASSED [ 62%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-2--15-complex64-svd] PASSED [ 63%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1000.0-2--19-float32-eigh] PASSED [ 64%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1000.0-2--19-float32-svd] PASSED [ 65%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1000.0-2--19-complex64-eigh] PASSED [ 66%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1000.0-2--19-complex64-svd] PASSED [ 67%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1000.0-2--15-float32-eigh] PASSED [ 68%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1000.0-2--15-float32-svd] PASSED [ 69%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1000.0-2--15-complex64-eigh] PASSED [ 70%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1000.0-2--15-complex64-svd] PASSED [ 70%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-4--19-float32-eigh] PASSED [ 71%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-4--19-float32-svd] PASSED [ 72%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-4--19-complex64-eigh] PASSED [ 73%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-4--19-complex64-svd] PASSED [ 74%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-4--15-float32-eigh] PASSED [ 75%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-4--15-float32-svd] PASSED [ 76%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-4--15-complex64-eigh] PASSED [ 77%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cpu-1.0-4--15-complex64-svd] PASSED [ 78%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-2--19-float32-eigh] SKIPPED [ 79%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-2--19-float32-svd] SKIPPED [ 80%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-2--19-complex64-eigh] SKIPPED [ 80%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-2--19-complex64-svd] SKIPPED [ 81%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-2--15-float32-eigh] SKIPPED [ 82%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-2--15-float32-svd] SKIPPED [ 83%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-2--15-complex64-eigh] SKIPPED [ 84%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-2--15-complex64-svd] SKIPPED [ 85%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1000.0-2--19-float32-eigh] SKIPPED [ 86%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1000.0-2--19-float32-svd] SKIPPED [ 87%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1000.0-2--19-complex64-eigh] SKIPPED [ 88%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1000.0-2--19-complex64-svd] SKIPPED [ 89%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1000.0-2--15-float32-eigh] SKIPPED [ 90%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1000.0-2--15-float32-svd] SKIPPED [ 90%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1000.0-2--15-complex64-eigh] SKIPPED [ 91%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1000.0-2--15-complex64-svd] SKIPPED [ 92%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-4--19-float32-eigh] SKIPPED [ 93%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-4--19-float32-svd] SKIPPED [ 94%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-4--19-complex64-eigh] SKIPPED [ 95%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-4--19-complex64-svd] SKIPPED [ 96%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-4--15-float32-eigh] SKIPPED [ 97%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-4--15-float32-svd] SKIPPED [ 98%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-4--15-complex64-eigh] SKIPPED [ 99%]
+tests/linalg/test_spectral_degenerate_gradients.py::test_a_small_nonzero_gap_keeps_its_derivative[cuda-1.0-4--15-complex64-svd] SKIPPED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/fix-flaw-20261101.UAEpCv/upstream-spectral-cpu.xml -
+JITTOR-SESSION-COMPLETE collected=110 executed=110
+================================= skip reasons =================================
+0 skipped: insufficient-devices
+55 skipped: accelerator
+0 skipped: backend
+0 skipped: mpi
+0 skipped: declared
+0 skipped: torch
+0 skipped: network
+0 skipped: manual
+0 skipped: opt-in
+0 skipped: environment
+0 skipped: other
+other skipped: 0
+=========================== short test summary info ============================
+SKIPPED [27] tests/linalg/test_spectral_degenerate_gradients.py:66: CUDA is unavailable in this build
+SKIPPED [1] tests/linalg/test_spectral_degenerate_gradients.py:82: CUDA is unavailable in this build
+SKIPPED [3] tests/linalg/test_spectral_degenerate_gradients.py:103: CUDA is unavailable in this build
+SKIPPED [24] tests/linalg/test_spectral_degenerate_gradients.py:145: CUDA is unavailable in this build
+================== 55 passed, 55 skipped in 131.06s (0:02:11) ==================

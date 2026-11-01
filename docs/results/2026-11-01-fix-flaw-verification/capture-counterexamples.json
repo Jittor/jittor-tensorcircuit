@@ -1,0 +1,131 @@
+{
+  "source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+  "python": "/tmp/jttc-fix-flaw-20261031.Lu4gnM/venv/bin/python",
+  "numpy_version": "1.26.4",
+  "cupy_version": "13.6.0",
+  "device": "cuda:0",
+  "scope": "native Jittor; TensorCircuit's conservative export guard is not exercised",
+  "cases": {
+    "capture-direct": {
+      "ok": true,
+      "steps": [
+        {
+          "input": 2.0,
+          "expected_gradient": 4.0,
+          "gradient": [
+            4.0
+          ],
+          "ok": true,
+          "value": 4.0,
+          "expected_value": 4.0,
+          "stats": {
+            "eager": 1,
+            "captured": 0,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "input": 3.0,
+          "expected_gradient": 6.0,
+          "error": {
+            "type": "RuntimeError",
+            "message": "jt.grad: the loss depends on the result of a captured or replayed jt.capture_step call, which has no autograd history: its values were copied out of the recorded step, so the gradient that flows into the step would silently be dropped. Compute the gradient inside the step function, or call the step under jt.no_grad() (or with stop_grad inputs and parameters) to use its result as a constant."
+          },
+          "ok": true,
+          "value": 9.0,
+          "expected_value": 9.0,
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "input": 4.0,
+          "expected_gradient": 8.0,
+          "error": {
+            "type": "RuntimeError",
+            "message": "jt.grad: the loss depends on the result of a captured or replayed jt.capture_step call, which has no autograd history: its values were copied out of the recorded step, so the gradient that flows into the step would silently be dropped. Compute the gradient inside the step function, or call the step under jt.no_grad() (or with stop_grad inputs and parameters) to use its result as a constant."
+          },
+          "ok": true,
+          "value": 16.0,
+          "expected_value": 16.0,
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 1,
+            "graph": 0
+          },
+          "refused": null
+        }
+      ],
+      "expected": "first eager grad is correct; captured/replay grad is correct or explicitly rejected",
+      "seconds": 44.2547629699111
+    },
+    "capture-mixed": {
+      "ok": true,
+      "steps": [
+        {
+          "input": 2.0,
+          "expected_gradient": 5.0,
+          "gradient": [
+            5.0
+          ],
+          "ok": true,
+          "value": 6.0,
+          "expected_value": 6.0,
+          "stats": {
+            "eager": 1,
+            "captured": 0,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "input": 3.0,
+          "expected_gradient": 7.0,
+          "error": {
+            "type": "RuntimeError",
+            "message": "jt.grad: the loss depends on the result of a captured or replayed jt.capture_step call, which has no autograd history: its values were copied out of the recorded step, so the gradient that flows into the step would silently be dropped. Compute the gradient inside the step function, or call the step under jt.no_grad() (or with stop_grad inputs and parameters) to use its result as a constant."
+          },
+          "ok": true,
+          "value": 12.0,
+          "expected_value": 12.0,
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "input": 4.0,
+          "expected_gradient": 9.0,
+          "error": {
+            "type": "RuntimeError",
+            "message": "jt.grad: the loss depends on the result of a captured or replayed jt.capture_step call, which has no autograd history: its values were copied out of the recorded step, so the gradient that flows into the step would silently be dropped. Compute the gradient inside the step function, or call the step under jt.no_grad() (or with stop_grad inputs and parameters) to use its result as a constant."
+          },
+          "ok": true,
+          "value": 20.0,
+          "expected_value": 20.0,
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 1,
+            "graph": 0
+          },
+          "refused": null
+        }
+      ],
+      "expected": "grad(step(x)+sum(x),x) equals 2*x+1 or explicitly rejects captured AD",
+      "seconds": 23.60494985152036
+    }
+  },
+  "failed_cases": []
+}

@@ -1,0 +1,151 @@
+{
+  "status": "ok",
+  "backend": "jittor",
+  "workload": "solve_value_and_grad",
+  "precision": "complex64",
+  "execution": {
+    "requested_forward_mode": "inference",
+    "effective_mode": "value-and-grad",
+    "input_requires_grad": [
+      true,
+      true
+    ],
+    "grad_enabled_during_call": true,
+    "output_requires_grad": {
+      "value": [
+        true
+      ],
+      "gradient_left": [
+        true
+      ],
+      "gradient_right": [
+        true
+      ]
+    }
+  },
+  "validation": {},
+  "matrix_layout": "contiguous",
+  "device": "cuda",
+  "threads": 1,
+  "affinity": [
+    40
+  ],
+  "input_sha256": "0a6e33cf60c4a9c484695200361da21bb189e7f0cce6139a9446f1499fca5ed8",
+  "tensorcircuit": {
+    "revision": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "tree": "b5320e736d7322a731c4c7db1f25be7f7191bc0a"
+  },
+  "setup_s": 36.59883032552898,
+  "python": "3.11.13 (main, Jun 12 2025, 12:41:02) [Clang 20.1.4 ]",
+  "executable": "/tmp/jttc-fix-flaw-20261101.5msCgF/performance-venv/bin/python",
+  "framework_version": "2.0.0",
+  "framework_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+  "runtime_environment": {
+    "JITTOR_HOME": "/tmp/jttc-fix-flaw-20261101.5msCgF/cache-performance-cuda",
+    "JT_BUILD_NVCC_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc",
+    "JT_BUILD_USE_MKL": "0",
+    "JT_BUILD_USE_BLAS": "1",
+    "JT_BUILD_BLAS_LIB_PATH": null,
+    "JT_USE_PARALLEL_OP_COMPILER": "16",
+    "JITTOR_TORCH_SHIM": "0",
+    "CUDA_PATH": "/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux",
+    "CUDA_VISIBLE_DEVICES": "0",
+    "OMP_NUM_THREADS": "1",
+    "OMP_THREAD_LIMIT": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_PROC_BIND": "close",
+    "OMP_PLACES": "cores",
+    "NVIDIA_TF32_OVERRIDE": "0"
+  },
+  "versions": {
+    "numpy": "1.26.4",
+    "scipy": "1.17.1",
+    "tensorcircuit-ng": "1.8.0",
+    "tensornetwork-ng": "0.5.1"
+  },
+  "output_shapes": {
+    "value": [],
+    "gradient_left": [
+      4,
+      32,
+      32
+    ],
+    "gradient_right": [
+      4,
+      32,
+      4
+    ]
+  },
+  "batching": null,
+  "provenance": {
+    "plugin_mode": "source-candidate",
+    "plugin_source": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+      "revision": "70fe430da24530f0b204c32137460a4f3573a1b3",
+      "tree": "c8954337de260ce8e912af188048e088a708866d",
+      "dirty": true,
+      "status": [
+        "M backend-capabilities.overrides.toml",
+        " M docs/backend-capabilities.json",
+        " M docs/jittor-core-gaps.md"
+      ]
+    },
+    "plugin_version": "0.1.0b1",
+    "plugin_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/__init__.py",
+    "plugin_source_sha256": {
+      "__init__.py": "c204e3d422e522830d0764098443929a4c4f24f663296e1091412bb2a47d521d",
+      "_native_random.py": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+      "_native_vmap.py": "9d6d61b015aea2b202a5e7f6664013a1c9d8751f6c0a3ae87d97c969757e4559",
+      "_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+      "backend.py": "09cf208cd37782364104283c4537dd288c1011e3a4a0deb6345e845ddcea8571"
+    },
+    "core_source": {
+      "revision": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+      "tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010"
+    },
+    "vmap_native_opt_in": false
+  },
+  "first_call_s": 4.842917362228036,
+  "warmup_samples_s": [
+    0.0010716980323195457,
+    0.0007286155596375465,
+    0.0006400523707270622
+  ],
+  "samples_s": [
+    0.0006609614938497543,
+    0.0005763573572039604,
+    0.0005686013028025627,
+    0.000570470467209816,
+    0.0006108526140451431,
+    0.0006153387948870659,
+    0.000510253943502903,
+    0.0005535176023840904,
+    0.000520278699696064,
+    0.0005074935033917427,
+    0.0004993611946702003,
+    0.0004974287003278732,
+    0.0005972487851977348,
+    0.000573563389480114,
+    0.0005644066259264946,
+    0.0005432050675153732,
+    0.0005793683230876923,
+    0.0005374979227781296,
+    0.0005442621186375618,
+    0.0005562221631407738,
+    0.0005314759910106659,
+    0.0007156236097216606,
+    0.0005639540031552315,
+    0.0005035270005464554,
+    0.0005370741710066795,
+    0.0005149878561496735,
+    0.0005258005112409592,
+    0.00048721302300691605,
+    0.0005000578239560127,
+    0.0006692260503768921
+  ],
+  "p50_s": 0.0005488898605108261,
+  "p90_s": 0.0006199010647833348,
+  "repeatability": "first and final complete outputs/gradients match"
+}
