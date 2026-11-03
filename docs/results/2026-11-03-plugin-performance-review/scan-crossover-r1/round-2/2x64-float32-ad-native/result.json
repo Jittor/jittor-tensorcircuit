@@ -1,0 +1,699 @@
+{
+  "case": "2x64-float32-ad",
+  "algorithm": "native",
+  "shape": [
+    2,
+    64
+  ],
+  "dtype": "float32",
+  "workload": "ad",
+  "seed": 20261103,
+  "input_sha256": "eff34198d73aefc9779d25c90455078ee1e75f3b0cd5c765f0915d842c2095c8",
+  "trainability": "value_and_grad",
+  "first_call_s": 0.00042730300629045814,
+  "warmup_samples_s": [
+    0.0004042810032842681,
+    0.00021851100609637797,
+    0.00017994899826589972
+  ],
+  "samples_s": [
+    0.00019742900622077286,
+    0.0001851069973781705,
+    0.00015310000162571669,
+    0.00014474199269898236,
+    0.00014408001152332872,
+    0.00016359699657186866,
+    0.0001538139913463965,
+    0.0001983700058190152,
+    0.0001571629982208833,
+    0.0001519430079497397,
+    0.00014390499563887715,
+    0.00016079700435511768,
+    0.000167603007867001,
+    0.00014985799498390406,
+    0.00014660198939964175,
+    0.0002552939986344427,
+    0.00017576100071892142,
+    0.00018133799312636256,
+    0.0001512689923401922,
+    0.00014720500621479005,
+    0.00014272599946707487,
+    0.0001736550038913265,
+    0.00015675200847908854,
+    0.00015530000382568687,
+    0.00014432601165026426,
+    0.00014701600593980402,
+    0.00016617801156826317,
+    0.00016302999574691057,
+    0.0001763640029821545,
+    0.0001492930023232475
+  ],
+  "p50_s": 0.0001560260061523877,
+  "p90_s": 0.00018633919826243074,
+  "mean_s": 0.0001634539012835982,
+  "max_s": 0.0002552939986344427,
+  "all_device_checks": [
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      },
+      "gradient": {
+        "shape": [
+          2,
+          64
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    }
+  ],
+  "first_gate": {
+    "passed": true,
+    "checks": {
+      "value": {
+        "shape_equal": true,
+        "dtype_equal": true,
+        "finite": true,
+        "max_absolute_error": 2.9802322387695312e-08,
+        "allclose": true
+      },
+      "gradient": {
+        "shape_equal": true,
+        "dtype_equal": true,
+        "finite": true,
+        "max_absolute_error": 8.344650268554688e-07,
+        "allclose": true
+      }
+    },
+    "rtol": 2e-05,
+    "atol": 2e-06
+  },
+  "final_gate": {
+    "passed": true,
+    "checks": {
+      "value": {
+        "shape_equal": true,
+        "dtype_equal": true,
+        "finite": true,
+        "max_absolute_error": 2.9802322387695312e-08,
+        "allclose": true
+      },
+      "gradient": {
+        "shape_equal": true,
+        "dtype_equal": true,
+        "finite": true,
+        "max_absolute_error": 8.344650268554688e-07,
+        "allclose": true
+      }
+    },
+    "rtol": 2e-05,
+    "atol": 2e-06
+  },
+  "repeat_gate": {
+    "passed": true,
+    "checks": {
+      "value": {
+        "shape_equal": true,
+        "dtype_equal": true,
+        "finite": true,
+        "max_absolute_error": 0.0,
+        "allclose": true
+      },
+      "gradient": {
+        "shape_equal": true,
+        "dtype_equal": true,
+        "finite": true,
+        "max_absolute_error": 0.0,
+        "allclose": true
+      }
+    },
+    "rtol": 2e-05,
+    "atol": 2e-06
+  },
+  "numeric_accepted": true
+}

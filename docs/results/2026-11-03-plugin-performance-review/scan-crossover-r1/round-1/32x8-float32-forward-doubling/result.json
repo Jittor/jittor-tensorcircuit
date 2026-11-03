@@ -1,0 +1,474 @@
+{
+  "case": "32x8-float32-forward",
+  "algorithm": "doubling",
+  "shape": [
+    32,
+    8
+  ],
+  "dtype": "float32",
+  "workload": "forward",
+  "seed": 20261103,
+  "input_sha256": "166577ef966f50d5fb0938898d5c6916fd30be4ef585c0d0c8ad2ca49fe670e9",
+  "trainability": "inference stop_grad",
+  "first_call_s": 0.00014652599929831922,
+  "warmup_samples_s": [
+    0.000125117992865853,
+    5.2233997848816216e-05,
+    4.137000360060483e-05
+  ],
+  "samples_s": [
+    4.0794999222271144e-05,
+    4.022600478492677e-05,
+    3.936400753445923e-05,
+    3.9063001167960465e-05,
+    5.5707001592963934e-05,
+    4.181000986136496e-05,
+    3.840199497062713e-05,
+    3.810100315604359e-05,
+    3.740499960258603e-05,
+    3.707798896357417e-05,
+    4.712700319942087e-05,
+    3.950500104110688e-05,
+    3.759899118449539e-05,
+    3.758599632419646e-05,
+    3.826600732281804e-05,
+    3.800699778366834e-05,
+    3.730700700543821e-05,
+    3.9036007365211844e-05,
+    3.831999492831528e-05,
+    3.6546000046655536e-05,
+    3.6707991966977715e-05,
+    3.81580030079931e-05,
+    3.711000317707658e-05,
+    3.727400326170027e-05,
+    3.791300696320832e-05,
+    5.1014008931815624e-05,
+    4.34300018241629e-05,
+    3.8924001273699105e-05,
+    3.733900666702539e-05,
+    3.725799615494907e-05
+  ],
+  "p50_s": 3.821200516540557e-05,
+  "p90_s": 4.3799701961688705e-05,
+  "mean_s": 3.974593467622375e-05,
+  "max_s": 5.5707001592963934e-05,
+  "all_device_checks": [
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    },
+    {
+      "value": {
+        "shape": [
+          32,
+          8
+        ],
+        "dtype": "float32",
+        "location": "device",
+        "device_id": 0
+      }
+    }
+  ],
+  "first_gate": {
+    "passed": true,
+    "checks": {
+      "value": {
+        "shape_equal": true,
+        "dtype_equal": true,
+        "finite": true,
+        "max_absolute_error": 2.9802322387695312e-08,
+        "allclose": true
+      }
+    },
+    "rtol": 2e-05,
+    "atol": 2e-06
+  },
+  "final_gate": {
+    "passed": true,
+    "checks": {
+      "value": {
+        "shape_equal": true,
+        "dtype_equal": true,
+        "finite": true,
+        "max_absolute_error": 2.9802322387695312e-08,
+        "allclose": true
+      }
+    },
+    "rtol": 2e-05,
+    "atol": 2e-06
+  },
+  "repeat_gate": {
+    "passed": true,
+    "checks": {
+      "value": {
+        "shape_equal": true,
+        "dtype_equal": true,
+        "finite": true,
+        "max_absolute_error": 0.0,
+        "allclose": true
+      }
+    },
+    "rtol": 2e-05,
+    "atol": 2e-06
+  },
+  "numeric_accepted": true
+}

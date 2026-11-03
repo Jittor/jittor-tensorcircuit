@@ -1,0 +1,1885 @@
+{
+  "status": "ok",
+  "backend": "jittor",
+  "workload": "vqe_vvag_native",
+  "mode": "native",
+  "steps": 10,
+  "formal_comparison": false,
+  "request": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-native.request.json",
+  "worker_result": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-native.json",
+  "sources": {
+    "original_request": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/request.json",
+      "sha256": "739a9e659a9b1bbd257d55bdb89fdd2bb2d20b2f3a023b85a361fc46031fae2f"
+    },
+    "profile_tool": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/profile_workload.py",
+      "sha256": "30715d7277c83f19859a39ab259965978447d69d5245d49ce896f48cd3cad35a"
+    },
+    "worker_tool": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+      "sha256": "25159a7aa3a2058fa61a13bb8175228b2b5840f7bddce0ddcfb0d11fbabcbc3c"
+    },
+    "runner_tool": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py",
+      "sha256": "5343d11ae5533a0aa9cb88d19df4550e81c1afe17cd2e43358d30f6370d20c3f"
+    }
+  },
+  "sources_unchanged": true,
+  "baseline_timing": {
+    "first_call_s": 2.574242824004614,
+    "warmup_samples_s": [
+      0.03500618399993982,
+      0.03215773699048441,
+      0.03214990299602505
+    ],
+    "samples_s": [
+      0.033020742994267493,
+      0.031739179001306184,
+      0.03203280598972924,
+      0.032181241011130624,
+      0.07143041299423203,
+      0.03049345000181347,
+      0.030361291996086948,
+      0.032017325997003354,
+      0.0303844379959628,
+      0.03058065900404472,
+      0.0326306119968649,
+      0.031048703007400036,
+      0.0314799129992025,
+      0.03279877398745157,
+      0.03096648000064306,
+      0.03126652199716773,
+      0.0335027760011144,
+      0.031054403996677138,
+      0.031468187997234054,
+      0.032738544992753305,
+      0.03171458499855362,
+      0.03166504399268888,
+      0.032668807994923554,
+      0.031155261007370427,
+      0.03182199099683203,
+      0.03269517401349731,
+      0.031238417999702506,
+      0.03185557200049516,
+      0.03388236700266134,
+      0.032394566005677916
+    ],
+    "p50_s": 0.031780584999069106,
+    "p90_s": 0.03306894629495218,
+    "repeatability": "first and final complete outputs/gradients match"
+  },
+  "validation": "profile final complete outputs match uninstrumented outputs",
+  "report": {
+    "summary": "jt.profile: 380.377 ms wall, 10 executor batches, 18150 operators launched, 10 steps\nHost\n  Python + graph construction    242.173 ms  63.7%\n  executor planning               13.462 ms   3.5%\n  JIT compile / kernel lookup      1.934 ms   0.5%\n  operator launch                111.298 ms  29.3%\n  waiting on device               11.510 ms   3.0%\n  device graph launch              0.000 ms   0.0%\n  (launch: 6.1 us per operator, of which allocation 1.6 us)\nDevice\n  busy 17.048 ms (4.5% of wall), kernels 16.296 ms in 8180 launches, copies/memsets 0.752 ms in 950\n  attributed to operators: 100.0%\nVerdict: host-bound (device idle 96% of wall time; host: 64% Python + graph construction, 33% executor planning/launch, 3% waiting on the device)\n\noperator                                          calls    host us  host%   wait us  device us   dev%  dev avg kernels  call site\n---------------------------------------------------------------------------------------------------------------------------------\ncublas_batched_matmul                              1290    19119.0  19.2%               4236.2  24.8%      3.3    1290  src/jittor_tensorcircuit/backend.py:435\ncutt_transpose                                     1670    15308.1  15.4%               3041.7  17.8%      1.8    1670  src/jittor_tensorcircuit/backend.py:435\nfused(unary.conj)                                  1130     8353.2   8.4%               1618.4   9.5%      1.4    1130  src/jittor_tensorcircuit/backend.py:435\nfused(unary.negative, unary.conj x2, binary.m...    330     5397.7   5.4%               1282.3   7.5%      3.9     660  ...jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706\ncublas_matmul                                       430     5735.8   5.8%               1062.3   6.2%      2.5     490  src/jittor_tensorcircuit/backend.py:435\nfused(unary.cast)                                   660     4809.9   4.8%                999.5   5.9%      1.5     660  src/jittor_tensorcircuit/backend.py:1458\nfused(binary.multiply x2, binary.subtract)          330     3564.0   3.6%                793.8   4.7%      2.4     330  ...jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706\narray                                               940     2141.4   2.2%   11392.6      739.0   4.3%      0.8     940  src/jittor_tensorcircuit/backend.py:565\nfused(fuse_transpose)                               310     2704.7   2.7%                551.9   3.2%      1.8     310  src/jittor_tensorcircuit/backend.py:435\nsetitem                                             330     2366.9   2.4%                441.4   2.6%      1.3     330  tools/performance/worker.py:123\nfused(unary.cast x2, unary.sin, unary.cos, un...    180     3010.5   3.0%                422.4   2.5%      2.3     180  src/jittor_tensorcircuit/backend.py:1458\nfused(array, broadcast_to)                          330     2240.8   2.3%                421.9   2.5%      1.3     330  tools/performance/worker.py:123\n... 18 more rows\n\nkernel                                                        calls   device us  issued by\n_Z14transposeTiledIdEviii4int2iiPK15TensorConvInOutPKT_PS4_    1670      3041.7  cutt_transpose\nsm80_xmma_gemm_cf32cf32_f32f32_cf32_nt_n_tilesize32x32x8_...    430      1555.4  cublas_batched_matmul\nsm80_xmma_gemm_cf32cf32_f32f32_cf32_nn_n_tilesize32x32x8_...    490      1501.5  cublas_batched_matmul, cublas_matmul\nsm80_xmma_gemm_cf32cf32_f32f32_cf32_tn_n_tilesize32x32x8_...    430      1342.4  cublas_batched_matmul\n_Z23func_6a61695147df66ee_0iiiPN6jittor9complex64ES1_iy         860      1223.8  fused(unary.conj)\n_Z23func_95b6028f03880396_0iiPdPN6jittor9complex64Eiy           510       773.4  fused(unary.cast)\nmemcpy HtoD                                                     940       739.0  array\n_Z23func_a934468ed83f2174_0iiiiiiiPN6jittor9complex64ES1_...    310       551.9  fused(fuse_transpose)\n_ZN6jittor10slice_funcEiPfS0_iiiiiiS0_PNS_10IndexFaultE         330       441.4  setitem\n_Z23func_d303c37a7ec10bac_1iiiiiPN6jittor9complex64ES1_ii...    150       441.1  fused(unary.negative, unary.conj x2, binary.multiply x2, ...\n\n  sampled us    launch us    device us    ops  Python call site\n         n/a      52463.0       9750.7   7970  src/jittor_tensorcircuit/backend.py:435\n         n/a      10056.9       1692.4    990  src/jittor_tensorcircuit/backend.py:1458\n         n/a       9856.0       1426.7   2700  ...diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706\n         n/a      10532.9       1280.7   3450  ...diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952\n         n/a      13534.0        739.0    940  src/jittor_tensorcircuit/backend.py:565\n         n/a       2687.3        469.3    540  tools/performance/worker.py:123\n         n/a       2489.6        394.0    450  tools/performance/worker.py:121\n         n/a       2550.5        383.6    230  src/jittor_tensorcircuit/backend.py:1866\n         n/a       1607.5        356.5     60  src/jittor_tensorcircuit/backend.py:430\n         n/a        958.8        163.2    110  src/jittor_tensorcircuit/backend.py:688",
+    "host": {
+      "wall": 380376971,
+      "python_and_graph_build": 242173151,
+      "executor_planning": 13462268,
+      "executor_compile": 1934036,
+      "operator_launch": 111297599,
+      "device_wait": 11509917,
+      "graph_launch": 0,
+      "batches": 10,
+      "operators": 18150,
+      "operator_alloc": 29935936
+    },
+    "device": {
+      "busy": 17047659,
+      "kernel": 16295689,
+      "copy": 751970,
+      "kernels": 8180,
+      "copies": 950,
+      "attributed": 17047659,
+      "utilization": 0.0448177999713868
+    },
+    "device_note": null,
+    "bound": [
+      "host-bound",
+      "device idle 96% of wall time; host: 64% Python + graph construction, 33% executor planning/launch, 3% waiting on the device"
+    ],
+    "op_stats": [
+      {
+        "name": "copy",
+        "shapes": "float32[4,3,2,6]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 707255,
+        "alloc_ns": 188314,
+        "wait_ns": 0,
+        "device_ns": 12928,
+        "kernels": 10,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1832": 10
+        },
+        "out_bytes": 5760
+      },
+      {
+        "name": "array",
+        "shapes": "",
+        "kind": 0,
+        "calls": 940,
+        "host_ns": 2141416,
+        "alloc_ns": 761502,
+        "wait_ns": 11392580,
+        "device_ns": 739042,
+        "kernels": 940,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:565": 940
+        },
+        "out_bytes": 57920
+      },
+      {
+        "name": "getitem",
+        "shapes": "float32[4,3,2,6]",
+        "kind": 0,
+        "calls": 330,
+        "host_ns": 569189,
+        "alloc_ns": 443202,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "tools/performance/worker.py:121": 150,
+          "tools/performance/worker.py:123": 180
+        },
+        "out_bytes": 5280
+      },
+      {
+        "name": "fused(unary.cast x2, binary.divide, unary.cos, unary.sin, binary.multiply)",
+        "shapes": "float32[4]",
+        "kind": 0,
+        "calls": 150,
+        "host_ns": 2017194,
+        "alloc_ns": 709079,
+        "wait_ns": 0,
+        "device_ns": 272636,
+        "kernels": 150,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 150
+        },
+        "out_bytes": 14400
+      },
+      {
+        "name": "fused(unary.cast)",
+        "shapes": "float64[4,4]",
+        "kind": 0,
+        "calls": 150,
+        "host_ns": 1190630,
+        "alloc_ns": 307835,
+        "wait_ns": 0,
+        "device_ns": 228894,
+        "kernels": 150,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1458": 150
+        },
+        "out_bytes": 19200
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,4]",
+        "kind": 0,
+        "calls": 150,
+        "host_ns": 228460,
+        "alloc_ns": 171688,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:443": 150
+        },
+        "out_bytes": 19200
+      },
+      {
+        "name": "fused(unary.cast)",
+        "shapes": "float64[2,2,2,2]",
+        "kind": 0,
+        "calls": 150,
+        "host_ns": 1142122,
+        "alloc_ns": 284464,
+        "wait_ns": 0,
+        "device_ns": 226145,
+        "kernels": 150,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1458": 150
+        },
+        "out_bytes": 19200
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4]",
+        "kind": 0,
+        "calls": 770,
+        "host_ns": 994172,
+        "alloc_ns": 718376,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 300,
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 360,
+          "src/jittor_tensorcircuit/backend.py:435": 110
+        },
+        "out_bytes": 24640
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,1]",
+        "kind": 0,
+        "calls": 1320,
+        "host_ns": 1634525,
+        "alloc_ns": 1184526,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 600,
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 720
+        },
+        "out_bytes": 42240
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,1,1]",
+        "kind": 0,
+        "calls": 1070,
+        "host_ns": 1590107,
+        "alloc_ns": 1216521,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 600,
+          "src/jittor_tensorcircuit/backend.py:435": 110,
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 360
+        },
+        "out_bytes": 34240
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,1,1,1]",
+        "kind": 0,
+        "calls": 600,
+        "host_ns": 840495,
+        "alloc_ns": 632653,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 600
+        },
+        "out_bytes": 19200
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "complex64[4,1,1,1,1]",
+        "kind": 0,
+        "calls": 300,
+        "host_ns": 468521,
+        "alloc_ns": 357567,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 300
+        },
+        "out_bytes": 153600
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "complex64[2,2,2,2]",
+        "kind": 0,
+        "calls": 300,
+        "host_ns": 450370,
+        "alloc_ns": 349489,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 300
+        },
+        "out_bytes": 153600
+      },
+      {
+        "name": "fused(binary.multiply x2, binary.subtract)",
+        "shapes": "complex64[4,2,2,2,2], complex64[4,2,2,2,2], complex64[4,2,2,2,2], complex64[4,2,2,2,2]",
+        "kind": 0,
+        "calls": 150,
+        "host_ns": 1750606,
+        "alloc_ns": 652708,
+        "wait_ns": 0,
+        "device_ns": 365660,
+        "kernels": 150,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 150
+        },
+        "out_bytes": 76800
+      },
+      {
+        "name": "fused(unary.cast x3, binary.divide x2, unary.sin, unary.cos, binary.multiply)",
+        "shapes": "float32[4]",
+        "kind": 0,
+        "calls": 180,
+        "host_ns": 2328656,
+        "alloc_ns": 841600,
+        "wait_ns": 0,
+        "device_ns": 358684,
+        "kernels": 180,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 180
+        },
+        "out_bytes": 23040
+      },
+      {
+        "name": "fused(unary.cast)",
+        "shapes": "float64[2,2]",
+        "kind": 0,
+        "calls": 360,
+        "host_ns": 2477104,
+        "alloc_ns": 629414,
+        "wait_ns": 0,
+        "device_ns": 544475,
+        "kernels": 360,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1458": 360
+        },
+        "out_bytes": 11520
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "complex64[4,1,1]",
+        "kind": 0,
+        "calls": 360,
+        "host_ns": 515451,
+        "alloc_ns": 392589,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 360
+        },
+        "out_bytes": 46080
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "complex64[2,2]",
+        "kind": 0,
+        "calls": 360,
+        "host_ns": 438801,
+        "alloc_ns": 321419,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 360
+        },
+        "out_bytes": 46080
+      },
+      {
+        "name": "fused(binary.multiply x2, binary.subtract)",
+        "shapes": "complex64[4,2,2], complex64[4,2,2], complex64[4,2,2], complex64[4,2,2]",
+        "kind": 0,
+        "calls": 180,
+        "host_ns": 1813354,
+        "alloc_ns": 679185,
+        "wait_ns": 0,
+        "device_ns": 428129,
+        "kernels": 180,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 180
+        },
+        "out_bytes": 23040
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[2]",
+        "kind": 0,
+        "calls": 60,
+        "host_ns": 81379,
+        "alloc_ns": 61486,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 60
+        },
+        "out_bytes": 960
+      },
+      {
+        "name": "cublas_matmul",
+        "shapes": "complex64[2,1], complex64[1,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 343124,
+        "alloc_ns": 22664,
+        "wait_ns": 0,
+        "device_ns": 17536,
+        "kernels": 10,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 320
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[2,2]",
+        "kind": 0,
+        "calls": 240,
+        "host_ns": 333018,
+        "alloc_ns": 244149,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 20,
+          "src/jittor_tensorcircuit/backend.py:431": 60,
+          "src/jittor_tensorcircuit/backend.py:435": 160
+        },
+        "out_bytes": 7680
+      },
+      {
+        "name": "cublas_matmul",
+        "shapes": "complex64[4,1], complex64[1,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 107569,
+        "alloc_ns": 16144,
+        "wait_ns": 0,
+        "device_ns": 17600,
+        "kernels": 10,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 640
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 14617,
+        "alloc_ns": 11210,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 640
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[2,2,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 15615,
+        "alloc_ns": 12191,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 640
+      },
+      {
+        "name": "cublas_matmul",
+        "shapes": "complex64[8,1], complex64[1,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 97561,
+        "alloc_ns": 15689,
+        "wait_ns": 0,
+        "device_ns": 17472,
+        "kernels": 10,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 1280
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[8,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 13782,
+        "alloc_ns": 10468,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 1280
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[2,2,2,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 14906,
+        "alloc_ns": 11667,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 1280
+      },
+      {
+        "name": "cublas_matmul",
+        "shapes": "complex64[16,1], complex64[1,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 103359,
+        "alloc_ns": 18555,
+        "wait_ns": 0,
+        "device_ns": 17472,
+        "kernels": 10,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 2560
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[16,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 13804,
+        "alloc_ns": 10464,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 2560
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[2,2,2,2,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 17506,
+        "alloc_ns": 14188,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 2560
+      },
+      {
+        "name": "cublas_matmul",
+        "shapes": "complex64[32,1], complex64[1,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 96882,
+        "alloc_ns": 15320,
+        "wait_ns": 0,
+        "device_ns": 18016,
+        "kernels": 10,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10
+        },
+        "out_bytes": 5120
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[32,2]",
+        "kind": 0,
+        "calls": 70,
+        "host_ns": 108692,
+        "alloc_ns": 82747,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:568": 10,
+          "src/jittor_tensorcircuit/backend.py:432": 60
+        },
+        "out_bytes": 35840
+      },
+      {
+        "name": "cutt_transpose",
+        "shapes": "complex64[2,2,2,2,2,2]",
+        "kind": 0,
+        "calls": 70,
+        "host_ns": 801544,
+        "alloc_ns": 114140,
+        "wait_ns": 0,
+        "device_ns": 126016,
+        "kernels": 70,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:428": 60,
+          "src/jittor_tensorcircuit/backend.py:435": 10
+        },
+        "out_bytes": 35840
+      },
+      {
+        "name": "cutt_transpose",
+        "shapes": "complex64[2,2]",
+        "kind": 0,
+        "calls": 220,
+        "host_ns": 1838242,
+        "alloc_ns": 242753,
+        "wait_ns": 0,
+        "device_ns": 395325,
+        "kernels": 220,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:429": 60,
+          "src/jittor_tensorcircuit/backend.py:435": 160
+        },
+        "out_bytes": 7040
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[2,2,2,2,2,2]",
+        "kind": 0,
+        "calls": 70,
+        "host_ns": 124141,
+        "alloc_ns": 98640,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:431": 60,
+          "src/jittor_tensorcircuit/backend.py:435": 10
+        },
+        "out_bytes": 35840
+      },
+      {
+        "name": "cublas_matmul",
+        "shapes": "complex64[32,2], complex64[2,2]",
+        "kind": 0,
+        "calls": 60,
+        "host_ns": 1607514,
+        "alloc_ns": 96361,
+        "wait_ns": 0,
+        "device_ns": 356510,
+        "kernels": 120,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:430": 60
+        },
+        "out_bytes": 30720
+      },
+      {
+        "name": "cutt_transpose",
+        "shapes": "complex64[4,2,2,2,2]",
+        "kind": 0,
+        "calls": 400,
+        "host_ns": 3714536,
+        "alloc_ns": 599071,
+        "wait_ns": 0,
+        "device_ns": 738687,
+        "kernels": 400,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 400
+        },
+        "out_bytes": 204800
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,2,2,2,2]",
+        "kind": 0,
+        "calls": 250,
+        "host_ns": 385596,
+        "alloc_ns": 301038,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 250
+        },
+        "out_bytes": 128000
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "complex64[16,4]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 16363,
+        "alloc_ns": 12630,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 10
+        },
+        "out_bytes": 81920
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "complex64[4,4,4]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 15107,
+        "alloc_ns": 11629,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 10
+        },
+        "out_bytes": 81920
+      },
+      {
+        "name": "fused(binary.multiply, reduce.add)",
+        "shapes": "complex64[4,16,4,4], complex64[4,16,4,4]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 217278,
+        "alloc_ns": 44928,
+        "wait_ns": 0,
+        "device_ns": 30975,
+        "kernels": 20,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 10
+        },
+        "out_bytes": 20480
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,16,4]",
+        "kind": 0,
+        "calls": 340,
+        "host_ns": 513947,
+        "alloc_ns": 396733,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 340
+        },
+        "out_bytes": 696320
+      },
+      {
+        "name": "fused(fuse_transpose)",
+        "shapes": "complex64[4,2,2,2,2,2,2]",
+        "kind": 0,
+        "calls": 310,
+        "host_ns": 2704740,
+        "alloc_ns": 652993,
+        "wait_ns": 0,
+        "device_ns": 551931,
+        "kernels": 310,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 310
+        },
+        "out_bytes": 634880
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,2,2,2,2,2,2]",
+        "kind": 0,
+        "calls": 870,
+        "host_ns": 1427282,
+        "alloc_ns": 1128840,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 870
+        },
+        "out_bytes": 1781760
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[4,16,4], complex64[4,4,4]",
+        "kind": 0,
+        "calls": 280,
+        "host_ns": 4221888,
+        "alloc_ns": 528267,
+        "wait_ns": 0,
+        "device_ns": 857597,
+        "kernels": 280,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 280
+        },
+        "out_bytes": 573440
+      },
+      {
+        "name": "cutt_transpose",
+        "shapes": "complex64[4,2,2,2,2,2,2]",
+        "kind": 0,
+        "calls": 620,
+        "host_ns": 5902165,
+        "alloc_ns": 945880,
+        "wait_ns": 0,
+        "device_ns": 1140702,
+        "kernels": 620,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 620
+        },
+        "out_bytes": 1269760
+      },
+      {
+        "name": "cutt_transpose",
+        "shapes": "complex64[4,2,2]",
+        "kind": 0,
+        "calls": 360,
+        "host_ns": 3051627,
+        "alloc_ns": 481271,
+        "wait_ns": 0,
+        "device_ns": 641019,
+        "kernels": 360,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 360
+        },
+        "out_bytes": 46080
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,2,2]",
+        "kind": 0,
+        "calls": 640,
+        "host_ns": 924893,
+        "alloc_ns": 697254,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 640
+        },
+        "out_bytes": 81920
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[4,32,2], complex64[4,2,2]",
+        "kind": 0,
+        "calls": 360,
+        "host_ns": 5265293,
+        "alloc_ns": 652046,
+        "wait_ns": 0,
+        "device_ns": 1096410,
+        "kernels": 360,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 360
+        },
+        "out_bytes": 737280
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,32,2]",
+        "kind": 0,
+        "calls": 420,
+        "host_ns": 670958,
+        "alloc_ns": 515041,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 420
+        },
+        "out_bytes": 860160
+      },
+      {
+        "name": "fused(unary.conj)",
+        "shapes": "complex64[4,2,2,2,2,2,2]",
+        "kind": 0,
+        "calls": 110,
+        "host_ns": 958797,
+        "alloc_ns": 260263,
+        "wait_ns": 0,
+        "device_ns": 163232,
+        "kernels": 110,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:688": 110
+        },
+        "out_bytes": 225280
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[4,2,32], complex64[4,32,2]",
+        "kind": 0,
+        "calls": 60,
+        "host_ns": 882586,
+        "alloc_ns": 103296,
+        "wait_ns": 0,
+        "device_ns": 221215,
+        "kernels": 60,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 60
+        },
+        "out_bytes": 7680
+      },
+      {
+        "name": "cublas_matmul",
+        "shapes": "complex64[4,1,4], complex64[4,1]",
+        "kind": 0,
+        "calls": 110,
+        "host_ns": 1163489,
+        "alloc_ns": 172833,
+        "wait_ns": 0,
+        "device_ns": 237691,
+        "kernels": 110,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 110
+        },
+        "out_bytes": 3520
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[4,4,16], complex64[4,16,4]",
+        "kind": 0,
+        "calls": 50,
+        "host_ns": 777731,
+        "alloc_ns": 86755,
+        "wait_ns": 0,
+        "device_ns": 162111,
+        "kernels": 50,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 50
+        },
+        "out_bytes": 25600
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,4,4]",
+        "kind": 0,
+        "calls": 250,
+        "host_ns": 393986,
+        "alloc_ns": 305577,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 250
+        },
+        "out_bytes": 128000
+      },
+      {
+        "name": "cublas_matmul",
+        "shapes": "complex64[4,4,4], complex64[4,1]",
+        "kind": 0,
+        "calls": 50,
+        "host_ns": 523176,
+        "alloc_ns": 79605,
+        "wait_ns": 0,
+        "device_ns": 110783,
+        "kernels": 50,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 50
+        },
+        "out_bytes": 6400
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,4,1]",
+        "kind": 0,
+        "calls": 50,
+        "host_ns": 78510,
+        "alloc_ns": 61604,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 50
+        },
+        "out_bytes": 6400
+      },
+      {
+        "name": "fused(unary.negative, binary.subtract x10, unary.cast)",
+        "shapes": "complex64[4], complex64[4], complex64[4], complex64[4], complex64[4], complex64[4], complex64[4], complex64[4], complex64[4], complex64[4], complex64[4]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 239355,
+        "alloc_ns": 105045,
+        "wait_ns": 0,
+        "device_ns": 19008,
+        "kernels": 10,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1084": 10
+        },
+        "out_bytes": 160
+      },
+      {
+        "name": "fused(unary.cast, unary.negative x3)",
+        "shapes": "",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 159907,
+        "alloc_ns": 44304,
+        "wait_ns": 0,
+        "device_ns": 13760,
+        "kernels": 10,
+        "sites": {
+          "tools/performance/worker.py:132": 10
+        },
+        "out_bytes": 960
+      },
+      {
+        "name": "fused(unary.cast, unary.negative)",
+        "shapes": "",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 183904,
+        "alloc_ns": 36808,
+        "wait_ns": 0,
+        "device_ns": 26816,
+        "kernels": 20,
+        "sites": {
+          "tools/performance/worker.py:132": 20
+        },
+        "out_bytes": 640
+      },
+      {
+        "name": "fused(unary.conj)",
+        "shapes": "complex64[4,1]",
+        "kind": 0,
+        "calls": 160,
+        "host_ns": 1108704,
+        "alloc_ns": 269827,
+        "wait_ns": 0,
+        "device_ns": 231423,
+        "kernels": 160,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 160
+        },
+        "out_bytes": 5120
+      },
+      {
+        "name": "cublas_matmul",
+        "shapes": "complex64[4,1,1], complex64[4,1]",
+        "kind": 0,
+        "calls": 110,
+        "host_ns": 1183113,
+        "alloc_ns": 178281,
+        "wait_ns": 0,
+        "device_ns": 184540,
+        "kernels": 110,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 110
+        },
+        "out_bytes": 14080
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,1,4]",
+        "kind": 0,
+        "calls": 110,
+        "host_ns": 165429,
+        "alloc_ns": 128250,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 110
+        },
+        "out_bytes": 14080
+      },
+      {
+        "name": "cublas_matmul",
+        "shapes": "complex64[4,4,1], complex64[4,1]",
+        "kind": 0,
+        "calls": 50,
+        "host_ns": 510041,
+        "alloc_ns": 95309,
+        "wait_ns": 0,
+        "device_ns": 84671,
+        "kernels": 50,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 50
+        },
+        "out_bytes": 25600
+      },
+      {
+        "name": "fused(unary.conj)",
+        "shapes": "complex64[4,16,4]",
+        "kind": 0,
+        "calls": 190,
+        "host_ns": 1390430,
+        "alloc_ns": 371310,
+        "wait_ns": 0,
+        "device_ns": 265946,
+        "kernels": 190,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 190
+        },
+        "out_bytes": 389120
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[4,4,4], complex64[4,16,4]",
+        "kind": 0,
+        "calls": 50,
+        "host_ns": 812287,
+        "alloc_ns": 105242,
+        "wait_ns": 0,
+        "device_ns": 157182,
+        "kernels": 50,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 50
+        },
+        "out_bytes": 102400
+      },
+      {
+        "name": "fused(unary.conj)",
+        "shapes": "complex64[4,4,16]",
+        "kind": 0,
+        "calls": 50,
+        "host_ns": 368588,
+        "alloc_ns": 97174,
+        "wait_ns": 0,
+        "device_ns": 70080,
+        "kernels": 50,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 50
+        },
+        "out_bytes": 102400
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[4,4,16], complex64[4,4,4]",
+        "kind": 0,
+        "calls": 50,
+        "host_ns": 774741,
+        "alloc_ns": 91642,
+        "wait_ns": 0,
+        "device_ns": 163136,
+        "kernels": 50,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 50
+        },
+        "out_bytes": 102400
+      },
+      {
+        "name": "fused(unary.cast, unary.negative x6)",
+        "shapes": "",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 167138,
+        "alloc_ns": 46850,
+        "wait_ns": 0,
+        "device_ns": 15296,
+        "kernels": 10,
+        "sites": {
+          "tools/performance/worker.py:130": 10
+        },
+        "out_bytes": 1920
+      },
+      {
+        "name": "fused(unary.conj)",
+        "shapes": "complex64[4,32,2]",
+        "kind": 0,
+        "calls": 240,
+        "host_ns": 1754612,
+        "alloc_ns": 472836,
+        "wait_ns": 0,
+        "device_ns": 335519,
+        "kernels": 240,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 240
+        },
+        "out_bytes": 491520
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[4,2,2], complex64[4,32,2]",
+        "kind": 0,
+        "calls": 60,
+        "host_ns": 874793,
+        "alloc_ns": 115877,
+        "wait_ns": 0,
+        "device_ns": 186303,
+        "kernels": 60,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 60
+        },
+        "out_bytes": 122880
+      },
+      {
+        "name": "fused(unary.conj)",
+        "shapes": "complex64[4,2,32]",
+        "kind": 0,
+        "calls": 60,
+        "host_ns": 424102,
+        "alloc_ns": 113335,
+        "wait_ns": 0,
+        "device_ns": 83457,
+        "kernels": 60,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 60
+        },
+        "out_bytes": 122880
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[4,2,32], complex64[4,2,2]",
+        "kind": 0,
+        "calls": 60,
+        "host_ns": 841142,
+        "alloc_ns": 105312,
+        "wait_ns": 0,
+        "device_ns": 191520,
+        "kernels": 60,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 60
+        },
+        "out_bytes": 122880
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,4,16]",
+        "kind": 0,
+        "calls": 50,
+        "host_ns": 82184,
+        "alloc_ns": 64175,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 50
+        },
+        "out_bytes": 102400
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,2,32]",
+        "kind": 0,
+        "calls": 60,
+        "host_ns": 96515,
+        "alloc_ns": 75565,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 60
+        },
+        "out_bytes": 122880
+      },
+      {
+        "name": "fused(unary.conj x2, fuse_transpose, unary.conj, fuse_transpose, unary.conj, fuse_transpose, +6 more)",
+        "shapes": "complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 447026,
+        "alloc_ns": 233249,
+        "wait_ns": 0,
+        "device_ns": 46816,
+        "kernels": 10,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1866": 10
+        },
+        "out_bytes": 20480
+      },
+      {
+        "name": "fused(fuse_transpose, binary.add)",
+        "shapes": "complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2]",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 248994,
+        "alloc_ns": 69532,
+        "wait_ns": 0,
+        "device_ns": 38048,
+        "kernels": 20,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1866": 20
+        },
+        "out_bytes": 40960
+      },
+      {
+        "name": "fused(unary.conj, binary.add)",
+        "shapes": "complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2]",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 218385,
+        "alloc_ns": 65536,
+        "wait_ns": 0,
+        "device_ns": 29855,
+        "kernels": 20,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1866": 20
+        },
+        "out_bytes": 40960
+      },
+      {
+        "name": "fused(binary.add)",
+        "shapes": "complex64[4,2,2,2,2,2,2], complex64[4,2,2,2,2,2,2]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 119059,
+        "alloc_ns": 29995,
+        "wait_ns": 0,
+        "device_ns": 14689,
+        "kernels": 10,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1866": 10
+        },
+        "out_bytes": 20480
+      },
+      {
+        "name": "fused(unary.conj)",
+        "shapes": "complex64[4,2,2]",
+        "kind": 0,
+        "calls": 180,
+        "host_ns": 1332407,
+        "alloc_ns": 345336,
+        "wait_ns": 0,
+        "device_ns": 264031,
+        "kernels": 180,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 180
+        },
+        "out_bytes": 23040
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[4,32,2], complex64[4,32,2]",
+        "kind": 0,
+        "calls": 180,
+        "host_ns": 2653129,
+        "alloc_ns": 333670,
+        "wait_ns": 0,
+        "device_ns": 711227,
+        "kernels": 180,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 180
+        },
+        "out_bytes": 23040
+      },
+      {
+        "name": "fused(unary.negative, unary.conj x2, binary.multiply x2, reduce.add x2)",
+        "shapes": "complex64[4,2,2], complex64[4,2,2], complex64[4,2,2]",
+        "kind": 0,
+        "calls": 180,
+        "host_ns": 2883429,
+        "alloc_ns": 857093,
+        "wait_ns": 0,
+        "device_ns": 639869,
+        "kernels": 360,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706": 180
+        },
+        "out_bytes": 11520
+      },
+      {
+        "name": "fused(unary.cast x2, unary.sin, unary.cos, unary.conj x5, binary.multiply x3, unary.negative, +3 more)",
+        "shapes": "complex64[4], complex64[4], complex64[4], complex64[4]",
+        "kind": 0,
+        "calls": 180,
+        "host_ns": 3010520,
+        "alloc_ns": 1354332,
+        "wait_ns": 0,
+        "device_ns": 422400,
+        "kernels": 180,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1458": 180
+        },
+        "out_bytes": 2880
+      },
+      {
+        "name": "fused(unary.conj)",
+        "shapes": "complex64[4,4,4]",
+        "kind": 0,
+        "calls": 140,
+        "host_ns": 1015594,
+        "alloc_ns": 263318,
+        "wait_ns": 0,
+        "device_ns": 204735,
+        "kernels": 140,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 140
+        },
+        "out_bytes": 71680
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[4,16,4], complex64[4,16,4]",
+        "kind": 0,
+        "calls": 140,
+        "host_ns": 2015393,
+        "alloc_ns": 247143,
+        "wait_ns": 0,
+        "device_ns": 489534,
+        "kernels": 140,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 140
+        },
+        "out_bytes": 71680
+      },
+      {
+        "name": "fused(unary.negative, unary.conj x2, binary.multiply x2, reduce.add x2)",
+        "shapes": "complex64[4,2,2,2,2], complex64[4,2,2,2,2], complex64[4,2,2,2,2]",
+        "kind": 0,
+        "calls": 150,
+        "host_ns": 2514225,
+        "alloc_ns": 725801,
+        "wait_ns": 0,
+        "device_ns": 642427,
+        "kernels": 300,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 150
+        },
+        "out_bytes": 9600
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[4,1,1,1,1]",
+        "kind": 0,
+        "calls": 300,
+        "host_ns": 476789,
+        "alloc_ns": 365070,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952": 300
+        },
+        "out_bytes": 9600
+      },
+      {
+        "name": "fused(unary.cast, unary.sin, unary.cos, unary.conj x4, binary.multiply x3, unary.negative, +3 more)",
+        "shapes": "complex64[4], complex64[4], complex64[4]",
+        "kind": 0,
+        "calls": 150,
+        "host_ns": 2236537,
+        "alloc_ns": 932960,
+        "wait_ns": 0,
+        "device_ns": 270466,
+        "kernels": 150,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1458": 150
+        },
+        "out_bytes": 2400
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "complex64[4,16,4]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 17739,
+        "alloc_ns": 13591,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 10
+        },
+        "out_bytes": 81920
+      },
+      {
+        "name": "fused(unary.conj, binary.multiply, reduce.add)",
+        "shapes": "complex64[4,16,4,4], complex64[4,16,4,4]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 205419,
+        "alloc_ns": 36350,
+        "wait_ns": 0,
+        "device_ns": 32544,
+        "kernels": 20,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:435": 10
+        },
+        "out_bytes": 5120
+      },
+      {
+        "name": "fused(array, broadcast_to)",
+        "shapes": "",
+        "kind": 0,
+        "calls": 330,
+        "host_ns": 2240774,
+        "alloc_ns": 506022,
+        "wait_ns": 0,
+        "device_ns": 421918,
+        "kernels": 330,
+        "sites": {
+          "tools/performance/worker.py:121": 150,
+          "tools/performance/worker.py:123": 180
+        },
+        "out_bytes": 190080
+      },
+      {
+        "name": "setitem",
+        "shapes": "float32[4,3,2,6], float32[4]",
+        "kind": 0,
+        "calls": 330,
+        "host_ns": 2366901,
+        "alloc_ns": 524629,
+        "wait_ns": 0,
+        "device_ns": 441374,
+        "kernels": 330,
+        "sites": {
+          "tools/performance/worker.py:121": 150,
+          "tools/performance/worker.py:123": 180
+        },
+        "out_bytes": 190080
+      },
+      {
+        "name": "fused(binary.add x16)",
+        "shapes": "float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6], float32[4,3,2,6]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 308066,
+        "alloc_ns": 162889,
+        "wait_ns": 0,
+        "device_ns": 20992,
+        "kernels": 10,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1866": 10
+        },
+        "out_bytes": 5760
+      },
+      {
+        "name": "fused(binary.add)",
+        "shapes": "float32[4,3,2,6], float32[4,3,2,6]",
+        "kind": 0,
+        "calls": 160,
+        "host_ns": 1208926,
+        "alloc_ns": 373757,
+        "wait_ns": 0,
+        "device_ns": 233184,
+        "kernels": 160,
+        "sites": {
+          "src/jittor_tensorcircuit/backend.py:1866": 160
+        },
+        "out_bytes": 92160
+      }
+    ],
+    "kernel_stats": [
+      [
+        "_Z14transposeTiledIdEviii4int2iiPK15TensorConvInOutPKT_PS4_",
+        1670,
+        3041749,
+        [
+          "cutt_transpose"
+        ]
+      ],
+      [
+        "sm80_xmma_gemm_cf32cf32_f32f32_cf32_nt_n_tilesize32x32x8_stage3_warpsize2x2x1_ffma_aligna8_alignc8_execute_kernel__5x_cublas",
+        430,
+        1555417,
+        [
+          "cublas_batched_matmul"
+        ]
+      ],
+      [
+        "sm80_xmma_gemm_cf32cf32_f32f32_cf32_nn_n_tilesize32x32x8_stage3_warpsize2x2x1_ffma_aligna8_alignc8_execute_kernel__5x_cublas",
+        490,
+        1501465,
+        [
+          "cublas_batched_matmul",
+          "cublas_matmul"
+        ]
+      ],
+      [
+        "sm80_xmma_gemm_cf32cf32_f32f32_cf32_tn_n_tilesize32x32x8_stage3_warpsize2x2x1_ffma_aligna8_alignc8_execute_kernel__5x_cublas",
+        430,
+        1342360,
+        [
+          "cublas_batched_matmul"
+        ]
+      ],
+      [
+        "_Z23func_6a61695147df66ee_0iiiPN6jittor9complex64ES1_iy",
+        860,
+        1223768,
+        [
+          "fused(unary.conj)"
+        ]
+      ],
+      [
+        "_Z23func_95b6028f03880396_0iiPdPN6jittor9complex64Eiy",
+        510,
+        773369,
+        [
+          "fused(unary.cast)"
+        ]
+      ],
+      [
+        "memcpy HtoD",
+        940,
+        739042,
+        [
+          "array"
+        ]
+      ],
+      [
+        "_Z23func_a934468ed83f2174_0iiiiiiiPN6jittor9complex64ES1_iiiiiiiiiiiiiiy",
+        310,
+        551931,
+        [
+          "fused(fuse_transpose)"
+        ]
+      ],
+      [
+        "_ZN6jittor10slice_funcEiPfS0_iiiiiiS0_PNS_10IndexFaultE",
+        330,
+        441374,
+        [
+          "setitem"
+        ]
+      ],
+      [
+        "_Z23func_d303c37a7ec10bac_1iiiiiPN6jittor9complex64ES1_iiiiiiiiS1_iiiiiiiiS1_S1_iiy",
+        150,
+        441117,
+        [
+          "fused(unary.negative, unary.conj x2, binary.multiply x2, reduce.add x2)"
+        ]
+      ],
+      [
+        "_Z23func_d0464a9ffdc3fb60_0iiiPN6jittor9complex64ES1_iiiiiS1_S1_iiiiiS1_iy",
+        180,
+        428129,
+        [
+          "fused(binary.multiply x2, binary.subtract)"
+        ]
+      ],
+      [
+        "_Z23func_b3d8e271f6e865a4_0ffN6jittor9complex64EiPS0_S1_S1_S1_Pfiy",
+        180,
+        422400,
+        [
+          "fused(unary.cast x2, unary.sin, unary.cos, unary.conj x5, binary.multiply x3, unary.negative, +3 more)"
+        ]
+      ],
+      [
+        "_Z23func_433730a74a4c55f9_0fiiiiPfi",
+        330,
+        421918,
+        [
+          "fused(array, broadcast_to)"
+        ]
+      ],
+      [
+        "_Z23func_b631b4f4c116a787_1iiiPN6jittor9complex64ES1_iiiiS1_iiiiS1_S1_iiy",
+        180,
+        398111,
+        [
+          "fused(unary.negative, unary.conj x2, binary.multiply x2, reduce.add x2)"
+        ]
+      ],
+      [
+        "_Z23func_7c97e383ed0b98c6_0iiiiiPN6jittor9complex64ES1_iiiiiiiiiS1_S1_iiiiiiiiiS1_iy",
+        150,
+        365660,
+        [
+          "fused(binary.multiply x2, binary.subtract)"
+        ]
+      ],
+      [
+        "_Z23func_b714abaf80ab1c90_0N6jittor9complex64EffiPfiPS0_S2_S2_S2_iy",
+        180,
+        358684,
+        [
+          "fused(unary.cast x3, binary.divide x2, unary.sin, unary.cos, binary.multiply)"
+        ]
+      ],
+      [
+        "_ZN8internal5gemvx6kernelIii6float2S2_S2_S2_Lb1ELb1ELb1ELb0ELi7ELb0E18cublasGemvParamsExIi30cublasGemvTensorStridedBatchedIKS2_ES6_S4_IS2_ES2_EEENSt9enable_ifIXT5_EvE4typeET11_",
+        160,
+        348474,
+        [
+          "cublas_matmul"
+        ]
+      ],
+      [
+        "_Z23func_c71391d7d4427fff_0N6jittor9complex64EfiPfiPS0_S2_S2_iy",
+        150,
+        272636,
+        [
+          "fused(unary.cast x2, binary.divide, unary.cos, unary.sin, binary.multiply)"
+        ]
+      ],
+      [
+        "_Z23func_9e48318b489824b5_0fN6jittor9complex64EiPS0_S1_S1_Pfiy",
+        150,
+        270466,
+        [
+          "fused(unary.cast, unary.sin, unary.cos, unary.conj x4, binary.multiply x3, unary.negative, +3 more)"
+        ]
+      ],
+      [
+        "_Z13gemmk1_kernelIi6float2Li256ELi5ELb1ELb0ELb0ELb0E30cublasGemvTensorStridedBatchedIKS0_ES3_S1_IS0_ES0_Li0EEv18cublasGemmk1ParamsIT0_T7_T8_T9_T10_N8biasTypeINS9_10value_typeESA_E4typeEE",
+        160,
+        269211,
+        [
+          "cublas_matmul"
+        ]
+      ],
+      [
+        "_Z23func_b631b4f4c116a787_0iPN6jittor9complex64ES1_i",
+        180,
+        241758,
+        [
+          "fused(unary.negative, unary.conj x2, binary.multiply x2, reduce.add x2)"
+        ]
+      ],
+      [
+        "_Z23func_8006c5c516cf703e_0iiiiPfS_S_iy",
+        160,
+        233184,
+        [
+          "fused(binary.add)"
+        ]
+      ],
+      [
+        "_Z23func_a052764bb2a2d0e5_0iiPN6jittor9complex64ES1_iy",
+        160,
+        231423,
+        [
+          "fused(unary.conj)"
+        ]
+      ],
+      [
+        "_Z23func_df69e6235cb1430a_0iiiiPdPN6jittor9complex64Eiy",
+        150,
+        226145,
+        [
+          "fused(unary.cast)"
+        ]
+      ],
+      [
+        "_Z23func_d303c37a7ec10bac_0iPN6jittor9complex64ES1_i",
+        150,
+        201310,
+        [
+          "fused(unary.negative, unary.conj x2, binary.multiply x2, reduce.add x2)"
+        ]
+      ],
+      [
+        "sm80_xmma_gemm_cf32cf32_f32f32_cf32_nn_n_tilesize32x32x8_stage3_warpsize2x2x1_ffma_aligna8_alignc8_execute_split_k_kernel__5x_cublas",
+        60,
+        193503,
+        [
+          "cublas_matmul"
+        ]
+      ],
+      [
+        "_Z23func_a1d6d71f49bb8e37_0iiiiiiiPN6jittor9complex64ES1_iy",
+        110,
+        163232,
+        [
+          "fused(unary.conj)"
+        ]
+      ],
+      [
+        "_Z13gemmk1_kernelIi6float2Li256ELi5ELb0ELb0ELb0ELb0E30cublasGemvTensorStridedBatchedIKS0_ES3_S1_IS0_ES0_Li0EEv18cublasGemmk1ParamsIT0_T7_T8_T9_T10_N8biasTypeINS9_10value_typeESA_E4typeEE",
+        50,
+        88096,
+        [
+          "cublas_matmul"
+        ]
+      ],
+      [
+        "_Z23func_3ef7717ae1584231_0iiiiiiiPN6jittor9complex64ES1_S1_iiiiiiiS1_S1_iiiiiiiS1_S1_iiiiiiiS1_S1_iiiiiiiS1_S1_S1_S1_iiiiiiiS1_S1_S1_S1_S1_iiiiiiiy",
+        10,
+        46816,
+        [
+          "fused(unary.conj x2, fuse_transpose, unary.conj, fuse_transpose, unary.conj, fuse_transpose, +6 more)"
+        ]
+      ],
+      [
+        "_Z23func_db3eb7bcd8d312ed_0iiiiiiiPN6jittor9complex64EiiiiiiiS1_S1_iiiiiiiy",
+        20,
+        38048,
+        [
+          "fused(fuse_transpose, binary.add)"
+        ]
+      ],
+      [
+        "_Z23func_d9e081fc68e5b076_0iiiiiiiPN6jittor9complex64ES1_S1_iy",
+        20,
+        29855,
+        [
+          "fused(unary.conj, binary.add)"
+        ]
+      ],
+      [
+        "_Z23func_878a32682d280029_0fiPN6jittor9complex64Ei",
+        20,
+        26816,
+        [
+          "fused(unary.cast, unary.negative)"
+        ]
+      ],
+      [
+        "_Z23func_5f122f957e6b6788_0iiiiPfS_S_S_S_S_S_S_S_S_S_S_S_S_S_S_S_S_iy",
+        10,
+        20992,
+        [
+          "fused(binary.add x16)"
+        ]
+      ],
+      [
+        "_Z23func_55fd67f340fc3c24_1iiiiPN6jittor9complex64EiiiiiS1_iiiiiiS1_iiiy",
+        10,
+        20288,
+        [
+          "fused(unary.conj, binary.multiply, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_3e1031140d84fdc4_0iPN6jittor9complex64ES1_S1_S1_S1_S1_S1_S1_S1_S1_S1_Pfiy",
+        10,
+        19008,
+        [
+          "fused(unary.negative, binary.subtract x10, unary.cast)"
+        ]
+      ],
+      [
+        "_Z23func_769cf90917183882_1iiiiPN6jittor9complex64ES1_iiiiiiiiS1_iiiy",
+        10,
+        18623,
+        [
+          "fused(binary.multiply, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_76ec428d2913ac1f_0fiPN6jittor9complex64ES1_S1_S1_S1_S1_i",
+        10,
+        15296,
+        [
+          "fused(unary.cast, unary.negative x6)"
+        ]
+      ],
+      [
+        "_Z23func_b48a11fe45f1540a_0iiiiiiiPN6jittor9complex64ES1_S1_iy",
+        10,
+        14689,
+        [
+          "fused(binary.add)"
+        ]
+      ],
+      [
+        "_Z23func_19f45661ad98ebb7_0fiPN6jittor9complex64ES1_S1_i",
+        10,
+        13760,
+        [
+          "fused(unary.cast, unary.negative x3)"
+        ]
+      ],
+      [
+        "memcpy DtoD",
+        10,
+        12928,
+        [
+          "copy"
+        ]
+      ],
+      [
+        "_Z23func_769cf90917183882_0iiiPN6jittor9complex64Ei",
+        10,
+        12352,
+        [
+          "fused(binary.multiply, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_55fd67f340fc3c24_0iiiPN6jittor9complex64Ei",
+        10,
+        12256,
+        [
+          "fused(unary.conj, binary.multiply, reduce.add)"
+        ]
+      ]
+    ],
+    "truncated": false,
+    "device_timing_available": true,
+    "limitation": "Instrumented CUPTI activity; not uninstrumented latency"
+  }
+}

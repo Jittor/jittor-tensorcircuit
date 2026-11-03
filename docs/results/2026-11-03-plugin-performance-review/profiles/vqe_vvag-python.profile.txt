@@ -1,0 +1,116 @@
+         2217902 function calls (2217842 primitive calls) in 1.951 seconds
+
+   Ordered by: cumulative time
+   List reduced from 293 to 50 due to restriction <50>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       10    0.000    0.000    1.951    0.195 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/profile_workload.py:219(once)
+       10    0.000    0.000    1.463    0.146 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:859(call)
+       10    0.000    0.000    1.463    0.146 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:2027(wrapper)
+       10    0.000    0.000    1.407    0.141 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/_native_vmap.py:91(wrapper)
+       40    0.000    0.000    1.405    0.035 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:2020(checked_f)
+       40    0.000    0.000    1.404    0.035 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:825(value)
+       40    0.001    0.000    1.404    0.035 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:136(vqe)
+       40    0.003    0.000    1.055    0.026 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:127(tfim_energy)
+      440    0.002    0.000    1.052    0.002 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/abstractcircuit.py:1523(expectation_ps)
+      440    0.002    0.000    0.998    0.002 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/circuit.py:833(expectation)
+      440    0.008    0.000    0.765    0.002 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/basecircuit.py:393(expectation_before)
+      880    0.003    0.000    0.676    0.001 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/basecircuit.py:375(_copy_state_tensor)
+      480    0.017    0.000    0.654    0.001 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/cons.py:429(plain_contractor)
+     2840    0.029    0.000    0.589    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:2117(contract_between)
+       10    0.000    0.000    0.487    0.049 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:662(synchronize)
+       10    0.487    0.049    0.487    0.049 {built-in method jittor_core.sync}
+       40    0.002    0.000    0.348    0.009 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py:110(tfim_circuit)
+     1320    0.002    0.000    0.296    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/abstractcircuit.py:161(apply_list)
+     1320    0.005    0.000    0.294    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/abstractcircuit.py:124(apply)
+    65120    0.111    0.000    0.275    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:162(add_edge)
+     2640    0.034    0.000    0.253    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1846(_remove_edges)
+      920    0.026    0.000    0.246    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_operations.py:49(copy)
+     1320    0.002    0.000    0.222    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:401(__call__)
+     7960    0.010    0.000    0.192    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/cons.py:34(_patched_node_init)
+     2640    0.043    0.000    0.190    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:386(tensordot)
+     7960    0.020    0.000    0.182    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:581(__init__)
+     3520    0.012    0.000    0.169    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:227(num_to_tensor)
+     2680    0.028    0.000    0.159    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:686(copy)
+     5680    0.024    0.000    0.136    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:556(fresh_edges)
+    17840    0.012    0.000    0.135    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:560(convert_to_tensor)
+    81800    0.034    0.000    0.134    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:738(shape)
+       40    0.000    0.000    0.123    0.003 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/basecircuit.py:178(_copy)
+       40    0.002    0.000    0.123    0.003 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/basecircuit.py:150(copy_nodes)
+     7960    0.030    0.000    0.122    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:66(__init__)
+     5440    0.004    0.000    0.121    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1307(__xor__)
+     5440    0.024    0.000    0.115    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:2068(connect)
+      720    0.015    0.000    0.112    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:692(rx_gate)
+    89760    0.102    0.000    0.110    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:541(shape_tuple)
+      600    0.002    0.000    0.108    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/utils.py:162(wrapper)
+      600    0.018    0.000    0.106    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:920(exponential_gate_unity)
+     2840    0.017    0.000    0.092    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py:651(matmul)
+     4480    0.022    0.000    0.077    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py:42(array)
+     1560    0.014    0.000    0.076    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/basecircuit.py:183(apply_general_gate)
+     1560    0.001    0.000    0.074    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:221(copy)
+      880    0.002    0.000    0.070    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:308(__call__)
+       10    0.000    0.000    0.055    0.005 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1842(_gradients_for_args)
+    73200    0.049    0.000    0.055    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1054(__init__)
+       10    0.000    0.000    0.054    0.005 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py:312(grad)
+       10    0.054    0.005    0.054    0.005 {built-in method jittor_core.grad}
+     6360    0.012    0.000    0.050    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1453(cast)
+
+
+         2217902 function calls (2217842 primitive calls) in 1.951 seconds
+
+   Ordered by: internal time
+   List reduced from 293 to 50 due to restriction <50>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       10    0.487    0.049    0.487    0.049 {built-in method jittor_core.sync}
+    65120    0.111    0.000    0.275    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:162(add_edge)
+    89760    0.102    0.000    0.110    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:541(shape_tuple)
+       10    0.054    0.005    0.054    0.005 {built-in method jittor_core.grad}
+    73200    0.049    0.000    0.055    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1054(__init__)
+     2640    0.043    0.000    0.190    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:386(tensordot)
+   385470    0.039    0.000    0.046    0.000 {built-in method builtins.isinstance}
+     2640    0.034    0.000    0.253    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1846(_remove_edges)
+    81800    0.034    0.000    0.134    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:738(shape)
+     7960    0.030    0.000    0.122    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:66(__init__)
+     2840    0.029    0.000    0.589    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:2117(contract_between)
+     2680    0.028    0.000    0.159    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:686(copy)
+      920    0.026    0.000    0.246    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_operations.py:49(copy)
+    91680    0.025    0.000    0.032    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:328(get_axis_number)
+     5680    0.024    0.000    0.136    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:556(fresh_edges)
+     5440    0.024    0.000    0.115    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:2068(connect)
+   157240    0.023    0.000    0.023    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:419(edges)
+     4480    0.022    0.000    0.077    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py:42(array)
+     9000    0.021    0.000    0.029    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/cons.py:291(_sizen)
+     7960    0.020    0.000    0.182    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:581(__init__)
+     7320    0.020    0.000    0.028    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/flags.py:80(__enter__)
+     4720    0.019    0.000    0.019    0.000 {built-in method jittor_core._fast_permute}
+   159230    0.018    0.000    0.018    0.000 {built-in method builtins.len}
+      600    0.018    0.000    0.106    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:920(exponential_gate_unity)
+    12080    0.017    0.000    0.029    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1157(update_axis)
+     5280    0.017    0.000    0.033    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:104(<listcomp>)
+      480    0.017    0.000    0.654    0.001 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/cons.py:429(plain_contractor)
+     2840    0.017    0.000    0.092    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/nn/functional/matrix.py:651(matmul)
+     9120    0.016    0.000    0.016    0.000 {built-in method jittor_core._fast_view}
+      720    0.015    0.000    0.112    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:692(rx_gate)
+     1560    0.014    0.000    0.076    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/basecircuit.py:183(apply_general_gate)
+    64800    0.014    0.000    0.014    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1195(node1)
+     7320    0.013    0.000    0.017    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/flags.py:147(__exit__)
+    17840    0.012    0.000    0.135    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:560(convert_to_tensor)
+     2840    0.012    0.000    0.016    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1373(get_shared_edges)
+     3520    0.012    0.000    0.169    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:227(num_to_tensor)
+     6360    0.012    0.000    0.050    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:1453(cast)
+    89120    0.011    0.000    0.011    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1241(is_dangling)
+     4480    0.010    0.000    0.010    0.000 {built-in method jittor_core.ops.array}
+     7960    0.010    0.000    0.192    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/cons.py:34(_patched_node_init)
+     2680    0.010    0.000    0.021    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:99(<listcomp>)
+    10840    0.010    0.000    0.015    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:76(_dtype_name)
+     3760    0.010    0.000    0.028    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/numpy/core/_dtype.py:346(_name_get)
+    10880    0.009    0.000    0.031    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1237(dimension)
+     9120    0.009    0.000    0.034    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/var.py:782(reshape)
+    46960    0.008    0.000    0.008    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/lib/python3.11/site-packages/tensornetwork/network_components.py:1121(axis1)
+     3760    0.008    0.000    0.044    0.000 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py:95(_tensor_input_dtype)
+      440    0.008    0.000    0.765    0.002 /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/basecircuit.py:393(expectation_before)
+     6360    0.008    0.000    0.008    0.000 {method 'cast' of 'jittor_core.Var' objects}
+     2840    0.008    0.000    0.008    0.000 {built-in method gen_ops_cublas_acc_matmul_cublas_batched_matmul_cu___hash129466.ops.cublas_matmul}
+
+

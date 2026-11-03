@@ -54,10 +54,14 @@ def _draw(generator: Any, shape: Sequence[int], dtype: str, distribution: str) -
         raise ValueError("random sample dimensions must be nonnegative")
     if any(size == 0 for size in shape):
         return jt.zeros(shape, dtype=dtype)
-    with jt.flag_scope(amp_reg=0):
+    with jt.flag_scope(amp_reg=0, keep_graph=0):
         result = jt.random(shape, dtype, distribution, generator=generator)
         # This executes the device RNG, but never fetches the samples to CPU.
-        result.sync()
+        # Finish this eager primitive even inside a refused capture: retaining
+        # RandomOp would execute it again when the enclosing graph is finished,
+        # advancing a CPU Generator twice for one call. Do not flush unrelated
+        # pending graphs while materializing this independent random leaf.
+        result.sync(weak_sync=False)
         if distribution == "uniform" and jt.flags.use_cuda:
             # cuRAND yields (0, 1], while this API promises [0, 1).
             result = 1 - result

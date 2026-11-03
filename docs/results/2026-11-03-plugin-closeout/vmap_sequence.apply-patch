@@ -1,0 +1,105 @@
+*** Begin Patch
+*** Update File: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/_native_vmap.py
+@@
+ from contextvars import ContextVar
++from operator import index as integer_index
+ from typing import Any, Callable, Sequence, Tuple, Union
+@@
+ def _selected_argnums(vectorized_argnums: Union[int, Sequence[int]]) -> Tuple[int, ...]:
++    selected: Tuple[int, ...]
+     if isinstance(vectorized_argnums, int):
+@@
+-    elif isinstance(vectorized_argnums, (tuple, list)):
+-        selected = tuple(vectorized_argnums)
+-    else:
++    elif isinstance(vectorized_argnums, (str, bytes, bytearray)):
+         raise TypeError("vectorized_argnums must be an integer or sequence of integers")
+-    if not selected or any(not isinstance(index, int) for index in selected):
++    else:
++        try:
++            selected = tuple(vectorized_argnums)
++        except TypeError:
++            raise TypeError(
++                "vectorized_argnums must be an integer or sequence of integers"
++            ) from None
++    if not selected:
+         raise ValueError("vectorized_argnums must contain at least one integer")
+-    return selected
++    try:
++        return tuple(integer_index(index) for index in selected)
++    except TypeError:
++        raise ValueError(
++            "vectorized_argnums must contain at least one integer"
++        ) from None
+*** Update File: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tests/test_native_vmap.py
+@@
+     with pytest.raises((TypeError, ValueError), match="vectorized_argnums"):
+         jittorb.vmap(unexpected, indices, native=native)(x)
+ 
+ 
++@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
++@pytest.mark.parametrize(
++    "make_indices",
++    [
++        pytest.param(lambda: range(1), id="range-positive"),
++        pytest.param(lambda: range(-2, -1), id="range-negative"),
++        pytest.param(lambda: (np.int64(0),), id="numpy-tuple"),
++        pytest.param(lambda: np.asarray([0], np.int32), id="numpy-array-int32"),
++        pytest.param(lambda: np.asarray([-2], np.int64), id="numpy-array-int64"),
++        pytest.param(lambda: (index for index in (0,)), id="generator"),
++        pytest.param(lambda: iter((-2,)), id="iterator"),
++    ],
++)
++def test_vmap_preserves_integer_iterable_argnums(
++    jittorb, jittor_device, make_indices, native
++):
++    data = np.asarray([[0.2, -0.3], [0.4, 0.1], [-0.6, 0.8]], np.float32)
++    shared = np.asarray([0.7, -0.2], np.float32)
++    calls = []
++
++    def function(x, offset):
++        calls.append((tuple(x.shape), tuple(offset.shape)))
++        return x * x + offset
++
++    mapped = jittorb.vmap(function, make_indices(), native=native)
++    # One-shot iterables are consumed once when constructing the wrapper.
++    for shift in (0.0, 0.1):
++        calls.clear()
++        current = data + shift
++        result = mapped(
++            jittorb.convert_to_tensor(current), jittorb.convert_to_tensor(shared)
++        )
++        assert calls == [((2,), (2,))] * (1 if native else len(data))
++        assert tuple(result.shape) == data.shape and jittorb.dtype(result) == "float32"
++        result.sync()
++        assert jittorb.device(result) == ("gpu:0" if jittor_device == "cuda" else "cpu")
++        np.testing.assert_allclose(
++            jittorb.numpy(result), current * current + shared, atol=1e-6
++        )
++
++
++@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
++@pytest.mark.parametrize(
++    "indices,error",
++    [
++        pytest.param("0", TypeError, id="str"),
++        pytest.param(bytes([0]), TypeError, id="bytes"),
++        pytest.param(bytearray([0]), TypeError, id="bytearray"),
++        pytest.param([0.0], ValueError, id="float"),
++        pytest.param([np.float64(0)], ValueError, id="numpy-float"),
++    ],
++)
++def test_vmap_text_and_noninteger_argnums_fail_before_function(
++    jittorb, indices, error, native
++):
++    def unexpected(*args):
++        pytest.fail("invalid vectorized_argnums must fail before function execution")
++
++    with pytest.raises(error, match="vectorized_argnums"):
++        jittorb.vmap(unexpected, indices, native=native)
++
++
+ @pytest.mark.parametrize(
+     "case", ["scalar", "empty", "nontensor", "mismatch", "emptytree"]
+ )
+*** End Patch

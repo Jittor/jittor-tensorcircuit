@@ -1,0 +1,78 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 318 items
+
+tests/test_capture_step.py::test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots[False] PASSED [  0%]
+tests/test_capture_step.py::test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots[True] SKIPPED [  0%]
+tests/test_capture_step.py::test_replayed_external_ad_is_rejected_including_mixed_paths PASSED [  0%]
+tests/test_capture_step.py::test_capture_revalidates_shape_dtype_and_keyword_values PASSED [  1%]
+tests/test_capture_step.py::test_numpy_random_inside_capture_advances_once_per_call PASSED [  1%]
+tests/test_capture_step.py::test_stateful_capture_draws_match_independent_eager_stream[randu-False] PASSED [  1%]
+tests/test_capture_step.py::test_stateful_capture_draws_match_independent_eager_stream[randu-True] FAILED [  2%]
+
+=================================== FAILURES ===================================
+____ test_stateful_capture_draws_match_independent_eager_stream[randu-True] ____
+
+jittorb = jittor_backend, native = True, distribution = 'randu'
+
+    @pytest.mark.parametrize("native", [False, True])
+    @pytest.mark.parametrize("distribution", ["randu", "randn", "randc"])
+    def test_stateful_capture_draws_match_independent_eager_stream(
+        jittorb, native, distribution
+    ):
+        generator = jittorb.set_random_state(83, get_only=True, native=native)
+        reference = jittorb.set_random_state(83, get_only=True, native=native)
+        weights = jittorb.convert_to_tensor(np.asarray([0.2, 0.5, 0.3], np.float32))
+        calls = []
+    
+        def draw(g):
+            if distribution == "randc":
+                return jittorb.stateful_randc(g, 3, (8,), weights)
+            return getattr(jittorb, "stateful_" + distribution)(g, (8,))
+    
+        def function(x):
+            calls.append(True)
+            return x + draw(generator)
+    
+        step = jittorb.capture_step(function, record=False)
+        try:
+            for index in range(5):
+                x = jittorb.convert_to_tensor(np.full((8,), index, np.float32))
+                actual = jittorb.numpy(step(x))
+                expected = jittorb.numpy(x + draw(reference))
+>               np.testing.assert_array_equal(actual, expected)
+
+tests/test_capture_step.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<built-in function eq>, array([1.7053988, 1.6389494, 1.823499 , 1.5479057, 1.651336 , 1.0021352,
+       1.8850614, 1.... array([1.3816017, 1.5795105, 1.8306725, 1.1115589, 1.9701238, 1.8694851,
+       1.4373157, 1.965116 ], dtype=float32))
+kwds = {'err_msg': '', 'header': 'Arrays are not equal', 'strict': False, 'verbose': True}
+
+    @wraps(func)
+    def inner(*args, **kwds):
+        with self._recreate_cm():
+>           return func(*args, **kwds)
+E           AssertionError: 
+E           Arrays are not equal
+E           
+E           Mismatched elements: 8 / 8 (100%)
+E           Max absolute difference: 0.86735
+E           Max relative difference: 0.46395126
+E            x: array([1.705399, 1.638949, 1.823499, 1.547906, 1.651336, 1.002135,
+E                  1.885061, 1.226229], dtype=float32)
+E            y: array([1.381602, 1.57951 , 1.830673, 1.111559, 1.970124, 1.869485,
+E                  1.437316, 1.965116], dtype=float32)
+
+/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py:81: AssertionError
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/targeted-cpu-r2.xml -
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_capture_step.py:29: CUDA graph recording requires the CUDA profile
+FAILED tests/test_capture_step.py::test_stateful_capture_draws_match_independent_eager_stream[randu-True]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+=================== 1 failed, 5 passed, 1 skipped in 25.52s ====================

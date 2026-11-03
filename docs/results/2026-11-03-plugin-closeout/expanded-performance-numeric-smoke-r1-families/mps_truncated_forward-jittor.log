@@ -1,0 +1,29 @@
+[performance] stage=setup event=begin
+[i 1103 05:28:55.702258 40 compiler.py:635] Jittor(2.0.0) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor
+[i 1103 05:28:55.702676 40 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1103 05:28:55.702892 40 compiler.py:637] cache_path: /tmp/jttc-plugin-closeout-20261103.ou7v2B/performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgeccf7385
+[i 1103 05:28:55.715864 40 __init__.py:1184] Found nvcc(12.2.140) at /root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc
+[i 1103 05:28:55.723401 40 __init__.py:1160] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1103 05:28:55.729319 40 __init__.py:1160] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1103 05:28:56.095160 40 compiler.py:693] cuda key:cu12.2.140_sm_90
+[i 1103 05:28:57.914617 40 init.cc:125] Found device architectures: [90,]
+[i 1103 05:28:57.980933 40 __init__.py:1160] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1103 05:29:15.488238 40 env_report.py:212] environment set 3 setting(s): nvcc_path='/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jitto...' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_mkl='0' from JT_BUILD_USE_MKL
+[i 1103 05:29:27.631896 40 device.cc:56] CUDA enabled.
+[performance] stage=setup event=end
+[performance] stage=first-call event=begin
+[i 1103 05:29:45.081047 40 __init__.py:542] Total mem: 1600.00GB, using 16 procs for compiling.
+Compiling gen_ops_cusolver_inv_cusolver_qr_cusolver_solve(1/7) used: 5.366s eta: 32.196sCompiling gen_ops_cusolver_inv_cusolver_qr_cusolver_solve(2/7) used: 5.848s eta: 14.619sCompiling gen_ops_cusolver_inv_cusolver_qr_cusolver_solve(3/7) used: 6.509s eta: 8.679sCompiling gen_ops_cusolver_inv_cusolver_qr_cusolver_solve(4/7) used: 6.510s eta: 4.883sCompiling gen_ops_cusolver_inv_cusolver_qr_cusolver_solve(5/7) used: 6.539s eta: 2.615sCompiling gen_ops_cusolver_inv_cusolver_qr_cusolver_solve(6/7) used: 7.892s eta: 1.315sCompiling gen_ops_cusolver_inv_cusolver_qr_cusolver_solve(7/7) used: 8.600s eta: 0.000s
+[performance] stage=first-call event=end
+[performance] stage=warmup event=begin
+[performance] stage=warmup event=end
+[performance] stage=samples event=begin
+[performance] stage=samples event=end
+[performance] stage=repeatability event=begin
+[performance] stage=repeatability event=end
+[performance] stage=output-validation event=begin
+[performance] stage=output-validation event=end
+[performance] stage=mps-dense-validation event=begin
+[performance] stage=mps-dense-validation event=end
+[performance] stage=finalize event=begin
+[performance] stage=finalize event=end

@@ -1,0 +1,71 @@
+{
+  "checks": [
+    {
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/../jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "-m",
+        "black",
+        "--check",
+        "src",
+        "tests",
+        "tools/torch-reference/runner.py"
+      ],
+      "exit_code": 0,
+      "seconds": 5.112677768993308
+    },
+    {
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/../jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "-m",
+        "mypy",
+        "src"
+      ],
+      "exit_code": 0,
+      "seconds": 31.472588133998215
+    },
+    {
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/../jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "tools/backend_capabilities.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6409753979969537
+    },
+    {
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/../jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "-m",
+        "pytest",
+        "--noconftest",
+        "-q",
+        "tests/test_capabilities.py"
+      ],
+      "exit_code": 0,
+      "seconds": 5.542146827996476
+    },
+    {
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/../jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "-m",
+        "pytest",
+        "--noconftest",
+        "-q",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/test_capture_ab_protocol.py",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/test_summarize_measurements.py",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/test_format_measurements.py"
+      ],
+      "exit_code": 0,
+      "seconds": 20.73937627999112
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 5.271339255006751
+    }
+  ]
+}

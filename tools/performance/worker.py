@@ -90,7 +90,10 @@ def measure(
     _log_stage("samples", "end")
     _log_stage("repeatability", "begin")
     for key in first:
-        np.testing.assert_allclose(final[key], first[key], rtol=rtol, atol=atol)
+        if first[key].dtype.kind in "biu":
+            np.testing.assert_array_equal(final[key], first[key])
+        else:
+            np.testing.assert_allclose(final[key], first[key], rtol=rtol, atol=atol)
         if not np.isfinite(final[key]).all():
             raise ValueError(f"Nonfinite output: {key}")
     _log_stage("repeatability", "end")
@@ -104,9 +107,13 @@ def measure(
     }, final
 
 
-def tfim_circuit(tc, params, nqubits, depth, *, mps=False):
+def tfim_circuit(tc, params, nqubits, depth, *, mps=False, split=None):
     # Empty split rules use QR, with no rank cap or discarded singular values.
-    circuit = tc.MPSCircuit(nqubits, split={}) if mps else tc.Circuit(nqubits)
+    circuit = (
+        tc.MPSCircuit(nqubits, split={} if split is None else split)
+        if mps
+        else tc.Circuit(nqubits)
+    )
     for index in range(nqubits):
         circuit.h(index)
     for layer in range(depth):
@@ -126,10 +133,75 @@ def tfim_energy(circuit, backend, nqubits):
     return backend.real(energy)
 
 
-def vqe(tc, backend, params, nqubits, depth, *, mps=False):
+def vqe(tc, backend, params, nqubits, depth, *, mps=False, split=None):
     return tfim_energy(
-        tfim_circuit(tc, params, nqubits, depth, mps=mps), backend, nqubits
+        tfim_circuit(tc, params, nqubits, depth, mps=mps, split=split), backend, nqubits
     )
+
+
+def pauli_expectations(circuit, backend, nqubits):
+    """Return every TFIM Pauli term, not just a cancelling scalar sum."""
+    return backend.stack(
+        [backend.real(circuit.expectation_ps(x=[i])) for i in range(nqubits)]
+        + [
+            backend.real(circuit.expectation_ps(z=[i, i + 1]))
+            for i in range(nqubits - 1)
+        ]
+    )
+
+
+def numpy_pauli_expectations(state, nqubits):
+    state = np.asarray(state).reshape(-1)
+    if state.size != 2 ** nqubits or not np.isfinite(state).all():
+        raise ValueError("Invalid complete state for Pauli validation")
+    basis = np.arange(state.size)
+    x = [
+        np.vdot(state, state[basis ^ (1 << (nqubits - i - 1))]).real
+        for i in range(nqubits)
+    ]
+    probabilities = np.abs(state) ** 2
+    zz = [
+        np.sum(
+            probabilities
+            * (
+                1
+                - 2
+                * (((basis >> (nqubits - i - 1)) ^ (basis >> (nqubits - i - 2))) & 1)
+            )
+        )
+        for i in range(nqubits - 1)
+    ]
+    return np.asarray(x + zz)
+
+
+def numpy_state_samples(state, status):
+    """TC's explicit-status inverse CDF, not a cross-framework RNG claim."""
+    probability = np.abs(np.asarray(state).reshape(-1)) ** 2
+    if not np.isfinite(probability).all() or np.sum(probability) <= 0:
+        raise ValueError("Sampling requires a finite nonzero complete state")
+    probability /= np.sum(probability)
+    cumulative = np.cumsum(probability)
+    if not np.isfinite(status).all() or np.any(status <= 0) or np.any(status >= 1):
+        raise ValueError("Sampling benchmark statuses must be strictly inside (0, 1)")
+    return np.searchsorted(cumulative, cumulative[-1] * (1 - status)).astype(np.int64)
+
+
+def validate_state_array(state, nqubits, dtype):
+    if state.shape != (2**nqubits,) or state.dtype != np.dtype(dtype):
+        raise ValueError("Complete state shape/dtype does not match the workload")
+    if not np.isfinite(state).all() or not np.any(np.abs(state) > 0):
+        raise ValueError("Complete state must be finite and nonzero")
+
+
+def sample_state_int64(backend, circuit, shots, status):
+    """Matched timed public sampling plus explicit integer-width normalization."""
+    samples = circuit.sample(
+        batch=shots, allow_state=True, format="sample_int", status=status
+    )
+    native_dtype = backend.dtype(samples)
+    if native_dtype not in ("int32", "int64"):
+        raise RuntimeError(f"Unexpected native sample dtype: {native_dtype}")
+    return backend.cast(samples, "int64"), native_dtype
 
 
 def leaves(result):
@@ -241,15 +313,116 @@ def validate_qr(arrays, matrix, *, rtol, atol):
     return {"qr_reconstruction_max_abs": float(np.max(np.abs(reconstruction - matrix)))}
 
 
+def canonical_spectral(arrays):
+    """Fix column phases only; never rotate eigenspaces or change singular values."""
+    key = "u" if "u" in arrays else "eigenvectors"
+    vectors = arrays[key]
+    pivots = np.argmax(np.abs(vectors), axis=-2)
+    entries = np.take_along_axis(vectors, pivots[..., None, :], axis=-2)[..., 0, :]
+    if not np.isfinite(entries).all() or np.any(np.abs(entries) == 0):
+        raise ValueError("Spectral benchmark has invalid vector columns")
+    phase = entries / np.abs(entries)
+    result = {**arrays, key: vectors * phase.conj()[..., None, :]}
+    if key == "u":
+        result["vh"] = arrays["vh"] * phase[..., :, None]
+    return result
+
+
+def validate_spectral(arrays, matrix, *, rtol, atol):
+    if "u" in arrays:
+        u, values, vh = arrays["u"], arrays["s"], arrays["vh"]
+        rank = min(matrix.shape[-2:])
+        if (
+            u.shape != (matrix.shape[-2], rank)
+            or values.shape != (rank,)
+            or vh.shape != (rank, matrix.shape[-1])
+        ):
+            raise ValueError("Unexpected reduced SVD factor shapes")
+        reconstruction = (u * values[..., None, :]) @ vh
+        np.testing.assert_allclose(
+            vh @ vh.swapaxes(-1, -2).conj(),
+            np.eye(values.shape[-1]),
+            rtol=rtol,
+            atol=atol,
+        )
+        vectors = u
+        if np.any(values <= 0) or np.any(np.diff(values, axis=-1) >= 0):
+            raise ValueError(
+                "SVD workload requires strictly descending positive singular values"
+            )
+    else:
+        values, vectors = arrays["eigenvalues"], arrays["eigenvectors"]
+        if values.shape != matrix.shape[:-1] or vectors.shape != matrix.shape:
+            raise ValueError("Unexpected eigh factor shapes")
+        reconstruction = (vectors * values[..., None, :]) @ vectors.swapaxes(
+            -1, -2
+        ).conj()
+        if np.any(np.diff(values, axis=-1) <= 0):
+            raise ValueError("eigh workload requires strictly ascending eigenvalues")
+    orthogonality = vectors.swapaxes(-1, -2).conj() @ vectors
+    np.testing.assert_allclose(
+        orthogonality,
+        np.broadcast_to(np.eye(values.shape[-1]), orthogonality.shape),
+        rtol=rtol,
+        atol=atol,
+    )
+    np.testing.assert_allclose(reconstruction, matrix, rtol=rtol, atol=atol)
+    return {
+        "spectral_reconstruction_max_abs": float(
+            np.max(np.abs(reconstruction - matrix))
+        )
+    }
+
+
+def spectral_factors(backend, workload, matrix):
+    if workload.startswith("svd"):
+        u, s, vh, _ = backend.svd(matrix)
+        # TensorNetwork's historical PyTorch adapter casts s to complex. Its
+        # real part is the public numerical singular-value domain on both sides.
+        return {"u": u, "s": backend.real(s), "vh": vh}
+    eigenvalues, eigenvectors = backend.eigh(matrix)
+    return {"eigenvalues": eigenvalues, "eigenvectors": eigenvectors}
+
+
+def validate_scan(arrays, matrix, axis, *, rtol, atol):
+    expected = np.cumsum(matrix, axis=axis)
+    if "gradient" in arrays:
+        if arrays["value"].shape != () or arrays["gradient"].shape != matrix.shape:
+            raise ValueError("Unexpected cumsum loss/gradient shapes")
+        loss = np.sum(np.abs(expected) ** 2)
+        gradient = 2 * np.flip(
+            np.cumsum(np.flip(expected, axis=axis), axis=axis), axis=axis
+        )
+        np.testing.assert_allclose(arrays["value"], loss, rtol=rtol, atol=atol)
+        np.testing.assert_allclose(arrays["gradient"], gradient, rtol=rtol, atol=atol)
+    else:
+        if arrays["value"].shape != expected.shape:
+            raise ValueError("Unexpected cumsum output shape")
+        np.testing.assert_allclose(arrays["value"], expected, rtol=rtol, atol=atol)
+    return {
+        "scan_numpy_reference": "complete output or analytic loss and gradient",
+        "scan_axis": axis,
+    }
+
+
 def validate_output_arrays(arrays, workload, dtype):
     complex_dtype = np.dtype(dtype)
     real_dtype = np.dtype("float64" if dtype == "complex128" else "float32")
     for key, array in arrays.items():
-        complex_output = workload in ("matmul", "solve", "qr") or (
-            key.startswith("gradient")
-            and workload.startswith(("matmul", "qr", "solve"))
+        complex_output = (
+            workload in ("matmul", "solve", "qr", "cumsum")
+            or (workload == "svd" and key in ("u", "vh"))
+            or (workload == "eigh" and key == "eigenvectors")
+            or (
+                key.startswith("gradient")
+                and workload.startswith(
+                    ("matmul", "qr", "solve", "cumsum", "svd", "eigh")
+                )
+            )
         )
         expected = complex_dtype if complex_output else real_dtype
+        if workload == "sample_state":
+            expected = np.dtype("int64")
         if array.dtype != expected:
             raise RuntimeError(
                 f"Unexpected {key} dtype: {array.dtype}; expected {expected}"
@@ -416,7 +589,11 @@ def plugin_provenance(plugin, source=None):
 
 
 def vqe_transform(backend, name, workload, value):
-    if workload in ("vqe_value_and_grad", "mps_value_and_grad"):
+    if workload in (
+        "vqe_value_and_grad",
+        "mps_value_and_grad",
+        "mps_truncated_value_and_grad",
+    ):
         return backend.value_and_grad(value)
     if workload in ("vqe_vvag", "vqe_vvag_native"):
         options = (
@@ -511,11 +688,11 @@ def main():
                 tensor.numpy() if name == "jittor" else tensor.detach().cpu().numpy()
             )
             arrays[key] = np.array(array, copy=True)
-        return (
-            canonical_qr(arrays)
-            if workload == "qr" and set(arrays) == {"q", "r"}
-            else arrays
-        )
+        if set(arrays) == {"q", "r"}:
+            return canonical_qr(arrays)
+        if set(arrays) in ({"u", "s", "vh"}, {"eigenvalues", "eigenvectors"}):
+            return canonical_spectral(arrays)
+        return arrays
 
     def convert(array):
         tensor = backend.convert_to_tensor(array)
@@ -542,7 +719,52 @@ def main():
     if hashlib.sha256(input_path.read_bytes()).hexdigest() != config["input_sha256"]:
         raise RuntimeError("Input checksum changed")
     with np.load(input_path) as inputs:
-        if workload.startswith(("matmul", "solve")):
+        if workload.startswith("cumsum"):
+            scan_numpy = np.array(inputs["left"], copy=True)
+            matrix = matrix_input(scan_numpy, "left")
+            timed_inputs = (matrix,)
+            scan_axis = config.get("scan_axis", -1)
+            if workload.endswith("value_and_grad"):
+                call = one_input_value_and_grad(
+                    backend,
+                    lambda a: squared_magnitude_sum(
+                        backend, backend.cumsum(a, axis=scan_axis)
+                    ),
+                    matrix,
+                )
+            else:
+                call = lambda: {"value": backend.cumsum(matrix, axis=scan_axis)}
+        elif workload.startswith(("svd", "eigh")):
+            family = workload.split("_", 1)[0]
+            spectral_numpy = np.array(inputs[f"{family}_matrix"], copy=True)
+            matrix = convert(spectral_numpy)
+            timed_inputs = (matrix,)
+            if workload.endswith("value_and_grad"):
+                keys = (
+                    ("u", "s", "vh")
+                    if family == "svd"
+                    else ("eigenvalues", "eigenvectors")
+                )
+                weight_keys = (
+                    ("u", "s", "vh") if family == "svd" else ("values", "vectors")
+                )
+                spectral_weights = {
+                    key: convert(inputs[f"{family}_{weight_key}_weights"])
+                    for key, weight_key in zip(keys, weight_keys)
+                }
+                timed_inputs += tuple(spectral_weights.values())
+
+                def spectral_loss(a):
+                    factors = spectral_factors(backend, workload, a)
+                    return sum(
+                        squared_magnitude_sum(backend, factor, spectral_weights[key])
+                        for key, factor in factors.items()
+                    )
+
+                call = one_input_value_and_grad(backend, spectral_loss, matrix)
+            else:
+                call = lambda: spectral_factors(backend, workload, matrix)
+        elif workload.startswith(("matmul", "solve")):
             left = matrix_input(
                 (
                     inputs["solve_matrix"]
@@ -595,8 +817,25 @@ def main():
                 else inputs["params"][0]
             )
             timed_inputs = (params,)
+            if workload == "sample_state":
+                sample_status_numpy = np.array(inputs["sample_status"], copy=True)
+                sample_status = convert(sample_status_numpy)
+                timed_inputs += (sample_status,)
 
             def value(p):
+                if workload == "sample_state":
+                    return sample_state_int64(
+                        backend,
+                        tfim_circuit(tc, p, config["nqubits"], config["depth"]),
+                        config.get("shots", 256),
+                        sample_status,
+                    )[0]
+                if workload == "pauli_expectations":
+                    return pauli_expectations(
+                        tfim_circuit(tc, p, config["nqubits"], config["depth"]),
+                        backend,
+                        config["nqubits"],
+                    )
                 return vqe(
                     tc,
                     backend,
@@ -604,6 +843,11 @@ def main():
                     config["nqubits"],
                     config["depth"],
                     mps=workload.startswith("mps_"),
+                    split=(
+                        {"max_singular_values": config.get("mps_max_rank", 1)}
+                        if workload.startswith("mps_truncated_")
+                        else None
+                    ),
                 )
 
             function = vqe_transform(backend, name, workload, value)
@@ -664,28 +908,126 @@ def main():
     validation = {}
     if workload == "qr":
         validation.update(validate_qr(arrays, qr_numpy, rtol=rtol, atol=atol))
+    if workload.startswith("cumsum"):
+        validation.update(
+            validate_scan(arrays, scan_numpy, scan_axis, rtol=rtol, atol=atol)
+        )
+    if workload.startswith(("svd", "eigh")):
+        if workload.endswith("value_and_grad"):
+            # AD agreement alone would miss a shared phase/conjugation bug in
+            # an oracle factor; validate complete factors for AD workloads too.
+            factors = spectral_factors(backend, workload, matrix)
+            synchronize(factors)
+            check_device(factors)
+            factor_arrays = capture(factors)
+        else:
+            factor_arrays = arrays
+        validate_output_arrays(factor_arrays, workload.split("_", 1)[0], dtype)
+        validation.update(
+            validate_spectral(factor_arrays, spectral_numpy, rtol=rtol, atol=atol)
+        )
+        np.savez(
+            prefix.with_name(prefix.name + "-spectral-validation").with_suffix(".npz"),
+            **factor_arrays,
+        )
+    if workload in ("pauli_expectations", "sample_state"):
+        reference_circuit = tfim_circuit(tc, params, config["nqubits"], config["depth"])
+        state = reference_circuit.state()
+        synchronize(state)
+        check_device(state)
+        state_numpy = capture({"state": state})["state"]
+        validate_state_array(state_numpy, config["nqubits"], dtype)
+        probability = np.abs(state_numpy) ** 2
+        probability /= np.sum(probability)
+        np.savez(
+            prefix.with_name(prefix.name + "-state-validation").with_suffix(".npz"),
+            state=state_numpy,
+            probability=probability,
+        )
+        validation["complete_state_reference_saved"] = True
+        if workload == "sample_state":
+            normalized_samples, native_dtype = sample_state_int64(
+                backend, reference_circuit, config.get("shots", 256), sample_status
+            )
+            synchronize(normalized_samples)
+            check_device(normalized_samples)
+            replay_arrays = capture({"value": normalized_samples})
+            validate_output_arrays(replay_arrays, workload, dtype)
+            np.testing.assert_array_equal(replay_arrays["value"], arrays["value"])
+            expected = numpy_state_samples(state_numpy, sample_status_numpy)
+            if arrays["value"].shape != expected.shape:
+                raise ValueError("Unexpected sample output shape")
+            np.testing.assert_array_equal(arrays["value"], expected)
+            validation.update(
+                sampling="explicit external status; RNG generation excluded",
+                sample_count=int(expected.size),
+                sample_cdf_checked=True,
+                native_sample_dtype=native_dtype,
+                sample_output_dtype="int64",
+                sample_output_normalization="cast_to_int64_inside_timed_call",
+            )
+        else:
+            expected = numpy_pauli_expectations(state_numpy, config["nqubits"])
+            if arrays["value"].shape != expected.shape:
+                raise ValueError("Unexpected Pauli output shape")
+            np.testing.assert_allclose(arrays["value"], expected, rtol=rtol, atol=atol)
+            validation.update(
+                pauli_term_count=int(expected.size), pauli_state_reference=True
+            )
     _log_stage("output-validation", "end")
     if workload.startswith("mps_"):
         _log_stage("mps-dense-validation", "begin")
         # This validation is untimed and uses the same parameters and ansatz.
-        circuit = tfim_circuit(tc, params, config["nqubits"], config["depth"], mps=True)
+        truncated = workload.startswith("mps_truncated_")
+        split = (
+            {"max_singular_values": config.get("mps_max_rank", 1)} if truncated else {}
+        )
+        circuit = tfim_circuit(
+            tc, params, config["nqubits"], config["depth"], mps=True, split=split
+        )
         dense = tfim_circuit(tc, params, config["nqubits"], config["depth"])
         states = {"mps_state": circuit.state(), "dense_state": dense.state()}
         synchronize(states)
         check_device(states)
         state_arrays = capture(states)
-        np.testing.assert_allclose(
-            state_arrays["mps_state"], state_arrays["dense_state"], rtol=rtol, atol=atol
-        )
-        np.testing.assert_allclose(
-            np.sum(np.abs(state_arrays["mps_state"]) ** 2), 1, rtol=rtol, atol=atol
-        )
+        for state_array in state_arrays.values():
+            validate_state_array(state_array, config["nqubits"], dtype)
         bonds = circuit.get_bond_dimensions()
-        if circuit.split != {} or max(bonds) <= 1:
+        if truncated:
+            if circuit.split != split or max(bonds) > split["max_singular_values"]:
+                raise ValueError(
+                    "MPS truncation did not respect the requested rank cap"
+                )
+            if np.allclose(
+                state_arrays["mps_state"],
+                state_arrays["dense_state"],
+                rtol=rtol,
+                atol=atol,
+            ):
+                raise ValueError(
+                    "Degenerate benchmark: the MPS rank cap did not truncate the state"
+                )
+            expected_energy = -np.sum(
+                numpy_pauli_expectations(state_arrays["mps_state"], config["nqubits"])
+            )
+            np.testing.assert_allclose(
+                arrays["value"], expected_energy, rtol=rtol, atol=atol
+            )
+        else:
+            np.testing.assert_allclose(
+                state_arrays["mps_state"],
+                state_arrays["dense_state"],
+                rtol=rtol,
+                atol=atol,
+            )
+            np.testing.assert_allclose(
+                np.sum(np.abs(state_arrays["mps_state"]) ** 2), 1, rtol=rtol, atol=atol
+            )
+        if not truncated and (circuit.split != {} or max(bonds) <= 1):
             raise ValueError(
                 "MPS benchmark requires entangling gates and no truncation"
             )
-        if "gradient" in arrays:
+        if "gradient" in arrays and not truncated:
             dense_call = one_input_value_and_grad(
                 backend,
                 lambda p: vqe(tc, backend, p, config["nqubits"], config["depth"]),
@@ -697,22 +1039,24 @@ def main():
         synchronize(dense_result)
         check_device(dense_result)
         dense_arrays = capture(dense_result)
-        for key in arrays:
-            np.testing.assert_allclose(
-                arrays[key], dense_arrays[key], rtol=rtol, atol=atol
-            )
+        if not truncated:
+            for key in arrays:
+                np.testing.assert_allclose(
+                    arrays[key], dense_arrays[key], rtol=rtol, atol=atol
+                )
         np.savez(
             prefix.with_name(prefix.name + "-dense-validation").with_suffix(".npz"),
             **state_arrays,
             **dense_arrays,
         )
         validation.update(
-            mps_split_rules={},
+            mps_split_rules=split,
             mps_bond_dimensions=list(map(int, bonds)),
             dense_state_max_abs=float(
                 np.max(np.abs(state_arrays["mps_state"] - state_arrays["dense_state"]))
             ),
-            dense_gradient_checked="gradient" in arrays,
+            dense_gradient_checked="gradient" in arrays and not truncated,
+            truncated_state_energy_checked=truncated,
         )
         _log_stage("mps-dense-validation", "end")
     _log_stage("finalize", "begin")
@@ -730,7 +1074,7 @@ def main():
         "validation": validation,
         "matrix_layout": (
             config.get("matrix_layout", "contiguous")
-            if workload.startswith(("matmul", "solve"))
+            if workload.startswith(("matmul", "solve", "cumsum"))
             else None
         ),
         "device": config["device"],

@@ -1,0 +1,73 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 160 items
+
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[None-float32] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[None-float64] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[None-complex64] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[None-complex128] PASSED [  2%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[0-float32] PASSED [  3%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[0-float64] PASSED [  3%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[0-complex64] PASSED [  4%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[0-complex128] PASSED [  5%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[-1-float32] PASSED [  5%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[-1-float64] PASSED [  6%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[-1-complex64] PASSED [  6%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[-1-complex128] PASSED [  7%]
+tests/test_cumsum.py::test_cumsum_long_rows[float32] PASSED              [  8%]
+tests/test_cumsum.py::test_cumsum_long_rows[float64] PASSED              [  8%]
+tests/test_cumsum.py::test_cumsum_long_rows[complex64] FAILED            [  9%]
+
+=================================== FAILURES ===================================
+_______________________ test_cumsum_long_rows[complex64] _______________________
+
+jittorb = jittor_backend, jittor_device = 'cpu'
+pytorch_reference = <function pytorch_reference.<locals>.run at 0x7fc06db15d00>
+dtype = 'complex64'
+
+    @pytest.mark.reference
+    @pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
+    def test_cumsum_long_rows(jittorb, jittor_device, pytorch_reference, dtype):
+        # Exceed the native CUB row kernel's 1024 threads * 4 items tile.
+        data = np.linspace(0.01, 0.02, 8198).reshape(2, 4099).astype(dtype)
+        if "complex" in dtype:
+            data += 0.03j
+>       _compare(jittorb, jittor_device, pytorch_reference, data, 1, 1)
+
+tests/test_cumsum.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cumsum.py:342: in _compare
+    np.testing.assert_allclose(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<function assert_allclose.<locals>.compare at 0x7fc06d9efec0>, array([[9.9999998e-03+2.99999993e-02j, 2.0001220e-02+5....1693748e+01+1.22909996e+02j, 7.1713753e+01+1.22939995e+02j,
+        7.1733749e+01+1.22969994e+02j]], dtype=complex64))
+kwds = {'equal_nan': True, 'err_msg': 'value', 'header': 'Not equal to tolerance rtol=2e-05, atol=2e-06', 'verbose': True}
+
+    @wraps(func)
+    def inner(*args, **kwds):
+        with self._recreate_cm():
+>           return func(*args, **kwds)
+E           AssertionError: 
+E           Not equal to tolerance rtol=2e-05, atol=2e-06
+E           value
+E           Mismatched elements: 2314 / 8198 (28.2%)
+E           Max absolute difference: 0.0033722
+E           Max relative difference: 2.5351732e-05
+E            x: array([[1.000000e-02+3.000000e-02j, 2.000122e-02+6.000000e-02j,
+E                   3.000366e-02+9.000000e-02j, ..., 5.120625e+01+1.229066e+02j,
+E                   5.122125e+01+1.229366e+02j, 5.123625e+01+1.229666e+02j],...
+E            y: array([[1.000000e-02+3.0000e-02j, 2.000122e-02+6.0000e-02j,
+E                   3.000366e-02+9.0000e-02j, ..., 5.120625e+01+1.2291e+02j,
+E                   5.122125e+01+1.2294e+02j, 5.123625e+01+1.2297e+02j],...
+
+/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py:81: AssertionError
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/scan-cpu-r1.xml -
+=========================== short test summary info ============================
+FAILED tests/test_cumsum.py::test_cumsum_long_rows[complex64] - AssertionError: 
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+=================== 1 failed, 14 passed in 381.65s (0:06:21) ===================

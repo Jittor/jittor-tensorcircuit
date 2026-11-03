@@ -1,0 +1,32 @@
+jt.profile: 3.053 ms wall, 10 executor batches, 120 operators launched, 10 steps
+Host
+  Python + graph construction      2.054 ms  67.3%
+  executor planning                0.085 ms   2.8%
+  JIT compile / kernel lookup      0.079 ms   2.6%
+  operator launch                  0.787 ms  25.8%
+  waiting on device                0.047 ms   1.5%
+  device graph launch              0.000 ms   0.0%
+  (launch: 6.6 us per operator, of which allocation 1.6 us)
+Device
+  busy 0.163 ms (5.3% of wall), kernels 0.163 ms in 60 launches, copies/memsets 0.000 ms in 0
+  attributed to operators: 100.0%
+Verdict: host-bound (device idle 95% of wall time; host: 67% Python + graph construction, 31% executor planning/launch, 2% waiting on the device)
+
+operator                                          calls    host us  host%   wait us  device us   dev%  dev avg kernels  call site
+---------------------------------------------------------------------------------------------------------------------------------
+cub_cumsum                                           20      150.9  22.2%                 89.3  54.9%      4.5      20  src/jittor_tensorcircuit/backend.py:1445
+setitem                                              20      161.6  23.8%                 37.7  23.1%      1.9      20  src/jittor_tensorcircuit/backend.py:1445
+fused(unary.imag)                                    10       83.8  12.3%                 17.9  11.0%      1.8      10  src/jittor_tensorcircuit/backend.py:1445
+fused(unary.cast)                                    10      161.3  23.7%                 17.9  11.0%      1.8      10  src/jittor_tensorcircuit/backend.py:1445
+reshape                                              40       94.0  13.8%                  0.0   0.0%      0.0       0  src/jittor_tensorcircuit/backend.py:1445
+empty                                                10       12.9   1.9%                  0.0   0.0%      0.0       0  src/jittor_tensorcircuit/backend.py:1445
+reinterpret_view                                     10       15.9   2.3%                  0.0   0.0%      0.0       0  src/jittor_tensorcircuit/backend.py:1445
+
+kernel                                                        calls   device us  issued by
+_ZN6jittor15BlockScanKernelEPfS0_ii                              20        89.3  cub_cumsum
+_ZN6jittor10slice_funcEiiPfS0_iiS0_PNS_10IndexFaultE             20        37.7  setitem
+_Z23func_3816cb556593b4c0_0iiPN6jittor9complex64EPfiy            10        17.9  fused(unary.imag)
+_Z23func_70335adbb13b8401_0iiPN6jittor9complex64EPfiy            10        17.9  fused(unary.cast)
+
+  sampled us    launch us    device us    ops  Python call site
+         n/a        680.4        162.8    120  src/jittor_tensorcircuit/backend.py:1445

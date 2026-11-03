@@ -36,9 +36,17 @@ No additional workload is enabled implicitly in an old invocation.
 | `solve`, `solve_value_and_grad` | Complete matrix-RHS solution, or sum of squared magnitudes and both coefficient/RHS gradients |
 | `qr`, `qr_value_and_grad` | Reduced Q/R factors, or weighted squared magnitudes of both factors and the complete input gradient |
 | `mps_forward`, `mps_value_and_grad` | The same non-degenerate RZZ/RX TFIM energy as dense VQE, with no MPS truncation; complete state/energy/gradient also checked against dense execution |
+| `cumsum`, `cumsum_value_and_grad` | Complete complex scan output, or squared-magnitude sum and complete input gradient; independently checked against NumPy's scan and analytic reverse-scan gradient |
+| `svd`, `svd_value_and_grad` | Complete reduced U/S/VH factors, or nonuniform phase-invariant squared-magnitude loss using all three factors and the complete input gradient |
+| `eigh`, `eigh_value_and_grad` | Complete eigenvalues/eigenvectors, or nonuniform phase-invariant loss using both and the complete input gradient; supports an explicit matrix batch |
+| `mps_truncated_forward`, `mps_truncated_value_and_grad` | TFIM energy with a fixed SVD rank cap; complete truncated states compared across backends, energy checked independently from that state, and complete gradient compared when requested |
+| `pauli_expectations` | All `2*nqubits-1` TFIM Pauli expectations, not only their scalar sum; each term checked independently from the complete state |
+| `sample_state` | `Circuit.sample(..., allow_state=True, format="sample_int")` with shared external status; exact complete sample comparison and an independent inverse-CDF check; RNG generation is excluded |
 
 `--matrix-shape M K N` selects `(M,K) @ (K,N)`, QR of `(M,K)`, and
-solve with coefficients `(K,K)` and RHS `(K,N)`. Without it, `--matrix-size`
+solve with coefficients `(K,K)` and RHS `(K,N)`, SVD of `(M,K)`, and eigh
+of `(K,K)`. Cumsum uses the `(M,K)` left input and `--scan-axis` (default `-1`).
+Without it, `--matrix-size`
 sets all three dimensions. `--matrix-batch B` adds a batch axis when B > 1.
 `--matrix-layout transpose-left`, `transpose-right`, or `transpose-both`
 prepares transpose views of the selected logical inputs outside the timer;
@@ -46,7 +54,9 @@ both gradients refer to those logical inputs, not their backing arrays.
 These are public backend AD measurements: argument preparation may clone and
 materialize a transpose view. Passing them does not prove that native Jittor
 autograd can differentiate with respect to an intermediate transpose node.
-QR is currently unbatched and contiguous; unsupported combinations fail at
+QR and SVD are currently unbatched and contiguous; eigh is contiguous but
+supports `--matrix-batch`. Cumsum supports contiguous or `transpose-left`
+inputs and an optional matrix batch. Unsupported combinations fail at
 argument parsing instead of silently flattening the batch dimensions.
 
 QR inputs are full rank and well conditioned. Column phases are normalized
@@ -60,11 +70,69 @@ The linear-algebra losses use sums, not means: normalizing by a large output
 size would shrink gradients below the absolute comparison tolerance.
 These controls do not replace the separate rank-deficient/exception tests.
 
+SVD/eigh inputs are constructed with separated positive spectra in `[1, 3]`
+and random complex orthonormal bases. They do not benchmark near-degenerate
+eigenvector derivatives or rank transitions. Vector column phases are fixed
+only after timing; eigenvalues/singular values are not altered, and eigenspaces
+are never rotated to force agreement. Complete reconstruction and orthogonality
+checks apply to both forward and AD workloads. Forward factors and all AD
+gradients remain elementwise compared across backends. Spectral validation
+factors are saved separately as `*-spectral-validation.npz`.
+
+In particular, a reference implementation returning `V.T` instead of `V.H`
+for complex SVD must fail reconstruction, even if a magnitude-only loss and
+gradient happen to match. The harness does not patch the reference backend
+or turn its failure into a Jittor speed win. TensorNetwork versions with that
+legacy implementation need separate diagnosis before these comparisons can
+be accepted. The unpatched `tensornetwork-ng==0.5.1` reference used here has
+this defect; complex SVD and SVD-truncated MPS comparisons must not be accepted
+as speed wins until the reference is corrected and separately identified.
+The singular values use `backend.real(s)` on both sides because
+TensorNetwork's historical PyTorch adapter represents them in the input's
+complex dtype.
+
 MPS uses `split={}`: it measures QR-based evolution, not SVD truncation or
 dynamic-rank selection. Actual bond dimensions are recorded and must exceed 1.
 Its dense reference checks happen after timing and are saved as separate NPZ
 artifacts. This first MPS matrix is limited to at most 16 qubits to bound dense
 reference memory. Passing it does not establish truncated-MPS performance.
+
+The separate `mps_truncated_*` workloads set
+`split={"max_singular_values": --mps-max-rank}` (default cap `1`). Their timed
+calls include SVD-based evolution but not error-threshold-based dynamic rank
+selection. The benchmark rejects a cap that does not actually change the
+complete state, or bonds that exceed the cap. The truncated state is not
+required to equal the untruncated state or have unit norm. Instead, its complete
+amplitudes must agree across backends and its energy must agree with a direct
+NumPy Pauli calculation on those amplitudes. Untruncated dense states, actual
+bonds, split rules, and discarded-state discrepancy are retained as diagnostics;
+the latter is not silently treated as a backend error. This does not establish
+accuracy at arbitrary truncation-rank transitions or error-based truncation speed.
+
+`pauli_expectations` batches the observable outputs on one fresh circuit; it
+does not claim native batching across independent states. `sample_state` requires
+`--forward-mode inference`, uses `--shots` samples (default `256`), and shares
+explicit NumPy-generated status tensors from the checksummed input file. Each
+fresh timed invocation rebuilds the circuit and samples its complete state.
+TensorCircuit's public sampling contract specifies an integer tensor, not a
+fixed width: Jittor's native state samples are `int32`, while PyTorch's are
+`int64`. Both timed calls explicitly cast the public result to `int64`; this
+benchmark therefore includes output-width normalization on both backends.
+Native dtypes are checked before the cast and retained in validation metadata.
+The saved outputs still require identical `int64` dtype, shape, and exact values;
+no conversion is hidden in the post-timing comparator.
+The inverse-CDF reference follows TensorCircuit's `1-status` convention. Integer
+samples must match exactly: floating relative tolerances never forgive different
+sample indices. Both Pauli and sampling workloads also save complete amplitudes
+and normalized probabilities in `*-state-validation.npz`; both must agree across
+backends before a ratio is accepted. Matching a finite set of samples or Pauli
+terms alone is insufficient. This measures the state sampling path, not backend RNG throughput,
+tensor-network perfect sampling, or MPS sequential measurement. Different
+frameworks need not generate the same sequence for the same seed. Native RNG
+state/replay/distribution semantics and MPS measurement lifecycle remain separate
+correctness tests (`tests/test_random.py`, `tests/test_native_random.py`, and
+`tests/test_measure_sample.py`),
+not performance wins inferred from deterministic status replay.
 
 Select `--dtype complex128` for matching float64 parameters and complex128
 states/matrices/linear-algebra gradients. The default remains complex64 with
@@ -81,6 +149,12 @@ core-tree options described below, use separate output directories for:
 --workloads solve solve_value_and_grad --matrix-shape 64 64 8 --matrix-batch 4
 --workloads mps_forward mps_value_and_grad --nqubits 8 --depth 3
 --workloads vqe_forward vqe_value_and_grad --nqubits 12 --depth 4
+--workloads cumsum cumsum_value_and_grad --matrix-shape 64 1024 8 --scan-axis -1
+--workloads cumsum cumsum_value_and_grad --matrix-size 128 --matrix-layout transpose-left
+--workloads svd svd_value_and_grad --matrix-shape 32 16 4
+--workloads eigh eigh_value_and_grad --matrix-size 16 --matrix-batch 4
+--workloads mps_truncated_forward mps_truncated_value_and_grad --nqubits 4 --depth 2 --mps-max-rank 1
+--workloads pauli_expectations sample_state --nqubits 6 --depth 2 --shots 256 --forward-mode inference
 ```
 
 Start with small smoke cases before increasing sizes. Repeat complete sweeps

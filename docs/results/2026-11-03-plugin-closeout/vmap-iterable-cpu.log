@@ -1,0 +1,51 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 99 items / 59 deselected / 40 selected
+
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[indices0-loop] PASSED [  2%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[indices0-native] PASSED [  5%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[indices1-loop] PASSED [  7%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[indices1-native] PASSED [ 10%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[indices2-loop] PASSED [ 12%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[indices2-native] PASSED [ 15%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[1-loop] PASSED [ 17%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[1-native] PASSED [ 20%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[-2-loop] PASSED [ 22%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[-2-native] PASSED [ 25%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[0-loop] PASSED [ 27%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[0-native] PASSED [ 30%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[indices6-loop] PASSED [ 32%]
+tests/test_native_vmap.py::test_vmap_invalid_argnums_fail_before_function[indices6-native] PASSED [ 35%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[range-positive-loop] PASSED [ 37%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[range-positive-native] PASSED [ 40%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[range-negative-loop] PASSED [ 42%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[range-negative-native] PASSED [ 45%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[numpy-tuple-loop] PASSED [ 47%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[numpy-tuple-native] PASSED [ 50%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[numpy-array-int32-loop] PASSED [ 52%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[numpy-array-int32-native] PASSED [ 55%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[numpy-array-int64-loop] PASSED [ 57%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[numpy-array-int64-native] PASSED [ 60%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[generator-loop] PASSED [ 62%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[generator-native] PASSED [ 65%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[iterator-loop] PASSED [ 67%]
+tests/test_native_vmap.py::test_vmap_preserves_integer_iterable_argnums[iterator-native] PASSED [ 70%]
+tests/test_native_vmap.py::test_vmap_text_and_noninteger_argnums_fail_before_function[str-loop] PASSED [ 72%]
+tests/test_native_vmap.py::test_vmap_text_and_noninteger_argnums_fail_before_function[str-native] PASSED [ 75%]
+tests/test_native_vmap.py::test_vmap_text_and_noninteger_argnums_fail_before_function[bytes-loop] PASSED [ 77%]
+tests/test_native_vmap.py::test_vmap_text_and_noninteger_argnums_fail_before_function[bytes-native] PASSED [ 80%]
+tests/test_native_vmap.py::test_vmap_text_and_noninteger_argnums_fail_before_function[bytearray-loop] PASSED [ 82%]
+tests/test_native_vmap.py::test_vmap_text_and_noninteger_argnums_fail_before_function[bytearray-native] PASSED [ 85%]
+tests/test_native_vmap.py::test_vmap_text_and_noninteger_argnums_fail_before_function[float-loop] PASSED [ 87%]
+tests/test_native_vmap.py::test_vmap_text_and_noninteger_argnums_fail_before_function[float-native] PASSED [ 90%]
+tests/test_native_vmap.py::test_vmap_text_and_noninteger_argnums_fail_before_function[numpy-float-loop] PASSED [ 92%]
+tests/test_native_vmap.py::test_vmap_text_and_noninteger_argnums_fail_before_function[numpy-float-native] PASSED [ 95%]
+tests/test_native_vmap.py::test_vmap_negative_argnums_map_pytrees_and_vvag[loop] PASSED [ 97%]
+tests/test_native_vmap.py::test_vmap_negative_argnums_map_pytrees_and_vvag[native] PASSED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/vmap-iterable-cpu.xml -
+====================== 40 passed, 59 deselected in 14.23s ======================

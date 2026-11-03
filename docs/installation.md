@@ -1,6 +1,6 @@
 # 安装与环境配置
 
-本指南使用已验收的 Jittor 2.0.0 与 TensorCircuit-NG 固定源码。插件可以选择
+本指南区分发行版与开发验证使用的 Jittor 2.0.0 固定源码。插件可以选择
 已发布的 beta wheel 或开发源码；两种方式不要混作同一次安装验收。
 验证环境为 Linux、Python 3.11.13，其他平台和解释器版本尚未完整验收。
 
@@ -49,12 +49,13 @@ cd jittor_tensorcircuit-0.1.0b1
 ## 开发安装
 
 如果需要修改插件或使用源码优化，在独立开发目录完成“准备依赖”后，
-用以下方式替代 wheel 安装。P3 开发使用包含 `a4d3d41a` 优化的
-`2.0-refactor@8657475f`，与发布 wheel 的固定核心分开：
+用以下方式替代 wheel 安装。当前 P3 开发验证固定于
+`514flowey/jittor:fix-flaw@d373fc34b`，与发布 wheel 的固定核心分开；
+相同的 `2.0.0` 版本号不足以识别这一来源：
 
 ```bash
-git -C jittor fetch origin 2.0-refactor
-git -C jittor checkout --detach 8657475f510f28a3157d1316b8132b905a081037
+git -C jittor fetch https://github.com/514flowey/jittor.git fix-flaw
+git -C jittor checkout --detach d373fc34b4a1ad692d43ef104a4ebd9a501279f7
 uv pip install --python .venv/bin/python \
   --config-setting editable_mode=compat --no-deps -e ./jittor
 git clone --branch xiahzuo/jittor-backend-p3 \

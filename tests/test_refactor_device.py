@@ -171,3 +171,43 @@ def test_pending_host_copy_can_return_to_cuda(jittorb, jittor_device):
     assert restored.location() == "device"
     assert jittorb.device(restored) == "gpu:0"
     np.testing.assert_array_equal(jittorb.numpy(restored), np.full(3, 2, np.float32))
+
+
+@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
+@pytest.mark.parametrize("materialized", [False, True])
+def test_explicit_cpu_creation_copy_arithmetic_and_constant_ad(
+    jittorb, jittor_device, dtype, materialized
+):
+    # Construction placement, unlike .cpu() host staging, fixes the graph's
+    # logical execution device. Keep the fixture's ambient profile unchanged.
+    flags = (jt.flags.use_cuda, jt.flags.device_id)
+    data = np.asarray([0.3, -0.7, 1.2], dtype=dtype)
+    if "complex" in dtype:
+        data += np.asarray([0.2j, -0.1j, 0.3j], dtype=dtype)
+    placement = jt.core._set_construction_placement(0, 0)
+    try:
+        source = jittorb.convert_to_tensor(data)
+    finally:
+        jt.core._restore_construction_placement(placement)
+    assert source.placement_backend == 0
+    assert jittorb.device(source) == "cpu"
+    if materialized:
+        source.sync()
+    copied = jittorb.copy(source)
+    arithmetic = source * 0.5 + jittorb.conj(source)
+    derivative = jittorb.grad(lambda x: jittorb.sum(jittorb.real(x)))(source)
+    results = (
+        (source, data),
+        (copied, data),
+        (arithmetic, data * 0.5 + data.conj()),
+        (derivative, np.ones_like(data)),
+    )
+    for value, expected in results:
+        value.sync()
+        assert value.location() == "cpu"
+        assert jittorb.device(value) == "cpu"
+        assert jittorb.dtype(value) == dtype
+    assert copied is not source
+    assert (jt.flags.use_cuda, jt.flags.device_id) == flags
+    for value, expected in results:
+        np.testing.assert_allclose(jittorb.numpy(value), expected, rtol=2e-6, atol=2e-6)

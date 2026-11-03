@@ -1,0 +1,119 @@
+{
+  "purpose": "Final-source numeric/device/provenance smoke only; warmup1 repeat2; not formal performance evidence",
+  "protocol": "All eight formal workload names and intended shapes rerun after final tool change; serial jobs, shared performance cache; no strict cold-cache claim",
+  "reference_limitations": "Prior public TN complex SVD failures and source drift are retained separately; no SVD oracle substitution",
+  "groups": {
+    "pauli-batching": {
+      "exit_status": 0,
+      "source_unchanged": true,
+      "report": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/expanded-final-source-smoke-r1-pauli-batching/report.json",
+      "comparisons": {
+        "pauli_expectations": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.043081283569336e-06,
+            "state": 7.278725888681947e-07,
+            "probability": 1.2665987014770508e-07
+          },
+          "p50_jittor_over_pytorch": 0.8597740282033267,
+          "p90_jittor_over_pytorch": 0.8540670032480826
+        },
+        "sample_state": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.0,
+            "state": 7.278725888681947e-07,
+            "probability": 1.2665987014770508e-07
+          },
+          "p50_jittor_over_pytorch": 0.9354389023682967,
+          "p90_jittor_over_pytorch": 0.9350507016339669
+        },
+        "vqe_vvag_native": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.9550323486328125e-05,
+            "gradient": 3.0994415283203125e-06
+          },
+          "p50_jittor_over_pytorch": 0.5780629498231064,
+          "p90_jittor_over_pytorch": 0.5897418729553489
+        },
+        "vqe_vvag": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.9550323486328125e-05,
+            "gradient": 3.0994415283203125e-06
+          },
+          "p50_jittor_over_pytorch": 2.4320402791160474,
+          "p90_jittor_over_pytorch": 2.800859880528995
+        }
+      }
+    },
+    "scan": {
+      "exit_status": 0,
+      "source_unchanged": true,
+      "report": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/expanded-final-source-smoke-r1-scan/report.json",
+      "comparisons": {
+        "cumsum": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.2157009905422456e-06
+          },
+          "p50_jittor_over_pytorch": 5.016826085182282,
+          "p90_jittor_over_pytorch": 4.987233150807644
+        },
+        "cumsum_value_and_grad": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.40625,
+            "gradient": 0.0068750628270208836
+          },
+          "p50_jittor_over_pytorch": 0.8004502500853892,
+          "p90_jittor_over_pytorch": 0.8252638307593089
+        }
+      }
+    },
+    "eigh": {
+      "exit_status": 0,
+      "source_unchanged": true,
+      "report": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/expanded-final-source-smoke-r1-eigh/report.json",
+      "comparisons": {
+        "eigh": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "eigenvalues": 0.0,
+            "eigenvectors": 0.0
+          },
+          "p50_jittor_over_pytorch": 3.851542390736726,
+          "p90_jittor_over_pytorch": 3.831343547426435
+        },
+        "eigh_value_and_grad": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.0,
+            "gradient": 9.567946790411952e-07
+          },
+          "p50_jittor_over_pytorch": 1.5964337110859619,
+          "p90_jittor_over_pytorch": 1.5755208425580627
+        }
+      }
+    }
+  },
+  "previous_summary": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/expanded-performance-numeric-smoke-r1-summary.json",
+  "previous_summary_sha256": "ab35e83d7b8689c58a01f4d9df6b53d41a2039cf5469f2acc8e6cdcc402b2b22"
+}

@@ -1,0 +1,1980 @@
+{
+  "scope": "plugin candidate/baseline CUDA A/B; historical Torch arrays only, no historical timing ratios",
+  "protocol": "fresh serial arm processes; reverse arms/workloads in round2; shared cache; warmup3/repeat30",
+  "baseline_candidate_sources": {
+    "baseline": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+      "revision": "ef66b6cb38bee75a57e4ccd503a5c04b0bcb5a33",
+      "tree": "7ee23d6f53b8505fef84b05bed6cc52d9d64508c",
+      "status": [
+        "M backend-capabilities.overrides.toml",
+        " M docs/backend-capabilities.json",
+        " M docs/backend-capabilities.md",
+        " M docs/development-plan.md",
+        " M docs/installation.md",
+        " M docs/jittor-core-gaps.md",
+        " M docs/performance.md",
+        " M docs/usage.md",
+        " M src/jittor_tensorcircuit/__init__.py",
+        " M src/jittor_tensorcircuit/_native_random.py",
+        " M src/jittor_tensorcircuit/_native_vmap.py",
+        " M src/jittor_tensorcircuit/backend.py",
+        " M tests/test_cumsum.py",
+        " M tests/test_native_cumsum.py",
+        " M tests/test_native_vmap.py",
+        " M tests/test_performance_harness.py",
+        " M tests/test_refactor_device.py",
+        " M tools/backend_capabilities.py",
+        " M tools/performance/README.md",
+        " M tools/performance/run.py",
+        " M tools/performance/worker.py",
+        " M tools/torch-reference/runner.py",
+        "?? docs/results/2026-11-03-plugin-closeout/README.md",
+        "?? docs/results/2026-11-03-plugin-closeout/acceptance-audit.json",
+        "?? docs/results/2026-11-03-plugin-closeout/archive_results.py",
+        "?? docs/results/2026-11-03-plugin-closeout/artifact-manifest.json",
+        "?? docs/results/2026-11-03-plugin-closeout/audit_acceptance.py",
+        "?? docs/results/2026-11-03-plugin-closeout/audit_delivery.py",
+        "?? docs/results/2026-11-03-plugin-closeout/candidate-runtime-tests-tools.patch",
+        "?? docs/results/2026-11-03-plugin-closeout/candidate-source.json",
+        "?? docs/results/2026-11-03-plugin-closeout/capture-cpu-r3.json",
+        "?? docs/results/2026-11-03-plugin-closeout/capture-cpu-r3.log",
+        "?? docs/results/2026-11-03-plugin-closeout/capture-cpu-r3.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/capture-native-rng-cpu-probe.json",
+        "?? docs/results/2026-11-03-plugin-closeout/capture-native-rng-cpu-probe.log",
+        "?? docs/results/2026-11-03-plugin-closeout/capture-rich-input-before.json",
+        "?? docs/results/2026-11-03-plugin-closeout/capture-rich-input-before.log",
+        "?? docs/results/2026-11-03-plugin-closeout/capture_ab.py",
+        "?? docs/results/2026-11-03-plugin-closeout/capture_native_rng_probe.py",
+        "?? docs/results/2026-11-03-plugin-closeout/capture_rich_input_probe.py",
+        "?? docs/results/2026-11-03-plugin-closeout/core-capture-rng-cpu-probe.json",
+        "?? docs/results/2026-11-03-plugin-closeout/core-capture-rng-cpu-probe.log",
+        "?? docs/results/2026-11-03-plugin-closeout/core-pending-device-cuda-probe.json",
+        "?? docs/results/2026-11-03-plugin-closeout/core-pending-device-cuda-probe.log",
+        "?? docs/results/2026-11-03-plugin-closeout/core_capture_random_probe.py",
+        "?? docs/results/2026-11-03-plugin-closeout/core_pending_device_probe.py",
+        "?? docs/results/2026-11-03-plugin-closeout/delivery-audit.json",
+        "?? docs/results/2026-11-03-plugin-closeout/diagnose_tn_svd.json",
+        "?? docs/results/2026-11-03-plugin-closeout/diagnose_tn_svd.py",
+        "?? docs/results/2026-11-03-plugin-closeout/docs-cpu-r2.json",
+        "?? docs/results/2026-11-03-plugin-closeout/docs-cpu-r2.log",
+        "?? docs/results/2026-11-03-plugin-closeout/docs-cpu.json",
+        "?? docs/results/2026-11-03-plugin-closeout/docs-cpu.log",
+        "?? docs/results/2026-11-03-plugin-closeout/docs-cuda-r2.json",
+        "?? docs/results/2026-11-03-plugin-closeout/docs-cuda-r2.log",
+        "?? docs/results/2026-11-03-plugin-closeout/docs-cuda.json",
+        "?? docs/results/2026-11-03-plugin-closeout/docs-cuda.log",
+        "?? docs/results/2026-11-03-plugin-closeout/docs_smoke.py",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh-pytorch-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh_value_and_grad-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh_value_and_grad-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh_value_and_grad-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh_value_and_grad-pytorch-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/eigh_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-eigh/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/pauli_expectations-jittor-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/pauli_expectations-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/pauli_expectations-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/pauli_expectations-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/pauli_expectations-pytorch-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/pauli_expectations-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/pauli_expectations-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/pauli_expectations-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/sample_state-jittor-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/sample_state-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/sample_state-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/sample_state-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/sample_state-pytorch-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/sample_state-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/sample_state-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/sample_state-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag_native-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag_native-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag_native-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag_native-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag_native-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-pauli-batching/vqe_vvag_native-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum_value_and_grad-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum_value_and_grad-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/cumsum_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-scan/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-final-source-smoke-r1-summary.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag_native-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag_native-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag_native-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag_native-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag_native-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-batching/vqe_vvag_native-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh-pytorch-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh_value_and_grad-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh_value_and_grad-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh_value_and_grad-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh_value_and_grad-pytorch-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/eigh_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-eigh-batch/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/cumsum-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/cumsum-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/cumsum-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/cumsum-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/cumsum-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/cumsum-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/cumsum_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/cumsum_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/cumsum_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/cumsum_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh-pytorch-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh_value_and_grad-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh_value_and_grad-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh_value_and_grad-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh_value_and_grad-pytorch-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/eigh_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_forward-jittor-dense-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_forward-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_forward-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_forward-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_forward-pytorch-dense-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_forward-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_forward-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_forward-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_value_and_grad-jittor-dense-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_value_and_grad-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_value_and_grad-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_value_and_grad-pytorch-dense-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/mps_truncated_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/pauli_expectations-jittor-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/pauli_expectations-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/pauli_expectations-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/pauli_expectations-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/pauli_expectations-pytorch-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/pauli_expectations-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/pauli_expectations-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/pauli_expectations-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/sample_state-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/sample_state-pytorch-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/sample_state-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/sample_state-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/sample_state-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/svd-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/svd-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/svd-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/svd-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/svd-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/svd_value_and_grad-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/svd_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-families/svd_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum_value_and_grad-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum_value_and_grad-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/cumsum_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-scan-view-batch/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/expanded-performance-numeric-smoke-r1-summary.json",
+        "?? docs/results/2026-11-03-plugin-closeout/final-audit-protocol-r2.json",
+        "?? docs/results/2026-11-03-plugin-closeout/final-audit-protocol-r2.log",
+        "?? docs/results/2026-11-03-plugin-closeout/final-diff-audit.md",
+        "?? docs/results/2026-11-03-plugin-closeout/final-measurement-audit.json",
+        "?? docs/results/2026-11-03-plugin-closeout/final-measurement-audit.log",
+        "?? docs/results/2026-11-03-plugin-closeout/final-static-checks.json",
+        "?? docs/results/2026-11-03-plugin-closeout/final-static.json",
+        "?? docs/results/2026-11-03-plugin-closeout/final-static.log",
+        "?? docs/results/2026-11-03-plugin-closeout/formal_closeout.py",
+        "?? docs/results/2026-11-03-plugin-closeout/formal_expansion.py",
+        "?? docs/results/2026-11-03-plugin-closeout/format_measurements.py",
+        "?? docs/results/2026-11-03-plugin-closeout/formatter-scope-tests.json",
+        "?? docs/results/2026-11-03-plugin-closeout/formatter-scope-tests.log",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r1.json",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r1.log",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r2.json",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r2.log",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r3.json",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r3.log",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r4.json",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r4.log",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r5.json",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r5.log",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r6.json",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r6.log",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cpu-r6.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cuda-r1.json",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cuda-r1.log",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cuda-r2.json",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cuda-r2.log",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cuda-r3.json",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cuda-r3.log",
+        "?? docs/results/2026-11-03-plugin-closeout/full-cuda-r3.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/full-r5-r1-interruption.md",
+        "?? docs/results/2026-11-03-plugin-closeout/full_suite.py",
+        "?? docs/results/2026-11-03-plugin-closeout/measurement-audit-tests-r2.json",
+        "?? docs/results/2026-11-03-plugin-closeout/measurement-audit-tests-r2.log",
+        "?? docs/results/2026-11-03-plugin-closeout/measurement-audit-tests.json",
+        "?? docs/results/2026-11-03-plugin-closeout/measurement-audit-tests.log",
+        "?? docs/results/2026-11-03-plugin-closeout/performance-env-cuda.json",
+        "?? docs/results/2026-11-03-plugin-closeout/performance-env-cuda.log",
+        "?? docs/results/2026-11-03-plugin-closeout/performance_final_smoke.py",
+        "?? docs/results/2026-11-03-plugin-closeout/performance_smoke.py",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2-eager.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2-eager.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2-record-false.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2-record-false.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2-record-true.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2-record-true.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2/eager.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2/eager.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2/record-false.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2/record-false.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2/record-true.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2/record-true.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n4d2/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3-eager.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3-eager.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3-record-false.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3-record-false.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3-record-true.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3-record-true.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3/eager.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3/eager.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3/record-false.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3/record-false.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3/record-true.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3/record-true.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r1-n6d3/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2-eager.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2-eager.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2-record-false.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2-record-false.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2-record-true.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2-record-true.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2/eager.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2/eager.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2/record-false.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2/record-false.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2/record-true.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2/record-true.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n4d2/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3-eager.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3-eager.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3-record-false.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3-record-false.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3-record-true.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3-record-true.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3/eager.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3/eager.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3/record-false.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3/record-false.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3/record-true.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3/record-true.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-capture-r2-n6d3/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh-pytorch-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh_value_and_grad-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh_value_and_grad-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh_value_and_grad-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh_value_and_grad-pytorch-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/eigh_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-eigh/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/pauli_expectations-jittor-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/pauli_expectations-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/pauli_expectations-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/pauli_expectations-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/pauli_expectations-pytorch-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/pauli_expectations-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/pauli_expectations-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/pauli_expectations-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/sample_state-jittor-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/sample_state-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/sample_state-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/sample_state-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/sample_state-pytorch-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/sample_state-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/sample_state-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/sample_state-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag_native-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag_native-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag_native-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag_native-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag_native-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-pauli-batching/vqe_vvag_native-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum_value_and_grad-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum_value_and_grad-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/cumsum_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r1-scan/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh-pytorch-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-jittor-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-pytorch-spectral-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-eigh/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/pauli_expectations-jittor-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/pauli_expectations-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/pauli_expectations-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/pauli_expectations-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/pauli_expectations-pytorch-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/pauli_expectations-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/pauli_expectations-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/pauli_expectations-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/sample_state-jittor-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/sample_state-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/sample_state-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/sample_state-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/sample_state-pytorch-state-validation.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/sample_state-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/sample_state-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/sample_state-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag_native-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag_native-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag_native-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag_native-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag_native-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag_native-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum_value_and_grad-jittor.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum_value_and_grad-jittor.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum_value_and_grad-jittor.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum_value_and_grad-pytorch.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum_value_and_grad-pytorch.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/cumsum_value_and_grad-pytorch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/inputs.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/report.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-r2-scan/request.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-expanded-summary.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-measurements.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-performance.md",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-ad-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-complex64-forward-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-ad-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-2x3-float32-forward-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-ad-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-complex64-forward-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-ad-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r1-32x4099-float32-forward-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-ad-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-complex64-forward-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-ad-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-2x3-float32-forward-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-ad-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-complex64-forward-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-ad-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-doubling.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-doubling/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-doubling/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-doubling/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-doubling/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-doubling/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-native.log",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-native/arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-native/first-arrays.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-native/input.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-native/reference.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/r2-32x4099-float32-forward-native/result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-scan-ab/summary.json",
+        "?? docs/results/2026-11-03-plugin-closeout/plugin-formal-r1-sequence.json",
+        "?? docs/results/2026-11-03-plugin-closeout/run.py",
+        "?? docs/results/2026-11-03-plugin-closeout/run_torch_smoke.py",
+        "?? docs/results/2026-11-03-plugin-closeout/sample_state_int64.apply-patch",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-cpu-fix-r1.json",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-cpu-fix-r1.log",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-cpu-fix-r1.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-cpu-fix-r2.json",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-cpu-fix-r2.log",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-cpu-fix-r2.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-cpu-r1.json",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-cpu-r1.log",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-cpu-r1.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r1.json",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r1.log",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r1.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r2.json",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r2.log",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r2.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r3.json",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r3.log",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r3.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r4.json",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r4.log",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-device-cuda-r4.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-precision-cpu-arrays/actual.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-precision-cpu-arrays/summary.json",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-precision-cpu-arrays/torch.npz",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-precision-cpu.json",
+        "?? docs/results/2026-11-03-plugin-closeout/scan-precision-cpu.log",
+        "?? docs/results/2026-11-03-plugin-closeout/scan_ab.py",
+        "?? docs/results/2026-11-03-plugin-closeout/scan_precision_probe.py",
+        "?? docs/results/2026-11-03-plugin-closeout/smoke-cpu.json",
+        "?? docs/results/2026-11-03-plugin-closeout/smoke-cpu.log",
+        "?? docs/results/2026-11-03-plugin-closeout/smoke-cuda.json",
+        "?? docs/results/2026-11-03-plugin-closeout/smoke-cuda.log",
+        "?? docs/results/2026-11-03-plugin-closeout/static_checks.py",
+        "?? docs/results/2026-11-03-plugin-closeout/summarize_measurements.py",
+        "?? docs/results/2026-11-03-plugin-closeout/targeted-cpu-r1.json",
+        "?? docs/results/2026-11-03-plugin-closeout/targeted-cpu-r1.log",
+        "?? docs/results/2026-11-03-plugin-closeout/targeted-cpu-r1.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/targeted-cpu-r2.json",
+        "?? docs/results/2026-11-03-plugin-closeout/targeted-cpu-r2.log",
+        "?? docs/results/2026-11-03-plugin-closeout/targeted-cpu-r2.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/targeted-cuda-r1.json",
+        "?? docs/results/2026-11-03-plugin-closeout/targeted-cuda-r1.log",
+        "?? docs/results/2026-11-03-plugin-closeout/test_capture_ab_protocol.py",
+        "?? docs/results/2026-11-03-plugin-closeout/test_format_measurements.py",
+        "?? docs/results/2026-11-03-plugin-closeout/test_summarize_measurements.py",
+        "?? docs/results/2026-11-03-plugin-closeout/torch-cuda-install-deps.json",
+        "?? docs/results/2026-11-03-plugin-closeout/torch-cuda-install-deps.log",
+        "?? docs/results/2026-11-03-plugin-closeout/torch-cuda-smoke-receipt.json",
+        "?? docs/results/2026-11-03-plugin-closeout/torch-cuda-smoke-result.json",
+        "?? docs/results/2026-11-03-plugin-closeout/torch-cuda-smoke.log",
+        "?? docs/results/2026-11-03-plugin-closeout/verify_torch_cuda.py",
+        "?? docs/results/2026-11-03-plugin-closeout/vmap-iterable-cpu.json",
+        "?? docs/results/2026-11-03-plugin-closeout/vmap-iterable-cpu.log",
+        "?? docs/results/2026-11-03-plugin-closeout/vmap-iterable-cpu.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/vmap-iterable-cuda.json",
+        "?? docs/results/2026-11-03-plugin-closeout/vmap-iterable-cuda.log",
+        "?? docs/results/2026-11-03-plugin-closeout/vmap-iterable-cuda.xml",
+        "?? docs/results/2026-11-03-plugin-closeout/vmap_sequence.apply-patch",
+        "?? tests/test_capture_step.py",
+        "?? tests/test_eager_contracts.py",
+        "?? tests/test_extended_contracts.py",
+        "?? tools/torch-reference/native_batch_reference.py"
+      ],
+      "runtime_sha256": {
+        "__init__.py": "4b03f6bb6460cd9f849ef9fc3634f255c7fd14bc5dd173054658aac264523994",
+        "_native_random.py": "47be8e6b589b16fd27bc4f6f38a3b92e48b7f30a8ae6ace24b2f10a3cbbe82f7",
+        "_native_vmap.py": "f49060224478db382ca2a23563003cdabd114fb6d67ea18b4bb721d2661054dd",
+        "_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+        "backend.py": "6d27bd994da7fec121683087d793184385e0dbe8150a09cfecf88dd99f2f8a2a"
+      }
+    },
+    "candidate": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate",
+      "revision": "ef66b6cb38bee75a57e4ccd503a5c04b0bcb5a33",
+      "tree": "7ee23d6f53b8505fef84b05bed6cc52d9d64508c",
+      "status": [
+        "M src/jittor_tensorcircuit/__init__.py",
+        " M src/jittor_tensorcircuit/_native_random.py",
+        " M src/jittor_tensorcircuit/_native_vmap.py",
+        " M src/jittor_tensorcircuit/backend.py",
+        " M tests/test_autodiff.py",
+        " M tests/test_cumsum.py",
+        " M tests/test_native_cumsum.py",
+        " M tests/test_native_linalg_ad.py",
+        " M tests/test_native_vmap.py",
+        " M tests/test_performance_harness.py",
+        " M tests/test_refactor_device.py",
+        " M tools/backend_capabilities.py",
+        " M tools/performance/run.py",
+        " M tools/performance/worker.py",
+        " M tools/torch-reference/runner.py",
+        "?? tests/test_capture_step.py",
+        "?? tests/test_eager_contracts.py",
+        "?? tests/test_extended_contracts.py",
+        "?? tools/torch-reference/native_batch_reference.py"
+      ],
+      "runtime_sha256": {
+        "__init__.py": "4b03f6bb6460cd9f849ef9fc3634f255c7fd14bc5dd173054658aac264523994",
+        "_native_random.py": "47be8e6b589b16fd27bc4f6f38a3b92e48b7f30a8ae6ace24b2f10a3cbbe82f7",
+        "_native_vmap.py": "eecea82a1fc27db6df9a936f63e8d7c7a2f8d2187767a3f23826fd74cc3be9b9",
+        "_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+        "backend.py": "c1f03a27743c1e6966db850e3d53b9f6106c850feb1d1f9088ca513832138391"
+      }
+    }
+  },
+  "changed_runtime_files": [
+    "_native_vmap.py",
+    "backend.py"
+  ],
+  "main_source": {
+    "core": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+    "core_tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+    "core_status": "",
+    "plugin": "ef66b6cb38bee75a57e4ccd503a5c04b0bcb5a33",
+    "tensorcircuit": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "files": {
+      "src/jittor_tensorcircuit/__init__.py": "4b03f6bb6460cd9f849ef9fc3634f255c7fd14bc5dd173054658aac264523994",
+      "src/jittor_tensorcircuit/_native_random.py": "47be8e6b589b16fd27bc4f6f38a3b92e48b7f30a8ae6ace24b2f10a3cbbe82f7",
+      "src/jittor_tensorcircuit/_native_vmap.py": "f49060224478db382ca2a23563003cdabd114fb6d67ea18b4bb721d2661054dd",
+      "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+      "src/jittor_tensorcircuit/backend.py": "6d27bd994da7fec121683087d793184385e0dbe8150a09cfecf88dd99f2f8a2a",
+      "tests/conftest.py": "adb69049886e225761cff7291c08f2f0505494f794828041b7f88790cf5fa2be",
+      "tests/test_autodiff.py": "a79db536f18a36a2ba11749c83b1f22a80ca87e9e64687a7777453b42711f494",
+      "tests/test_autodiff_wrapper_reuse.py": "2a8a051bf57beccfdb8a78a0f2fc7ff58eb8c50875a6fa044a5faf51763aa6a8",
+      "tests/test_capabilities.py": "bb4c2189b629f151be422c903170f608560b16c2894add136d43eb2e5b245efb",
+      "tests/test_capture_step.py": "65c2569339c809c59d2aa0a3e9fe32d0dab78ca9f0611368584bd2863418a0c6",
+      "tests/test_complex_svd_joint_ad.py": "0ab3728e95346a8a76f1d1410de8def6e3049e600d0938c7bc973cf8461e6ef1",
+      "tests/test_contractions.py": "609a76381847fd9ad364bac52c116ea872a7b7d04ba857224a9c80f96830d548",
+      "tests/test_cumsum.py": "fb81e16142a7c8a6d5ef93d8dfeb23be8898aefa5186665773c63db42ad39cff",
+      "tests/test_dlpack_layouts.py": "4fed0ea867b161fc81f485e11f4d45d95720a8936bcdaefde669372c46203e57",
+      "tests/test_documentation_tool.py": "ad0b4ca4a26e44d542d9518b001da453e7c09c57009f0eb0b3f4465740b92bea",
+      "tests/test_eager_contracts.py": "22256c8a4111b2c071e510d487f3c311348d0ab03559b8dd85014d008ec0b66b",
+      "tests/test_extended_contracts.py": "5aff972c6f1ebb819057462978887ffff13a2754c17adb348168f1c034e79351",
+      "tests/test_lexsort.py": "357a97c301e3a7f5416b66aede8de3ceff9e4203ce3678a2481a88ebe344b68d",
+      "tests/test_matmul_fastpath.py": "08882973855d5550d8d5f0eafa98a43eb1283ae88de41df37deac6caa542e120",
+      "tests/test_measure_sample.py": "4c2ec4808e99975af44b5d5c4955750604de2863b47a304b0dc91d94001dbe34",
+      "tests/test_mps_qr_regression.py": "d02056936ef3db17d61c6c5a81091784083e93cec32f71f1f937b522a869d26b",
+      "tests/test_native_cumsum.py": "7e7fd32499dbc37fc411ee04ef351b9a633358884bd2ba6f627e6f67aa7f6664",
+      "tests/test_native_linalg_ad.py": "c63c96e30da1089da2a9f882c7278554bb2fa09d7caff099a42edc1d020393ab",
+      "tests/test_native_ops.py": "6799f7742612aa1952abdbf9923f18c2888574f55d8cf6221f787eb7063a5091",
+      "tests/test_native_random.py": "1e86894f81f2418c95dde7712dd7de0be5d7507754807983800098c20ce601c3",
+      "tests/test_native_vmap.py": "7907483ad66c964e48891c91b81457dcfe765881c5597e9925cdf3f684267c42",
+      "tests/test_optimizer.py": "93907ec7427c60aa3e38a03f3f7f9cfba25ee9a9a0269e66dfdd4d2ccf17f78c",
+      "tests/test_optimizer_lifecycle.py": "e7e1ed87945e20fdd8743ea03972ca57961ea88e8bd040a1806a6ef0cf02bc4c",
+      "tests/test_pauli_power.py": "0f84d40fc5a0909777d29209cc51329ab8991e544709d05f71e3d16214e887b1",
+      "tests/test_performance_harness.py": "bf1fa0a1f2bee0c39e455c8c5b0ec4fd5794ca84cc696bd7d2e5bbe6cafd0820",
+      "tests/test_performance_profile.py": "dadc7a8821e58ee8c4c004ebc354f2a125529ad3f05f01e0ae54994e04807a1d",
+      "tests/test_plugin.py": "181c61abcb7d3cc936b5f56d051bb3baab0d9c79f325adee2c7fd2025a58891b",
+      "tests/test_pytorch_differential.py": "f12256bd3af2b135a9b387683d87e079dc869665bd7d82db66872843e98892a5",
+      "tests/test_pytorch_parity.py": "3cc46ad982c9fc05a5ca3ccaf17c01b9e9b2b58af3429d5adb977739dbeaf2b4",
+      "tests/test_qr_fastpath.py": "c1be9479f1e75c1260992f775abdec00711e74bc7ac67b3ae9bd1d3b551093cd",
+      "tests/test_random.py": "b10ac12353c80db338d3f5df59168064d731c93dcfdd44a5d0615405f4a6d1dc",
+      "tests/test_refactor_device.py": "4e2a9f10e47636ac6998764ce90ffecd893357662e58407cecf40ad9ad96bc80",
+      "tests/test_refactor_division.py": "d4ffc4de6176feeeae9ba33711b79f92a38b1ccbc8afa49f35425fad22a9139d",
+      "tests/test_refactor_native_regressions.py": "75db98af52265fc12c1423cd9c826a27266491a50b508f0d7d35ac665998ca71",
+      "tests/test_refactor_reductions.py": "c35109073cae11d98c0ba1d3dc0ee63891ae1c92a0ccca734dea290af544e06e",
+      "tests/test_refactor_sign.py": "8aa06f8b8be0a5ec26beb04f5774c1a19e2a60385bb5980fe669a5aac5f7a86a",
+      "tests/test_shape_metadata.py": "f1dda1d91aff21a0d686995cf55c19bfe01a818e601c6109f885cdce0ef93619",
+      "tests/test_std_stability.py": "99f2fd7fe1ce2a1634b13048390f9013e93457fc1e008c1e666d1d48f5db9470",
+      "tests/test_tensor_semantics.py": "4bdc07dcf238f8a29ff561bccdc6324e6e3046672e05a98ae9dd4e60af9c28ca",
+      "tests/test_tensordot_contracts.py": "19bc0e0e88cf365982afbcf9d31bce644b2d0fd99cfbd0aaf832f28c3a69d12f",
+      "tests/test_tensordot_cuda_plan.py": "d03f9bc2e079174f7b8a73e23eeb25a47ec0445d50d47411aedd6ea432488fbd",
+      "tests/test_tensordot_edges.py": "302e017789bcdf6a0492e954e61e8fecc826e0bf92fdccd0993a691bff648216",
+      "tests/test_upstream_integration.py": "0e1d45567da0056f03e33740b3cef310bbb0eb334dbb81959e81bc4176b7b529",
+      "tools/backend_capabilities.py": "8dbb1f62de950cad367efe867834d91eebd54488e65e8e45d6d07f133374e186",
+      "tools/check_documentation.py": "45881a17fe1e57901dc7f239f441750be6bb2f74087c6406f030b6ef26ad2347",
+      "tools/performance/profile_workload.py": "30715d7277c83f19859a39ab259965978447d69d5245d49ce896f48cd3cad35a",
+      "tools/performance/run.py": "5343d11ae5533a0aa9cb88d19df4550e81c1afe17cd2e43358d30f6370d20c3f",
+      "tools/performance/worker.py": "25159a7aa3a2058fa61a13bb8175228b2b5840f7bddce0ddcfb0d11fbabcbc3c",
+      "tools/probe_core_enhancements.py": "6df2fbc66d4950fb36dbc92087eec38d114f7387285566db78396f8730f42402",
+      "tools/probe_refactor_device_placement.py": "527affb18b3b06e5cc53490c45e8e6a0bd75493fb78facaaebd8f9cd7140ac83",
+      "tools/probe_refactor_interop.py": "9b625e51111590faf96f66396663d7a6817732589abbf0f5c6e3e573eb1e2120",
+      "tools/reproduce_grad_dtype_order.py": "1d61439b582e99022fd71bce8c640f806ecbe332e211dd590279dbfb1b62faf1",
+      "tools/torch-reference/contraction_reference.py": "17ff6c70786e66d998c7b3530b65981ca8be816a3b4ab5aa3061490aa07f83c0",
+      "tools/torch-reference/cumsum_reference.py": "bd38fd9059c1084c2e5b0678c0eba79326476c287c454973bd80c47db3085c65",
+      "tools/torch-reference/linalg_ad_reference.py": "77f16f3c4dbf84d43d17cf06e96b1aefba1a1a59b0a52323d939d7d12a785bc7",
+      "tools/torch-reference/native_batch_reference.py": "02f9635969be6ceb6be662c840a7713913ba4775b74bf47d9cde472fa65a1fe7",
+      "tools/torch-reference/runner.py": "fe327a546bd5bdce7c36633f8be7efc57ed67be9a1b2276cd19a58dc06dfef01",
+      "tools/torch-reference/std_reference.py": "0a0b9c1c76d3f568865ff1705904b06bfcda9132c87893b0cbdf65591642e443",
+      "tools/torch-reference/tensor_reference.py": "bb6e8b863db372132536ede05fcd5ffa3090777945b889bc890e67ff610f206e"
+    }
+  },
+  "gpu_inventory": "GPU-04c7f6a8-7ff5-8cac-32ff-3e838a6f8611, NVIDIA L20Z, 550.127.08",
+  "gpu_exclusivity_scope": "idle compute-process checks before and after each isolated worker; not continuous external-process monitoring",
+  "script_sha256": {
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor_fastpath_ab.py": "0f7acd854c52086b0633e719cc5d355e030adb49791269f261050fe5c649e2bb",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/run.py": "33f2fa8ac517ec4886f773f81986cd25265b661c3f571b25f072c7f242fab1e6",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/run.py": "5a9801c60643f6d662c6451b68dc16c25dad756055557fcbb44b52209f61a965",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py": "5343d11ae5533a0aa9cb88d19df4550e81c1afe17cd2e43358d30f6370d20c3f",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py": "25159a7aa3a2058fa61a13bb8175228b2b5840f7bddce0ddcfb0d11fbabcbc3c"
+  },
+  "jobs": [
+    {
+      "round": 1,
+      "workload": "cumsum_value_and_grad",
+      "arm": "baseline",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r1-cumsum_value_and_grad-baseline",
+      "request_sha256": "81558e08ea4b08b6cb1e7a099039d961b90dc749e6e983c931aecf570b0264b9",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r1-cumsum_value_and_grad/cumsum_value_and_grad-baseline-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 0.0068750628270208836,
+          "value": 0.171875
+        }
+      },
+      "statistics": {
+        "p50_s": 0.00037574400630546734,
+        "p90_s": 0.00041693160310387614,
+        "mean_s": 0.0003848505342223992,
+        "max_s": 0.00047668800107203424
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 1,
+      "workload": "cumsum_value_and_grad",
+      "arm": "candidate",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r1-cumsum_value_and_grad-candidate",
+      "request_sha256": "06ddc3fcc817c7950deb01795e261237d6cc5edab5d5c28bbb2c614e1a466c31",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r1-cumsum_value_and_grad/cumsum_value_and_grad-candidate-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 0.0068750628270208836,
+          "value": 0.234375
+        }
+      },
+      "statistics": {
+        "p50_s": 0.0003779460021178238,
+        "p90_s": 0.0004182192060397938,
+        "mean_s": 0.00037750150125551347,
+        "max_s": 0.0004822810005862266
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 1,
+      "workload": "vqe_vvag",
+      "arm": "baseline",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r1-vqe_vvag-baseline",
+      "request_sha256": "96338b06b7535666e374a13f41e33b56d7acc5342b015409131b5d109270af48",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r1-vqe_vvag/vqe_vvag-baseline-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        }
+      },
+      "statistics": {
+        "p50_s": 0.10686740249366267,
+        "p90_s": 0.10953262829716551,
+        "mean_s": 0.10956350739967699,
+        "max_s": 0.18006555899046361
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 1,
+      "workload": "vqe_vvag",
+      "arm": "candidate",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r1-vqe_vvag-candidate",
+      "request_sha256": "4cccd3830534d1f8cfc97cb02ec61e6e1c772982e72012662359e5ba5da49872",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r1-vqe_vvag/vqe_vvag-candidate-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        }
+      },
+      "statistics": {
+        "p50_s": 0.10566975649999222,
+        "p90_s": 0.10799757509958,
+        "mean_s": 0.10733147336674544,
+        "max_s": 0.16931115099578165
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 1,
+      "workload": "vqe_vvag_native",
+      "arm": "baseline",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r1-vqe_vvag_native-baseline",
+      "request_sha256": "96338b06b7535666e374a13f41e33b56d7acc5342b015409131b5d109270af48",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r1-vqe_vvag_native/vqe_vvag_native-baseline-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        }
+      },
+      "statistics": {
+        "p50_s": 0.03159448150108801,
+        "p90_s": 0.03276967529673129,
+        "mean_s": 0.03306347599767226,
+        "max_s": 0.07152641199354548
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 1,
+      "workload": "vqe_vvag_native",
+      "arm": "candidate",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r1-vqe_vvag_native-candidate",
+      "request_sha256": "4cccd3830534d1f8cfc97cb02ec61e6e1c772982e72012662359e5ba5da49872",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r1-vqe_vvag_native/vqe_vvag_native-candidate-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        }
+      },
+      "statistics": {
+        "p50_s": 0.03124163950269576,
+        "p90_s": 0.03287960230372846,
+        "mean_s": 0.03294556206674315,
+        "max_s": 0.07189185501192696
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 1,
+      "workload": "eigh",
+      "arm": "baseline",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r1-eigh-baseline",
+      "request_sha256": "ceaa96442c4473771338cb984ccad81453b6a4226eb1d9cd213df811caa6920d",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r1-eigh/eigh-baseline-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      },
+      "statistics": {
+        "p50_s": 0.00028413099789759144,
+        "p90_s": 0.0003280468925368041,
+        "mean_s": 0.0002920842001913115,
+        "max_s": 0.00041853400762192905
+      },
+      "spectral_recheck": {
+        "spectral_reconstruction_max_abs": 3.0995847737358417e-06
+      },
+      "spectral_oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "workload": "eigh",
+      "arm": "candidate",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r1-eigh-candidate",
+      "request_sha256": "e1217dcd84bc7222b654597d595a963b07e078d1638b8dd3cea96f2024b2bdb8",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r1-eigh/eigh-candidate-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      },
+      "statistics": {
+        "p50_s": 0.0003032280073966831,
+        "p90_s": 0.00037007150385761636,
+        "mean_s": 0.0003154602682722422,
+        "max_s": 0.0004421920020831749
+      },
+      "spectral_recheck": {
+        "spectral_reconstruction_max_abs": 3.0995847737358417e-06
+      },
+      "spectral_oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "workload": "eigh_value_and_grad",
+      "arm": "baseline",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r1-eigh_value_and_grad-baseline",
+      "request_sha256": "ceaa96442c4473771338cb984ccad81453b6a4226eb1d9cd213df811caa6920d",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r1-eigh_value_and_grad/eigh_value_and_grad-baseline-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 9.567946790411952e-07,
+          "value": 0.0
+        }
+      },
+      "statistics": {
+        "p50_s": 0.0022137785053928383,
+        "p90_s": 0.0023427257023286075,
+        "mean_s": 0.002179836234912121,
+        "max_s": 0.0023681460006628186
+      },
+      "spectral_recheck": {
+        "spectral_reconstruction_max_abs": 3.0995847737358417e-06
+      },
+      "spectral_oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "workload": "eigh_value_and_grad",
+      "arm": "candidate",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r1-eigh_value_and_grad-candidate",
+      "request_sha256": "e1217dcd84bc7222b654597d595a963b07e078d1638b8dd3cea96f2024b2bdb8",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r1-eigh_value_and_grad/eigh_value_and_grad-candidate-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 9.567946790411952e-07,
+          "value": 0.0
+        }
+      },
+      "statistics": {
+        "p50_s": 0.002065608001430519,
+        "p90_s": 0.002096979501948226,
+        "mean_s": 0.00206310849947234,
+        "max_s": 0.0021283469977788627
+      },
+      "spectral_recheck": {
+        "spectral_reconstruction_max_abs": 3.0995847737358417e-06
+      },
+      "spectral_oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      }
+    },
+    {
+      "round": 2,
+      "workload": "eigh_value_and_grad",
+      "arm": "candidate",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r2-eigh_value_and_grad-candidate",
+      "request_sha256": "e1217dcd84bc7222b654597d595a963b07e078d1638b8dd3cea96f2024b2bdb8",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r2-eigh_value_and_grad/eigh_value_and_grad-candidate-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 9.567946790411952e-07,
+          "value": 0.0
+        }
+      },
+      "statistics": {
+        "p50_s": 0.002156547001504805,
+        "p90_s": 0.002213835806469433,
+        "mean_s": 0.002159345467710712,
+        "max_s": 0.0022294369991868734
+      },
+      "spectral_recheck": {
+        "spectral_reconstruction_max_abs": 3.0995847737358417e-06
+      },
+      "spectral_oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      }
+    },
+    {
+      "round": 2,
+      "workload": "eigh_value_and_grad",
+      "arm": "baseline",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r2-eigh_value_and_grad-baseline",
+      "request_sha256": "ceaa96442c4473771338cb984ccad81453b6a4226eb1d9cd213df811caa6920d",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r2-eigh_value_and_grad/eigh_value_and_grad-baseline-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 9.567946790411952e-07,
+          "value": 0.0
+        }
+      },
+      "statistics": {
+        "p50_s": 0.0022133614984340966,
+        "p90_s": 0.0023372614974505267,
+        "mean_s": 0.002233843200277382,
+        "max_s": 0.0024154049897333607
+      },
+      "spectral_recheck": {
+        "spectral_reconstruction_max_abs": 3.0995847737358417e-06
+      },
+      "spectral_oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      }
+    },
+    {
+      "round": 2,
+      "workload": "eigh",
+      "arm": "candidate",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r2-eigh-candidate",
+      "request_sha256": "e1217dcd84bc7222b654597d595a963b07e078d1638b8dd3cea96f2024b2bdb8",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r2-eigh/eigh-candidate-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      },
+      "statistics": {
+        "p50_s": 0.0002633649928611703,
+        "p90_s": 0.000296338606858626,
+        "mean_s": 0.00027040216567305225,
+        "max_s": 0.0003779520047828555
+      },
+      "spectral_recheck": {
+        "spectral_reconstruction_max_abs": 3.0995847737358417e-06
+      },
+      "spectral_oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      }
+    },
+    {
+      "round": 2,
+      "workload": "eigh",
+      "arm": "baseline",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r2-eigh-baseline",
+      "request_sha256": "ceaa96442c4473771338cb984ccad81453b6a4226eb1d9cd213df811caa6920d",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r2-eigh/eigh-baseline-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      },
+      "statistics": {
+        "p50_s": 0.0002741940043051727,
+        "p90_s": 0.00031428129586856817,
+        "mean_s": 0.00027996670056988177,
+        "max_s": 0.00041859100747387856
+      },
+      "spectral_recheck": {
+        "spectral_reconstruction_max_abs": 3.0995847737358417e-06
+      },
+      "spectral_oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      }
+    },
+    {
+      "round": 2,
+      "workload": "vqe_vvag_native",
+      "arm": "candidate",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r2-vqe_vvag_native-candidate",
+      "request_sha256": "4cccd3830534d1f8cfc97cb02ec61e6e1c772982e72012662359e5ba5da49872",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r2-vqe_vvag_native/vqe_vvag_native-candidate-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        }
+      },
+      "statistics": {
+        "p50_s": 0.03162223599792924,
+        "p90_s": 0.03546395169978496,
+        "mean_s": 0.033264841532703336,
+        "max_s": 0.07022415199026
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 2,
+      "workload": "vqe_vvag_native",
+      "arm": "baseline",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r2-vqe_vvag_native-baseline",
+      "request_sha256": "96338b06b7535666e374a13f41e33b56d7acc5342b015409131b5d109270af48",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r2-vqe_vvag_native/vqe_vvag_native-baseline-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        }
+      },
+      "statistics": {
+        "p50_s": 0.03161204449861543,
+        "p90_s": 0.03295489509473555,
+        "mean_s": 0.03325460580041787,
+        "max_s": 0.07802255100978073
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 2,
+      "workload": "vqe_vvag",
+      "arm": "candidate",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r2-vqe_vvag-candidate",
+      "request_sha256": "4cccd3830534d1f8cfc97cb02ec61e6e1c772982e72012662359e5ba5da49872",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r2-vqe_vvag/vqe_vvag-candidate-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        }
+      },
+      "statistics": {
+        "p50_s": 0.10937257749901619,
+        "p90_s": 0.11079998109198641,
+        "mean_s": 0.11133652266629118,
+        "max_s": 0.17988009299733676
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 2,
+      "workload": "vqe_vvag",
+      "arm": "baseline",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r2-vqe_vvag-baseline",
+      "request_sha256": "96338b06b7535666e374a13f41e33b56d7acc5342b015409131b5d109270af48",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r2-vqe_vvag/vqe_vvag-baseline-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        }
+      },
+      "statistics": {
+        "p50_s": 0.10670520599524025,
+        "p90_s": 0.10956123770301929,
+        "mean_s": 0.10877640116668771,
+        "max_s": 0.1771250290039461
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 2,
+      "workload": "cumsum_value_and_grad",
+      "arm": "candidate",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r2-cumsum_value_and_grad-candidate",
+      "request_sha256": "06ddc3fcc817c7950deb01795e261237d6cc5edab5d5c28bbb2c614e1a466c31",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r2-cumsum_value_and_grad/cumsum_value_and_grad-candidate-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 0.0068750628270208836,
+          "value": 0.171875
+        }
+      },
+      "statistics": {
+        "p50_s": 0.0003807050015893765,
+        "p90_s": 0.00043729199533117937,
+        "mean_s": 0.0003896874661829012,
+        "max_s": 0.00047884399828035384
+      },
+      "spectral_recheck": null
+    },
+    {
+      "round": 2,
+      "workload": "cumsum_value_and_grad",
+      "arm": "baseline",
+      "label": "tensor-fastpath-tensor-fastpath-ab-r1-r2-cumsum_value_and_grad-baseline",
+      "request_sha256": "81558e08ea4b08b6cb1e7a099039d961b90dc749e6e983c931aecf570b0264b9",
+      "exit_status": 0,
+      "receipt": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/r2-cumsum_value_and_grad/cumsum_value_and_grad-baseline-receipt.json",
+      "source_stable": true,
+      "accepted": true,
+      "oracle_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 0.0068750628270208836,
+          "value": 0.203125
+        }
+      },
+      "statistics": {
+        "p50_s": 0.00037942800554446876,
+        "p90_s": 0.0004064564040163532,
+        "mean_s": 0.00038408580197331804,
+        "max_s": 0.0004671900096582249
+      },
+      "spectral_recheck": null
+    }
+  ],
+  "pairs": [
+    {
+      "round": 1,
+      "workload": "cumsum_value_and_grad",
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "array_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 0.0,
+          "value": 0.0625
+        }
+      },
+      "statistics": {
+        "baseline": {
+          "p50_s": 0.00037574400630546734,
+          "p90_s": 0.00041693160310387614,
+          "mean_s": 0.0003848505342223992,
+          "max_s": 0.00047668800107203424
+        },
+        "candidate": {
+          "p50_s": 0.0003779460021178238,
+          "p90_s": 0.0004182192060397938,
+          "mean_s": 0.00037750150125551347,
+          "max_s": 0.0004822810005862266
+        }
+      },
+      "first_call_s": {
+        "baseline": 1.7446078500070143,
+        "candidate": 1.5855654170009075
+      },
+      "candidate_over_baseline": {
+        "p50_s": 1.0058603617766462,
+        "p90_s": 1.0030882833690995,
+        "mean_s": 0.9809041892543175,
+        "max_s": 1.0117330402729126
+      }
+    },
+    {
+      "round": 1,
+      "workload": "vqe_vvag",
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "array_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 0.0,
+          "value": 0.0
+        }
+      },
+      "statistics": {
+        "baseline": {
+          "p50_s": 0.10686740249366267,
+          "p90_s": 0.10953262829716551,
+          "mean_s": 0.10956350739967699,
+          "max_s": 0.18006555899046361
+        },
+        "candidate": {
+          "p50_s": 0.10566975649999222,
+          "p90_s": 0.10799757509958,
+          "mean_s": 0.10733147336674544,
+          "max_s": 0.16931115099578165
+        }
+      },
+      "first_call_s": {
+        "baseline": 2.7599797319999197,
+        "candidate": 2.680300128995441
+      },
+      "candidate_over_baseline": {
+        "p50_s": 0.9887931589453438,
+        "p90_s": 0.9859854253344413,
+        "mean_s": 0.9796279428624961,
+        "max_s": 0.9402750417404834
+      }
+    },
+    {
+      "round": 1,
+      "workload": "vqe_vvag_native",
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "array_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 5.960464477539063e-08,
+          "value": 0.0
+        }
+      },
+      "statistics": {
+        "baseline": {
+          "p50_s": 0.03159448150108801,
+          "p90_s": 0.03276967529673129,
+          "mean_s": 0.03306347599767226,
+          "max_s": 0.07152641199354548
+        },
+        "candidate": {
+          "p50_s": 0.03124163950269576,
+          "p90_s": 0.03287960230372846,
+          "mean_s": 0.03294556206674315,
+          "max_s": 0.07189185501192696
+        }
+      },
+      "first_call_s": {
+        "baseline": 2.4642541609937325,
+        "candidate": 2.5750289089919534
+      },
+      "candidate_over_baseline": {
+        "p50_s": 0.9888321636681995,
+        "p90_s": 1.0033545345201553,
+        "mean_s": 0.9964337103897543,
+        "max_s": 1.0051092038338854
+      }
+    },
+    {
+      "round": 1,
+      "workload": "eigh",
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "array_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      },
+      "statistics": {
+        "baseline": {
+          "p50_s": 0.00028413099789759144,
+          "p90_s": 0.0003280468925368041,
+          "mean_s": 0.0002920842001913115,
+          "max_s": 0.00041853400762192905
+        },
+        "candidate": {
+          "p50_s": 0.0003032280073966831,
+          "p90_s": 0.00037007150385761636,
+          "mean_s": 0.0003154602682722422,
+          "max_s": 0.0004421920020831749
+        }
+      },
+      "first_call_s": {
+        "baseline": 7.645572679000907,
+        "candidate": 18.79098352699657
+      },
+      "candidate_over_baseline": {
+        "p50_s": 1.067211988978319,
+        "p90_s": 1.1281055003930496,
+        "mean_s": 1.0800319499158793,
+        "max_s": 1.056525859381579
+      }
+    },
+    {
+      "round": 1,
+      "workload": "eigh_value_and_grad",
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "array_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 0.0,
+          "value": 0.0
+        }
+      },
+      "statistics": {
+        "baseline": {
+          "p50_s": 0.0022137785053928383,
+          "p90_s": 0.0023427257023286075,
+          "mean_s": 0.002179836234912121,
+          "max_s": 0.0023681460006628186
+        },
+        "candidate": {
+          "p50_s": 0.002065608001430519,
+          "p90_s": 0.002096979501948226,
+          "mean_s": 0.00206310849947234,
+          "max_s": 0.0021283469977788627
+        }
+      },
+      "first_call_s": {
+        "baseline": 7.585210117002134,
+        "candidate": 19.043341986005544
+      },
+      "candidate_over_baseline": {
+        "p50_s": 0.933068957169215,
+        "p90_s": 0.8951024440735353,
+        "mean_s": 0.9464511445537619,
+        "max_s": 0.8987397724562427
+      }
+    },
+    {
+      "round": 2,
+      "workload": "eigh_value_and_grad",
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "array_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 0.0,
+          "value": 0.0
+        }
+      },
+      "statistics": {
+        "candidate": {
+          "p50_s": 0.002156547001504805,
+          "p90_s": 0.002213835806469433,
+          "mean_s": 0.002159345467710712,
+          "max_s": 0.0022294369991868734
+        },
+        "baseline": {
+          "p50_s": 0.0022133614984340966,
+          "p90_s": 0.0023372614974505267,
+          "mean_s": 0.002233843200277382,
+          "max_s": 0.0024154049897333607
+        }
+      },
+      "first_call_s": {
+        "candidate": 7.61400310099998,
+        "baseline": 7.544528304992127
+      },
+      "candidate_over_baseline": {
+        "p50_s": 0.9743311262215926,
+        "p90_s": 0.9471921772057915,
+        "mean_s": 0.9666504199769173,
+        "max_s": 0.9230075323447036
+      }
+    },
+    {
+      "round": 2,
+      "workload": "eigh",
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "array_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      },
+      "statistics": {
+        "candidate": {
+          "p50_s": 0.0002633649928611703,
+          "p90_s": 0.000296338606858626,
+          "mean_s": 0.00027040216567305225,
+          "max_s": 0.0003779520047828555
+        },
+        "baseline": {
+          "p50_s": 0.0002741940043051727,
+          "p90_s": 0.00031428129586856817,
+          "mean_s": 0.00027996670056988177,
+          "max_s": 0.00041859100747387856
+        }
+      },
+      "first_call_s": {
+        "candidate": 7.546545885998057,
+        "baseline": 7.319343240000308
+      },
+      "candidate_over_baseline": {
+        "p50_s": 0.9605060239320554,
+        "p90_s": 0.9429088232554388,
+        "mean_s": 0.9658368838959756,
+        "max_s": 0.9029147736921724
+      }
+    },
+    {
+      "round": 2,
+      "workload": "vqe_vvag_native",
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "array_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 5.960464477539063e-08,
+          "value": 0.0
+        }
+      },
+      "statistics": {
+        "candidate": {
+          "p50_s": 0.03162223599792924,
+          "p90_s": 0.03546395169978496,
+          "mean_s": 0.033264841532703336,
+          "max_s": 0.07022415199026
+        },
+        "baseline": {
+          "p50_s": 0.03161204449861543,
+          "p90_s": 0.03295489509473555,
+          "mean_s": 0.03325460580041787,
+          "max_s": 0.07802255100978073
+        }
+      },
+      "first_call_s": {
+        "candidate": 2.6306577889918117,
+        "baseline": 2.5196422270091716
+      },
+      "candidate_over_baseline": {
+        "p50_s": 1.0003223929193903,
+        "p90_s": 1.076136082297838,
+        "mean_s": 1.0003077989360902,
+        "max_s": 0.9000494226529053
+      }
+    },
+    {
+      "round": 2,
+      "workload": "vqe_vvag",
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "array_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 0.0,
+          "value": 0.0
+        }
+      },
+      "statistics": {
+        "candidate": {
+          "p50_s": 0.10937257749901619,
+          "p90_s": 0.11079998109198641,
+          "mean_s": 0.11133652266629118,
+          "max_s": 0.17988009299733676
+        },
+        "baseline": {
+          "p50_s": 0.10670520599524025,
+          "p90_s": 0.10956123770301929,
+          "mean_s": 0.10877640116668771,
+          "max_s": 0.1771250290039461
+        }
+      },
+      "first_call_s": {
+        "candidate": 2.6758359240047866,
+        "baseline": 2.6614618550083833
+      },
+      "candidate_over_baseline": {
+        "p50_s": 1.0249975760685466,
+        "p90_s": 1.011306401925879,
+        "mean_s": 1.023535633392397,
+        "max_s": 1.0155543460395384
+      }
+    },
+    {
+      "round": 2,
+      "workload": "cumsum_value_and_grad",
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "array_comparison": {
+        "passed": true,
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "gradient": 0.0,
+          "value": 0.03125
+        }
+      },
+      "statistics": {
+        "candidate": {
+          "p50_s": 0.0003807050015893765,
+          "p90_s": 0.00043729199533117937,
+          "mean_s": 0.0003896874661829012,
+          "max_s": 0.00047884399828035384
+        },
+        "baseline": {
+          "p50_s": 0.00037942800554446876,
+          "p90_s": 0.0004064564040163532,
+          "mean_s": 0.00038408580197331804,
+          "max_s": 0.0004671900096582249
+        }
+      },
+      "first_call_s": {
+        "candidate": 2.226628296994022,
+        "baseline": 1.9911529050004901
+      },
+      "candidate_over_baseline": {
+        "p50_s": 1.0033655819450524,
+        "p90_s": 1.0758644494467986,
+        "mean_s": 1.0145844084337496,
+        "max_s": 1.0249448583685565
+      }
+    }
+  ],
+  "accepted": true,
+  "audit_boundary": "all raw timing samples and final arrays rechecked; first/final full-array and per-call actual-device assertions executed inside unchanged worker",
+  "artifacts_sha256": {
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/request.json": "c72d6b3c4fea97ae75528d3f425ebd4136c9f2a8a382fd6c42d7925c7283a2f3",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/inputs.npz": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/scan-inputs.npz": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/cumsum_value_and_grad-pytorch.json": "48a84c025fe488380996eb157f5b73375c522d23b26b739631c0ed3261544e68",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/cumsum_value_and_grad-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/cumsum_value_and_grad-pytorch.npz": "24fd100ec0d06d625aa2aa5289798937697eb89bab7b29e6d1710d3e06ead40e",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/cumsum_value_and_grad-request.json": "c72d6b3c4fea97ae75528d3f425ebd4136c9f2a8a382fd6c42d7925c7283a2f3",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/request.json": "739a9e659a9b1bbd257d55bdb89fdd2bb2d20b2f3a023b85a361fc46031fae2f",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/inputs.npz": "e81dbc5ff6198c060122bf84ba2fa6b78829046cbbecf3a82446521cbb9a459f",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/pauli-batching-inputs.npz": "e81dbc5ff6198c060122bf84ba2fa6b78829046cbbecf3a82446521cbb9a459f",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/vqe_vvag-pytorch.json": "df5afda9d7db4e8e22523e30ae02fc446838bef5aa00d1ae02a07f07600a156d",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/vqe_vvag-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/vqe_vvag-pytorch.npz": "cd3836104447c66a893eabe4471c6b1e26ad1691ee768512d1a48e8fb26e721a",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/vqe_vvag-request.json": "739a9e659a9b1bbd257d55bdb89fdd2bb2d20b2f3a023b85a361fc46031fae2f",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/vqe_vvag_native-pytorch.json": "cd1278f423fd926377485b22c3cb09cc03b20cda85853975b06931c158eba772",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/vqe_vvag_native-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/vqe_vvag_native-pytorch.npz": "cd3836104447c66a893eabe4471c6b1e26ad1691ee768512d1a48e8fb26e721a",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/vqe_vvag_native-request.json": "739a9e659a9b1bbd257d55bdb89fdd2bb2d20b2f3a023b85a361fc46031fae2f",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/request.json": "de29ea74cd5206e829ed15554cc12e60799195ed12c99d5553f2488625ad6b83",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/inputs.npz": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/eigh-inputs.npz": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/eigh-pytorch-spectral-validation.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/eigh-pytorch.json": "d604fb929e7125d4e67c680bc60dfc3ebefb36bdccc08ebd28a016c704283989",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/eigh-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/eigh-pytorch.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/eigh-request.json": "de29ea74cd5206e829ed15554cc12e60799195ed12c99d5553f2488625ad6b83",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/eigh_value_and_grad-pytorch-spectral-validation.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/eigh_value_and_grad-pytorch.json": "25030c822293258579274fe6646f1c1ca653a9ac0bd09d5db0306810e8873320",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/eigh_value_and_grad-pytorch.log": "a4d7f2646bc44ead9fbcea5ed0a0837c8f052830ac3377c8a81fd13d82b9b0e9",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/eigh_value_and_grad-pytorch.npz": "626f0b9ddd96648dfa207b7ef04411000f3e5a72c04070c90c0e8af0969aa200",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-ab-r1/historical-oracle/eigh_value_and_grad-request.json": "de29ea74cd5206e829ed15554cc12e60799195ed12c99d5553f2488625ad6b83"
+  },
+  "interpretation": "candidate/baseline >1 is slower; descriptive only, no statistical-significance claim; no historical Torch timing used"
+}

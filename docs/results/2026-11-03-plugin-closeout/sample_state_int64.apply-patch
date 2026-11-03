@@ -1,0 +1,137 @@
+*** Begin Patch
+*** Update File: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py
+@@ def validate_state_array(state, nqubits, dtype):
+     if not np.isfinite(state).all() or not np.any(np.abs(state) > 0):
+         raise ValueError("Complete state must be finite and nonzero")
+ 
+ 
++def sample_state_int64(backend, circuit, shots, status):
++    """Matched timed public sampling plus explicit integer-width normalization."""
++    samples = circuit.sample(
++        batch=shots, allow_state=True, format="sample_int", status=status
++    )
++    native_dtype = backend.dtype(samples)
++    if native_dtype not in ("int32", "int64"):
++        raise RuntimeError(f"Unexpected native sample dtype: {native_dtype}")
++    return backend.cast(samples, "int64"), native_dtype
++
++
+ def leaves(result):
+@@
+             def value(p):
+                 if workload == "sample_state":
+-                    return tfim_circuit(
+-                        tc, p, config["nqubits"], config["depth"]
+-                    ).sample(
+-                        batch=config.get("shots", 256),
+-                        allow_state=True,
+-                        format="sample_int",
+-                        status=sample_status,
+-                    )
++                    return sample_state_int64(
++                        backend,
++                        tfim_circuit(tc, p, config["nqubits"], config["depth"]),
++                        config.get("shots", 256),
++                        sample_status,
++                    )[0]
+@@
+     if workload in ("pauli_expectations", "sample_state"):
+-        state = tfim_circuit(tc, params, config["nqubits"], config["depth"]).state()
++        reference_circuit = tfim_circuit(tc, params, config["nqubits"], config["depth"])
++        state = reference_circuit.state()
+@@
+         validation["complete_state_reference_saved"] = True
+         if workload == "sample_state":
++            normalized_samples, native_dtype = sample_state_int64(
++                backend, reference_circuit, config.get("shots", 256), sample_status
++            )
++            synchronize(normalized_samples)
++            check_device(normalized_samples)
++            replay_arrays = capture({"value": normalized_samples})
++            validate_output_arrays(replay_arrays, workload, dtype)
++            np.testing.assert_array_equal(replay_arrays["value"], arrays["value"])
+             expected = numpy_state_samples(state_numpy, sample_status_numpy)
+@@
+                 sample_count=int(expected.size),
+                 sample_cdf_checked=True,
++                native_sample_dtype=native_dtype,
++                sample_output_dtype="int64",
++                sample_output_normalization="cast_to_int64_inside_timed_call",
+             )
+*** Update File: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tests/test_performance_harness.py
+@@ def test_performance_integer_samples_are_compared_exactly(tmp_path):
+     assert "p50_jittor_over_pytorch" not in comparison
+ 
+ 
++@pytest.mark.parametrize("native_dtype", ["int32", "int64"])
++def test_performance_sample_normalization_is_inside_public_call(native_dtype):
++    events = []
++    status = np.asarray([0.1, 0.9], np.float32)
++    samples = np.asarray([3, 0], native_dtype)
++
++    class Circuit:
++        def sample(self, **kwargs):
++            events.append("sample")
++            assert kwargs["batch"] == 2
++            assert kwargs["allow_state"] is True
++            assert kwargs["format"] == "sample_int"
++            assert kwargs["status"] is status
++            return samples
++
++    class Backend:
++        def dtype(self, value):
++            events.append("native-dtype")
++            assert value is samples
++            return value.dtype.name
++
++        def cast(self, value, dtype):
++            events.append("cast")
++            assert value is samples and dtype == "int64"
++            return value.astype(dtype)
++
++    result, original_dtype = worker.sample_state_int64(Backend(), Circuit(), 2, status)
++    assert events == ["sample", "native-dtype", "cast"]
++    assert original_dtype == native_dtype and result.dtype == np.int64
++    np.testing.assert_array_equal(result, samples)
++    worker.validate_output_arrays({"value": result}, "sample_state", "complex64")
++
++
++@pytest.mark.parametrize("native_dtype", ["float32", "float64", "bool", "uint64"])
++def test_performance_sample_normalization_does_not_hide_invalid_native_dtype(
++    native_dtype,
++):
++    class Circuit:
++        def sample(self, **kwargs):
++            return np.ones(2, native_dtype)
++
++    class Backend:
++        def dtype(self, value):
++            return value.dtype.name
++
++        def cast(self, value, dtype):
++            pytest.fail("Invalid public samples must not be silently cast")
++
++    with pytest.raises(RuntimeError, match="native sample dtype"):
++        worker.sample_state_int64(Backend(), Circuit(), 2, np.asarray([0.1, 0.9]))
++
++
++def test_performance_sample_output_keeps_strict_int64_gate():
++    with pytest.raises(RuntimeError, match="dtype"):
++        worker.validate_output_arrays(
++            {"value": np.asarray([0, 3], np.int32)}, "sample_state", "complex64"
++        )
++
++
+ @pytest.mark.parametrize("bad", [0, 1, np.nan, np.inf])
+*** Update File: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/README.md
+@@
+ fresh timed invocation rebuilds the circuit and samples its complete state.
++TensorCircuit's public sampling contract specifies an integer tensor, not a
++fixed width: Jittor's native state samples are `int32`, while PyTorch's are
++`int64`. Both timed calls explicitly cast the public result to `int64`; this
++benchmark therefore includes output-width normalization on both backends.
++Native dtypes are checked before the cast and retained in validation metadata.
++The saved outputs still require identical `int64` dtype, shape, and exact values;
++no conversion is hidden in the post-timing comparator.
+ The inverse-CDF reference follows TensorCircuit's `1-status` convention. Integer
+*** End Patch

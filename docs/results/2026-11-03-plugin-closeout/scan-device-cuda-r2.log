@@ -1,0 +1,170 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 48 items
+
+tests/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda[host-copy-False-0-None-float32] PASSED [  2%]
+tests/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda[host-copy-False-0-None-complex64] PASSED [  4%]
+tests/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda[host-copy-False-0--1-float32] PASSED [  6%]
+tests/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda[host-copy-False-0--1-complex64] PASSED [  8%]
+tests/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda[host-copy-False-1-None-float32] PASSED [ 10%]
+tests/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda[host-copy-False-1-None-complex64] FAILED [ 12%]
+
+=================================== FAILURES ===================================
+_ test_cumsum_cpu_accumulation_uses_input_device_under_cuda[host-copy-False-1-None-complex64] _
+
+jittorb = jittor_backend, jittor_device = 'cuda'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fbbcd544090>
+dtype = 'complex64', axis = None, nesting = 1, materialized = False
+placement_kind = 'host-copy'
+
+    @pytest.mark.parametrize("dtype", ["float32", "complex64"])
+    @pytest.mark.parametrize("axis", [None, -1])
+    @pytest.mark.parametrize("nesting", [0, 1, 2])
+    @pytest.mark.parametrize("materialized", [False, True])
+    @pytest.mark.parametrize("placement_kind", ["host-copy", "explicit-cpu"])
+    def test_cumsum_cpu_accumulation_uses_input_device_under_cuda(
+        jittorb,
+        jittor_device,
+        monkeypatch,
+        dtype,
+        axis,
+        nesting,
+        materialized,
+        placement_kind,
+    ):
+        if jittor_device != "cuda":
+            pytest.skip("CPU inputs under an ambient CUDA runtime require the CUDA profile")
+        data = np.full((2, 3, 4099), 0.03, dtype=dtype)
+        if np.iscomplexobj(data):
+            data.imag = 0.03
+        if placement_kind == "host-copy":
+            # .cpu() stages bytes on the host, but preserves CUDA execution intent.
+            x = jittorb.convert_to_tensor(data).cpu()
+        else:
+            placement = jt.core._set_construction_placement(0, 0)
+            try:
+                x = jittorb.convert_to_tensor(data)
+            finally:
+                jt.core._restore_construction_placement(placement)
+            assert x.placement_backend == 0
+        if materialized:
+            x.sync()
+            assert x.location() == "cpu"
+        else:
+            assert x.location() == "none"
+            assert x.device == "cpu"
+        assert jt.flags.use_cuda == 1
+        execution_backend = "cpu" if placement_kind == "explicit-cpu" else "cuda"
+        assert jt.core.dispatch_context([x])[0] == execution_backend
+        native = jt.cumsum
+        calls = []
+    
+        def checked_scan(value, dim=None):
+            calls.append(str(value.dtype))
+            return native(value, dim)
+    
+        monkeypatch.setattr(jt, "cumsum", checked_scan)
+    
+        def scan(value):
+            return jittorb.cumsum(value, axis)
+    
+        mapped = scan
+        for _ in range(nesting):
+            mapped = jittorb.vmap(mapped, native=True)
+>       result = mapped(x)
+
+tests/test_native_cumsum.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/jittor_tensorcircuit/_native_vmap.py:134: in wrapper
+    flat_result = vmap(flattened_function, in_dims=tuple(dimensions))(*flat_args)
+../jittor-lab/worktrees/fix-flaw-20261101/python/jittor/vmap.py:979: in wrapped
+    out = func(*batched_args, **kwargs)
+src/jittor_tensorcircuit/_native_vmap.py:123: in flattened_function
+    result = function(*restored, **kwargs)
+tests/test_native_cumsum.py:185: in scan
+    return jittorb.cumsum(value, axis)
+src/jittor_tensorcircuit/backend.py:1445: in cumsum
+    return jt.cumsum(a, dim)
+tests/test_native_cumsum.py:180: in checked_scan
+    return native(value, dim)
+../jittor-lab/worktrees/fix-flaw-20261101/python/jittor/ops/scan.py:209: in cumsum
+    y = jt.misc._Cumsum.apply(
+../jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:276: in apply
+    return func(*args, **kw)
+../jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:99: in __call__
+    return self._new_call_context()._run_call(*args, **kw)
+../jittor-lab/worktrees/fix-flaw-20261101/python/jittor/_core/function.py:145: in _run_call
+    ori_res = self.execute(*args, **kw)
+../jittor-lab/worktrees/fix-flaw-20261101/python/jittor/ops/scan.py:163: in execute
+    return jt.misc._scan_2d(x, self.reverse)
+../jittor-lab/worktrees/fix-flaw-20261101/python/jittor/ops/scan.py:101: in _scan_2d
+    x = x.contiguous()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <BatchedVar level=2 shape=(1, 12297) dtype=complex64>
+name = 'contiguous'
+
+    def __getattr__(self, name):
+        if name in _UNARY_NAMES:
+            return lambda: _apply_unary(name, self)
+        if name in _REDUCE_NAMES:
+            return lambda dim=None, keepdims=False: _apply_reduce(name, self, dim, keepdims)
+        if name in _MAXMIN_NAMES:
+            return lambda dim=None, keepdims=False: _apply_maxmin(name, self, dim, keepdims)
+        if name in _BINARY_NAMES:
+            return lambda other: _apply_binary(name, self, other)
+        if name in ("cast", "astype"):
+            return lambda *args, **kwargs: _apply_cast(self, *args, **kwargs)
+        if name in ("reshape", "view"):
+            return lambda *shape: _apply_reshape(self, _flatten_shape_args(shape))
+        if name in ("transpose", "permute"):
+            return lambda *dims: _apply_transpose(self, _flatten_shape_args(dims) or None)
+        if name == "unsqueeze":
+            return lambda dim: _apply_unsqueeze(self, dim)
+        if name in ("broadcast", "broadcast_var"):
+            return lambda shape, dims=None: _apply_broadcast(self, shape, dims)
+        if name in ("argmax", "argmin"):
+            return lambda dim, keepdims=False: _apply_argreduce(name, self, dim, keepdims)
+        # jittor-core-gaps.md §3.1: gradfunctional's jvp/vjp (via
+        # _grad_preprocess/_grad_postprocess/_fill_in_zeros) call these on
+        # every input/output, so composing vmap(jvp(f))/vmap(vjp(f)) needs
+        # them to work on a BatchedVar. All three only touch autograd
+        # bookkeeping (a NodeFlags bit, or a real-but-shape-preserving detach
+        # op), never axis positions, so -- like the elementwise family above
+        # -- they simply peel one level, recurse, and rewrap/return self,
+        # correct at any nesting depth. `jt.Var.detach/start_grad/stop_grad`
+        # are never monkeypatched (unlike the ops above): a call always
+        # lands directly on a single Var with no "other operand" that could
+        # itself be a BatchedVar, so there's no mixed-argument case to
+        # intercept -- only the BatchedVar side of the dispatch is needed.
+        if name == "detach":
+            return lambda: _apply_detach(self)
+        if name == "start_grad":
+            return lambda: _apply_start_grad(self)
+        if name == "stop_grad":
+            return lambda: _apply_stop_grad(self)
+        if name in ("nelement", "numel"):
+            return lambda: _logical_numel(self)
+        if name == "cumsum":
+            return lambda dim=None: _apply_cumsum(self, dim)
+>       raise NotImplementedError(
+            f"vmap: no batching rule for `.{name}` -- supported ops are limited to "
+            "elementwise unary/binary, reduce (sum/mean/max/min/prod/argmax/argmin), "
+            "cast/astype, reshape/transpose/permute/unsqueeze/broadcast, matmul/einsum, "
+            "cumsum, getitem/setitem, detach/start_grad/stop_grad, and random. Avoid "
+            "calling this op inside a vmapped function, or restructure so it runs "
+            "outside vmap.")
+E       NotImplementedError: vmap: no batching rule for `.contiguous` -- supported ops are limited to elementwise unary/binary, reduce (sum/mean/max/min/prod/argmax/argmin), cast/astype, reshape/transpose/permute/unsqueeze/broadcast, matmul/einsum, cumsum, getitem/setitem, detach/start_grad/stop_grad, and random. Avoid calling this op inside a vmapped function, or restructure so it runs outside vmap.
+
+../jittor-lab/worktrees/fix-flaw-20261101/python/jittor/vmap.py:169: NotImplementedError
+---------------------------- Captured stderr setup -----------------------------
+[i 1103 05:17:33.522777 84 device.cc:56] CUDA enabled.
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/scan-device-cuda-r2.xml -
+=========================== short test summary info ============================
+FAILED tests/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda[host-copy-False-1-None-complex64]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 5 passed in 27.20s =========================

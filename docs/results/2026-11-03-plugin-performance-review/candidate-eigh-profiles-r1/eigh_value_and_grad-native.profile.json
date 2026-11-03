@@ -1,0 +1,1210 @@
+{
+  "status": "ok",
+  "backend": "jittor",
+  "workload": "eigh_value_and_grad",
+  "mode": "native",
+  "steps": 10,
+  "formal_comparison": false,
+  "request": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/candidate-eigh-profiles-r1/eigh_value_and_grad-native.request.json",
+  "worker_result": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/candidate-eigh-profiles-r1/eigh_value_and_grad-native.json",
+  "sources": {
+    "original_request": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/request.json",
+      "sha256": "de29ea74cd5206e829ed15554cc12e60799195ed12c99d5553f2488625ad6b83"
+    },
+    "profile_tool": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/profile_workload.py",
+      "sha256": "30715d7277c83f19859a39ab259965978447d69d5245d49ce896f48cd3cad35a"
+    },
+    "worker_tool": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py",
+      "sha256": "25159a7aa3a2058fa61a13bb8175228b2b5840f7bddce0ddcfb0d11fbabcbc3c"
+    },
+    "runner_tool": {
+      "path": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py",
+      "sha256": "5343d11ae5533a0aa9cb88d19df4550e81c1afe17cd2e43358d30f6370d20c3f"
+    }
+  },
+  "sources_unchanged": true,
+  "baseline_timing": {
+    "first_call_s": 7.796491269007674,
+    "warmup_samples_s": [
+      0.003176097001414746,
+      0.002268398995511234,
+      0.0022152949968585745
+    ],
+    "samples_s": [
+      0.0021473929955391213,
+      0.002125564991729334,
+      0.002074183998047374,
+      0.002128444000845775,
+      0.0020864859980065376,
+      0.0021233369916444644,
+      0.002072947012493387,
+      0.0021100949961692095,
+      0.0020799280027858913,
+      0.0020992600038880482,
+      0.0020930780010530725,
+      0.002123749000020325,
+      0.003226184009690769,
+      0.0020674539991887286,
+      0.0020479009981499985,
+      0.0020334489963715896,
+      0.002065009990474209,
+      0.002050005001365207,
+      0.002054394004517235,
+      0.0020425550028448924,
+      0.0020481609972193837,
+      0.002054732001852244,
+      0.002079439989756793,
+      0.002056747005553916,
+      0.0020696560095530003,
+      0.0020793919975403696,
+      0.002048901005764492,
+      0.002057424993836321,
+      0.0020687430078396574,
+      0.0020389849960338324
+    ],
+    "p50_s": 0.0020713015110231936,
+    "p90_s": 0.002125852892640978,
+    "repeatability": "first and final complete outputs/gradients match"
+  },
+  "validation": "profile final complete outputs match uninstrumented outputs",
+  "report": {
+    "summary": "jt.profile: 28.091 ms wall, 10 executor batches, 980 operators launched, 10 steps\nHost\n  Python + graph construction      9.791 ms  34.9%\n  executor planning                1.077 ms   3.8%\n  JIT compile / kernel lookup      1.001 ms   3.6%\n  operator launch                 15.447 ms  55.0%\n  waiting on device                0.774 ms   2.8%\n  device graph launch              0.000 ms   0.0%\n  (launch: 15.8 us per operator, of which allocation 2.4 us)\nDevice\n  busy 2.362 ms (8.4% of wall), kernels 2.312 ms in 680 launches, copies/memsets 0.051 ms in 60\n  attributed to operators: 95.9%\nVerdict: host-bound (device idle 92% of wall time; host: 35% Python + graph construction, 62% executor planning/launch, 3% waiting on the device)\n\noperator                                          calls    host us  host%   wait us  device us   dev%  dev avg kernels  call site\n---------------------------------------------------------------------------------------------------------------------------------\nnumpy_code                                           20     5804.6  40.8%               1170.1  49.5%     58.5      40  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697\ncublas_batched_matmul                                70     1460.7  10.3%                214.7   9.1%      3.1      70  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697\ncutt_transpose                                       70      872.4   6.1%                126.4   5.4%      1.8      70  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697\n(device work outside any operator)                    0        0.0   0.0%                 95.9   4.1%               60  \nfused(unary.cast, binary.subtract, unary.conj...     20      292.4   2.1%                 66.8   2.8%      3.3      40  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697\nfused(unary.cast)                                    40      352.5   2.5%                 56.6   2.4%      1.4      40  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697\nfused(binary.add)                                    30      298.1   2.1%                 45.8   1.9%      1.5      30  tools/performance/worker.py:759\nfused(unary.sqrt)                                    30      204.3   1.4%                 44.7   1.9%      1.5      30  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697\nfused(unary.cast, binary.add, binary.multiply...     10      199.6   1.4%                 44.3   1.9%      4.4      20  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697\nfused(unary.abs, reduce.maximum)                     10      190.7   1.3%                 44.3   1.9%      4.4      30  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697\nfused(unary.cast, binary.multiply, reduce.add)       10      173.8   1.2%                 43.6   1.8%      4.4      20  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697\nfused(unary.conj)                                    30      247.7   1.7%                 42.8   1.8%      1.4      30  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697\n... 23 more rows\n\nkernel                                                        calls   device us  issued by\n_Z30batch_parallel_jacobi_templateI6float2fLi16EEviiiPT_m...     20      1126.3  numpy_code\nsm80_xmma_gemm_cf32cf32_f32f32_cf32_nn_n_tilesize32x32x8_...     70       214.7  cublas_batched_matmul\n_Z14transposeTiledIdEviii4int2iiPK15TensorConvInOutPKT_PS4_      70       126.4  cutt_transpose\ncupy_copy__complex64_complex64                                   40        67.1  (outside any operator)\n_Z23func_8ee1e259706574fc_0iPfS_iy                               30        44.7  fused(unary.sqrt)\n_Z18syevj_music_kernelILi16EEvPi                                 20        43.9  numpy_code\n_Z23func_6a61695147df66ee_0iiiPN6jittor9complex64ES1_iy          30        42.8  fused(unary.conj)\n_Z22func_3cdcd7aa67c27e9_1iiiPfiiiiPN6jittor9complex64ES_iiy     20        40.9  fused(unary.cast, binary.subtract, unary.conj, binary.mul...\nmemcpy HtoD                                                      50        37.4  array\n_Z23func_5784e89db9a7e595_1iiiPfiiiiPN6jittor9complex64ES...     10        31.6  fused(unary.cast, binary.add, binary.multiply, reduce.add)\n\n  sampled us    launch us    device us    ops  Python call site\n         n/a      12775.9       2051.8    860  ...eview-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697\n         n/a        761.2         71.7     40  ...eview-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:696\n         n/a        338.1         56.8     20  ...eview-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:919\n         n/a        431.9         42.0     30  ...view-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:1873\n         n/a        179.2         30.9     20  tools/performance/worker.py:759\n         n/a        435.6         13.1     10  ...view-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:1833",
+    "host": {
+      "wall": 28091142,
+      "python_and_graph_build": 9791471,
+      "executor_planning": 1076946,
+      "executor_compile": 1001320,
+      "operator_launch": 15447097,
+      "device_wait": 774308,
+      "graph_launch": 0,
+      "batches": 10,
+      "operators": 980,
+      "operator_alloc": 2384670
+    },
+    "device": {
+      "busy": 2362197,
+      "kernel": 2311669,
+      "copy": 50528,
+      "kernels": 680,
+      "copies": 60,
+      "attributed": 2266260,
+      "utilization": 0.08409045812377439
+    },
+    "device_note": null,
+    "bound": [
+      "host-bound",
+      "device idle 92% of wall time; host: 35% Python + graph construction, 62% executor planning/launch, 3% waiting on the device"
+    ],
+    "op_stats": [
+      {
+        "name": "copy",
+        "shapes": "complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 435629,
+        "alloc_ns": 83959,
+        "wait_ns": 0,
+        "device_ns": 13088,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:1833": 10
+        },
+        "out_bytes": 10240
+      },
+      {
+        "name": "cutt_transpose",
+        "shapes": "complex64[2,8,8]",
+        "kind": 0,
+        "calls": 70,
+        "host_ns": 872403,
+        "alloc_ns": 142151,
+        "wait_ns": 0,
+        "device_ns": 126400,
+        "kernels": 70,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:696": 20,
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 50
+        },
+        "out_bytes": 71680
+      },
+      {
+        "name": "fused(unary.conj, binary.add, unary.cast, binary.multiply)",
+        "shapes": "complex64[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 159667,
+        "alloc_ns": 59445,
+        "wait_ns": 0,
+        "device_ns": 14880,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:696": 10
+        },
+        "out_bytes": 10240
+      },
+      {
+        "name": "tape",
+        "shapes": "complex64[2,8,8]",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 60506,
+        "alloc_ns": 32216,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 20
+        },
+        "out_bytes": 20480
+      },
+      {
+        "name": "numpy_code",
+        "shapes": "complex64[2,8,8]",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 5804565,
+        "alloc_ns": 31707,
+        "wait_ns": 0,
+        "device_ns": 1170138,
+        "kernels": 40,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 20
+        },
+        "out_bytes": 23040
+      },
+      {
+        "name": "tapes",
+        "shapes": "complex64[2,8,8]",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 121882,
+        "alloc_ns": 94918,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 20
+        },
+        "out_bytes": 0
+      },
+      {
+        "name": "tape",
+        "shapes": "complex64[2,8], complex64[0]",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 48417,
+        "alloc_ns": 34595,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 20
+        },
+        "out_bytes": 2560
+      },
+      {
+        "name": "tape",
+        "shapes": "complex64[2,8,8], complex64[0]",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 38474,
+        "alloc_ns": 29955,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 20
+        },
+        "out_bytes": 20480
+      },
+      {
+        "name": "fused(array)",
+        "shapes": "",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 133172,
+        "alloc_ns": 27322,
+        "wait_ns": 0,
+        "device_ns": 12128,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:1873": 10
+        },
+        "out_bytes": 40
+      },
+      {
+        "name": "fused(unary.conj x2, binary.multiply, unary.conj, unary.cast, binary.multiply x2, unary.conj, +1 more)",
+        "shapes": "float32[], complex64[2,8,8], float32[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 179808,
+        "alloc_ns": 69298,
+        "wait_ns": 0,
+        "device_ns": 14944,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:1873": 10
+        },
+        "out_bytes": 10240
+      },
+      {
+        "name": "fused(unary.conj, binary.multiply, unary.cast, binary.multiply, reduce.add)",
+        "shapes": "complex64[2,8,8], float32[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 174699,
+        "alloc_ns": 43466,
+        "wait_ns": 0,
+        "device_ns": 28480,
+        "kernels": 20,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:919": 10
+        },
+        "out_bytes": 40
+      },
+      {
+        "name": "fused(unary.cast, binary.multiply, unary.conj, binary.multiply x2, unary.conj, binary.add, +1 more)",
+        "shapes": "float32[], complex64[2,8], float32[2,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 160517,
+        "alloc_ns": 67974,
+        "wait_ns": 0,
+        "device_ns": 15360,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 640
+      },
+      {
+        "name": "fused(unary.cast, unary.conj, binary.multiply x2, reduce.add)",
+        "shapes": "complex64[2,8], float32[2,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 163363,
+        "alloc_ns": 34955,
+        "wait_ns": 0,
+        "device_ns": 28320,
+        "kernels": 20,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:919": 10
+        },
+        "out_bytes": 40
+      },
+      {
+        "name": "fused(binary.add)",
+        "shapes": "float32[]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 96391,
+        "alloc_ns": 23134,
+        "wait_ns": 0,
+        "device_ns": 15840,
+        "kernels": 10,
+        "sites": {
+          "tools/performance/worker.py:759": 10
+        },
+        "out_bytes": 40
+      },
+      {
+        "name": "fused(binary.add)",
+        "shapes": "float32[], float32[]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 82805,
+        "alloc_ns": 20031,
+        "wait_ns": 0,
+        "device_ns": 15072,
+        "kernels": 10,
+        "sites": {
+          "tools/performance/worker.py:759": 10
+        },
+        "out_bytes": 40
+      },
+      {
+        "name": "clone",
+        "shapes": "complex64[2,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 18451,
+        "alloc_ns": 12749,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 1280
+      },
+      {
+        "name": "fused(binary.subtract, binary.add, unary.cast)",
+        "shapes": "complex64[2,8], complex64[2,8], complex64[2,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 155761,
+        "alloc_ns": 42528,
+        "wait_ns": 0,
+        "device_ns": 14976,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 640
+      },
+      {
+        "name": "clone",
+        "shapes": "complex64[2,8,8]",
+        "kind": 0,
+        "calls": 40,
+        "host_ns": 61345,
+        "alloc_ns": 45715,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 40
+        },
+        "out_bytes": 40960
+      },
+      {
+        "name": "fused(binary.subtract, binary.add)",
+        "shapes": "complex64[2,8,8], complex64[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 112766,
+        "alloc_ns": 33669,
+        "wait_ns": 0,
+        "device_ns": 15296,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 10240
+      },
+      {
+        "name": "fused(unary.conj)",
+        "shapes": "complex64[2,8,8]",
+        "kind": 0,
+        "calls": 30,
+        "host_ns": 247710,
+        "alloc_ns": 58604,
+        "wait_ns": 0,
+        "device_ns": 42750,
+        "kernels": 30,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 30
+        },
+        "out_bytes": 30720
+      },
+      {
+        "name": "reshape",
+        "shapes": "float32[2,8]",
+        "kind": 0,
+        "calls": 70,
+        "host_ns": 125586,
+        "alloc_ns": 97372,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 70
+        },
+        "out_bytes": 4480
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "float32[2,1,8]",
+        "kind": 0,
+        "calls": 30,
+        "host_ns": 43841,
+        "alloc_ns": 32724,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 30
+        },
+        "out_bytes": 15360
+      },
+      {
+        "name": "fused(unary.cast, binary.multiply)",
+        "shapes": "float32[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 123062,
+        "alloc_ns": 39932,
+        "wait_ns": 0,
+        "device_ns": 15584,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 10240
+      },
+      {
+        "name": "cublas_batched_matmul",
+        "shapes": "complex64[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 70,
+        "host_ns": 1460700,
+        "alloc_ns": 155195,
+        "wait_ns": 0,
+        "device_ns": 214685,
+        "kernels": 70,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 70
+        },
+        "out_bytes": 71680
+      },
+      {
+        "name": "fused(unary.cast)",
+        "shapes": "",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 176438,
+        "alloc_ns": 37329,
+        "wait_ns": 0,
+        "device_ns": 26816,
+        "kernels": 20,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 20
+        },
+        "out_bytes": 160
+      },
+      {
+        "name": "fused(index, binary.subtract, binary.greater_equal, ternary)",
+        "shapes": "complex64[2,8,8], complex64[]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 164225,
+        "alloc_ns": 57374,
+        "wait_ns": 0,
+        "device_ns": 15967,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 15360
+      },
+      {
+        "name": "array",
+        "shapes": "",
+        "kind": 0,
+        "calls": 50,
+        "host_ns": 149488,
+        "alloc_ns": 52857,
+        "wait_ns": 705302,
+        "device_ns": 37440,
+        "kernels": 50,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 50
+        },
+        "out_bytes": 12800
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "float32[8,8]",
+        "kind": 0,
+        "calls": 60,
+        "host_ns": 88139,
+        "alloc_ns": 65459,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 60
+        },
+        "out_bytes": 30720
+      },
+      {
+        "name": "fused(unary.cast, binary.multiply, reduce.add)",
+        "shapes": "float32[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 173842,
+        "alloc_ns": 33469,
+        "wait_ns": 0,
+        "device_ns": 43647,
+        "kernels": 20,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 1280
+      },
+      {
+        "name": "fused(unary.cast)",
+        "shapes": "complex64[2,8]",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 176046,
+        "alloc_ns": 38154,
+        "wait_ns": 0,
+        "device_ns": 29792,
+        "kernels": 20,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 20
+        },
+        "out_bytes": 1280
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "float32[2,8,1]",
+        "kind": 0,
+        "calls": 40,
+        "host_ns": 55550,
+        "alloc_ns": 41072,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 40
+        },
+        "out_bytes": 20480
+      },
+      {
+        "name": "fused(binary.multiply, unary.conj, unary.cast, binary.add, binary.multiply, binary.add)",
+        "shapes": "float32[2,8,8], float32[2,8,8], complex64[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 196172,
+        "alloc_ns": 56573,
+        "wait_ns": 0,
+        "device_ns": 17440,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 10240
+      },
+      {
+        "name": "clone",
+        "shapes": "float32[2,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 12613,
+        "alloc_ns": 9163,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 640
+      },
+      {
+        "name": "fused(unary.cast, binary.multiply)",
+        "shapes": "float32[2,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 109204,
+        "alloc_ns": 27629,
+        "wait_ns": 0,
+        "device_ns": 14688,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 1280
+      },
+      {
+        "name": "reshape",
+        "shapes": "complex64[2,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 14193,
+        "alloc_ns": 10649,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 1280
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "complex64[2,1,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 15801,
+        "alloc_ns": 12512,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 10240
+      },
+      {
+        "name": "fused(binary.multiply)",
+        "shapes": "complex64[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 101168,
+        "alloc_ns": 25440,
+        "wait_ns": 0,
+        "device_ns": 16288,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 10240
+      },
+      {
+        "name": "fused(binary.subtract, unary.conj, binary.multiply, unary.cast, reduce.add)",
+        "shapes": "complex64[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 172186,
+        "alloc_ns": 43189,
+        "wait_ns": 0,
+        "device_ns": 31425,
+        "kernels": 20,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 80
+      },
+      {
+        "name": "fused(unary.sqrt)",
+        "shapes": "float32[2]",
+        "kind": 0,
+        "calls": 30,
+        "host_ns": 204321,
+        "alloc_ns": 44650,
+        "wait_ns": 0,
+        "device_ns": 44735,
+        "kernels": 30,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 30
+        },
+        "out_bytes": 240
+      },
+      {
+        "name": "fused(unary.cast, binary.subtract, unary.conj, binary.multiply, unary.cast, reduce.add)",
+        "shapes": "float32[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 20,
+        "host_ns": 292406,
+        "alloc_ns": 73793,
+        "wait_ns": 0,
+        "device_ns": 66816,
+        "kernels": 40,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 20
+        },
+        "out_bytes": 160
+      },
+      {
+        "name": "reshape",
+        "shapes": "float32[2]",
+        "kind": 0,
+        "calls": 30,
+        "host_ns": 70053,
+        "alloc_ns": 58421,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 30
+        },
+        "out_bytes": 240
+      },
+      {
+        "name": "fused(unary.abs, reduce.maximum)",
+        "shapes": "float32[2,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 190705,
+        "alloc_ns": 21376,
+        "wait_ns": 0,
+        "device_ns": 44256,
+        "kernels": 30,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 80
+      },
+      {
+        "name": "fused(binary.add, binary.multiply, binary.add, binary.multiply)",
+        "shapes": "float32[2,1], float32[2,1], float32[2,1], float32[2,1]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 132152,
+        "alloc_ns": 48258,
+        "wait_ns": 0,
+        "device_ns": 16577,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 80
+      },
+      {
+        "name": "reshape",
+        "shapes": "float32[2,1]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 12214,
+        "alloc_ns": 9003,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 80
+      },
+      {
+        "name": "broadcast_to",
+        "shapes": "float32[2,1,1]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 12848,
+        "alloc_ns": 9643,
+        "wait_ns": 0,
+        "device_ns": 0,
+        "kernels": 0,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 5120
+      },
+      {
+        "name": "fused(binary.subtract x2, unary.abs, binary.greater, unary.cast, binary.multiply, binary.subtract, +4 more)",
+        "shapes": "float32[2,8,8], float32[2,8,8], float32[2,8,8], float32[2,8,8], float32[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 237855,
+        "alloc_ns": 112551,
+        "wait_ns": 0,
+        "device_ns": 22656,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 10240
+      },
+      {
+        "name": "fused(unary.cast, binary.add, binary.multiply, reduce.add)",
+        "shapes": "float32[2,8,8], complex64[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 199553,
+        "alloc_ns": 41339,
+        "wait_ns": 0,
+        "device_ns": 44288,
+        "kernels": 20,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697": 10
+        },
+        "out_bytes": 11520
+      },
+      {
+        "name": "fused(unary.cast, binary.multiply, unary.conj x2, unary.cast, binary.add, binary.multiply, +7 more)",
+        "shapes": "float32[2,8,8], float32[2,8,8], complex64[2,8,8], complex64[], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 258894,
+        "alloc_ns": 115253,
+        "wait_ns": 0,
+        "device_ns": 20608,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:696": 10
+        },
+        "out_bytes": 25600
+      },
+      {
+        "name": "fused(binary.add)",
+        "shapes": "complex64[2,8,8], complex64[2,8,8]",
+        "kind": 0,
+        "calls": 10,
+        "host_ns": 118943,
+        "alloc_ns": 25900,
+        "wait_ns": 0,
+        "device_ns": 14880,
+        "kernels": 10,
+        "sites": {
+          "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:1873": 10
+        },
+        "out_bytes": 10240
+      },
+      {
+        "name": "(device work outside any operator)",
+        "shapes": "",
+        "kind": -1,
+        "calls": 0,
+        "host_ns": 0,
+        "alloc_ns": 0,
+        "wait_ns": 0,
+        "device_ns": 95937,
+        "kernels": 60,
+        "sites": {},
+        "out_bytes": 0
+      }
+    ],
+    "kernel_stats": [
+      [
+        "_Z30batch_parallel_jacobi_templateI6float2fLi16EEviiiPT_mxPT0_xS3_iPiS3_iS5_ii",
+        20,
+        1126266,
+        [
+          "numpy_code"
+        ]
+      ],
+      [
+        "sm80_xmma_gemm_cf32cf32_f32f32_cf32_nn_n_tilesize32x32x8_stage3_warpsize2x2x1_ffma_aligna8_alignc8_execute_kernel__5x_cublas",
+        70,
+        214685,
+        [
+          "cublas_batched_matmul"
+        ]
+      ],
+      [
+        "_Z14transposeTiledIdEviii4int2iiPK15TensorConvInOutPKT_PS4_",
+        70,
+        126400,
+        [
+          "cutt_transpose"
+        ]
+      ],
+      [
+        "cupy_copy__complex64_complex64",
+        40,
+        67137,
+        [
+          "(outside any operator)"
+        ]
+      ],
+      [
+        "_Z23func_8ee1e259706574fc_0iPfS_iy",
+        30,
+        44735,
+        [
+          "fused(unary.sqrt)"
+        ]
+      ],
+      [
+        "_Z18syevj_music_kernelILi16EEvPi",
+        20,
+        43872,
+        [
+          "numpy_code"
+        ]
+      ],
+      [
+        "_Z23func_6a61695147df66ee_0iiiPN6jittor9complex64ES1_iy",
+        30,
+        42750,
+        [
+          "fused(unary.conj)"
+        ]
+      ],
+      [
+        "_Z22func_3cdcd7aa67c27e9_1iiiPfiiiiPN6jittor9complex64ES_iiy",
+        20,
+        40864,
+        [
+          "fused(unary.cast, binary.subtract, unary.conj, binary.multiply, unary.cast, reduce.add)"
+        ]
+      ],
+      [
+        "memcpy HtoD",
+        50,
+        37440,
+        [
+          "array"
+        ]
+      ],
+      [
+        "_Z23func_5784e89db9a7e595_1iiiPfiiiiPN6jittor9complex64ES2_S2_S2_iiy",
+        10,
+        31616,
+        [
+          "fused(unary.cast, binary.add, binary.multiply, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_3c6f9b612307b2b6_1iiiPfiiiiPN6jittor9complex64ES2_iiy",
+        10,
+        30847,
+        [
+          "fused(unary.cast, binary.multiply, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_70335adbb13b8401_0iiPN6jittor9complex64EPfiy",
+        20,
+        29792,
+        [
+          "fused(unary.cast)"
+        ]
+      ],
+      [
+        "cupy_copy__float32_complex64",
+        20,
+        28800,
+        [
+          "(outside any operator)"
+        ]
+      ],
+      [
+        "_Z23func_25bc4349af9ec541_0iiPN6jittor9complex64Ei",
+        20,
+        26816,
+        [
+          "fused(unary.cast)"
+        ]
+      ],
+      [
+        "_Z22func_3cdcd7aa67c27e9_0iPfi",
+        20,
+        25952,
+        [
+          "fused(unary.cast, binary.subtract, unary.conj, binary.multiply, unary.cast, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_f1413c57bdb4e34c_0iiiiPfS_iiiiiiS_S_iiiiiiS_iiiPN6jittor9complex64ES2_iy",
+        10,
+        22656,
+        [
+          "fused(binary.subtract x2, unary.abs, binary.greater, unary.cast, binary.multiply, binary.subtract, +4 more)"
+        ]
+      ],
+      [
+        "_Z23func_84f5c032b7925372_0fiN6jittor9complex64EiiiPfS1_iiiiiiPS0_S2_S2_PiS2_S2_iiiy",
+        10,
+        20608,
+        [
+          "fused(unary.cast, binary.multiply, unary.conj x2, unary.cast, binary.add, binary.multiply, +7 more)"
+        ]
+      ],
+      [
+        "_Z23func_46a50eb4dee97c71_1iiiPN6jittor9complex64ES1_Pfiiy",
+        10,
+        18528,
+        [
+          "fused(binary.subtract, unary.conj, binary.multiply, unary.cast, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_c94188d15091ae61_0N6jittor9complex64EiiiPfS1_iiiiiiPS0_S2_S2_iy",
+        10,
+        17440,
+        [
+          "fused(binary.multiply, unary.conj, unary.cast, binary.add, binary.multiply, binary.add)"
+        ]
+      ],
+      [
+        "_Z23func_317c448a4ba611a7_0iiiPfS_S_S_S_iy",
+        10,
+        16577,
+        [
+          "fused(binary.add, binary.multiply, binary.add, binary.multiply)"
+        ]
+      ],
+      [
+        "_ZN6jittor16fix_float_kernelEPfi",
+        10,
+        16384,
+        [
+          "fused(unary.abs, reduce.maximum)"
+        ]
+      ],
+      [
+        "_Z23func_99cc0509d5f83878_0iiiPN6jittor9complex64ES1_S1_iiiiiy",
+        10,
+        16288,
+        [
+          "fused(binary.multiply)"
+        ]
+      ],
+      [
+        "_Z23func_bcbefa01c3bf616a_0iiiiPiPN6jittor9complex64ES2_S2_iiiy",
+        10,
+        15967,
+        [
+          "fused(index, binary.subtract, binary.greater_equal, ternary)"
+        ]
+      ],
+      [
+        "_Z23func_d106e39e13134638_0iiPfS_iy",
+        10,
+        15840,
+        [
+          "fused(binary.add)"
+        ]
+      ],
+      [
+        "_Z23func_268a6dba144200b2_1iiiPN6jittor9complex64EPfS2_iy",
+        10,
+        15744,
+        [
+          "fused(unary.conj, binary.multiply, unary.cast, binary.multiply, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_c8e7a65a3b63d31d_1iiPN6jittor9complex64EPfS2_iy",
+        10,
+        15712,
+        [
+          "fused(unary.cast, unary.conj, binary.multiply x2, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_91be20713f9d7d99_0iiiPfiiiiPN6jittor9complex64ES2_iy",
+        10,
+        15584,
+        [
+          "fused(unary.cast, binary.multiply)"
+        ]
+      ],
+      [
+        "_Z23func_eb23fda82d619fe7_0iiPfPN6jittor9complex64ES_S_iy",
+        10,
+        15360,
+        [
+          "fused(unary.cast, binary.multiply, unary.conj, binary.multiply x2, unary.conj, binary.add, +1 more)"
+        ]
+      ],
+      [
+        "_Z23func_f6a9f8d955448927_0iiiPN6jittor9complex64ES1_S1_S1_iy",
+        10,
+        15296,
+        [
+          "fused(binary.subtract, binary.add)"
+        ]
+      ],
+      [
+        "_Z23func_e6d2908eb67d436d_0iPfS_S_iy",
+        10,
+        15072,
+        [
+          "fused(binary.add)"
+        ]
+      ],
+      [
+        "_Z23func_93268fa313dc4748_0iiPN6jittor9complex64ES1_S1_Pfiy",
+        10,
+        14976,
+        [
+          "fused(binary.subtract, binary.add, unary.cast)"
+        ]
+      ],
+      [
+        "_Z23func_c2668cc0b59fbb8a_0iiiPfPN6jittor9complex64ES_S2_iy",
+        10,
+        14944,
+        [
+          "fused(unary.conj x2, binary.multiply, unary.conj, unary.cast, binary.multiply x2, unary.conj, +1 more)"
+        ]
+      ],
+      [
+        "_Z23func_b6a45ee87dc09c7b_0fiiiPN6jittor9complex64ES1_S1_iy",
+        10,
+        14880,
+        [
+          "fused(unary.conj, binary.add, unary.cast, binary.multiply)"
+        ]
+      ],
+      [
+        "_Z23func_3d20b4c0f51e8424_0iiiPN6jittor9complex64ES1_S1_iy",
+        10,
+        14880,
+        [
+          "fused(binary.add)"
+        ]
+      ],
+      [
+        "_Z23func_32a9bd3a86155d78_0N6jittor9complex64EiiPfPS0_iy",
+        10,
+        14688,
+        [
+          "fused(unary.cast, binary.multiply)"
+        ]
+      ],
+      [
+        "_Z23func_7ef2c93f95380ef4_1iiPfS_iiy",
+        10,
+        14656,
+        [
+          "fused(unary.abs, reduce.maximum)"
+        ]
+      ],
+      [
+        "_Z23func_7ef2c93f95380ef4_0iPfi",
+        10,
+        13216,
+        [
+          "fused(unary.abs, reduce.maximum)"
+        ]
+      ],
+      [
+        "memcpy DtoD",
+        10,
+        13088,
+        [
+          "copy"
+        ]
+      ],
+      [
+        "_Z23func_46a50eb4dee97c71_0iPfi",
+        10,
+        12897,
+        [
+          "fused(binary.subtract, unary.conj, binary.multiply, unary.cast, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_3c6f9b612307b2b6_0iiPN6jittor9complex64Ei",
+        10,
+        12800,
+        [
+          "fused(unary.cast, binary.multiply, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_268a6dba144200b2_0Pfi",
+        10,
+        12736,
+        [
+          "fused(unary.conj, binary.multiply, unary.cast, binary.multiply, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_5784e89db9a7e595_0iiPN6jittor9complex64Ei",
+        10,
+        12672,
+        [
+          "fused(unary.cast, binary.add, binary.multiply, reduce.add)"
+        ]
+      ],
+      [
+        "_Z23func_c8e7a65a3b63d31d_0Pfi",
+        10,
+        12608,
+        [
+          "fused(unary.cast, unary.conj, binary.multiply x2, reduce.add)"
+        ]
+      ],
+      [
+        "_Z6kernelPff",
+        10,
+        12128,
+        [
+          "fused(array)"
+        ]
+      ]
+    ],
+    "truncated": false,
+    "device_timing_available": true,
+    "limitation": "Instrumented CUPTI activity; not uninstrumented latency"
+  }
+}

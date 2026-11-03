@@ -1,0 +1,529 @@
+{
+  "protocol": "all jobs serial; warmup3 repeat30; reverse backend, group and workload order in round2; shared performance-cuda cache; no strict cold-cache claim",
+  "reference_limitations": "Public unpatched TN0.5.1 complex SVD control failed; SVD/MPS truncated smoke and diagnostics retained, not silently replaced or included in formal broad-family claims",
+  "smoke_summary": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/expanded-final-source-smoke-r1-summary.json",
+  "jobs": {
+    "plugin-formal-r1-expanded-r1-pauli-batching": {
+      "label": "plugin-formal-r1-expanded-r1-pauli-batching",
+      "output": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r1-pauli-batching",
+      "round": 1,
+      "group": "pauli-batching",
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py",
+        "--jittor-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "--torch-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/torch-cuda-venv/bin/python",
+        "--tensorcircuit-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng",
+        "--plugin-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+        "--jittor-tree",
+        "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+        "--device",
+        "cuda",
+        "--cuda-visible-device",
+        "0",
+        "--threads",
+        "1",
+        "--nqubits",
+        "6",
+        "--depth",
+        "3",
+        "--batch",
+        "4",
+        "--warmup",
+        "3",
+        "--repeat",
+        "30",
+        "--forward-mode",
+        "inference",
+        "--timeout",
+        "1200",
+        "--backend-order",
+        "pytorch-first",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r1-pauli-batching",
+        "--matrix-size",
+        "4",
+        "--shots",
+        "256",
+        "--workloads",
+        "pauli_expectations",
+        "sample_state",
+        "vqe_vvag_native",
+        "vqe_vvag"
+      ],
+      "exit_status": 0,
+      "source_unchanged": true,
+      "comparisons": {
+        "pauli_expectations": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.043081283569336e-06,
+            "state": 7.278725888681947e-07,
+            "probability": 1.2665987014770508e-07
+          },
+          "p50_jittor_over_pytorch": 0.8999166048380871,
+          "p90_jittor_over_pytorch": 0.8713774217534049
+        },
+        "sample_state": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.0,
+            "state": 7.278725888681947e-07,
+            "probability": 1.2665987014770508e-07
+          },
+          "p50_jittor_over_pytorch": 0.9903325719836886,
+          "p90_jittor_over_pytorch": 0.983839432037212
+        },
+        "vqe_vvag_native": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.9550323486328125e-05,
+            "gradient": 3.0994415283203125e-06
+          },
+          "p50_jittor_over_pytorch": 0.6353820470558178,
+          "p90_jittor_over_pytorch": 0.5791759929214949
+        },
+        "vqe_vvag": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.9550323486328125e-05,
+            "gradient": 3.0994415283203125e-06
+          },
+          "p50_jittor_over_pytorch": 2.1819233165175946,
+          "p90_jittor_over_pytorch": 2.104266286149268
+        }
+      },
+      "input_sha256": "e81dbc5ff6198c060122bf84ba2fa6b78829046cbbecf3a82446521cbb9a459f"
+    },
+    "plugin-formal-r1-expanded-r1-scan": {
+      "label": "plugin-formal-r1-expanded-r1-scan",
+      "output": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r1-scan",
+      "round": 1,
+      "group": "scan",
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py",
+        "--jittor-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "--torch-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/torch-cuda-venv/bin/python",
+        "--tensorcircuit-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng",
+        "--plugin-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+        "--jittor-tree",
+        "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+        "--device",
+        "cuda",
+        "--cuda-visible-device",
+        "0",
+        "--threads",
+        "1",
+        "--nqubits",
+        "6",
+        "--depth",
+        "3",
+        "--batch",
+        "4",
+        "--warmup",
+        "3",
+        "--repeat",
+        "30",
+        "--forward-mode",
+        "inference",
+        "--timeout",
+        "1200",
+        "--backend-order",
+        "pytorch-first",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r1-scan",
+        "--matrix-shape",
+        "32",
+        "4099",
+        "4",
+        "--scan-axis",
+        "-1",
+        "--workloads",
+        "cumsum",
+        "cumsum_value_and_grad"
+      ],
+      "exit_status": 0,
+      "source_unchanged": true,
+      "comparisons": {
+        "cumsum": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.2157009905422456e-06
+          },
+          "p50_jittor_over_pytorch": 4.155796271641794,
+          "p90_jittor_over_pytorch": 4.549767624108614
+        },
+        "cumsum_value_and_grad": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.28125,
+            "gradient": 0.0068750628270208836
+          },
+          "p50_jittor_over_pytorch": 0.709401771574871,
+          "p90_jittor_over_pytorch": 0.6385945936533122
+        }
+      },
+      "input_sha256": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29"
+    },
+    "plugin-formal-r1-expanded-r1-eigh": {
+      "label": "plugin-formal-r1-expanded-r1-eigh",
+      "output": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r1-eigh",
+      "round": 1,
+      "group": "eigh",
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py",
+        "--jittor-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "--torch-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/torch-cuda-venv/bin/python",
+        "--tensorcircuit-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng",
+        "--plugin-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+        "--jittor-tree",
+        "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+        "--device",
+        "cuda",
+        "--cuda-visible-device",
+        "0",
+        "--threads",
+        "1",
+        "--nqubits",
+        "6",
+        "--depth",
+        "3",
+        "--batch",
+        "4",
+        "--warmup",
+        "3",
+        "--repeat",
+        "30",
+        "--forward-mode",
+        "inference",
+        "--timeout",
+        "1200",
+        "--backend-order",
+        "pytorch-first",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r1-eigh",
+        "--matrix-size",
+        "8",
+        "--matrix-batch",
+        "2",
+        "--workloads",
+        "eigh",
+        "eigh_value_and_grad"
+      ],
+      "exit_status": 0,
+      "source_unchanged": true,
+      "comparisons": {
+        "eigh": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "eigenvalues": 0.0,
+            "eigenvectors": 0.0
+          },
+          "p50_jittor_over_pytorch": 11.896637930910964,
+          "p90_jittor_over_pytorch": 24.328802988035417
+        },
+        "eigh_value_and_grad": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.0,
+            "gradient": 9.567946790411952e-07
+          },
+          "p50_jittor_over_pytorch": 1.881089747277098,
+          "p90_jittor_over_pytorch": 1.8760788771986165
+        }
+      },
+      "input_sha256": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71"
+    },
+    "plugin-formal-r1-expanded-r2-eigh": {
+      "label": "plugin-formal-r1-expanded-r2-eigh",
+      "output": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh",
+      "round": 2,
+      "group": "eigh",
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py",
+        "--jittor-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "--torch-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/torch-cuda-venv/bin/python",
+        "--tensorcircuit-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng",
+        "--plugin-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+        "--jittor-tree",
+        "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+        "--device",
+        "cuda",
+        "--cuda-visible-device",
+        "0",
+        "--threads",
+        "1",
+        "--nqubits",
+        "6",
+        "--depth",
+        "3",
+        "--batch",
+        "4",
+        "--warmup",
+        "3",
+        "--repeat",
+        "30",
+        "--forward-mode",
+        "inference",
+        "--timeout",
+        "1200",
+        "--backend-order",
+        "jittor-first",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh",
+        "--matrix-size",
+        "8",
+        "--matrix-batch",
+        "2",
+        "--workloads",
+        "eigh_value_and_grad",
+        "eigh"
+      ],
+      "exit_status": 0,
+      "source_unchanged": true,
+      "comparisons": {
+        "eigh_value_and_grad": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.0,
+            "gradient": 9.567946790411952e-07
+          },
+          "p50_jittor_over_pytorch": 1.6679474857318919,
+          "p90_jittor_over_pytorch": 1.4682436977196593
+        },
+        "eigh": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "eigenvalues": 0.0,
+            "eigenvectors": 0.0
+          },
+          "p50_jittor_over_pytorch": 2.6434689600734353,
+          "p90_jittor_over_pytorch": 3.0593346964037322
+        }
+      },
+      "input_sha256": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71"
+    },
+    "plugin-formal-r1-expanded-r2-scan": {
+      "label": "plugin-formal-r1-expanded-r2-scan",
+      "output": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan",
+      "round": 2,
+      "group": "scan",
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py",
+        "--jittor-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "--torch-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/torch-cuda-venv/bin/python",
+        "--tensorcircuit-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng",
+        "--plugin-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+        "--jittor-tree",
+        "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+        "--device",
+        "cuda",
+        "--cuda-visible-device",
+        "0",
+        "--threads",
+        "1",
+        "--nqubits",
+        "6",
+        "--depth",
+        "3",
+        "--batch",
+        "4",
+        "--warmup",
+        "3",
+        "--repeat",
+        "30",
+        "--forward-mode",
+        "inference",
+        "--timeout",
+        "1200",
+        "--backend-order",
+        "jittor-first",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan",
+        "--matrix-shape",
+        "32",
+        "4099",
+        "4",
+        "--scan-axis",
+        "-1",
+        "--workloads",
+        "cumsum_value_and_grad",
+        "cumsum"
+      ],
+      "exit_status": 0,
+      "source_unchanged": true,
+      "comparisons": {
+        "cumsum_value_and_grad": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.25,
+            "gradient": 0.0068750628270208836
+          },
+          "p50_jittor_over_pytorch": 0.8360940744509237,
+          "p90_jittor_over_pytorch": 0.7592554204097931
+        },
+        "cumsum": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.2157009905422456e-06
+          },
+          "p50_jittor_over_pytorch": 4.017912408200774,
+          "p90_jittor_over_pytorch": 4.388287865653266
+        }
+      },
+      "input_sha256": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29"
+    },
+    "plugin-formal-r1-expanded-r2-pauli-batching": {
+      "label": "plugin-formal-r1-expanded-r2-pauli-batching",
+      "output": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching",
+      "round": 2,
+      "group": "pauli-batching",
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/run.py",
+        "--jittor-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "--torch-python",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/torch-cuda-venv/bin/python",
+        "--tensorcircuit-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng",
+        "--plugin-source",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit",
+        "--jittor-tree",
+        "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+        "--device",
+        "cuda",
+        "--cuda-visible-device",
+        "0",
+        "--threads",
+        "1",
+        "--nqubits",
+        "6",
+        "--depth",
+        "3",
+        "--batch",
+        "4",
+        "--warmup",
+        "3",
+        "--repeat",
+        "30",
+        "--forward-mode",
+        "inference",
+        "--timeout",
+        "1200",
+        "--backend-order",
+        "jittor-first",
+        "--output",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching",
+        "--matrix-size",
+        "4",
+        "--shots",
+        "256",
+        "--workloads",
+        "vqe_vvag",
+        "vqe_vvag_native",
+        "sample_state",
+        "pauli_expectations"
+      ],
+      "exit_status": 0,
+      "source_unchanged": true,
+      "comparisons": {
+        "vqe_vvag": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.9550323486328125e-05,
+            "gradient": 3.0994415283203125e-06
+          },
+          "p50_jittor_over_pytorch": 2.0901939090026,
+          "p90_jittor_over_pytorch": 1.947161960823287
+        },
+        "vqe_vvag_native": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.9550323486328125e-05,
+            "gradient": 3.0994415283203125e-06
+          },
+          "p50_jittor_over_pytorch": 0.6143189161098503,
+          "p90_jittor_over_pytorch": 0.620552383720443
+        },
+        "sample_state": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.0,
+            "state": 7.278725888681947e-07,
+            "probability": 1.2665987014770508e-07
+          },
+          "p50_jittor_over_pytorch": 0.9876891798457261,
+          "p90_jittor_over_pytorch": 0.9375731595247291
+        },
+        "pauli_expectations": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.043081283569336e-06,
+            "state": 7.278725888681947e-07,
+            "probability": 1.2665987014770508e-07
+          },
+          "p50_jittor_over_pytorch": 0.8871724670496776,
+          "p90_jittor_over_pytorch": 0.7926931713755797
+        }
+      },
+      "input_sha256": "e81dbc5ff6198c060122bf84ba2fa6b78829046cbbecf3a82446521cbb9a459f"
+    }
+  }
+}

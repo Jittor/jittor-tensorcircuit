@@ -1,0 +1,53 @@
+jt.profile: 380.377 ms wall, 10 executor batches, 18150 operators launched, 10 steps
+Host
+  Python + graph construction    242.173 ms  63.7%
+  executor planning               13.462 ms   3.5%
+  JIT compile / kernel lookup      1.934 ms   0.5%
+  operator launch                111.298 ms  29.3%
+  waiting on device               11.510 ms   3.0%
+  device graph launch              0.000 ms   0.0%
+  (launch: 6.1 us per operator, of which allocation 1.6 us)
+Device
+  busy 17.048 ms (4.5% of wall), kernels 16.296 ms in 8180 launches, copies/memsets 0.752 ms in 950
+  attributed to operators: 100.0%
+Verdict: host-bound (device idle 96% of wall time; host: 64% Python + graph construction, 33% executor planning/launch, 3% waiting on the device)
+
+operator                                          calls    host us  host%   wait us  device us   dev%  dev avg kernels  call site
+---------------------------------------------------------------------------------------------------------------------------------
+cublas_batched_matmul                              1290    19119.0  19.2%               4236.2  24.8%      3.3    1290  src/jittor_tensorcircuit/backend.py:435
+cutt_transpose                                     1670    15308.1  15.4%               3041.7  17.8%      1.8    1670  src/jittor_tensorcircuit/backend.py:435
+fused(unary.conj)                                  1130     8353.2   8.4%               1618.4   9.5%      1.4    1130  src/jittor_tensorcircuit/backend.py:435
+fused(unary.negative, unary.conj x2, binary.m...    330     5397.7   5.4%               1282.3   7.5%      3.9     660  ...jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706
+cublas_matmul                                       430     5735.8   5.8%               1062.3   6.2%      2.5     490  src/jittor_tensorcircuit/backend.py:435
+fused(unary.cast)                                   660     4809.9   4.8%                999.5   5.9%      1.5     660  src/jittor_tensorcircuit/backend.py:1458
+fused(binary.multiply x2, binary.subtract)          330     3564.0   3.6%                793.8   4.7%      2.4     330  ...jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706
+array                                               940     2141.4   2.2%   11392.6      739.0   4.3%      0.8     940  src/jittor_tensorcircuit/backend.py:565
+fused(fuse_transpose)                               310     2704.7   2.7%                551.9   3.2%      1.8     310  src/jittor_tensorcircuit/backend.py:435
+setitem                                             330     2366.9   2.4%                441.4   2.6%      1.3     330  tools/performance/worker.py:123
+fused(unary.cast x2, unary.sin, unary.cos, un...    180     3010.5   3.0%                422.4   2.5%      2.3     180  src/jittor_tensorcircuit/backend.py:1458
+fused(array, broadcast_to)                          330     2240.8   2.3%                421.9   2.5%      1.3     330  tools/performance/worker.py:123
+... 18 more rows
+
+kernel                                                        calls   device us  issued by
+_Z14transposeTiledIdEviii4int2iiPK15TensorConvInOutPKT_PS4_    1670      3041.7  cutt_transpose
+sm80_xmma_gemm_cf32cf32_f32f32_cf32_nt_n_tilesize32x32x8_...    430      1555.4  cublas_batched_matmul
+sm80_xmma_gemm_cf32cf32_f32f32_cf32_nn_n_tilesize32x32x8_...    490      1501.5  cublas_batched_matmul, cublas_matmul
+sm80_xmma_gemm_cf32cf32_f32f32_cf32_tn_n_tilesize32x32x8_...    430      1342.4  cublas_batched_matmul
+_Z23func_6a61695147df66ee_0iiiPN6jittor9complex64ES1_iy         860      1223.8  fused(unary.conj)
+_Z23func_95b6028f03880396_0iiPdPN6jittor9complex64Eiy           510       773.4  fused(unary.cast)
+memcpy HtoD                                                     940       739.0  array
+_Z23func_a934468ed83f2174_0iiiiiiiPN6jittor9complex64ES1_...    310       551.9  fused(fuse_transpose)
+_ZN6jittor10slice_funcEiPfS0_iiiiiiS0_PNS_10IndexFaultE         330       441.4  setitem
+_Z23func_d303c37a7ec10bac_1iiiiiPN6jittor9complex64ES1_ii...    150       441.1  fused(unary.negative, unary.conj x2, binary.multiply x2, ...
+
+  sampled us    launch us    device us    ops  Python call site
+         n/a      52463.0       9750.7   7970  src/jittor_tensorcircuit/backend.py:435
+         n/a      10056.9       1692.4    990  src/jittor_tensorcircuit/backend.py:1458
+         n/a       9856.0       1426.7   2700  ...diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:706
+         n/a      10532.9       1280.7   3450  ...diandian-for-pai/user/xiazhuo/jittorquantum/tensorcircuit-ng/tensorcircuit/gates.py:952
+         n/a      13534.0        739.0    940  src/jittor_tensorcircuit/backend.py:565
+         n/a       2687.3        469.3    540  tools/performance/worker.py:123
+         n/a       2489.6        394.0    450  tools/performance/worker.py:121
+         n/a       2550.5        383.6    230  src/jittor_tensorcircuit/backend.py:1866
+         n/a       1607.5        356.5     60  src/jittor_tensorcircuit/backend.py:430
+         n/a        958.8        163.2    110  src/jittor_tensorcircuit/backend.py:688

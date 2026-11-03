@@ -1,0 +1,38 @@
+[performance] stage=setup event=begin
+[i 1103 05:20:58.728356 64 compiler.py:635] Jittor(2.0.0) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor
+[i 1103 05:20:58.728706 64 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1103 05:20:58.728847 64 compiler.py:637] cache_path: /tmp/jttc-plugin-closeout-20261103.ou7v2B/performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgeccf7385
+[i 1103 05:20:58.740812 64 __init__.py:1184] Found nvcc(12.2.140) at /root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc
+[i 1103 05:20:58.746871 64 __init__.py:1160] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1103 05:20:58.752810 64 __init__.py:1160] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1103 05:20:59.126908 64 compiler.py:693] cuda key:cu12.2.140_sm_90
+[i 1103 05:21:01.089943 64 init.cc:125] Found device architectures: [90,]
+[i 1103 05:21:01.155560 64 __init__.py:1160] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1103 05:21:19.229597 64 env_report.py:212] environment set 3 setting(s): nvcc_path='/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jitto...' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_mkl='0' from JT_BUILD_USE_MKL
+[i 1103 05:21:32.453001 64 device.cc:56] CUDA enabled.
+[performance] stage=setup event=end
+[performance] stage=first-call event=begin
+[i 1103 05:21:46.604486 64 compiler.py:125] Create cache dir: /tmp/jttc-plugin-closeout-20261103.ou7v2B/performance-cuda/.cache/jittor/cutt
+[i 1103 05:21:46.613665 64 compile_extern.py:629] Downloading cutt...
+Downloading https://codeload.github.com/Jittor/cutt/zip/v1.2 to /tmp/jttc-plugin-closeout-20261103.ou7v2B/performance-cuda/.cache/jittor/cutt/cutt-1.2.zip
+0.00B [00:00, ?B/s]0.00B [00:00, ?B/s]296kB [00:00, 943kB/s]
+[i 1103 05:21:46.947929 64 compile_extern.py:641] installing cutt...
+[i 1103 05:21:46.986134 64 __init__.py:542] Total mem: 1600.00GB, using 16 procs for compiling.
+Compiling libcutt(1/9) used: 3.952s eta: 31.618sCompiling libcutt(2/9) used: 3.959s eta: 13.855sCompiling libcutt(3/9) used: 5.122s eta: 10.243sCompiling libcutt(4/9) used: 5.612s eta: 7.015sCompiling libcutt(5/9) used: 6.882s eta: 5.505sCompiling libcutt(6/9) used: 6.923s eta: 3.462sCompiling libcutt(7/9) used: 7.071s eta: 2.020sCompiling libcutt(8/9) used: 10.211s eta: 1.276sCompiling libcutt(9/9) used: 14.334s eta: 0.000s
+Compiling gen_ops_cutt_test_cutt_transpose(1/6) used: 5.223s eta: 26.115sCompiling gen_ops_cutt_test_cutt_transpose(2/6) used: 5.293s eta: 10.585sCompiling gen_ops_cutt_test_cutt_transpose(3/6) used: 5.717s eta: 5.717sCompiling gen_ops_cutt_test_cutt_transpose(4/6) used: 6.132s eta: 3.066sCompiling gen_ops_cutt_test_cutt_transpose(5/6) used: 7.496s eta: 1.499sCompiling gen_ops_cutt_test_cutt_transpose(6/6) used: 8.417s eta: 0.000s
+[performance] stage=first-call event=end
+[performance] stage=warmup event=begin
+[performance] stage=warmup event=end
+[performance] stage=samples event=begin
+[performance] stage=samples event=end
+[performance] stage=repeatability event=begin
+[performance] stage=repeatability event=end
+[performance] stage=output-validation event=begin
+[performance] stage=output-validation event=end
+[performance] stage=finalize event=begin
+Traceback (most recent call last):
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py", line 1123, in <module>
+    main()
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py", line 1045, in main
+    raise RuntimeError("Plugin source/provenance changed during measurement")
+RuntimeError: Plugin source/provenance changed during measurement

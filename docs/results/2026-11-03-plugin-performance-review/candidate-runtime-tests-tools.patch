@@ -1,0 +1,3654 @@
+diff --git a/src/jittor_tensorcircuit/__init__.py b/src/jittor_tensorcircuit/__init__.py
+index 1a48e55..910ef54 100644
+--- a/src/jittor_tensorcircuit/__init__.py
++++ b/src/jittor_tensorcircuit/__init__.py
+@@ -38,7 +38,7 @@ def _register_interfaces() -> None:
+ 
+ 
+ def _register_quantum() -> None:
+-    """Route ``PauliStringSum2COO`` around Jittor's missing complex pow."""
++    """Register the plugin's device-resident Pauli COO construction."""
+     from tensorcircuit import quantum
+ 
+     from ._quantum import pauli_string_to_coo
+diff --git a/src/jittor_tensorcircuit/_native_random.py b/src/jittor_tensorcircuit/_native_random.py
+index 57e1cda..908241f 100644
+--- a/src/jittor_tensorcircuit/_native_random.py
++++ b/src/jittor_tensorcircuit/_native_random.py
+@@ -54,10 +54,14 @@ def _draw(generator: Any, shape: Sequence[int], dtype: str, distribution: str) -
+         raise ValueError("random sample dimensions must be nonnegative")
+     if any(size == 0 for size in shape):
+         return jt.zeros(shape, dtype=dtype)
+-    with jt.flag_scope(amp_reg=0):
++    with jt.flag_scope(amp_reg=0, keep_graph=0):
+         result = jt.random(shape, dtype, distribution, generator=generator)
+         # This executes the device RNG, but never fetches the samples to CPU.
+-        result.sync()
++        # Finish this eager primitive even inside a refused capture: retaining
++        # RandomOp would execute it again when the enclosing graph is finished,
++        # advancing a CPU Generator twice for one call. Do not flush unrelated
++        # pending graphs while materializing this independent random leaf.
++        result.sync(weak_sync=False)
+         if distribution == "uniform" and jt.flags.use_cuda:
+             # cuRAND yields (0, 1], while this API promises [0, 1).
+             result = 1 - result
+diff --git a/src/jittor_tensorcircuit/_native_vmap.py b/src/jittor_tensorcircuit/_native_vmap.py
+index 8fe6e46..cacfce1 100644
+--- a/src/jittor_tensorcircuit/_native_vmap.py
++++ b/src/jittor_tensorcircuit/_native_vmap.py
+@@ -1,7 +1,8 @@
+-"""Preserve TensorCircuit pytrees around Jittor's opt-in batching transform."""
++"""Validated pytree mapping and Jittor's opt-in native batching transform."""
+ 
+ from contextvars import ContextVar
+-from typing import Any, Callable, Sequence, Union
++from operator import index as integer_index
++from typing import Any, Callable, Sequence, Tuple, Union
+ 
+ _active_native_vmap: ContextVar[bool] = ContextVar("native_vmap_active", default=False)
+ 
+@@ -11,6 +12,104 @@ def is_native_vmap_active() -> bool:
+     return _active_native_vmap.get()
+ 
+ 
++def clone_batched_gradient_target(value: Any) -> Any:
++    """Isolate an AD target without discarding its native batch levels.
++
++    ``BatchedVar`` has no generic ``clone`` rule on the supported core. Adapter AD
++    preparation only needs a shape-preserving clone of its underlying Var;
++    rebuilding the same wrappers preserves nested logical axes and keeps
++    repeated argument positions independent. Starting gradients on this clone
++    never mutates the caller's stopped tensor.
++    """
++    from jittor.vmap import BatchedVar
++
++    if isinstance(value, BatchedVar):
++        return BatchedVar(clone_batched_gradient_target(value.value), value.level)
++    cloned = value.clone()
++    return cloned.start_grad() if value.is_stop_grad() else cloned
++
++
++def _selected_argnums(vectorized_argnums: Union[int, Sequence[int]]) -> Tuple[int, ...]:
++    selected: Tuple[int, ...]
++    if isinstance(vectorized_argnums, int):
++        selected = (vectorized_argnums,)
++    elif isinstance(vectorized_argnums, (str, bytes, bytearray)):
++        raise TypeError("vectorized_argnums must be an integer or sequence of integers")
++    else:
++        try:
++            selected = tuple(vectorized_argnums)
++        except TypeError:
++            raise TypeError(
++                "vectorized_argnums must be an integer or sequence of integers"
++            ) from None
++    if not selected:
++        raise ValueError("vectorized_argnums must contain at least one integer")
++    try:
++        return tuple(integer_index(index) for index in selected)
++    except TypeError:
++        raise ValueError(
++            "vectorized_argnums must contain at least one integer"
++        ) from None
++
++
++def _mapped_batch(
++    backend: Any, args: Sequence[Any], selected: Tuple[int, ...], mode: str
++) -> Tuple[Tuple[int, ...], int]:
++    """Validate every mapped leaf before tracing or executing any sample."""
++    if any(index < -len(args) or index >= len(args) for index in selected):
++        raise ValueError("vectorized_argnums index is out of range")
++    indices = tuple(index % len(args) for index in selected)
++    if len(set(indices)) != len(indices):
++        raise ValueError("vectorized_argnums must not contain duplicate positions")
++    size = None
++    for index in indices:
++        argument = args[index]
++        if backend.is_tensor(argument):
++            leaves = [argument]
++        else:
++            leaves, _ = backend.tree_flatten(argument)
++            if not leaves or any(not backend.is_tensor(leaf) for leaf in leaves):
++                raise TypeError(f"{mode} mapped pytrees require tensor leaves")
++        for leaf in leaves:
++            shape = tuple(leaf.shape)
++            if not shape:
++                raise ValueError(f"{mode} mapped tensors need a leading axis")
++            batch_size = int(shape[0])
++            if batch_size == 0:
++                raise ValueError(f"{mode} requires a nonempty leading axis")
++            if size is not None and size != batch_size:
++                raise ValueError(f"{mode} mapped batch sizes must match")
++            size = batch_size
++    assert size is not None  # Each validated mapped pytree has tensor leaves.
++    return indices, size
++
++
++def loop_vmap(
++    backend: Any,
++    function: Callable[..., Any],
++    vectorized_argnums: Union[int, Sequence[int]],
++) -> Callable[..., Any]:
++    """Keep eager pytree mapping, with validation before user side effects."""
++    selected = _selected_argnums(vectorized_argnums)
++
++    def wrapper(*args: Any, **kwargs: Any) -> Any:
++        indices, size = _mapped_batch(backend, args, selected, "vmap")
++        outputs = []
++        for batch_index in range(size):
++            sliced = tuple(
++                (
++                    backend.tree_map(lambda leaf: leaf[batch_index], arg)
++                    if index in indices
++                    else arg
++                )
++                for index, arg in enumerate(args)
++            )
++            outputs.append(function(*sliced, **kwargs))
++        return backend.tree_map(lambda *leaves: backend.stack(leaves), *outputs)
++
++    return wrapper
++
++
+ def native_vmap(
+     backend: Any,
+     function: Callable[..., Any],
+@@ -19,43 +118,15 @@ def native_vmap(
+     # Use the real batching transform, never the torch-compat loop shim.
+     from jittor.vmap import vmap
+ 
+-    if isinstance(vectorized_argnums, int):
+-        selected = (vectorized_argnums,)
+-    elif isinstance(vectorized_argnums, (tuple, list)):
+-        selected = tuple(vectorized_argnums)
+-    else:
+-        raise TypeError("vectorized_argnums must be an integer or sequence of integers")
+-    if not selected or any(not isinstance(index, int) for index in selected):
+-        raise ValueError("vectorized_argnums must contain at least one integer")
++    selected = _selected_argnums(vectorized_argnums)
+ 
+     def wrapper(*args: Any, **kwargs: Any) -> Any:
+-        if any(index < -len(args) or index >= len(args) for index in selected):
+-            raise ValueError("vectorized_argnums index is out of range")
+-        indices = tuple(index % len(args) for index in selected)
+-        if len(set(indices)) != len(indices):
+-            raise ValueError("vectorized_argnums must not contain duplicate positions")
+-
++        indices, _ = _mapped_batch(backend, args, selected, "native vmap")
+         flat_args, input_spec = backend.tree_flatten(args)
+         dimensions = []
+-        size = None
+         for index, arg in enumerate(args):
+             leaves, _ = backend.tree_flatten(arg)
+-            mapped = index in indices
+-            if mapped:
+-                if not leaves or any(not backend.is_tensor(leaf) for leaf in leaves):
+-                    raise TypeError("native vmap mapped pytrees require tensor leaves")
+-                for leaf in leaves:
+-                    if not leaf.shape:
+-                        raise ValueError(
+-                            "native vmap mapped tensors need a leading axis"
+-                        )
+-                    batch_size = int(leaf.shape[0])
+-                    if batch_size == 0:
+-                        raise ValueError("native vmap requires a nonempty leading axis")
+-                    if size is not None and size != batch_size:
+-                        raise ValueError("native vmap mapped batch sizes must match")
+-                    size = batch_size
+-            dimensions.extend([0 if mapped else None] * len(leaves))
++            dimensions.extend([0 if index in indices else None] * len(leaves))
+ 
+         # Native pytrees only preserve plain lists/tuples/dicts. Give it flat
+         # tuples and rebuild using the backend's richer pytree definitions.
+diff --git a/src/jittor_tensorcircuit/backend.py b/src/jittor_tensorcircuit/backend.py
+index 5533288..3829a33 100644
+--- a/src/jittor_tensorcircuit/backend.py
++++ b/src/jittor_tensorcircuit/backend.py
+@@ -30,6 +30,7 @@ from ._native_random import (
+     native_randn,
+     native_randu,
+ )
++from ._native_vmap import clone_batched_gradient_target, loop_vmap
+ 
+ Tensor = Any
+ ArgNums = Union[int, Sequence[int]]
+@@ -601,6 +602,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+         dtype: Optional[Any] = None,
+         seed: Optional[int] = None,
+     ) -> Tensor:
++        jt.graph_replay_barrier(
++            "TensorCircuit random draws must advance in eager order"
++        )
+         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
+         if dtype_name not in (
+             "float16",
+@@ -642,6 +646,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+         dtype: Optional[Any] = None,
+         seed: Optional[int] = None,
+     ) -> Tensor:
++        jt.graph_replay_barrier(
++            "TensorCircuit random draws must advance in eager order"
++        )
+         low, high = boundaries or (0.0, 1.0)
+         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
+         if dtype_name not in (
+@@ -684,7 +691,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+         # Jittor folds the backward into the lower triangle. Projecting onto
+         # the promised Hermitian input space preserves the forward value and
+         # maps that cotangent to PyTorch's full Hermitian gradient convention.
+-        matrix = (matrix + jt.conj(matrix).transpose(-1, -2)) * 0.5
++        # Conjugation commutes with transpose; retain the same projection
++        # while allowing conjugation to fuse with its following arithmetic.
++        matrix = (matrix + jt.conj(matrix.transpose(-1, -2))) * 0.5
+         eigenvalues, eigenvectors = jt.linalg.eigh(matrix)
+         if "complex" in self.dtype(matrix):
+             eigenvalues = self.real(eigenvalues)
+@@ -1419,27 +1428,23 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+         if not a.shape or a.shape[dim] <= 1 or any(size == 0 for size in a.shape):
+             return a
+ 
+-        if not isinstance(a, jt.Var):
+-            # The input check above leaves only BatchedVar here. Native vmap
+-            # has a scan batching rule, but no reindex/stop_fuse rule for the
+-            # fallback below. Axis normalization and integer promotion stay
+-            # shared; this opt-in path does not promise higher-order AD.
+-            return jt.cumsum(a, dim)
+-
+-        # Inclusive doubling scan built from device-resident, differentiable
+-        # shifts. Keep the established default path while native scan's AD,
+-        # transform coverage and performance are validated separately.
+-        # O(log N) rounds deliberately remain separate kernels to avoid repeated
+-        # reindex expansion across stages; stop_fuse does not synchronize data.
+-        result = a
+-        offset = 1
+-        while offset < a.shape[dim]:
+-            coordinates = [f"i{index}" for index in range(len(a.shape))]
+-            coordinates[dim] = f"i{dim}-{offset}"
+-            shifted = result.reindex(a.shape, coordinates, overflow_value=0)
+-            result = (result + shifted).stop_fuse()
+-            offset *= 2
+-        return result
++        # The core owns storage-layout adaptation, complex component scans,
++        # reverse-scan AD and native batching. Keep the public axis/promotion
++        # contract here without rebuilding an O(log N) sequence of kernels.
++        dtype = self.dtype(a)
++        if dtype in ("float32", "complex64"):
++            # The CPU core accumulates sequentially in the output dtype. Long
++            # rows lose accuracy in both forward and reverse scans. Widen only
++            # this path; half already has a float32 accumulator in the core.
++            # Ask the same placement resolver as the native scan dispatch.
++            # Host residency alone is not an execution device: .cpu() staging
++            # keeps its source placement, unlike explicit CPU construction.
++            # Native vmap wrappers expose their underlying physical Var.
++            physical = a if isinstance(a, jt.Var) else a._physical()
++            if jt.core.dispatch_context([physical])[0] == "cpu":
++                wide_dtype = "float64" if dtype == "float32" else "complex128"
++                return self.cast(jt.cumsum(self.cast(a, wide_dtype), dim), dtype)
++        return jt.cumsum(a, dim)
+ 
+     def size(self, a: Tensor) -> int:
+         return reduce(mul, a.shape, 1)
+@@ -1655,6 +1660,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+         States are a same-device string protocol, not interchangeable with
+         NumPy ``bit_generator.state``.
+         """
++        jt.graph_replay_barrier(
++            "TensorCircuit random state changes require eager execution"
++        )
+         generator = (
+             make_native_generator(seed)
+             if native or is_native_generator(seed)
+@@ -1674,6 +1682,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+     ) -> Tensor:
+         from ._native_vmap import is_native_vmap_active
+ 
++        jt.graph_replay_barrier(
++            "TensorCircuit random draws must advance in eager order"
++        )
+         if is_native_vmap_active():
+             raise NotImplementedError(
+                 "stateful random inside native vmap is not supported"
+@@ -1696,6 +1707,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+     ) -> Tensor:
+         from ._native_vmap import is_native_vmap_active
+ 
++        jt.graph_replay_barrier(
++            "TensorCircuit random draws must advance in eager order"
++        )
+         if is_native_vmap_active():
+             raise NotImplementedError(
+                 "stateful random inside native vmap is not supported"
+@@ -1717,6 +1731,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+     ) -> Tensor:
+         from ._native_vmap import is_native_vmap_active
+ 
++        jt.graph_replay_barrier(
++            "TensorCircuit random draws must advance in eager order"
++        )
+         if is_native_vmap_active():
+             raise NotImplementedError(
+                 "stateful random inside native vmap is not supported"
+@@ -1796,8 +1813,12 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+ 
+         prepared = list(args)
+         for index in indices:
+-            leaves, spec = self.tree_flatten(args[index])
+-            if not leaves or not all(isinstance(leaf, jt.Var) for leaf in leaves):
++            argument = args[index]
++            if self.is_tensor(argument):
++                leaves, spec = [argument], None
++            else:
++                leaves, spec = self.tree_flatten(argument)
++            if not leaves or not all(self.is_tensor(leaf) for leaf in leaves):
+                 raise TypeError("differentiated pytree leaves must be Jittor Vars")
+             if any(
+                 not str(leaf.dtype).startswith(("float", "complex")) for leaf in leaves
+@@ -1807,12 +1828,16 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+                 )
+             # Each position is an independent differentiation target, including
+             # repeated leaves and aliases captured by the function's closure.
+-            prepared[index] = self.tree_unflatten(
+-                spec,
+-                [
+-                    leaf.clone().start_grad() if leaf.is_stop_grad() else leaf.clone()
+-                    for leaf in leaves
+-                ],
++            cloned = [
++                (
++                    (leaf.clone().start_grad() if leaf.is_stop_grad() else leaf.clone())
++                    if isinstance(leaf, jt.Var)
++                    else clone_batched_gradient_target(leaf)
++                )
++                for leaf in leaves
++            ]
++            prepared[index] = (
++                cloned[0] if spec is None else self.tree_unflatten(spec, cloned)
+             )
+         return tuple(prepared), indices
+ 
+@@ -1824,8 +1849,13 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+         target_specs = []
+         target_sizes = []
+         for index in indices:
+-            leaves, spec = self.tree_flatten(args[index])
+-            if not leaves or not all(isinstance(leaf, jt.Var) for leaf in leaves):
++            argument = args[index]
++            if self.is_tensor(argument):
++                leaves, spec = [argument], None
++            else:
++                # Read rich containers after the user's function has run.
++                leaves, spec = self.tree_flatten(argument)
++            if not leaves or not all(self.is_tensor(leaf) for leaf in leaves):
+                 raise TypeError("differentiated pytree leaves must be Jittor Vars")
+             flat_targets.extend(leaves)
+             target_specs.append(spec)
+@@ -1845,7 +1875,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+         offset = 0
+         for spec, size in zip(target_specs, target_sizes):
+             gradients.append(
+-                self.tree_unflatten(spec, flat_gradients[offset : offset + size])
++                flat_gradients[offset]
++                if spec is None
++                else self.tree_unflatten(spec, flat_gradients[offset : offset + size])
+             )
+             offset += size
+         return gradients[0] if isinstance(argnums, int) else tuple(gradients)
+@@ -1911,6 +1943,46 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+             )
+         return f
+ 
++    def capture_step(
++        self, f: Callable[..., Any], *, record: bool = True
++    ) -> Callable[..., Any]:
++        """Explicitly replay a deterministic step that completes AD internally.
++
++        This is not ``jit`` or an externally differentiable transform. Python
++        side effects are trace-time effects; pass changing numerical values as
++        tensor arguments. Adapter RNG operations refuse capture and retain
++        eager stream advancement. Only plain tuple/list/dict inputs of Vars
++        and immutable Python scalars can replay; other containers run eagerly.
++        The core exposes replay diagnostics through ``stats``/``refused`` and
++        releases its retained graph with ``invalidate``.
++        """
++
++        def supported(value: Any) -> bool:
++            if isinstance(value, jt.Var) or value is None:
++                return True
++            if type(value) in (bool, int, float, str):
++                return True
++            if type(value) in (tuple, list):
++                return all(supported(child) for child in value)
++            if type(value) is dict:
++                return all(
++                    type(key) in (bool, int, float, str) and supported(child)
++                    for key, child in value.items()
++                )
++            return False
++
++        def checked(*args: Any, **kwargs: Any) -> Any:
++            # The core treats non-plain containers/objects as constants by id.
++            # Refuse replay before tracing their tensor leaves into an opaque
++            # holder, otherwise replacing a leaf could replay the old value.
++            if not supported(args) or not supported(kwargs):
++                jt.graph_replay_barrier(
++                    "TensorCircuit capture inputs require plain containers"
++                )
++            return f(*args, **kwargs)
++
++        return jt.capture_step(checked, record=record)
++
+     def vmap(
+         self,
+         f: Callable[..., Any],
+@@ -1930,29 +2002,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+ 
+             return native_vmap(self, f, vectorized_argnums)
+ 
+-        indices = (
+-            (vectorized_argnums,)
+-            if isinstance(vectorized_argnums, int)
+-            else tuple(vectorized_argnums)
+-        )
+-
+-        def wrapper(*args: Any, **kwargs: Any) -> Any:
+-            flat, _ = self.tree_flatten(args[indices[0]])
+-            size = int(flat[0].shape[0])
+-            outputs = []
+-            for batch_index in range(size):
+-                sliced = tuple(
+-                    (
+-                        self.tree_map(lambda leaf: leaf[batch_index], arg)
+-                        if argument_index in indices
+-                        else arg
+-                    )
+-                    for argument_index, arg in enumerate(args)
+-                )
+-                outputs.append(f(*sliced, **kwargs))
+-            return self.tree_map(lambda *xs: self.stack(xs), *outputs)
+-
+-        return wrapper
++        return loop_vmap(self, f, vectorized_argnums)
+ 
+     def vectorized_value_and_grad(
+         self,
+@@ -2021,7 +2071,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+         return true_fun() if pred else false_fun()
+ 
+     def switch(self, index: Tensor, branches: Sequence[Callable[[], Tensor]]) -> Tensor:
+-        return branches[int(index.item())]()
++        # Do not silently truncate a floating-point branch index.
++        return branches[integer_index(index.item())]()
+ 
+     def device(self, a: Tensor) -> str:
+         location = a.location()
+@@ -2032,8 +2083,18 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+             # reside here. A logical GPU label would skip a necessary copy.
+             return "cpu"
+         if location == "none":
+-            # Native device preserves a pending host-copy destination and the
+-            # tensor's own CUDA index; the ambient flag alone loses both.
++            # A host staging copy keeps its execution placement, but its
++            # pending allocation destination is CPU. Other explicitly placed
++            # tensors must use that placement: native Var.device currently
++            # falls back to the ambient flag before materialization.
++            if getattr(a, "_pending_host_copy", False):
++                return "cpu"
++            if int(getattr(a, "placement_backend", -1)) >= 0:
++                backend, index = jt.core.dispatch_context([a])
++                return self._dev2str(
++                    "cpu" if backend == "cpu" else f"{backend}:{index}"
++                )
++            # Preserve the native legacy tensor's own CUDA index.
+             return self._dev2str(a.device)
+         if location == "disk":
+             raise NotImplementedError(
+diff --git a/tests/test_autodiff.py b/tests/test_autodiff.py
+index 636a87d..127e7e9 100644
+--- a/tests/test_autodiff.py
++++ b/tests/test_autodiff.py
+@@ -146,3 +146,45 @@ def test_grad_rejects_invalid_inputs_and_outputs(jittorb):
+         jittorb.grad(lambda a: a, has_aux=True)(x)
+     with pytest.raises(ValueError, match="real scalar"):
+         jittorb.vvag(lambda a: a)(x.reshape((1, 1)))
++
++
++@pytest.mark.parametrize("dtype", ["float32", "complex64"])
++def test_ad_reuses_wrapper_across_tensor_and_rich_targets(
++    jittorb, jittor_device, dtype
++):
++    def leaf(value):
++        return value if jittorb.is_tensor(value) else value["x"]
++
++    def norm(value):
++        return jittorb.sum(jittorb.real(value * jittorb.conj(value)))
++
++    def loss(first, second, *, captured):
++        return norm(leaf(first)) + 3 * norm(leaf(second)) + 5 * norm(captured)
++
++    transformed = jittorb.value_and_grad(loss, argnums=(0, 1))
++    for index, rich in enumerate((False, True, False)):
++        data = np.asarray([0.3, -0.4], dtype=dtype) + np.asarray(
++            0.1 * index, dtype=dtype
++        )
++        if dtype == "complex64":
++            data += np.asarray([0.2j, -0.1j], dtype=dtype)
++        source = jittorb.convert_to_tensor(data).stop_grad()
++        argument = OrderedDict([("x", source), ("empty", None)]) if rich else source
++        value, (first, second) = transformed(argument, argument, captured=source)
++        assert source.is_stop_grad()
++        if rich:
++            assert isinstance(first, OrderedDict) and isinstance(second, OrderedDict)
++            assert list(first) == ["x", "empty"]
++            assert first["empty"] is None and second["empty"] is None
++        first, second = leaf(first), leaf(second)
++        for result in (value, first, second):
++            result.sync()
++            assert jittorb.device(result) == (
++                "gpu:0" if jittor_device == "cuda" else "cpu"
++            )
++        np.testing.assert_allclose(
++            jittorb.numpy(value), 9 * np.sum(np.abs(data) ** 2), rtol=2e-6, atol=2e-6
++        )
++        np.testing.assert_allclose(jittorb.numpy(first), 2 * data, atol=2e-6)
++        np.testing.assert_allclose(jittorb.numpy(second), 6 * data, atol=2e-6)
++        np.testing.assert_array_equal(jittorb.numpy(source), data)
+diff --git a/tests/test_cumsum.py b/tests/test_cumsum.py
+index 8ddab0c..f0dc495 100644
+--- a/tests/test_cumsum.py
++++ b/tests/test_cumsum.py
+@@ -1,4 +1,4 @@
+-"""Device-resident inclusive prefix-sum fallback and differentiation contracts."""
++"""Device-resident native prefix sums and differentiation contracts."""
+ 
+ import jittor as jt
+ import numpy as np
+@@ -6,7 +6,7 @@ import pytest
+ 
+ 
+ @pytest.mark.reference
+-@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64"])
++@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
+ @pytest.mark.parametrize("axis", [None, 0, -1])
+ def test_cumsum_values_first_and_second_gradients(
+     jittorb, jittor_device, pytorch_reference, dtype, axis
+@@ -18,7 +18,7 @@ def test_cumsum_values_first_and_second_gradients(
+ 
+ 
+ @pytest.mark.reference
+-@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64"])
++@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
+ def test_cumsum_long_rows(jittorb, jittor_device, pytorch_reference, dtype):
+     # Exceed the native CUB row kernel's 1024 threads * 4 items tile.
+     data = np.linspace(0.01, 0.02, 8198).reshape(2, 4099).astype(dtype)
+@@ -27,6 +27,17 @@ def test_cumsum_long_rows(jittorb, jittor_device, pytorch_reference, dtype):
+     _compare(jittorb, jittor_device, pytorch_reference, data, 1, 1)
+ 
+ 
++@pytest.mark.reference
++@pytest.mark.parametrize("dtype", ["float32", "complex64"])
++def test_cumsum_long_constants_keep_accumulation_precision(
++    jittorb, jittor_device, pytorch_reference, dtype
++):
++    data = np.full((2, 4099), 0.03, dtype=dtype)
++    if np.iscomplexobj(data):
++        data.imag = 0.03
++    _compare(jittorb, jittor_device, pytorch_reference, data, 1, 2)
++
++
+ @pytest.mark.reference
+ @pytest.mark.parametrize(
+     "data,axis",
+@@ -38,6 +49,9 @@ def test_cumsum_long_rows(jittorb, jittor_device, pytorch_reference, dtype):
+         (np.array([[True, False], [True, True]]), None),
+         (np.empty((2, 0), np.float32), 1),
+         (np.empty((0, 3), np.complex64), 0),
++        (np.empty((2, 0, 3), np.complex128), None),
++        (np.empty((0, 2, 3), np.float64), -1),
++        (np.empty((2, 0, 3), np.float32), -3),
+         (np.array([[0.2], [0.7]], np.float64), 1),
+     ],
+ )
+@@ -59,19 +73,243 @@ def test_cumsum_rejects_invalid_axes_and_inputs(jittorb):
+         jittorb.cumsum(np.ones((2, 3), np.float32))
+ 
+ 
+-def test_cumsum_does_not_call_native_scan_or_numpy_code(jittorb, monkeypatch):
++def test_cumsum_uses_native_scan_without_numpy_code(jittorb, monkeypatch):
++    native = jt.cumsum
++    calls = []
++
++    def scan(value, dim=None):
++        calls.append((tuple(value.shape), dim, value._storage_is_contiguous()))
++        return native(value, dim)
++
+     def unsupported(*args, **kwargs):
+-        pytest.fail(
+-            "the differentiable fallback must not call native cumsum/numpy_code"
+-        )
++        pytest.fail("the native scan must not call numpy_code")
+ 
+     x = jittorb.convert_to_tensor(np.array([[0.2, 0.3], [0.1, 0.5]], np.float64))
+-    monkeypatch.setattr(jt, "cumsum", unsupported)
++    monkeypatch.setattr(jt, "cumsum", scan)
+     monkeypatch.setattr(jt, "numpy_code", unsupported)
+     result = jittorb.cumsum(x, 1)
++    assert calls == [((2, 2), 1, True)]
+     np.testing.assert_allclose(jittorb.numpy(result), [[0.2, 0.5], [0.1, 0.6]])
+ 
+ 
++def _adjoint_scan(value, axis):
++    return np.flip(np.cumsum(np.flip(value, axis=axis), axis=axis), axis=axis)
++
++
++def _assert_scan(backend, device, value, expected):
++    value.sync()
++    assert tuple(value.shape) == expected.shape
++    assert backend.dtype(value) == str(expected.dtype)
++    if expected.size:
++        assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
++    tolerance = 2e-11 if expected.dtype in (np.float64, np.complex128) else 3e-5
++    np.testing.assert_allclose(
++        backend.numpy(value), expected, rtol=tolerance, atol=tolerance
++    )
++
++
++@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
++@pytest.mark.parametrize("axis", [None, 0, -1])
++@pytest.mark.parametrize("layout", ["slice", "transpose", "reverse", "broadcast"])
++def test_cumsum_view_values_and_base_gradients(
++    jittorb, jittor_device, dtype, axis, layout
++):
++    data = (np.arange(24).reshape(4, 6) / 31 - 0.3).astype(dtype)
++    if np.iscomplexobj(data):
++        data += (0.2j * data[::-1] + 0.1j).astype(dtype)
++    base = jittorb.convert_to_tensor(data)
++    if layout == "slice":
++        value, reference = base[:, ::2], data[:, ::2]
++    elif layout == "transpose":
++        with jt.flag_scope(transpose_storage_view=1):
++            value = base.transpose((1, 0))
++        reference = data.T
++    elif layout == "reverse":
++        value, reference = base[:, ::-1], data[:, ::-1]
++    else:
++        value = base[:1].broadcast((4, 6))
++        reference = np.broadcast_to(data[:1], (4, 6))
++    if layout != "reverse":
++        assert not value._storage_is_contiguous()
++    cumulative = jittorb.cumsum(value, axis)
++    expected = np.cumsum(reference, axis=axis)
++    gradient = jt.grad(jittorb.sum(jittorb.real(cumulative * cumulative.conj())), base)
++    view_gradient = (2 * _adjoint_scan(expected, 0 if axis is None else axis)).reshape(
++        reference.shape
++    )
++    if layout == "slice":
++        base_gradient = np.zeros_like(data)
++        base_gradient[:, ::2] = view_gradient
++    elif layout == "transpose":
++        base_gradient = view_gradient.T
++    elif layout == "reverse":
++        base_gradient = view_gradient[:, ::-1]
++    else:
++        base_gradient = np.zeros_like(data)
++        base_gradient[:1] = view_gradient.sum(axis=0, keepdims=True)
++    # Complete both graph/device checks before either host transfer.
++    for tensor in (cumulative, gradient):
++        tensor.sync()
++        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
++    _assert_scan(jittorb, jittor_device, cumulative, expected)
++    _assert_scan(jittorb, jittor_device, gradient, base_gradient)
++
++
++@pytest.mark.parametrize("dtype", ["float64", "complex64"])
++@pytest.mark.parametrize("layout", ["transpose", "broadcast"])
++def test_cumsum_noncontiguous_output_cotangent(jittorb, jittor_device, dtype, layout):
++    data = (np.arange(24).reshape(2, 3, 4) / 31 - 0.3).astype(dtype)
++    x = jittorb.convert_to_tensor(data)
++    with jt.flag_scope(transpose_storage_view=1):
++        value = jittorb.cumsum(x, -1)
++        if layout == "transpose":
++            viewed = value.transpose((0, 2, 1))
++            weights = np.linspace(0.1, 0.8, 24).reshape(2, 4, 3).astype(dtype)
++            expected_seed = weights.transpose(0, 2, 1)
++        else:
++            viewed = jittorb.sum(value, axis=1)
++            weights = np.linspace(0.1, 0.8, 8).reshape(2, 4).astype(dtype)
++            expected_seed = np.broadcast_to(weights[:, None, :], data.shape)
++        if np.iscomplexobj(weights):
++            weights += 0.13j
++        loss = jittorb.real(
++            jittorb.sum(viewed * jittorb.conj(jittorb.convert_to_tensor(weights)))
++        )
++        seed, gradient = jt.grad(loss, [value, x])
++    assert not seed._storage_is_contiguous()
++    for tensor in (seed, gradient):
++        tensor.sync()
++        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
++    _assert_scan(jittorb, jittor_device, seed, expected_seed)
++    _assert_scan(jittorb, jittor_device, gradient, _adjoint_scan(expected_seed, -1))
++
++
++@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
++@pytest.mark.parametrize("axis", [0, 1, -1])
++def test_cumsum_quartic_third_derivative(jittorb, jittor_device, dtype, axis):
++    arrays = []
++    for offset in (0.1, 0.2, 0.3):
++        array = (np.arange(24).reshape(2, 3, 4) / 100 + offset).astype(dtype)
++        if np.iscomplexobj(array):
++            array += (0.2j * array[..., ::-1]).astype(dtype)
++        arrays.append(array)
++    data, direction, second_direction = arrays
++    x, v, w = [jittorb.convert_to_tensor(array) for array in arrays]
++
++    def inner(left, right):
++        return jittorb.sum(jittorb.real(left.conj() * right))
++
++    def loss(value):
++        cumulative = jittorb.cumsum(value, axis)
++        magnitude = jittorb.real(cumulative.conj() * cumulative)
++        return jittorb.sum(magnitude * magnitude)
++
++    first = jittorb.grad(loss)
++    second = jittorb.grad(lambda value: inner(first(value), v))
++    third = jittorb.grad(lambda value: inner(second(value), w))
++    actual = (jittorb.cumsum(x, axis), first(x), second(x), third(x))
++    y, sv, sw = [np.cumsum(array, axis=axis) for array in arrays]
++    magnitude = np.real(y.conj() * y)
++    mixed = np.real(y.conj() * sv)
++    expected = (
++        y,
++        _adjoint_scan(4 * magnitude * y, axis),
++        _adjoint_scan(4 * magnitude * sv + 8 * mixed * y, axis),
++        _adjoint_scan(
++            8
++            * (np.real(y.conj() * sw) * sv + mixed * sw + np.real(sv.conj() * sw) * y),
++            axis,
++        ),
++    )
++    for tensor in actual:
++        tensor.sync()
++        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
++    for tensor, reference in zip(actual, expected):
++        _assert_scan(jittorb, jittor_device, tensor, reference.astype(dtype))
++
++
++@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
++@pytest.mark.parametrize("axis", [0, 1])
++def test_cumsum_nonfinite_components_remain_independent(
++    jittorb, jittor_device, dtype, axis
++):
++    data = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]], dtype=dtype)
++    if np.iscomplexobj(data):
++        data.imag = np.arange(9).reshape(3, 3) / 10
++        data.real[0, 1], data.imag[1, 0] = np.inf, -np.inf
++        data.real[2, 2] = np.nan
++    else:
++        data[0, 1], data[1, 0], data[2, 2] = np.inf, -np.inf, np.nan
++    with np.errstate(invalid="ignore"):
++        expected = np.cumsum(data, axis=axis)
++    result = jittorb.cumsum(jittorb.convert_to_tensor(data), axis)
++    _assert_scan(jittorb, jittor_device, result, expected)
++    actual = jittorb.numpy(result)
++    # Complex equal_nan alone can hide a corrupted finite component when the
++    # other component is NaN; check the two IEEE propagation paths separately.
++    np.testing.assert_allclose(actual.real, expected.real, rtol=3e-6, atol=3e-6)
++    if np.iscomplexobj(data):
++        np.testing.assert_allclose(actual.imag, expected.imag, rtol=3e-6, atol=3e-6)
++
++
++@pytest.mark.parametrize(
++    "dtype",
++    ["bool", "int8", "int16", "int32", "int64", "uint8", "uint16", "uint32", "uint64"],
++)
++def test_cumsum_all_integer_inputs_promote_to_int64(jittorb, jittor_device, dtype):
++    data = (np.arange(15).reshape(3, 5) % 4).astype(dtype)
++    if dtype in ("int32", "int64", "uint32", "uint64"):
++        data += np.array(2**30, dtype=dtype)
++    result = jittorb.cumsum(jittorb.convert_to_tensor(data), -1)
++    expected = np.cumsum(data, axis=-1, dtype=np.int64)
++    _assert_scan(jittorb, jittor_device, result, expected)
++    np.testing.assert_array_equal(jittorb.numpy(result), expected)
++
++
++@pytest.mark.parametrize("constant", [1.0, 0.03])
++def test_cumsum_float16_uses_wide_accumulation(jittorb, jittor_device, constant):
++    data = np.full((2, 4099), constant, dtype=np.float16)
++    value = jittorb.cumsum(jittorb.convert_to_tensor(data), -1)
++    expected = np.cumsum(data.astype(np.float64), axis=-1).astype(np.float16)
++    _assert_scan(jittorb, jittor_device, value, expected)
++    np.testing.assert_array_equal(jittorb.numpy(value), expected)
++
++
++@pytest.mark.parametrize("dtype", ["float64", "complex64"])
++@pytest.mark.parametrize("axis", [0, 1])
++def test_cumsum_native_matches_previous_doubling_scan(
++    jittorb, jittor_device, dtype, axis
++):
++    """Retain an independent composition oracle, not a runtime fallback."""
++    data = np.linspace(-0.2, 0.6, 35).reshape(5, 7).astype(dtype)
++    if np.iscomplexobj(data):
++        data += (0.3j * data[::-1]).astype(dtype)
++    x = jittorb.convert_to_tensor(data)
++    previous = x
++    offset = 1
++    while offset < data.shape[axis]:
++        coordinates = [f"i{dim}" for dim in range(data.ndim)]
++        coordinates[axis] = f"i{axis}-{offset}"
++        previous = (
++            previous + previous.reindex(data.shape, coordinates, overflow_value=0)
++        ).stop_fuse()
++        offset *= 2
++    native = jittorb.cumsum(x, axis)
++    gradients = [
++        jt.grad(jittorb.sum(jittorb.real(value.conj() * value)), x)
++        for value in (native, previous)
++    ]
++    for value in (native, previous, *gradients):
++        value.sync()
++        assert jittorb.device(value) == ("gpu:0" if jittor_device == "cuda" else "cpu")
++    expected = np.cumsum(data, axis=axis)
++    for value in (native, previous):
++        _assert_scan(jittorb, jittor_device, value, expected)
++    expected_gradient = 2 * _adjoint_scan(expected, axis)
++    for value in gradients:
++        _assert_scan(jittorb, jittor_device, value, expected_gradient)
++
++
+ def _compare(backend, device, reference, data, axis, order):
+     direction = np.full(data.shape, 0.3, dtype=data.dtype)
+     if np.iscomplexobj(direction):
+@@ -108,7 +346,11 @@ def _compare(backend, device, reference, data, axis, order):
+         assert tuple(value.shape) == expected[name].shape, name
+         if expected[name].size:
+             assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
+-        atol, rtol = (2e-12, 2e-12) if data.dtype == np.float64 else (2e-6, 2e-5)
++        atol, rtol = (
++            (2e-12, 2e-12)
++            if data.dtype in (np.float64, np.complex128)
++            else (2e-6, 2e-5)
++        )
+         np.testing.assert_allclose(
+             backend.numpy(value), expected[name], atol=atol, rtol=rtol, err_msg=name
+         )
+diff --git a/tests/test_native_cumsum.py b/tests/test_native_cumsum.py
+index 5f2f1b6..e2bbd63 100644
+--- a/tests/test_native_cumsum.py
++++ b/tests/test_native_cumsum.py
+@@ -1,5 +1,6 @@
+ """Opt-in scan batching: values, dtype promotion and first-order AD only."""
+ 
++import jittor as jt
+ import numpy as np
+ import pytest
+ 
+@@ -130,3 +131,86 @@ def test_native_cumsum_nonfinite_components_do_not_mix(
+     actual = jittorb.numpy(value)
+     np.testing.assert_array_equal(actual.real, expected.real)
+     np.testing.assert_array_equal(actual.imag, expected.imag)
++
++
++@pytest.mark.parametrize("dtype", ["float32", "complex64"])
++@pytest.mark.parametrize("axis", [None, -1])
++@pytest.mark.parametrize("nesting", [0, 1, 2])
++@pytest.mark.parametrize("materialized", [False, True])
++@pytest.mark.parametrize("placement_kind", ["host-copy", "explicit-cpu"])
++def test_cumsum_cpu_accumulation_uses_input_device_under_cuda(
++    jittorb,
++    jittor_device,
++    monkeypatch,
++    dtype,
++    axis,
++    nesting,
++    materialized,
++    placement_kind,
++):
++    if jittor_device != "cuda":
++        pytest.skip("CPU inputs under an ambient CUDA runtime require the CUDA profile")
++    data = np.full((2, 3, 4099), 0.03, dtype=dtype)
++    if np.iscomplexobj(data):
++        data.imag = 0.03
++    if placement_kind == "host-copy":
++        # .cpu() stages bytes on the host, but preserves CUDA execution intent.
++        x = jittorb.convert_to_tensor(data).cpu()
++    else:
++        placement = jt.core._set_construction_placement(0, 0)
++        try:
++            x = jittorb.convert_to_tensor(data)
++        finally:
++            jt.core._restore_construction_placement(placement)
++        assert x.placement_backend == 0
++    if materialized:
++        x.sync()
++        assert x.location() == "cpu"
++    else:
++        assert x.location() == "none"
++        assert jittorb.device(x) == "cpu"
++        if placement_kind == "host-copy":
++            assert x.device == "cpu"
++    assert jt.flags.use_cuda == 1
++    execution_backend = "cpu" if placement_kind == "explicit-cpu" else "cuda"
++    assert jt.core.dispatch_context([x])[0] == execution_backend
++    cast = jittorb.cast
++    calls = []
++
++    def checked_cast(value, target):
++        calls.append(str(target))
++        return cast(value, target)
++
++    # Do not replace jt.cumsum: native vmap installs its wrappers once, and
++    # pytest restoring a pre-install entry point would invalidate that state.
++    monkeypatch.setattr(jittorb, "cast", checked_cast)
++
++    def scan(value):
++        return jittorb.cumsum(value, axis)
++
++    mapped = scan
++    for _ in range(nesting):
++        mapped = jittorb.vmap(mapped, native=True)
++    result = mapped(x)
++    result.sync()
++    assert result.location() == ("cpu" if execution_backend == "cpu" else "device")
++    assert jt.flags.use_cuda == 1
++    accumulator = (
++        ("complex128" if dtype == "complex64" else "float64")
++        if execution_backend == "cpu"
++        else dtype
++    )
++    assert calls == ([accumulator, dtype] if execution_backend == "cpu" else [])
++    wide = data.astype(np.complex128 if np.iscomplexobj(data) else np.float64)
++    if nesting == 0:
++        expected = np.cumsum(wide, axis=axis)
++    elif nesting == 1:
++        expected = np.stack([np.cumsum(sample, axis=axis) for sample in wide])
++    else:
++        expected = np.stack(
++            [np.stack([np.cumsum(row, axis=axis) for row in sample]) for sample in wide]
++        )
++    expected = expected.astype(dtype)
++    assert tuple(result.shape) == expected.shape
++    assert str(result.dtype) == dtype
++    np.testing.assert_allclose(jittorb.numpy(result), expected, atol=2e-6, rtol=2e-5)
+diff --git a/tests/test_native_linalg_ad.py b/tests/test_native_linalg_ad.py
+index cc16d1c..552c49e 100644
+--- a/tests/test_native_linalg_ad.py
++++ b/tests/test_native_linalg_ad.py
+@@ -335,3 +335,110 @@ def test_entangled_circuit_hessian(jittorb, jittor_device, pytorch_reference):
+         atol=3e-6,
+         rtol=3e-6,
+     )
++
++
++@pytest.mark.parametrize("dtype", ["float32", "complex64"])
++@pytest.mark.parametrize("batched", [False, True])
++@pytest.mark.parametrize("layout", ["contiguous", "transpose", "slice"])
++def test_eigh_adjoint_order_preserves_projection_layout_and_hvp(
++    jittorb, jittor_device, dtype, batched, layout
++):
++    rng = np.random.default_rng(731)
++    shape = ((2,) if batched else ()) + (3, 3)
++    matrix = np.broadcast_to(np.diag([1.2, 2.7, 4.6]), shape).copy()
++    matrix = matrix + 0.08 * rng.normal(size=shape)
++    if dtype == "complex64":
++        matrix = matrix + 0.08j * rng.normal(size=shape)
++    matrix = matrix.astype(dtype)
++    projected = (matrix + matrix.conj().swapaxes(-1, -2)) * 0.5
++    assert not np.allclose(matrix, projected)
++    assert np.min(np.diff(np.linalg.eigvalsh(projected), axis=-1)) > 0.8
++
++    if layout == "transpose":
++        storage = matrix.swapaxes(-1, -2).copy()
++    elif layout == "slice":
++        storage = np.zeros(shape[:-2] + (6, 6), dtype=dtype)
++        storage[..., ::2, ::2] = matrix
++    else:
++        storage = matrix.copy()
++    direction = 0.1 * rng.normal(size=storage.shape)
++    if dtype == "complex64":
++        direction = direction + 0.1j * rng.normal(size=storage.shape)
++    x = jittorb.convert_to_tensor(storage)
++    tangent = jittorb.convert_to_tensor(direction.astype(dtype))
++
++    def with_layout(value):
++        # Construct layouts inside AD as well: target preparation clones its
++        # input, so passing only a prebuilt view would lose this coverage.
++        if layout == "transpose":
++            return value.transpose(-1, -2)
++        if layout == "slice":
++            return value[..., ::2, ::2]
++        return value
++
++    def reference_eigh(value):
++        hermitian = (value + jt.conj(value).transpose(-1, -2)) * 0.5
++        values, vectors = jt.linalg.eigh(hermitian)
++        return jittorb.real(values), vectors
++
++    matrix_value = with_layout(x)
++    old_values, old_vectors = reference_eigh(matrix_value)
++    new_values, new_vectors = jittorb.eigh(matrix_value)
++    factors = (old_values, old_vectors, new_values, new_vectors)
++    for factor in factors:
++        factor.sync()
++        assert jittorb.device(factor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
++    old_w, old_v, new_w, new_v = (jittorb.numpy(factor) for factor in factors)
++    for values, vectors in ((old_w, old_v), (new_w, new_v)):
++        assert values.shape == shape[:-1] and values.dtype == np.dtype("float32")
++        assert vectors.shape == shape and vectors.dtype == np.dtype(dtype)
++        adjoint = vectors.conj().swapaxes(-1, -2)
++        np.testing.assert_allclose(
++            (vectors * values[..., None, :]) @ adjoint,
++            projected,
++            rtol=5e-5,
++            atol=5e-6,
++        )
++        np.testing.assert_allclose(
++            adjoint @ vectors,
++            np.broadcast_to(np.eye(3), shape),
++            rtol=5e-5,
++            atol=5e-6,
++        )
++    np.testing.assert_allclose(new_w, old_w, rtol=5e-5, atol=5e-6)
++    # Compare every eigenvector's full projector, not arbitrary solver phase
++    # or only its norm. Separated spectra make column correspondence unique.
++    np.testing.assert_allclose(
++        new_v[..., :, None, :] * new_v.conj()[..., None, :, :],
++        old_v[..., :, None, :] * old_v.conj()[..., None, :, :],
++        rtol=5e-5,
++        atol=5e-6,
++    )
++
++    vector_weights = jittorb.convert_to_tensor(
++        rng.uniform(0.5, 1.5, shape).astype(np.float32)
++    )
++    value_weights = jittorb.convert_to_tensor(
++        rng.uniform(0.5, 1.5, shape[:-1]).astype(np.float32)
++    )
++
++    def loss(value, factorize):
++        values, vectors = factorize(with_layout(value))
++        return jittorb.sum(value_weights * values * values) + jittorb.sum(
++            vector_weights * jittorb.real(jittorb.conj(vectors) * vectors)
++        )
++
++    reference = _single_derivatives(
++        jittorb, lambda value: loss(value, reference_eigh), x, tangent
++    )
++    actual = _single_derivatives(
++        jittorb, lambda value: loss(value, jittorb.eigh), x, tangent
++    )
++    for result in reference.values():
++        result.sync()
++        assert jittorb.device(result) == ("gpu:0" if jittor_device == "cuda" else "cpu")
++    expected = {name: jittorb.numpy(result) for name, result in reference.items()}
++    # Reuse the existing value/gradient/HVP tolerances and device contract.
++    # The separate Torch-oracle eigh HVP test remains required; this control
++    # isolates adjoint ordering and does not replace independent validation.
++    _compare(jittorb, jittor_device, actual, expected)
+diff --git a/tests/test_native_vmap.py b/tests/test_native_vmap.py
+index 5ecbab4..b87bef5 100644
+--- a/tests/test_native_vmap.py
++++ b/tests/test_native_vmap.py
+@@ -326,21 +326,111 @@ def test_native_vmap_real_inv_and_qr(jittorb):
+     )
+ 
+ 
+-@pytest.mark.parametrize("indices", [(), (0, 0), (0, -1), 1, -2, "0"])
+-def test_native_vmap_invalid_argnums_fail_before_function(jittorb, indices):
++@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
++@pytest.mark.parametrize("indices", [(), (0, 0), (0, -1), 1, -2, "0", (0, "1")])
++def test_vmap_invalid_argnums_fail_before_function(jittorb, indices, native):
+     x = jittorb.convert_to_tensor(np.asarray([[0.2]], np.float32))
+ 
+     def unexpected(*args):
+         pytest.fail("invalid vectorized_argnums must fail before function execution")
+ 
+     with pytest.raises((TypeError, ValueError), match="vectorized_argnums"):
+-        jittorb.vmap(unexpected, indices, native=True)(x)
++        jittorb.vmap(unexpected, indices, native=native)(x)
++
++
++@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
++@pytest.mark.parametrize(
++    "make_indices",
++    [
++        pytest.param(lambda: range(1), id="range-positive"),
++        pytest.param(lambda: range(-2, -1), id="range-negative"),
++        pytest.param(lambda: (np.int64(0),), id="numpy-tuple"),
++        pytest.param(lambda: np.asarray([0], np.int32), id="numpy-array-int32"),
++        pytest.param(lambda: np.asarray([-2], np.int64), id="numpy-array-int64"),
++        pytest.param(lambda: (index for index in (0,)), id="generator"),
++        pytest.param(lambda: iter((-2,)), id="iterator"),
++    ],
++)
++def test_vmap_preserves_integer_iterable_argnums(
++    jittorb, jittor_device, make_indices, native
++):
++    data = np.asarray([[0.2, -0.3], [0.4, 0.1], [-0.6, 0.8]], np.float32)
++    shared = np.asarray([0.7, -0.2], np.float32)
++    calls = []
++
++    def function(x, offset):
++        calls.append((tuple(x.shape), tuple(offset.shape)))
++        return x * x + offset
++
++    mapped = jittorb.vmap(function, make_indices(), native=native)
++    # One-shot iterables are consumed once when constructing the wrapper.
++    for shift in (0.0, 0.1):
++        calls.clear()
++        current = data + shift
++        result = mapped(
++            jittorb.convert_to_tensor(current), jittorb.convert_to_tensor(shared)
++        )
++        assert calls == [((2,), (2,))] * (1 if native else len(data))
++        assert tuple(result.shape) == data.shape and jittorb.dtype(result) == "float32"
++        result.sync()
++        assert jittorb.device(result) == ("gpu:0" if jittor_device == "cuda" else "cpu")
++        np.testing.assert_allclose(
++            jittorb.numpy(result), current * current + shared, atol=1e-6
++        )
++
++
++@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
++@pytest.mark.parametrize(
++    "indices,error",
++    [
++        pytest.param("0", TypeError, id="str"),
++        pytest.param(bytes([0]), TypeError, id="bytes"),
++        pytest.param(bytearray([0]), TypeError, id="bytearray"),
++        pytest.param([0.0], ValueError, id="float"),
++        pytest.param([np.float64(0)], ValueError, id="numpy-float"),
++    ],
++)
++def test_vmap_text_and_noninteger_argnums_fail_before_function(
++    jittorb, indices, error, native
++):
++    def unexpected(*args):
++        pytest.fail("invalid vectorized_argnums must fail before function execution")
++
++    with pytest.raises(error, match="vectorized_argnums"):
++        jittorb.vmap(unexpected, indices, native=native)
++
++
++@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
++def test_vmap_reuses_wrapper_across_tensor_and_rich_inputs(
++    jittorb, jittor_device, native
++):
++    calls = []
++
++    def function(argument):
++        row = argument if jittorb.is_tensor(argument) else argument["x"]
++        calls.append(tuple(row.shape))
++        return jittorb.sum(row * row)
++
++    mapped = jittorb.vmap(function, native=native)
++    for index, rich in enumerate((False, True, False)):
++        data = np.asarray([[0.2, -0.3], [0.4, 0.1]], np.float32) + 0.1 * index
++        tensor = jittorb.convert_to_tensor(data)
++        argument = OrderedDict([("x", tensor), ("empty", None)]) if rich else tensor
++        calls.clear()
++        result = mapped(argument)
++        assert calls == [(2,)] * (1 if native else len(data))
++        result.sync()
++        assert jittorb.device(result) == ("gpu:0" if jittor_device == "cuda" else "cpu")
++        np.testing.assert_allclose(
++            jittorb.numpy(result), np.sum(data * data, axis=1), atol=2e-6
++        )
+ 
+ 
+ @pytest.mark.parametrize(
+     "case", ["scalar", "empty", "nontensor", "mismatch", "emptytree"]
+ )
+-def test_native_vmap_invalid_mapped_inputs_fail_before_function(jittorb, case):
++@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
++def test_vmap_invalid_mapped_inputs_fail_before_function(jittorb, case, native):
+     mapped = {
+         "scalar": np.asarray(0.3, np.float32),
+         "empty": np.empty((0, 2), np.float32),
+@@ -359,8 +449,70 @@ def test_native_vmap_invalid_mapped_inputs_fail_before_function(jittorb, case):
+     def unexpected(*args):
+         pytest.fail("invalid mapped inputs must fail before function execution")
+ 
+-    with pytest.raises((TypeError, ValueError), match="native vmap"):
+-        jittorb.vmap(unexpected, native=True)(x)
++    with pytest.raises((TypeError, ValueError), match="vmap"):
++        jittorb.vmap(unexpected, native=native)(x)
++
++
++@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
++def test_vmap_mismatched_arguments_fail_before_any_sample(jittorb, native):
++    inputs = jittorb.convert_to_tensor(np.zeros((2, 3), dtype=np.float32))
++    other = jittorb.convert_to_tensor(np.zeros((1, 3), dtype=np.float32))
++    calls = []
++
++    def function(x, y):
++        calls.append(tuple(x.shape))
++        return x + y
++
++    with pytest.raises(ValueError, match="batch sizes must match"):
++        jittorb.vmap(function, (0, 1), native=native)(inputs, other)
++    assert calls == []
++
++
++@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
++def test_vmap_negative_argnums_map_pytrees_and_vvag(jittorb, native):
++    data = np.asarray([[0.4, -0.7], [0.2, 0.3]], dtype=np.float32)
++    x = jittorb.convert_to_tensor(data)
++    params = OrderedDict([("first", x), ("second", [x]), ("none", None)])
++    calls = []
++
++    def loss(tree, shared, *, scale):
++        calls.append(tuple(tree["first"].shape))
++        value = jittorb.sum(tree["first"] ** 2)
++        value += 3 * jittorb.sum(tree["second"][0] ** 2)
++        return scale * value + 2 * jittorb.sum(shared**2)
++
++    values, (gradient, shared_gradient) = jittorb.vvag(
++        loss, argnums=(-2, -1), vectorized_argnums=-2, native=native
++    )(params, x, scale=0.5)
++    assert calls == [(2,)] * (1 if native else 2)
++    assert isinstance(gradient, OrderedDict)
++    assert gradient["none"] is None
++    np.testing.assert_allclose(
++        jittorb.numpy(values),
++        2 * np.sum(data**2, axis=1) + 2 * np.sum(data**2),
++        atol=1e-6,
++    )
++    np.testing.assert_allclose(jittorb.numpy(gradient["first"]), data, atol=1e-6)
++    np.testing.assert_allclose(
++        jittorb.numpy(gradient["second"][0]), 3 * data, atol=1e-6
++    )
++    np.testing.assert_allclose(jittorb.numpy(shared_gradient), 8 * data, atol=1e-6)
++
++
++def test_loop_vmap_failure_does_not_retry_completed_samples(jittorb):
++    data = np.asarray([[0.2], [0.3], [0.4]], np.float32)
++    inputs = jittorb.convert_to_tensor(data)
++    calls = []
++
++    def function(x):
++        calls.append(tuple(x.shape))
++        if len(calls) == 2:
++            raise RuntimeError("requested second-sample failure")
++        return x**2
++
++    with pytest.raises(RuntimeError, match="second-sample failure"):
++        jittorb.vmap(function)(inputs)
++    assert calls == [(1,), (1,)]
+ 
+ 
+ def test_native_vmap_unsupported_operator_never_retries(jittorb):
+@@ -463,3 +615,255 @@ def test_native_vmap_rejects_stateful_random_without_advancing_state(
+     # The failure must also restore context, so normal eager RNG remains usable.
+     draw().sync()
+     assert state() != before
++
++
++def _assert_native_results(backend, results, device):
++    # Check residency before any NumPy fetch, including aliased aux outputs.
++    for tensor, expected in results:
++        tensor.sync(device_sync=True, weak_sync=False)
++        assert tuple(tensor.shape) == expected.shape
++        assert backend.dtype(tensor) == str(expected.dtype)
++    for tensor, _ in results:
++        assert tensor.location() == ("device" if device == "cuda" else "cpu")
++        assert backend.device(tensor) == ("gpu:0" if device == "cuda" else "cpu")
++    for tensor, expected in results:
++        actual = backend.numpy(tensor)
++        assert np.all(np.isfinite(actual))
++        np.testing.assert_allclose(actual, expected, rtol=2e-5, atol=2e-6)
++
++
++@pytest.mark.parametrize("transform", ["grad", "value_and_grad"])
++@pytest.mark.parametrize("dtype", ["float32", "complex64"])
++def test_native_vmap_of_ad_preserves_aliases_kwargs_and_aux(
++    jittorb, jittor_device, transform, dtype
++):
++    data = np.asarray([[0.4, -0.7], [0.2, 0.3]], dtype=dtype)
++    if dtype == "complex64":
++        data += np.asarray([[0.1j, -0.2j], [0.3j, 0.1j]], dtype=dtype)
++    x = jittorb.convert_to_tensor(data).stop_grad()
++    params = OrderedDict([("a", x), ("b", [x]), ("empty", None)])
++    calls = []
++
++    def norm(value):
++        return jittorb.sum(jittorb.real(value * jittorb.conj(value)))
++
++    def loss(tree, shared, *, captured):
++        calls.append(tuple(tree["a"].shape))
++        value = norm(tree["a"]) + 3 * norm(tree["b"][0])
++        value += 2 * norm(shared) + 5 * norm(captured)
++        return value, {"sample": tree["a"], "empty": None}
++
++    inner = getattr(jittorb, transform)(loss, argnums=(-1, 0), has_aux=True)
++    result = jittorb.vmap(inner, native=True)(params, x, captured=x)
++    if transform == "grad":
++        (shared_gradient, tree_gradient), (aux,) = result
++        values = None
++    else:
++        (values, aux), (shared_gradient, tree_gradient) = result
++    assert calls == [(2,)]
++    assert x.is_stop_grad()
++    assert not is_native_vmap_active()
++    assert isinstance(tree_gradient, OrderedDict)
++    assert tree_gradient["empty"] is None and aux["empty"] is None
++    # Inner grad returns each sample's shared gradient; unlike vvag this must
++    # not sum over samples. Positional/leaf clones exclude the keyword alias.
++    results = [
++        (tree_gradient["a"], 2 * data),
++        (tree_gradient["b"][0], 6 * data),
++        (shared_gradient, np.broadcast_to(4 * data, (2, 2, 2))),
++        (aux["sample"], data),
++    ]
++    if values is not None:
++        expected_values = 4 * np.sum(np.abs(data) ** 2, axis=1)
++        expected_values += 7 * np.sum(np.abs(data) ** 2)
++        results.append((values, expected_values))
++    _assert_native_results(jittorb, results, jittor_device)
++
++
++def test_native_nested_ad_keeps_levels_and_second_derivative(jittorb, jittor_device):
++    data = (np.arange(24, dtype=np.float32).reshape(2, 3, 4) + 1) / 16
++    x = jittorb.convert_to_tensor(data)
++    calls = []
++
++    def loss(row):
++        calls.append(tuple(row.shape))
++        return jittorb.sum(row**3)
++
++    mapped = jittorb.vmap(jittorb.vmap(jittorb.grad(loss), native=True), native=True)
++    gradients = mapped(x)
++    assert calls == [(4,)]
++    calls.clear()
++    second = jittorb.grad(lambda values: jittorb.sum(mapped(values)))(x)
++    assert calls == [(4,)]
++    assert not is_native_vmap_active()
++    _assert_native_results(
++        jittorb, [(gradients, 3 * data**2), (second, 6 * data)], jittor_device
++    )
++
++
++def test_native_vmap_of_vvag_and_shared_constant_derivatives(jittorb, jittor_device):
++    data = np.arange(24, dtype=np.float32).reshape(2, 3, 4) / 8
++    weights = np.asarray([0.2, -0.3, 0.5, 0.7], np.float32)
++    x = jittorb.convert_to_tensor(data)
++    shared = jittorb.convert_to_tensor(weights)
++    calls = []
++
++    def loss(row, weight):
++        calls.append(tuple(row.shape))
++        return jittorb.sum(row + weight)
++
++    vvag = jittorb.vvag(loss, argnums=(0, 1), native=True)
++    values, (mapped_gradient, shared_gradient) = jittorb.vmap(vvag, native=True)(
++        x, shared
++    )
++    assert calls == [(4,)]
++    _assert_native_results(
++        jittorb,
++        [
++            (values, (data + weights).sum(axis=-1)),
++            (mapped_gradient, np.ones_like(data)),
++            (shared_gradient, np.full((2, 4), 3, dtype=np.float32)),
++        ],
++        jittor_device,
++    )
++
++
++def test_native_nested_grad_with_outer_mapped_inner_shared_target(
++    jittorb, jittor_device
++):
++    data = (np.arange(24, dtype=np.float32).reshape(2, 3, 4) + 1) / 8
++    weights = (np.arange(8, dtype=np.float32).reshape(2, 4) - 3) / 4
++    x = jittorb.convert_to_tensor(data)
++    shared = jittorb.convert_to_tensor(weights).stop_grad()
++
++    def outer(rows, weight):
++        inner_ad = jittorb.value_and_grad(
++            lambda row, inner_weight: jittorb.sum(row * inner_weight), argnums=(0, 1)
++        )
++        return jittorb.vmap(inner_ad, native=True)(rows, weight)
++
++    values, (mapped_gradient, shared_gradient) = jittorb.vmap(
++        outer, (0, 1), native=True
++    )(x, shared)
++    assert shared.is_stop_grad()
++    _assert_native_results(
++        jittorb,
++        [
++            (values, (data * weights[:, None, :]).sum(axis=-1)),
++            (mapped_gradient, np.broadcast_to(weights[:, None, :], data.shape)),
++            (shared_gradient, data),
++        ],
++        jittor_device,
++    )
++
++
++def test_native_vmap_of_grad_shared_only_and_unused_targets(jittorb, jittor_device):
++    data = np.arange(12, dtype=np.float32).reshape(3, 4) / 8
++    weights = np.asarray([0.2, -0.3, 0.5, 0.7], np.float32)
++    x = jittorb.convert_to_tensor(data)
++    shared = jittorb.convert_to_tensor(weights).stop_grad()
++
++    def loss(row, weight):
++        return jittorb.sum(weight**2)
++
++    values, (unused_gradient, shared_gradient) = jittorb.vmap(
++        jittorb.value_and_grad(loss, argnums=(0, 1)), native=True
++    )(x, shared)
++    assert shared.is_stop_grad()
++    _assert_native_results(
++        jittorb,
++        [
++            (values, np.full(3, np.sum(weights**2), dtype=np.float32)),
++            (unused_gradient, np.zeros_like(data)),
++            (shared_gradient, np.broadcast_to(2 * weights, (3, 4))),
++        ],
++        jittor_device,
++    )
++
++
++def test_native_ad_exception_does_not_retry_or_poison_next_call(jittorb):
++    calls = []
++
++    def loss(tree, *, fail):
++        leaves, _ = jittorb.tree_flatten(tree)
++        calls.append((type(tree), fail))
++        if fail:
++            raise RuntimeError("requested user failure")
++        value = sum(jittorb.sum(leaf**2) for leaf in leaves)
++        return value, tree
++
++    mapped = jittorb.vmap(jittorb.value_and_grad(loss, has_aux=True), native=True)
++    x = jittorb.convert_to_tensor(np.asarray([[0.2], [0.3]], np.float32)).stop_grad()
++    with pytest.raises(RuntimeError, match="requested user failure"):
++        mapped({"x": x}, fail=True)
++    assert calls == [(dict, True)]
++    assert x.is_stop_grad()
++    assert not is_native_vmap_active()
++    (values, aux), gradient = mapped([x], fail=False)
++    assert calls == [(dict, True), (list, False)]
++    assert isinstance(aux, list) and isinstance(gradient, list)
++    np.testing.assert_allclose(jittorb.numpy(values), [0.04, 0.09], atol=1e-7)
++    np.testing.assert_allclose(jittorb.numpy(gradient[0]), [[0.4], [0.6]])
++    assert x.is_stop_grad()
++    assert not is_native_vmap_active()
++
++
++@pytest.mark.reference
++@pytest.mark.parametrize("nqubits,depth,batch", [(3, 2, 3), (4, 1, 2)])
++def test_native_entangled_circuit_matches_loop_and_pytorch(
++    jittorb, jittor_device, pytorch_reference, nqubits, depth, batch
++):
++    rng = np.random.default_rng(1426 + nqubits)
++    data = rng.uniform(-0.8, 0.8, (batch, depth, nqubits, 3)).astype(np.float32)
++    weights = rng.uniform(-0.6, 0.6, nqubits).astype(np.float32)
++    initial = (
++        rng.normal(size=(batch, 2**nqubits)) + 1j * rng.normal(size=(batch, 2**nqubits))
++    ).astype(np.complex64)
++    initial /= np.linalg.norm(initial, axis=1, keepdims=True)
++    scale = np.asarray(0.7, dtype=np.float32)
++    expected, _ = pytorch_reference(
++        "native_batch_circuit",
++        {"params": data, "shared": weights, "initial": initial, "scale": scale},
++    )
++    params = jittorb.convert_to_tensor(data)
++    shared = jittorb.convert_to_tensor(weights)
++    state = jittorb.convert_to_tensor(initial)
++    factor = jittorb.convert_to_tensor(scale)
++    calls = []
++
++    def objective(theta, weight, initial_state, *, factor):
++        calls.append(tuple(theta.shape))
++        circuit = tc.Circuit(nqubits, inputs=initial_state)
++        for layer in range(depth):
++            for qubit in range(nqubits):
++                circuit.rx(qubit, theta=theta[layer, qubit, 0])
++                circuit.ry(qubit, theta=theta[layer, qubit, 1] + weight[qubit])
++                circuit.rz(qubit, theta=theta[layer, qubit, 2])
++            for qubit in range(nqubits - 1):
++                circuit.cnot(qubit, qubit + 1)
++            circuit.cnot(nqubits - 1, 0)
++        energy = 0.6 * circuit.expectation_ps(z=[0, nqubits - 1], reuse=True)
++        energy += 0.4 * circuit.expectation_ps(x=[1], reuse=True)
++        energy -= 0.2 * circuit.expectation_ps(y=[0], reuse=True)
++        return factor * jittorb.real(energy), {"state": circuit.state()}
++
++    for native in (True, False):
++        calls.clear()
++        (values, aux), (gradient, shared_gradient) = jittorb.vvag(
++            objective,
++            argnums=(0, 1),
++            vectorized_argnums=(0, 2),
++            has_aux=True,
++            native=native,
++        )(params, shared, state, factor=factor)
++        assert calls == [(depth, nqubits, 3)] * (1 if native else batch)
++        _assert_native_results(
++            jittorb,
++            [
++                (values, expected["values"]),
++                (aux["state"], expected["state"]),
++                (gradient, expected["gradient"]),
++                (shared_gradient, expected["shared_gradient"]),
++            ],
++            jittor_device,
++        )
+diff --git a/tests/test_performance_harness.py b/tests/test_performance_harness.py
+index 1436a4c..895a171 100644
+--- a/tests/test_performance_harness.py
++++ b/tests/test_performance_harness.py
+@@ -1311,3 +1311,482 @@ def test_performance_execution_context_and_assertions_are_outside_timer(monkeypa
+         events
+         == ["enter", "inputs", "clock", "call", "sync", "clock", "outputs", "exit"] * 3
+     )
++
++
++@pytest.mark.parametrize("dtype", ["complex64", "complex128"])
++def test_performance_spectral_inputs_are_separated_and_reproducible(tmp_path, dtype):
++    config = dict(
++        seed=3,
++        nqubits=2,
++        depth=1,
++        batch=1,
++        matrix_size=5,
++        dtype=dtype,
++        matrix_shape=(7, 5, 2),
++        workloads=("svd", "eigh"),
++    )
++    paths = [tmp_path / "a.npz", tmp_path / "b.npz"]
++    for path in paths:
++        runner.make_inputs(path, config)
++    with np.load(paths[0]) as a, np.load(paths[1]) as b:
++        for key in a.files:
++            np.testing.assert_array_equal(a[key], b[key])
++        assert a["svd_matrix"].shape == (7, 5)
++        assert a["eigh_matrix"].shape == (5, 5)
++        assert a["svd_matrix"].dtype == a["eigh_matrix"].dtype == np.dtype(dtype)
++        np.testing.assert_allclose(
++            np.linalg.svd(a["svd_matrix"], compute_uv=False),
++            np.linspace(3, 1, 5),
++            rtol=1e-6,
++        )
++        np.testing.assert_allclose(
++            np.linalg.eigvalsh(a["eigh_matrix"]), np.linspace(1, 3, 5), rtol=1e-6
++        )
++        for key in (
++            "svd_u_weights",
++            "svd_s_weights",
++            "svd_vh_weights",
++            "eigh_values_weights",
++            "eigh_vectors_weights",
++        ):
++            assert np.ptp(a[key]) > 0.05
++
++
++def test_performance_eigh_supports_batch_without_flattening(tmp_path):
++    path = tmp_path / "inputs.npz"
++    runner.make_inputs(
++        path,
++        dict(
++            seed=7,
++            nqubits=2,
++            depth=1,
++            batch=1,
++            matrix_size=3,
++            matrix_batch=4,
++            workloads=("eigh",),
++        ),
++    )
++    with np.load(path) as arrays:
++        matrix = arrays["eigh_matrix"]
++        assert matrix.shape == (4, 3, 3)
++        w, v = np.linalg.eigh(matrix)
++        factors = worker.canonical_spectral({"eigenvalues": w, "eigenvectors": v})
++        worker.validate_spectral(factors, matrix, rtol=2e-4, atol=2e-5)
++
++
++@pytest.mark.parametrize("shape", [(6, 4), (4, 4), (4, 6)])
++def test_performance_svd_full_factors_only_remove_column_phases(shape):
++    rng = np.random.default_rng(13)
++    matrix = rng.normal(size=shape) + 1j * rng.normal(size=shape)
++    u, s, vh = np.linalg.svd(matrix, full_matrices=False)
++    phase = np.exp(1j * rng.uniform(-2, 2, size=s.size))
++    canonical = worker.canonical_spectral(dict(u=u, s=s, vh=vh))
++    changed = worker.canonical_spectral(
++        dict(u=u * phase, s=s, vh=vh * phase.conj()[:, None])
++    )
++    for key in canonical:
++        np.testing.assert_allclose(canonical[key], changed[key], rtol=1e-12, atol=1e-12)
++    worker.validate_spectral(canonical, matrix, rtol=1e-12, atol=1e-12)
++    # A plain V transpose (the legacy TN PyTorch decomposition's return) is
++    # not V^H. Magnitude-only losses would miss this oracle defect.
++    with pytest.raises(AssertionError):
++        worker.validate_spectral(
++            dict(u=u, s=s, vh=vh.conj()), matrix, rtol=1e-12, atol=1e-12
++        )
++
++
++def test_performance_spectral_factors_use_public_backend_without_oracle_patch():
++    matrix = np.asarray([[2 + 0.1j, 0.4 - 0.2j], [0.3 + 0.5j, 1.2 - 0.4j]])
++    u, s, vh = np.linalg.svd(matrix)
++    calls = []
++
++    def legacy_svd(value):
++        assert value is matrix
++        calls.append(value)
++        return u, s.astype(np.complex128), vh.conj(), np.zeros(0)
++
++    backend = SimpleNamespace(svd=legacy_svd, real=np.real)
++    factors = worker.spectral_factors(backend, "svd_value_and_grad", matrix)
++    assert calls == [matrix]
++    assert factors["s"].dtype == np.float64
++    np.testing.assert_array_equal(factors["vh"], vh.conj())
++    with pytest.raises(AssertionError):
++        worker.validate_spectral(factors, matrix, rtol=1e-12, atol=1e-12)
++
++
++def test_performance_eigh_phase_invariance_and_reconstruction_gate():
++    rng = np.random.default_rng(17)
++    q, _ = np.linalg.qr(rng.normal(size=(4, 4)) + 1j * rng.normal(size=(4, 4)))
++    w = np.arange(1, 5, dtype=np.float64)
++    matrix = (q * w) @ q.conj().T
++    phase = np.exp(1j * rng.uniform(-2, 2, size=4))
++    a = worker.canonical_spectral(dict(eigenvalues=w, eigenvectors=q))
++    b = worker.canonical_spectral(dict(eigenvalues=w, eigenvectors=q * phase))
++    for key in a:
++        np.testing.assert_allclose(a[key], b[key], rtol=1e-12, atol=1e-12)
++    worker.validate_spectral(a, matrix, rtol=1e-12, atol=1e-12)
++    with pytest.raises(AssertionError):
++        worker.validate_spectral(
++            {**a, "eigenvalues": w + 0.1}, matrix, rtol=1e-12, atol=1e-12
++        )
++    with pytest.raises(ValueError, match="strictly ascending"):
++        worker.validate_spectral(
++            {**a, "eigenvalues": np.ones(4)}, matrix, rtol=1e-12, atol=1e-12
++        )
++
++
++@pytest.mark.parametrize("axis", [0, 1, -1])
++def test_performance_scan_has_independent_forward_and_gradient_gate(axis):
++    matrix = np.asarray([[1 + 2j, 3 - 1j, -2 + 1j], [2 - 3j, 1 + 2j, 4 + 1j]])
++    expected = np.cumsum(matrix, axis=axis)
++    gradient = 2 * np.flip(
++        np.cumsum(np.flip(expected, axis=axis), axis=axis), axis=axis
++    )
++    forward = {"value": expected}
++    autodiff = {"value": np.sum(np.abs(expected) ** 2), "gradient": gradient}
++    for arrays in (forward, autodiff):
++        worker.validate_scan(arrays, matrix, axis, rtol=1e-12, atol=1e-12)
++    with pytest.raises(AssertionError):
++        worker.validate_scan(
++            {**autodiff, "gradient": gradient * 0.9},
++            matrix,
++            axis,
++            rtol=1e-12,
++            atol=1e-12,
++        )
++
++
++def test_performance_scan_rejects_numpy_scalar_broadcasting():
++    with pytest.raises(ValueError, match="output shape"):
++        worker.validate_scan(
++            {"value": np.asarray(1)}, np.ones((1, 1)), 0, rtol=1e-12, atol=1e-12
++        )
++    with pytest.raises(ValueError, match="loss/gradient shapes"):
++        worker.validate_scan(
++            {"value": np.asarray(1), "gradient": np.asarray(2)},
++            np.ones((1, 1)),
++            0,
++            rtol=1e-12,
++            atol=1e-12,
++        )
++
++
++@pytest.mark.parametrize(
++    "extra",
++    [
++        ("--workloads", "svd", "--matrix-batch", "2"),
++        ("--workloads", "svd", "--matrix-layout", "transpose-left"),
++        ("--workloads", "eigh", "--matrix-layout", "transpose-left"),
++        ("--workloads", "cumsum", "--scan-axis", "2"),
++        ("--workloads", "cumsum", "--matrix-layout", "transpose-right"),
++        ("--workloads", "sample_state"),
++        ("--workloads", "sample_state", "--forward-mode", "trainable"),
++        ("--workloads", "pauli_expectations", "--nqubits", "17"),
++    ],
++)
++def test_performance_new_families_reject_unsupported_modes(extra):
++    with pytest.raises(SystemExit):
++        runner.parse_args(performance_arguments(*extra))
++
++
++@pytest.mark.parametrize(
++    "workload,outputs",
++    [
++        (
++            "svd",
++            {
++                "u": np.ones((2, 2), np.complex64),
++                "s": np.ones(2, np.float32),
++                "vh": np.ones((2, 2), np.complex64),
++            },
++        ),
++        (
++            "eigh",
++            {
++                "eigenvalues": np.ones(2, np.float32),
++                "eigenvectors": np.ones((2, 2), np.complex64),
++            },
++        ),
++        ("cumsum", {"value": np.ones((2, 3), np.complex64)}),
++        (
++            "cumsum_value_and_grad",
++            {
++                "value": np.asarray(1, np.float32),
++                "gradient": np.ones((2, 3), np.complex64),
++            },
++        ),
++        (
++            "svd_value_and_grad",
++            {
++                "value": np.asarray(1, np.float32),
++                "gradient": np.ones((2, 3), np.complex64),
++            },
++        ),
++        (
++            "eigh_value_and_grad",
++            {
++                "value": np.asarray(1, np.float32),
++                "gradient": np.ones((2, 2), np.complex64),
++            },
++        ),
++        ("pauli_expectations", {"value": np.ones(3, np.float32)}),
++        ("sample_state", {"value": np.ones(3, np.int64)}),
++    ],
++)
++def test_performance_new_output_contracts_are_complete(tmp_path, workload, outputs):
++    assert runner.required_outputs(workload) == set(outputs)
++    worker.validate_output_arrays(outputs, workload, "complex64")
++    metadata = result_metadata()
++    if workload in ("pauli_expectations", "sample_state"):
++        metadata["validation"] = {"complete_state_reference_saved": True}
++        for backend in ("jittor", "pytorch"):
++            np.savez(
++                tmp_path / f"{workload}-{backend}-state-validation.npz",
++                state=np.asarray([1, 0, 0, 0], np.complex64),
++                probability=np.asarray([1, 0, 0, 0], np.float32),
++            )
++    for backend in ("jittor", "pytorch"):
++        np.savez(tmp_path / f"{workload}-{backend}.npz", **outputs)
++    assert (
++        runner.compare_results(metadata, metadata, tmp_path, workload)["status"]
++        == "passed"
++    )
++    np.savez(
++        tmp_path / f"{workload}-jittor.npz",
++        **{k: v for k, v in outputs.items() if k != next(iter(outputs))},
++    )
++    assert (
++        runner.compare_results(metadata, metadata, tmp_path, workload)["status"]
++        == "incorrect"
++    )
++
++
++def test_performance_numpy_pauli_reference_keeps_every_term_and_norm():
++    bell = np.asarray([1, 0, 0, 1], dtype=np.complex64) / np.sqrt(2)
++    np.testing.assert_allclose(
++        worker.numpy_pauli_expectations(bell, 2), [0, 0, 1], atol=1e-6
++    )
++    np.testing.assert_allclose(
++        worker.numpy_pauli_expectations(bell * 0.5, 2), [0, 0, 0.25], atol=1e-6
++    )
++
++
++@pytest.mark.parametrize("workload", ["sample_state", "pauli_expectations"])
++@pytest.mark.parametrize(
++    "failure",
++    [
++        None,
++        "missing",
++        "metadata",
++        "phase",
++        "probability",
++        "dtype",
++        "shape",
++        "nonfinite",
++    ],
++)
++def test_performance_matching_samples_or_terms_do_not_hide_wrong_state(
++    tmp_path, workload, failure
++):
++    metadata = result_metadata()
++    metadata["validation"] = {"complete_state_reference_saved": failure != "metadata"}
++    for backend in ("jittor", "pytorch"):
++        values = np.ones(3, np.int64 if workload == "sample_state" else np.float32)
++        np.savez(tmp_path / f"{workload}-{backend}.npz", value=values)
++        state = np.asarray([1, 0, 0, 0], np.complex64)
++        probability = np.asarray([1, 0, 0, 0], np.float32)
++        if backend == "jittor":
++            if failure == "missing":
++                continue
++            if failure == "phase":
++                state *= 1j
++            elif failure == "probability":
++                probability = probability[::-1].copy()
++            elif failure == "dtype":
++                state = state.astype(np.complex128)
++            elif failure == "shape":
++                state = state.reshape((2, 2))
++            elif failure == "nonfinite":
++                state[0] = np.nan
++        np.savez(
++            tmp_path / f"{workload}-{backend}-state-validation.npz",
++            state=state,
++            probability=probability,
++        )
++    result = runner.compare_results(metadata, metadata, tmp_path, workload)
++    assert result["status"] == ("passed" if failure is None else "incorrect")
++    assert ("p50_jittor_over_pytorch" in result) == (failure is None)
++
++
++@pytest.mark.parametrize(
++    "family,arrays",
++    [
++        (
++            "svd",
++            {
++                "u": np.eye(2, dtype=np.complex128),
++                "s": np.asarray([2, 1], np.float32),
++                "vh": np.eye(2, dtype=np.complex64),
++            },
++        ),
++        (
++            "eigh",
++            {
++                "eigenvalues": np.asarray([1, 2], np.float64),
++                "eigenvectors": np.eye(2, dtype=np.complex64),
++            },
++        ),
++    ],
++)
++def test_performance_spectral_ad_validation_factors_keep_dtype_contract(family, arrays):
++    with pytest.raises(RuntimeError, match="dtype"):
++        worker.validate_output_arrays(arrays, family, "complex64")
++
++
++def test_performance_state_sampling_uses_shared_status_not_backend_seed(tmp_path):
++    config = dict(
++        seed=7,
++        nqubits=2,
++        depth=1,
++        batch=1,
++        matrix_size=2,
++        workloads=("sample_state",),
++        shots=12,
++    )
++    path = tmp_path / "inputs.npz"
++    runner.make_inputs(path, config)
++    with np.load(path) as arrays:
++        status = arrays["sample_status"]
++        assert status.shape == (12,) and status.dtype == np.float32
++        assert np.all((status > 0) & (status < 1))
++    bell = np.asarray([1, 0, 0, 1], np.complex64) / np.sqrt(2)
++    np.testing.assert_array_equal(
++        worker.numpy_state_samples(bell, np.asarray([0.1, 0.2, 0.8, 0.9])), [3, 3, 0, 0]
++    )
++
++
++def test_performance_integer_samples_are_compared_exactly(tmp_path):
++    for backend, value in (("jittor", 10001), ("pytorch", 10000)):
++        np.savez(
++            tmp_path / f"sample_state-{backend}.npz",
++            value=np.asarray([value], np.int64),
++        )
++    comparison = runner.compare_results(
++        result_metadata(), result_metadata(), tmp_path, "sample_state"
++    )
++    assert comparison["status"] == "incorrect"
++    assert "p50_jittor_over_pytorch" not in comparison
++
++
++@pytest.mark.parametrize("native_dtype", ["int32", "int64"])
++def test_performance_sample_normalization_is_inside_public_call(native_dtype):
++    events = []
++    status = np.asarray([0.1, 0.9], np.float32)
++    samples = np.asarray([3, 0], native_dtype)
++
++    class Circuit:
++        def sample(self, **kwargs):
++            events.append("sample")
++            assert kwargs["batch"] == 2
++            assert kwargs["allow_state"] is True
++            assert kwargs["format"] == "sample_int"
++            assert kwargs["status"] is status
++            return samples
++
++    class Backend:
++        def dtype(self, value):
++            events.append("native-dtype")
++            assert value is samples
++            return value.dtype.name
++
++        def cast(self, value, dtype):
++            events.append("cast")
++            assert value is samples and dtype == "int64"
++            return value.astype(dtype)
++
++    result, original_dtype = worker.sample_state_int64(Backend(), Circuit(), 2, status)
++    assert events == ["sample", "native-dtype", "cast"]
++    assert original_dtype == native_dtype and result.dtype == np.int64
++    np.testing.assert_array_equal(result, samples)
++    worker.validate_output_arrays({"value": result}, "sample_state", "complex64")
++
++
++@pytest.mark.parametrize("native_dtype", ["float32", "float64", "bool", "uint64"])
++def test_performance_sample_normalization_does_not_hide_invalid_native_dtype(
++    native_dtype,
++):
++    class Circuit:
++        def sample(self, **kwargs):
++            return np.ones(2, native_dtype)
++
++    class Backend:
++        def dtype(self, value):
++            return value.dtype.name
++
++        def cast(self, value, dtype):
++            pytest.fail("Invalid public samples must not be silently cast")
++
++    with pytest.raises(RuntimeError, match="native sample dtype"):
++        worker.sample_state_int64(Backend(), Circuit(), 2, np.asarray([0.1, 0.9]))
++
++
++def test_performance_sample_output_keeps_strict_int64_gate():
++    with pytest.raises(RuntimeError, match="dtype"):
++        worker.validate_output_arrays(
++            {"value": np.asarray([0, 3], np.int32)}, "sample_state", "complex64"
++        )
++
++
++@pytest.mark.parametrize("bad", [0, 1, np.nan, np.inf])
++def test_performance_sample_status_domain_is_checked(bad):
++    with pytest.raises(ValueError, match="strictly inside"):
++        worker.numpy_state_samples(np.ones(4, np.complex64), np.asarray([bad]))
++
++
++@pytest.mark.parametrize(
++    "bad",
++    [
++        np.zeros(4, np.complex64),
++        np.ones(4, np.complex128),
++        np.ones((2, 2), np.complex64),
++        np.full(4, np.nan, np.complex64),
++    ],
++)
++def test_performance_complete_state_domain_is_checked(bad):
++    with pytest.raises(ValueError, match="Complete state"):
++        worker.validate_state_array(bad, 2, "complex64")
++
++
++@pytest.mark.parametrize("failure", [None, "missing", "state", "bond", "energy"])
++def test_performance_truncated_mps_needs_complete_state_agreement(tmp_path, failure):
++    workload = "mps_truncated_value_and_grad"
++    a = result_metadata()
++    a["validation"] = dict(
++        truncated_state_energy_checked=True,
++        mps_split_rules={"max_singular_values": 1},
++        mps_bond_dimensions=[1],
++    )
++    b = json.loads(json.dumps(a))
++    if failure == "bond":
++        a["validation"]["mps_bond_dimensions"] = [2]
++    if failure == "energy":
++        a["validation"]["truncated_state_energy_checked"] = False
++    for backend in ("jittor", "pytorch"):
++        np.savez(
++            tmp_path / f"{workload}-{backend}.npz",
++            value=np.asarray(1, np.float32),
++            gradient=np.ones(3, np.float32),
++        )
++        if failure == "missing" and backend == "jittor":
++            continue
++        state = np.asarray([1, 0, 0, 0], np.complex64)
++        if failure == "state" and backend == "jittor":
++            state[1] = 0.1
++        np.savez(
++            tmp_path / f"{workload}-{backend}-dense-validation.npz",
++            mps_state=state,
++            dense_state=state,
++        )
++    result = runner.compare_results(a, b, tmp_path, workload)
++    assert result["status"] == ("passed" if failure is None else "incorrect")
++    assert ("p50_jittor_over_pytorch" in result) == (failure is None)
+diff --git a/tests/test_refactor_device.py b/tests/test_refactor_device.py
+index cd60af6..17cf6fa 100644
+--- a/tests/test_refactor_device.py
++++ b/tests/test_refactor_device.py
+@@ -171,3 +171,43 @@ def test_pending_host_copy_can_return_to_cuda(jittorb, jittor_device):
+     assert restored.location() == "device"
+     assert jittorb.device(restored) == "gpu:0"
+     np.testing.assert_array_equal(jittorb.numpy(restored), np.full(3, 2, np.float32))
++
++
++@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
++@pytest.mark.parametrize("materialized", [False, True])
++def test_explicit_cpu_creation_copy_arithmetic_and_constant_ad(
++    jittorb, jittor_device, dtype, materialized
++):
++    # Construction placement, unlike .cpu() host staging, fixes the graph's
++    # logical execution device. Keep the fixture's ambient profile unchanged.
++    flags = (jt.flags.use_cuda, jt.flags.device_id)
++    data = np.asarray([0.3, -0.7, 1.2], dtype=dtype)
++    if "complex" in dtype:
++        data += np.asarray([0.2j, -0.1j, 0.3j], dtype=dtype)
++    placement = jt.core._set_construction_placement(0, 0)
++    try:
++        source = jittorb.convert_to_tensor(data)
++    finally:
++        jt.core._restore_construction_placement(placement)
++    assert source.placement_backend == 0
++    assert jittorb.device(source) == "cpu"
++    if materialized:
++        source.sync()
++    copied = jittorb.copy(source)
++    arithmetic = source * 0.5 + jittorb.conj(source)
++    derivative = jittorb.grad(lambda x: jittorb.sum(jittorb.real(x)))(source)
++    results = (
++        (source, data),
++        (copied, data),
++        (arithmetic, data * 0.5 + data.conj()),
++        (derivative, np.ones_like(data)),
++    )
++    for value, expected in results:
++        value.sync()
++        assert value.location() == "cpu"
++        assert jittorb.device(value) == "cpu"
++        assert jittorb.dtype(value) == dtype
++    assert copied is not source
++    assert (jt.flags.use_cuda, jt.flags.device_id) == flags
++    for value, expected in results:
++        np.testing.assert_allclose(jittorb.numpy(value), expected, rtol=2e-6, atol=2e-6)
+diff --git a/tools/backend_capabilities.py b/tools/backend_capabilities.py
+index 77c082a..48d1887 100644
+--- a/tools/backend_capabilities.py
++++ b/tools/backend_capabilities.py
+@@ -372,6 +372,14 @@ def build_matrix() -> Dict[str, Any]:
+         "schema_version": 1,
+         "backend": "jittor",
+         "assessment_baseline": (
++            "2026-11-03 adds scoped cumsum/item/cast/control-flow/tree/Jacobian "
++            "assessments on plugin ef66b6cb plus the recorded closeout patch, "
++            "backend.py SHA256 "
++            "6d27bd994da7fec121683087d793184385e0dbe8150a09cfecf88dd99f2f8a2a, "
++            "with clean Jittor fix-flaw@d373fc34b4a1ad692d43ef104a4ebd9a501279f7. "
++            "See results/2026-11-03-plugin-closeout/README.md and candidate-source.json "
++            "for the exact measured runtime/test/tool snapshot; historical grades "
++            "are not automatically promoted. "
+             "063531e5 historical assessments and scoped 316e1fe79 revisions; "
+             "accepted fixed historical P3 combination is based on 6c0b4c26 "
+             "(backend.py SHA256 "
+@@ -386,6 +394,13 @@ def build_matrix() -> Dict[str, Any]:
+             "does not identify the current working tree"
+         ),
+         "verification_notes": (
++            "The 2026-11-03 frozen-source CPU/CUDA suites and plugin guide examples "
++            "have separate receipts in results/2026-11-03-plugin-closeout/README.md. "
++            "Only newly tested bounded contracts receive revised grades; native "
++            "batching remains opt-in, capture is deterministic internal-AD only, "
++            "and CPU scan widening is an adapter protection, not a core fix. "
++            "Capability prose/generated artifacts were updated after measurements "
++            "without changing runtime, numerical tests or benchmark code. "
+             "Per-method grades preserve historical evidence and scoped revisions "
+             "from 316e1fe79 rather than automatically promoting whole profiles. "
+             "Current candidate scoped results are recorded separately in "
+@@ -447,6 +462,7 @@ def _markdown(matrix: Mapping[str, Any]) -> str:
+         "`resolution` 是源码事实；各 profile 的状态才是测试或人工审查结论。",
+         "",
+         "接口分级沿用 `063531e5`、`316e1fe79` 的历史证据及后续专项验证，不因整套回归通过而自动升级。",
++        "2026-11-03 仅按新合同测试更新 cumsum/item、cast、eager 控制流、tree 和有界 Jacobian 的逐项评估，其他条目保留各自证据。固定核心为 clean `fix-flaw@d373fc34b`；插件基于 `ef66b6cb` 加本轮补丁，`backend.py` SHA256 为 `6d27bd994da7fec121683087d793184385e0dbe8150a09cfecf88dd99f2f8a2a`。完整 CPU/CUDA、文档示例及精确来源见 [11-03 报告](results/2026-11-03-plugin-closeout/README.md)。测量后仅更新能力元信息和文档，不改运行时、数值测试或基准代码；这不是新的 wheel/完整 complex128 验收。",
+         "已验收的固定历史 P3 组合基于 `6c0b4c26`，包含等 batch matmul、Jittor shape metadata 与 CUDA 限定的有界 tensordot 规划缓存；历史 `backend.py` SHA256 为 `86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d`，不代表当前工作树哈希。该组合的 Jittor 固定 `8657475f510f28a3157d1316b8132b905a081037`，tree `aac8abdcf21fb2ee02d769582a3218d980f7d3f0`，包含 `a4d3d41a` 和 `f33ef6b83`；TensorCircuit-NG 固定 `e606e50b`。",
+         "当前候选的精确源码、定向结果、唯一节点集合及是否完成全量验收以 [开发计划](development-plan.md#当前验收) 为准；定向结果不自动替换上述历史 assessment，也不从历史候选或纯工具检查推断新全量基线。历史报告保留原身份，不重新标记为当前源码。上述已验收历史组合唯一允许的 CUDA strict xfail 是 CuPy 13.6.0 负 stride producer，不豁免 Jittor consumer；CPU 的 CUDA 专用 skip 需另有真实设备验证。",
+         "QR 因子复用候选未取得稳定 A/B 收益，已撤回。保留秩检测同步、满秩 native QR、原有正则化反向及仅一阶保护；性能边界见 [性能计划](performance.md)。",
+diff --git a/tools/performance/run.py b/tools/performance/run.py
+index 9766296..5ba883a 100644
+--- a/tools/performance/run.py
++++ b/tools/performance/run.py
+@@ -25,6 +25,16 @@ WORKLOADS = DEFAULT_WORKLOADS + (
+     "solve_value_and_grad",
+     "mps_forward",
+     "mps_value_and_grad",
++    "cumsum",
++    "cumsum_value_and_grad",
++    "svd",
++    "svd_value_and_grad",
++    "eigh",
++    "eigh_value_and_grad",
++    "mps_truncated_forward",
++    "mps_truncated_value_and_grad",
++    "pauli_expectations",
++    "sample_state",
+ )
+ JITTOR_TREE = "e0d9446028b39d63d5028837db4971c89c6686ef"
+ TC_REVISION = "e606e50b3b692315ea67f8c9da0378094570e77c"
+@@ -60,6 +70,7 @@ def parse_args(argv=None):
+     parser.add_argument("--nqubits", type=positive_int, default=4)
+     parser.add_argument("--depth", type=positive_int, default=2)
+     parser.add_argument("--batch", type=positive_int, default=2)
++    parser.add_argument("--shots", type=positive_int, default=256)
+     parser.add_argument("--matrix-size", type=positive_int, default=64)
+     parser.add_argument(
+         "--matrix-shape",
+@@ -69,6 +80,18 @@ def parse_args(argv=None):
+         help="Matmul (M,K)@(K,N); QR (M,K); solve (K,K) with RHS (K,N)",
+     )
+     parser.add_argument("--matrix-batch", type=positive_int, default=1)
++    parser.add_argument(
++        "--scan-axis",
++        type=int,
++        default=-1,
++        help="cumsum axis; defaults to the last axis",
++    )
++    parser.add_argument(
++        "--mps-max-rank",
++        type=positive_int,
++        default=1,
++        help="Fixed SVD rank cap for explicit mps_truncated_* workloads only",
++    )
+     parser.add_argument(
+         "--matrix-layout",
+         choices=("contiguous", "transpose-left", "transpose-right", "transpose-both"),
+@@ -99,17 +122,36 @@ def parse_args(argv=None):
+     args = parser.parse_args(argv)
+     if args.nqubits < 2:
+         parser.error("--nqubits must be at least 2")
++    if "sample_state" in args.workloads and args.forward_mode != "inference":
++        parser.error(
++            "sample_state requires --forward-mode inference (discrete samples)"
++        )
+     if "," in args.cuda_visible_device or not args.cuda_visible_device.strip():
+         parser.error("--cuda-visible-device must select exactly one GPU")
+-    if any(workload.startswith("qr") for workload in args.workloads):
++    if any(workload.startswith(("qr", "svd")) for workload in args.workloads):
+         if args.matrix_batch != 1 or args.matrix_layout != "contiguous":
+-            parser.error("QR workloads currently require unbatched contiguous inputs")
++            parser.error(
++                "QR/SVD workloads currently require unbatched contiguous inputs"
++            )
++    if any(workload.startswith("eigh") for workload in args.workloads):
++        if args.matrix_layout != "contiguous":
++            parser.error("eigh workloads currently require contiguous inputs")
++    if any(workload.startswith("cumsum") for workload in args.workloads):
++        rank = 3 if args.matrix_batch > 1 else 2
++        if not -rank <= args.scan_axis < rank:
++            parser.error("--scan-axis is out of range for the input rank")
++        if args.matrix_layout not in ("contiguous", "transpose-left"):
++            parser.error("cumsum has one input: select contiguous or transpose-left")
+     if (
+-        any(workload.startswith("mps_") for workload in args.workloads)
++        any(
++            workload.startswith("mps_")
++            or workload in ("pauli_expectations", "sample_state")
++            for workload in args.workloads
++        )
+         and args.nqubits > 16
+     ):
+         parser.error(
+-            "MPS workloads require nqubits <=16 for full dense-state validation"
++            "MPS/Pauli/sample workloads require nqubits <=16 for full dense-state validation"
+         )
+     return args
+ 
+@@ -141,6 +183,10 @@ def make_inputs(path, config):
+     params = rng.uniform(0.05, 0.35, size=(batch, depth, 2, n)).astype(real_dtype)
+     inputs = dict(left=matrices[0], right=matrices[1], params=params)
+     workloads = config.get("workloads", DEFAULT_WORKLOADS)
++    if "sample_state" in workloads:
++        inputs["sample_status"] = rng.uniform(
++            0.001, 0.999, size=config.get("shots", 256)
++        ).astype(real_dtype)
+     if any(workload.startswith("qr") for workload in workloads):
+         inputs["qr_matrix"] = (
+             (rng.normal(size=(m, k)) + 1j * rng.normal(size=(m, k))) / k**0.5
+@@ -157,12 +203,46 @@ def make_inputs(path, config):
+         inputs["solve_matrix"] = (z @ z.swapaxes(-1, -2).conj() + 2 * np.eye(k)).astype(
+             dtype
+         )
++    if any(workload.startswith(("svd", "eigh")) for workload in workloads):
++
++        def unitary(shape):
++            z = rng.normal(size=shape) + 1j * rng.normal(size=shape)
++            return np.linalg.qr(z)[0]
++
++        if any(workload.startswith("svd") for workload in workloads):
++            rank = min(m, k)
++            u, v = unitary((m, rank)), unitary((k, rank))
++            s = np.linspace(3, 1, rank)
++            inputs["svd_matrix"] = ((u * s) @ v.conj().T).astype(dtype)
++            for key, shape in (
++                ("svd_u_weights", (m, rank)),
++                ("svd_s_weights", (rank,)),
++                ("svd_vh_weights", (rank, k)),
++            ):
++                inputs[key] = rng.uniform(0.5, 1.5, size=shape).astype(real_dtype)
++        if any(workload.startswith("eigh") for workload in workloads):
++            vectors = unitary(leading + (k, k))
++            eigenvalues = np.linspace(1, 3, k)
++            matrix = (vectors * eigenvalues) @ vectors.swapaxes(-1, -2).conj()
++            inputs["eigh_matrix"] = (
++                (matrix + matrix.swapaxes(-1, -2).conj()) / 2
++            ).astype(dtype)
++            inputs["eigh_values_weights"] = rng.uniform(
++                0.5, 1.5, size=leading + (k,)
++            ).astype(real_dtype)
++            inputs["eigh_vectors_weights"] = rng.uniform(
++                0.5, 1.5, size=leading + (k, k)
++            ).astype(real_dtype)
+     np.savez(path, **inputs)
+ 
+ 
+ def required_outputs(workload):
+     if workload == "qr":
+         return {"q", "r"}
++    if workload == "svd":
++        return {"u", "s", "vh"}
++    if workload == "eigh":
++        return {"eigenvalues", "eigenvectors"}
+     if workload in ("matmul_value_and_grad", "solve_value_and_grad"):
+         return {"value", "gradient_left", "gradient_right"}
+     if workload.endswith("value_and_grad") or workload in (
+@@ -369,13 +449,85 @@ def compare_results(jittor, pytorch, directory, workload, forward_mode=None):
+                 return {"status": "incorrect", "reason": f"Nonfinite output: {key}"}
+             errors[key] = float(np.max(np.abs(a - b), initial=0))
+             try:
+-                np.testing.assert_allclose(a, b, rtol=rtol, atol=atol)
++                if a.dtype.kind in "biu":
++                    np.testing.assert_array_equal(a, b)
++                else:
++                    np.testing.assert_allclose(a, b, rtol=rtol, atol=atol)
+             except AssertionError:
+                 return {
+                     "status": "incorrect",
+                     "reason": f"Value mismatch: {key}",
+                     "max_absolute_errors": errors,
+                 }
++    if workload.startswith("mps_truncated_"):
++        for result in (jittor, pytorch):
++            validation = result.get("validation", {})
++            if validation.get("truncated_state_energy_checked") is not True:
++                return {
++                    "status": "incorrect",
++                    "reason": "Missing truncated-state energy validation",
++                }
++            rules = validation.get("mps_split_rules")
++            bonds = validation.get("mps_bond_dimensions")
++            cap = rules.get("max_singular_values") if isinstance(rules, dict) else None
++            if (
++                type(cap) is not int
++                or cap < 1
++                or set(rules) != {"max_singular_values"}
++                or not isinstance(bonds, list)
++                or not bonds
++                or any(type(bond) is not int or not 1 <= bond <= cap for bond in bonds)
++            ):
++                return {
++                    "status": "incorrect",
++                    "reason": "Invalid truncation rank metadata",
++                }
++        for key in ("mps_split_rules", "mps_bond_dimensions"):
++            if jittor["validation"].get(key) != pytorch["validation"].get(key):
++                return {
++                    "status": "incorrect",
++                    "reason": f"Mismatched truncation metadata: {key}",
++                }
++        paths = [
++            directory / f"{workload}-{backend}-dense-validation.npz"
++            for backend in ("jittor", "pytorch")
++        ]
++        if not all(path.is_file() for path in paths):
++            return {
++                "status": "incorrect",
++                "reason": "Missing complete truncated-state artifact",
++            }
++        with np.load(paths[0]) as actual, np.load(paths[1]) as expected:
++            for key in ("mps_state", "dense_state"):
++                if key not in actual or key not in expected:
++                    return {"status": "incorrect", "reason": f"Missing state: {key}"}
++                a, b = actual[key], expected[key]
++                if (
++                    a.shape != b.shape
++                    or a.dtype != b.dtype
++                    or not np.isfinite(a).all()
++                    or not np.isfinite(b).all()
++                ):
++                    return {
++                        "status": "incorrect",
++                        "reason": f"Invalid state shape/dtype/finite values: {key}",
++                    }
++                errors[key] = float(np.max(np.abs(a - b), initial=0))
++                try:
++                    np.testing.assert_allclose(a, b, rtol=rtol, atol=atol)
++                except AssertionError:
++                    return {
++                        "status": "incorrect",
++                        "reason": f"State mismatch: {key}",
++                        "max_absolute_errors": errors,
++                    }
++    if workload in ("pauli_expectations", "sample_state"):
++        state_comparison = compare_state_artifacts(
++            jittor, pytorch, directory, workload, precision, rtol=rtol, atol=atol
++        )
++        if state_comparison["status"] != "passed":
++            return state_comparison
++        errors.update(state_comparison["max_absolute_errors"])
+     return {
+         "status": "passed",
+         "rtol": rtol,
+@@ -386,6 +538,78 @@ def compare_results(jittor, pytorch, directory, workload, forward_mode=None):
+     }
+ 
+ 
++def compare_state_artifacts(
++    jittor, pytorch, directory, workload, precision, *, rtol, atol
++):
++    """A few equal samples/observables do not establish complete-state agreement."""
++    if any(
++        result.get("validation", {}).get("complete_state_reference_saved") is not True
++        for result in (jittor, pytorch)
++    ):
++        return {
++            "status": "incorrect",
++            "reason": "Missing complete-state validation metadata",
++        }
++    paths = [
++        directory / f"{workload}-{backend}-state-validation.npz"
++        for backend in ("jittor", "pytorch")
++    ]
++    if not all(path.is_file() for path in paths):
++        return {
++            "status": "incorrect",
++            "reason": "Missing complete-state validation artifact",
++        }
++    real_dtype = np.dtype("float64" if precision == "complex128" else "float32")
++    errors = {}
++    with np.load(paths[0]) as actual, np.load(paths[1]) as expected:
++        for archive in (actual, expected):
++            if set(archive.files) != {"state", "probability"}:
++                return {
++                    "status": "incorrect",
++                    "reason": "Incomplete state/probability artifact",
++                }
++            state, probability = archive["state"], archive["probability"]
++            if (
++                state.ndim != 1
++                or state.size < 4
++                or state.size & (state.size - 1)
++                or state.dtype != np.dtype(precision)
++                or probability.dtype != real_dtype
++                or probability.shape != state.shape
++                or not np.isfinite(state).all()
++                or not np.isfinite(probability).all()
++                or not np.any(np.abs(state) > 0)
++                or np.any(probability < 0)
++                or not np.isclose(np.sum(probability), 1, rtol=rtol, atol=atol)
++            ):
++                return {
++                    "status": "incorrect",
++                    "reason": "Invalid complete state/probability shape/dtype/domain",
++                }
++            reference = np.abs(state) ** 2
++            reference /= np.sum(reference)
++            if not np.allclose(probability, reference, rtol=rtol, atol=atol):
++                return {
++                    "status": "incorrect",
++                    "reason": "Probability does not match complete state",
++                }
++        for key in ("state", "probability"):
++            a, b = actual[key], expected[key]
++            if a.shape != b.shape:
++                return {
++                    "status": "incorrect",
++                    "reason": f"Complete {key} shape mismatch",
++                }
++            errors[key] = float(np.max(np.abs(a - b)))
++            if not np.allclose(a, b, rtol=rtol, atol=atol):
++                return {
++                    "status": "incorrect",
++                    "reason": f"Complete {key} mismatch",
++                    "max_absolute_errors": errors,
++                }
++    return {"status": "passed", "max_absolute_errors": errors}
++
++
+ def main(argv=None):
+     args = parse_args(argv)
+     config = {
+diff --git a/tools/performance/worker.py b/tools/performance/worker.py
+index a43cf3b..79bf26e 100644
+--- a/tools/performance/worker.py
++++ b/tools/performance/worker.py
+@@ -90,7 +90,10 @@ def measure(
+     _log_stage("samples", "end")
+     _log_stage("repeatability", "begin")
+     for key in first:
+-        np.testing.assert_allclose(final[key], first[key], rtol=rtol, atol=atol)
++        if first[key].dtype.kind in "biu":
++            np.testing.assert_array_equal(final[key], first[key])
++        else:
++            np.testing.assert_allclose(final[key], first[key], rtol=rtol, atol=atol)
+         if not np.isfinite(final[key]).all():
+             raise ValueError(f"Nonfinite output: {key}")
+     _log_stage("repeatability", "end")
+@@ -104,9 +107,13 @@ def measure(
+     }, final
+ 
+ 
+-def tfim_circuit(tc, params, nqubits, depth, *, mps=False):
++def tfim_circuit(tc, params, nqubits, depth, *, mps=False, split=None):
+     # Empty split rules use QR, with no rank cap or discarded singular values.
+-    circuit = tc.MPSCircuit(nqubits, split={}) if mps else tc.Circuit(nqubits)
++    circuit = (
++        tc.MPSCircuit(nqubits, split={} if split is None else split)
++        if mps
++        else tc.Circuit(nqubits)
++    )
+     for index in range(nqubits):
+         circuit.h(index)
+     for layer in range(depth):
+@@ -126,12 +133,77 @@ def tfim_energy(circuit, backend, nqubits):
+     return backend.real(energy)
+ 
+ 
+-def vqe(tc, backend, params, nqubits, depth, *, mps=False):
++def vqe(tc, backend, params, nqubits, depth, *, mps=False, split=None):
+     return tfim_energy(
+-        tfim_circuit(tc, params, nqubits, depth, mps=mps), backend, nqubits
++        tfim_circuit(tc, params, nqubits, depth, mps=mps, split=split), backend, nqubits
++    )
++
++
++def pauli_expectations(circuit, backend, nqubits):
++    """Return every TFIM Pauli term, not just a cancelling scalar sum."""
++    return backend.stack(
++        [backend.real(circuit.expectation_ps(x=[i])) for i in range(nqubits)]
++        + [
++            backend.real(circuit.expectation_ps(z=[i, i + 1]))
++            for i in range(nqubits - 1)
++        ]
+     )
+ 
+ 
++def numpy_pauli_expectations(state, nqubits):
++    state = np.asarray(state).reshape(-1)
++    if state.size != 2 ** nqubits or not np.isfinite(state).all():
++        raise ValueError("Invalid complete state for Pauli validation")
++    basis = np.arange(state.size)
++    x = [
++        np.vdot(state, state[basis ^ (1 << (nqubits - i - 1))]).real
++        for i in range(nqubits)
++    ]
++    probabilities = np.abs(state) ** 2
++    zz = [
++        np.sum(
++            probabilities
++            * (
++                1
++                - 2
++                * (((basis >> (nqubits - i - 1)) ^ (basis >> (nqubits - i - 2))) & 1)
++            )
++        )
++        for i in range(nqubits - 1)
++    ]
++    return np.asarray(x + zz)
++
++
++def numpy_state_samples(state, status):
++    """TC's explicit-status inverse CDF, not a cross-framework RNG claim."""
++    probability = np.abs(np.asarray(state).reshape(-1)) ** 2
++    if not np.isfinite(probability).all() or np.sum(probability) <= 0:
++        raise ValueError("Sampling requires a finite nonzero complete state")
++    probability /= np.sum(probability)
++    cumulative = np.cumsum(probability)
++    if not np.isfinite(status).all() or np.any(status <= 0) or np.any(status >= 1):
++        raise ValueError("Sampling benchmark statuses must be strictly inside (0, 1)")
++    return np.searchsorted(cumulative, cumulative[-1] * (1 - status)).astype(np.int64)
++
++
++def validate_state_array(state, nqubits, dtype):
++    if state.shape != (2**nqubits,) or state.dtype != np.dtype(dtype):
++        raise ValueError("Complete state shape/dtype does not match the workload")
++    if not np.isfinite(state).all() or not np.any(np.abs(state) > 0):
++        raise ValueError("Complete state must be finite and nonzero")
++
++
++def sample_state_int64(backend, circuit, shots, status):
++    """Matched timed public sampling plus explicit integer-width normalization."""
++    samples = circuit.sample(
++        batch=shots, allow_state=True, format="sample_int", status=status
++    )
++    native_dtype = backend.dtype(samples)
++    if native_dtype not in ("int32", "int64"):
++        raise RuntimeError(f"Unexpected native sample dtype: {native_dtype}")
++    return backend.cast(samples, "int64"), native_dtype
++
++
+ def leaves(result):
+     if isinstance(result, dict):
+         return [leaf for value in result.values() for leaf in leaves(value)]
+@@ -241,15 +313,116 @@ def validate_qr(arrays, matrix, *, rtol, atol):
+     return {"qr_reconstruction_max_abs": float(np.max(np.abs(reconstruction - matrix)))}
+ 
+ 
++def canonical_spectral(arrays):
++    """Fix column phases only; never rotate eigenspaces or change singular values."""
++    key = "u" if "u" in arrays else "eigenvectors"
++    vectors = arrays[key]
++    pivots = np.argmax(np.abs(vectors), axis=-2)
++    entries = np.take_along_axis(vectors, pivots[..., None, :], axis=-2)[..., 0, :]
++    if not np.isfinite(entries).all() or np.any(np.abs(entries) == 0):
++        raise ValueError("Spectral benchmark has invalid vector columns")
++    phase = entries / np.abs(entries)
++    result = {**arrays, key: vectors * phase.conj()[..., None, :]}
++    if key == "u":
++        result["vh"] = arrays["vh"] * phase[..., :, None]
++    return result
++
++
++def validate_spectral(arrays, matrix, *, rtol, atol):
++    if "u" in arrays:
++        u, values, vh = arrays["u"], arrays["s"], arrays["vh"]
++        rank = min(matrix.shape[-2:])
++        if (
++            u.shape != (matrix.shape[-2], rank)
++            or values.shape != (rank,)
++            or vh.shape != (rank, matrix.shape[-1])
++        ):
++            raise ValueError("Unexpected reduced SVD factor shapes")
++        reconstruction = (u * values[..., None, :]) @ vh
++        np.testing.assert_allclose(
++            vh @ vh.swapaxes(-1, -2).conj(),
++            np.eye(values.shape[-1]),
++            rtol=rtol,
++            atol=atol,
++        )
++        vectors = u
++        if np.any(values <= 0) or np.any(np.diff(values, axis=-1) >= 0):
++            raise ValueError(
++                "SVD workload requires strictly descending positive singular values"
++            )
++    else:
++        values, vectors = arrays["eigenvalues"], arrays["eigenvectors"]
++        if values.shape != matrix.shape[:-1] or vectors.shape != matrix.shape:
++            raise ValueError("Unexpected eigh factor shapes")
++        reconstruction = (vectors * values[..., None, :]) @ vectors.swapaxes(
++            -1, -2
++        ).conj()
++        if np.any(np.diff(values, axis=-1) <= 0):
++            raise ValueError("eigh workload requires strictly ascending eigenvalues")
++    orthogonality = vectors.swapaxes(-1, -2).conj() @ vectors
++    np.testing.assert_allclose(
++        orthogonality,
++        np.broadcast_to(np.eye(values.shape[-1]), orthogonality.shape),
++        rtol=rtol,
++        atol=atol,
++    )
++    np.testing.assert_allclose(reconstruction, matrix, rtol=rtol, atol=atol)
++    return {
++        "spectral_reconstruction_max_abs": float(
++            np.max(np.abs(reconstruction - matrix))
++        )
++    }
++
++
++def spectral_factors(backend, workload, matrix):
++    if workload.startswith("svd"):
++        u, s, vh, _ = backend.svd(matrix)
++        # TensorNetwork's historical PyTorch adapter casts s to complex. Its
++        # real part is the public numerical singular-value domain on both sides.
++        return {"u": u, "s": backend.real(s), "vh": vh}
++    eigenvalues, eigenvectors = backend.eigh(matrix)
++    return {"eigenvalues": eigenvalues, "eigenvectors": eigenvectors}
++
++
++def validate_scan(arrays, matrix, axis, *, rtol, atol):
++    expected = np.cumsum(matrix, axis=axis)
++    if "gradient" in arrays:
++        if arrays["value"].shape != () or arrays["gradient"].shape != matrix.shape:
++            raise ValueError("Unexpected cumsum loss/gradient shapes")
++        loss = np.sum(np.abs(expected) ** 2)
++        gradient = 2 * np.flip(
++            np.cumsum(np.flip(expected, axis=axis), axis=axis), axis=axis
++        )
++        np.testing.assert_allclose(arrays["value"], loss, rtol=rtol, atol=atol)
++        np.testing.assert_allclose(arrays["gradient"], gradient, rtol=rtol, atol=atol)
++    else:
++        if arrays["value"].shape != expected.shape:
++            raise ValueError("Unexpected cumsum output shape")
++        np.testing.assert_allclose(arrays["value"], expected, rtol=rtol, atol=atol)
++    return {
++        "scan_numpy_reference": "complete output or analytic loss and gradient",
++        "scan_axis": axis,
++    }
++
++
+ def validate_output_arrays(arrays, workload, dtype):
+     complex_dtype = np.dtype(dtype)
+     real_dtype = np.dtype("float64" if dtype == "complex128" else "float32")
+     for key, array in arrays.items():
+-        complex_output = workload in ("matmul", "solve", "qr") or (
+-            key.startswith("gradient")
+-            and workload.startswith(("matmul", "qr", "solve"))
++        complex_output = (
++            workload in ("matmul", "solve", "qr", "cumsum")
++            or (workload == "svd" and key in ("u", "vh"))
++            or (workload == "eigh" and key == "eigenvectors")
++            or (
++                key.startswith("gradient")
++                and workload.startswith(
++                    ("matmul", "qr", "solve", "cumsum", "svd", "eigh")
++                )
++            )
+         )
+         expected = complex_dtype if complex_output else real_dtype
++        if workload == "sample_state":
++            expected = np.dtype("int64")
+         if array.dtype != expected:
+             raise RuntimeError(
+                 f"Unexpected {key} dtype: {array.dtype}; expected {expected}"
+@@ -416,7 +589,11 @@ def plugin_provenance(plugin, source=None):
+ 
+ 
+ def vqe_transform(backend, name, workload, value):
+-    if workload in ("vqe_value_and_grad", "mps_value_and_grad"):
++    if workload in (
++        "vqe_value_and_grad",
++        "mps_value_and_grad",
++        "mps_truncated_value_and_grad",
++    ):
+         return backend.value_and_grad(value)
+     if workload in ("vqe_vvag", "vqe_vvag_native"):
+         options = (
+@@ -511,11 +688,11 @@ def main():
+                 tensor.numpy() if name == "jittor" else tensor.detach().cpu().numpy()
+             )
+             arrays[key] = np.array(array, copy=True)
+-        return (
+-            canonical_qr(arrays)
+-            if workload == "qr" and set(arrays) == {"q", "r"}
+-            else arrays
+-        )
++        if set(arrays) == {"q", "r"}:
++            return canonical_qr(arrays)
++        if set(arrays) in ({"u", "s", "vh"}, {"eigenvalues", "eigenvectors"}):
++            return canonical_spectral(arrays)
++        return arrays
+ 
+     def convert(array):
+         tensor = backend.convert_to_tensor(array)
+@@ -542,7 +719,52 @@ def main():
+     if hashlib.sha256(input_path.read_bytes()).hexdigest() != config["input_sha256"]:
+         raise RuntimeError("Input checksum changed")
+     with np.load(input_path) as inputs:
+-        if workload.startswith(("matmul", "solve")):
++        if workload.startswith("cumsum"):
++            scan_numpy = np.array(inputs["left"], copy=True)
++            matrix = matrix_input(scan_numpy, "left")
++            timed_inputs = (matrix,)
++            scan_axis = config.get("scan_axis", -1)
++            if workload.endswith("value_and_grad"):
++                call = one_input_value_and_grad(
++                    backend,
++                    lambda a: squared_magnitude_sum(
++                        backend, backend.cumsum(a, axis=scan_axis)
++                    ),
++                    matrix,
++                )
++            else:
++                call = lambda: {"value": backend.cumsum(matrix, axis=scan_axis)}
++        elif workload.startswith(("svd", "eigh")):
++            family = workload.split("_", 1)[0]
++            spectral_numpy = np.array(inputs[f"{family}_matrix"], copy=True)
++            matrix = convert(spectral_numpy)
++            timed_inputs = (matrix,)
++            if workload.endswith("value_and_grad"):
++                keys = (
++                    ("u", "s", "vh")
++                    if family == "svd"
++                    else ("eigenvalues", "eigenvectors")
++                )
++                weight_keys = (
++                    ("u", "s", "vh") if family == "svd" else ("values", "vectors")
++                )
++                spectral_weights = {
++                    key: convert(inputs[f"{family}_{weight_key}_weights"])
++                    for key, weight_key in zip(keys, weight_keys)
++                }
++                timed_inputs += tuple(spectral_weights.values())
++
++                def spectral_loss(a):
++                    factors = spectral_factors(backend, workload, a)
++                    return sum(
++                        squared_magnitude_sum(backend, factor, spectral_weights[key])
++                        for key, factor in factors.items()
++                    )
++
++                call = one_input_value_and_grad(backend, spectral_loss, matrix)
++            else:
++                call = lambda: spectral_factors(backend, workload, matrix)
++        elif workload.startswith(("matmul", "solve")):
+             left = matrix_input(
+                 (
+                     inputs["solve_matrix"]
+@@ -595,8 +817,25 @@ def main():
+                 else inputs["params"][0]
+             )
+             timed_inputs = (params,)
++            if workload == "sample_state":
++                sample_status_numpy = np.array(inputs["sample_status"], copy=True)
++                sample_status = convert(sample_status_numpy)
++                timed_inputs += (sample_status,)
+ 
+             def value(p):
++                if workload == "sample_state":
++                    return sample_state_int64(
++                        backend,
++                        tfim_circuit(tc, p, config["nqubits"], config["depth"]),
++                        config.get("shots", 256),
++                        sample_status,
++                    )[0]
++                if workload == "pauli_expectations":
++                    return pauli_expectations(
++                        tfim_circuit(tc, p, config["nqubits"], config["depth"]),
++                        backend,
++                        config["nqubits"],
++                    )
+                 return vqe(
+                     tc,
+                     backend,
+@@ -604,6 +843,11 @@ def main():
+                     config["nqubits"],
+                     config["depth"],
+                     mps=workload.startswith("mps_"),
++                    split=(
++                        {"max_singular_values": config.get("mps_max_rank", 1)}
++                        if workload.startswith("mps_truncated_")
++                        else None
++                    ),
+                 )
+ 
+             function = vqe_transform(backend, name, workload, value)
+@@ -664,28 +908,126 @@ def main():
+     validation = {}
+     if workload == "qr":
+         validation.update(validate_qr(arrays, qr_numpy, rtol=rtol, atol=atol))
++    if workload.startswith("cumsum"):
++        validation.update(
++            validate_scan(arrays, scan_numpy, scan_axis, rtol=rtol, atol=atol)
++        )
++    if workload.startswith(("svd", "eigh")):
++        if workload.endswith("value_and_grad"):
++            # AD agreement alone would miss a shared phase/conjugation bug in
++            # an oracle factor; validate complete factors for AD workloads too.
++            factors = spectral_factors(backend, workload, matrix)
++            synchronize(factors)
++            check_device(factors)
++            factor_arrays = capture(factors)
++        else:
++            factor_arrays = arrays
++        validate_output_arrays(factor_arrays, workload.split("_", 1)[0], dtype)
++        validation.update(
++            validate_spectral(factor_arrays, spectral_numpy, rtol=rtol, atol=atol)
++        )
++        np.savez(
++            prefix.with_name(prefix.name + "-spectral-validation").with_suffix(".npz"),
++            **factor_arrays,
++        )
++    if workload in ("pauli_expectations", "sample_state"):
++        reference_circuit = tfim_circuit(tc, params, config["nqubits"], config["depth"])
++        state = reference_circuit.state()
++        synchronize(state)
++        check_device(state)
++        state_numpy = capture({"state": state})["state"]
++        validate_state_array(state_numpy, config["nqubits"], dtype)
++        probability = np.abs(state_numpy) ** 2
++        probability /= np.sum(probability)
++        np.savez(
++            prefix.with_name(prefix.name + "-state-validation").with_suffix(".npz"),
++            state=state_numpy,
++            probability=probability,
++        )
++        validation["complete_state_reference_saved"] = True
++        if workload == "sample_state":
++            normalized_samples, native_dtype = sample_state_int64(
++                backend, reference_circuit, config.get("shots", 256), sample_status
++            )
++            synchronize(normalized_samples)
++            check_device(normalized_samples)
++            replay_arrays = capture({"value": normalized_samples})
++            validate_output_arrays(replay_arrays, workload, dtype)
++            np.testing.assert_array_equal(replay_arrays["value"], arrays["value"])
++            expected = numpy_state_samples(state_numpy, sample_status_numpy)
++            if arrays["value"].shape != expected.shape:
++                raise ValueError("Unexpected sample output shape")
++            np.testing.assert_array_equal(arrays["value"], expected)
++            validation.update(
++                sampling="explicit external status; RNG generation excluded",
++                sample_count=int(expected.size),
++                sample_cdf_checked=True,
++                native_sample_dtype=native_dtype,
++                sample_output_dtype="int64",
++                sample_output_normalization="cast_to_int64_inside_timed_call",
++            )
++        else:
++            expected = numpy_pauli_expectations(state_numpy, config["nqubits"])
++            if arrays["value"].shape != expected.shape:
++                raise ValueError("Unexpected Pauli output shape")
++            np.testing.assert_allclose(arrays["value"], expected, rtol=rtol, atol=atol)
++            validation.update(
++                pauli_term_count=int(expected.size), pauli_state_reference=True
++            )
+     _log_stage("output-validation", "end")
+     if workload.startswith("mps_"):
+         _log_stage("mps-dense-validation", "begin")
+         # This validation is untimed and uses the same parameters and ansatz.
+-        circuit = tfim_circuit(tc, params, config["nqubits"], config["depth"], mps=True)
++        truncated = workload.startswith("mps_truncated_")
++        split = (
++            {"max_singular_values": config.get("mps_max_rank", 1)} if truncated else {}
++        )
++        circuit = tfim_circuit(
++            tc, params, config["nqubits"], config["depth"], mps=True, split=split
++        )
+         dense = tfim_circuit(tc, params, config["nqubits"], config["depth"])
+         states = {"mps_state": circuit.state(), "dense_state": dense.state()}
+         synchronize(states)
+         check_device(states)
+         state_arrays = capture(states)
+-        np.testing.assert_allclose(
+-            state_arrays["mps_state"], state_arrays["dense_state"], rtol=rtol, atol=atol
+-        )
+-        np.testing.assert_allclose(
+-            np.sum(np.abs(state_arrays["mps_state"]) ** 2), 1, rtol=rtol, atol=atol
+-        )
++        for state_array in state_arrays.values():
++            validate_state_array(state_array, config["nqubits"], dtype)
+         bonds = circuit.get_bond_dimensions()
+-        if circuit.split != {} or max(bonds) <= 1:
++        if truncated:
++            if circuit.split != split or max(bonds) > split["max_singular_values"]:
++                raise ValueError(
++                    "MPS truncation did not respect the requested rank cap"
++                )
++            if np.allclose(
++                state_arrays["mps_state"],
++                state_arrays["dense_state"],
++                rtol=rtol,
++                atol=atol,
++            ):
++                raise ValueError(
++                    "Degenerate benchmark: the MPS rank cap did not truncate the state"
++                )
++            expected_energy = -np.sum(
++                numpy_pauli_expectations(state_arrays["mps_state"], config["nqubits"])
++            )
++            np.testing.assert_allclose(
++                arrays["value"], expected_energy, rtol=rtol, atol=atol
++            )
++        else:
++            np.testing.assert_allclose(
++                state_arrays["mps_state"],
++                state_arrays["dense_state"],
++                rtol=rtol,
++                atol=atol,
++            )
++            np.testing.assert_allclose(
++                np.sum(np.abs(state_arrays["mps_state"]) ** 2), 1, rtol=rtol, atol=atol
++            )
++        if not truncated and (circuit.split != {} or max(bonds) <= 1):
+             raise ValueError(
+                 "MPS benchmark requires entangling gates and no truncation"
+             )
+-        if "gradient" in arrays:
++        if "gradient" in arrays and not truncated:
+             dense_call = one_input_value_and_grad(
+                 backend,
+                 lambda p: vqe(tc, backend, p, config["nqubits"], config["depth"]),
+@@ -697,22 +1039,24 @@ def main():
+         synchronize(dense_result)
+         check_device(dense_result)
+         dense_arrays = capture(dense_result)
+-        for key in arrays:
+-            np.testing.assert_allclose(
+-                arrays[key], dense_arrays[key], rtol=rtol, atol=atol
+-            )
++        if not truncated:
++            for key in arrays:
++                np.testing.assert_allclose(
++                    arrays[key], dense_arrays[key], rtol=rtol, atol=atol
++                )
+         np.savez(
+             prefix.with_name(prefix.name + "-dense-validation").with_suffix(".npz"),
+             **state_arrays,
+             **dense_arrays,
+         )
+         validation.update(
+-            mps_split_rules={},
++            mps_split_rules=split,
+             mps_bond_dimensions=list(map(int, bonds)),
+             dense_state_max_abs=float(
+                 np.max(np.abs(state_arrays["mps_state"] - state_arrays["dense_state"]))
+             ),
+-            dense_gradient_checked="gradient" in arrays,
++            dense_gradient_checked="gradient" in arrays and not truncated,
++            truncated_state_energy_checked=truncated,
+         )
+         _log_stage("mps-dense-validation", "end")
+     _log_stage("finalize", "begin")
+@@ -730,7 +1074,7 @@ def main():
+         "validation": validation,
+         "matrix_layout": (
+             config.get("matrix_layout", "contiguous")
+-            if workload.startswith(("matmul", "solve"))
++            if workload.startswith(("matmul", "solve", "cumsum"))
+             else None
+         ),
+         "device": config["device"],
+diff --git a/tools/torch-reference/runner.py b/tools/torch-reference/runner.py
+index 7b8c064..bf0dccc 100644
+--- a/tools/torch-reference/runner.py
++++ b/tools/torch-reference/runner.py
+@@ -18,6 +18,7 @@ from linalg_ad_reference import (
+     native_linalg_higher_ad,
+     native_solve_higher_ad,
+ )
++from native_batch_reference import native_batch_circuit
+ from std_reference import sgd_dampening, std_stability
+ from tensor_reference import tensor_array_contract, tensor_conversion
+ 
+@@ -520,6 +521,7 @@ def _sgd_momentum_lifecycle(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarr
+ 
+ 
+ CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
++    "native_batch_circuit": native_batch_circuit,
+     "entangled_circuit_hessian": entangled_circuit_hessian,
+     "native_linalg_higher_ad": native_linalg_higher_ad,
+     "native_solve_higher_ad": native_solve_higher_ad,
+diff --git a/tests/test_capture_step.py b/tests/test_capture_step.py
+new file mode 100644
+index 0000000..77f89ea
+--- /dev/null
++++ b/tests/test_capture_step.py
+@@ -0,0 +1,259 @@
++"""Explicit whole-step replay is not a replacement for backend.jit."""
++
++from collections import OrderedDict, defaultdict, namedtuple
++
++import jittor as jt
++import numpy as np
++import pytest
++import tensorcircuit as tc
++
++
++def _energy(backend, parameters):
++    circuit = tc.Circuit(2)
++    circuit.h(0)
++    circuit.h(1)
++    for layer in range(parameters.shape[0]):
++        circuit.rzz(0, 1, theta=parameters[layer, 0])
++        circuit.rx(0, theta=parameters[layer, 1])
++        circuit.rx(1, theta=parameters[layer, 2])
++    return backend.real(
++        circuit.expectation_ps(z=[0, 1]) - 0.7 * circuit.expectation_ps(x=[0])
++    )
++
++
++@pytest.mark.parametrize("record", [False, True])
++def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
++    jittorb, jittor_device, record
++):
++    if record and jittor_device != "cuda":
++        pytest.skip("CUDA graph recording requires the CUDA profile")
++    eager = jittorb.value_and_grad(lambda x: _energy(jittorb, x))
++    step = jittorb.capture_step(eager, record=record)
++    saved = []
++    try:
++        for iteration in range(7):
++            data = np.asarray([[0.4, -0.3, 0.2]], np.float32) + iteration * 0.037
++            source = jittorb.convert_to_tensor(data)
++            expected = eager(source)
++            actual = step(source)
++            for value, reference in zip(actual, expected):
++                value.sync()
++                assert jittorb.device(value) == (
++                    "gpu:0" if jittor_device == "cuda" else "cpu"
++                )
++                np.testing.assert_allclose(
++                    jittorb.numpy(value), jittorb.numpy(reference), rtol=2e-4, atol=2e-5
++                )
++            saved.append((actual, [jittorb.numpy(value).copy() for value in actual]))
++        assert step.stats["captured"] >= 1 and step.stats["replayed"] >= 3
++        for actual, expected in saved:
++            for value, reference in zip(actual, expected):
++                np.testing.assert_array_equal(jittorb.numpy(value), reference)
++        # A new shape must execute the function for that signature, not replay
++        # the previous one-layer graph with mismatched parameter storage.
++        changed = jittorb.convert_to_tensor(np.full((2, 3), 0.23, np.float32))
++        for actual, expected in zip(step(changed), eager(changed)):
++            np.testing.assert_allclose(
++                jittorb.numpy(actual), jittorb.numpy(expected), rtol=2e-4, atol=2e-5
++            )
++    finally:
++        step.invalidate()
++
++
++def test_replayed_external_ad_is_rejected_including_mixed_paths(jittorb):
++    step = jittorb.capture_step(lambda x: jittorb.sum(x * x), record=False)
++    try:
++        for index in range(4):
++            x = jittorb.convert_to_tensor(np.asarray([0.3 + index], np.float32))
++            result = step(x)
++            if index:
++                with pytest.raises(RuntimeError, match="captur|replay"):
++                    jt.grad(result + jittorb.sum(x), x)
++            else:
++                np.testing.assert_allclose(
++                    jittorb.numpy(jt.grad(result, x)), [0.6], atol=1e-6
++                )
++    finally:
++        step.invalidate()
++
++
++def test_capture_revalidates_shape_dtype_and_keyword_values(jittorb, jittor_device):
++    eager = jittorb.value_and_grad(lambda x, scale: jittorb.sum(x * x) * scale)
++    step = jittorb.capture_step(eager, record=False)
++    try:
++        for dtype, shape in (("float32", (3,)), ("float64", (2, 2))):
++            for iteration in range(4):
++                data = np.full(shape, 0.2 + iteration * 0.03, dtype=dtype)
++                scale = np.asarray(0.7 + iteration * 0.1, dtype=dtype)
++                actual = step(
++                    jittorb.convert_to_tensor(data),
++                    scale=jittorb.convert_to_tensor(scale),
++                )
++                expected = (np.sum(data * data) * scale, 2 * data * scale)
++                for value, reference in zip(actual, expected):
++                    value.sync()
++                    assert jittorb.device(value) == (
++                        "gpu:0" if jittor_device == "cuda" else "cpu"
++                    )
++                    assert jittorb.dtype(value) == dtype
++                    np.testing.assert_allclose(
++                        jittorb.numpy(value), reference, rtol=2e-6, atol=2e-6
++                    )
++        assert step.stats["captured"] >= 2 and step.stats["replayed"] >= 4
++    finally:
++        step.invalidate()
++
++
++def test_numpy_random_inside_capture_advances_once_per_call(jittorb):
++    generator = jittorb.set_random_state(73, get_only=True)
++    expected = np.random.default_rng(73)
++    # Direct core capture must be safe too: the adapter draw itself owns the
++    # barrier, rather than relying on users to choose an extra wrapper.
++    step = jt.capture_step(
++        lambda x: x + jittorb.stateful_randu(generator, (4,)), record=False
++    )
++    try:
++        for index in range(5):
++            x = jittorb.convert_to_tensor(np.full((4,), index, np.float32))
++            np.testing.assert_allclose(
++                jittorb.numpy(step(x)),
++                index + expected.uniform(size=4).astype(np.float32),
++                atol=1e-6,
++            )
++        assert step.stats["replayed"] == 0
++        assert "random" in step.refused.lower()
++    finally:
++        step.invalidate()
++
++
++@pytest.mark.parametrize("native", [False, True])
++@pytest.mark.parametrize("distribution", ["randu", "randn", "randc"])
++def test_stateful_capture_draws_match_independent_eager_stream(
++    jittorb, native, distribution
++):
++    generator = jittorb.set_random_state(83, get_only=True, native=native)
++    reference = jittorb.set_random_state(83, get_only=True, native=native)
++    weights = jittorb.convert_to_tensor(np.asarray([0.2, 0.5, 0.3], np.float32))
++    calls = []
++
++    def draw(g):
++        if distribution == "randc":
++            return jittorb.stateful_randc(g, 3, (8,), weights)
++        return getattr(jittorb, "stateful_" + distribution)(g, (8,))
++
++    def function(x):
++        calls.append(True)
++        return x + draw(generator)
++
++    step = jittorb.capture_step(function, record=False)
++    try:
++        for index in range(5):
++            x = jittorb.convert_to_tensor(np.full((8,), index, np.float32))
++            actual = jittorb.numpy(step(x))
++            expected = jittorb.numpy(x + draw(reference))
++            np.testing.assert_array_equal(actual, expected)
++            if native:
++                assert generator.get_state() == reference.get_state()
++        assert len(calls) == 5
++        assert step.stats["replayed"] == 0
++        assert "random" in step.refused
++    finally:
++        step.invalidate()
++
++
++@pytest.mark.parametrize("operation", ["randn", "random_uniform", "set_random_state"])
++def test_seeded_random_capture_operations_execute_once(jittorb, operation):
++    calls = []
++
++    def function(x):
++        calls.append(True)
++        if operation == "set_random_state":
++            jittorb.set_random_state(91)
++            return x + 1
++        return x + getattr(jittorb, operation)((3,), seed=91)
++
++    step = jittorb.capture_step(function, record=False)
++    try:
++        previous = None
++        for index in range(4):
++            x = jittorb.convert_to_tensor(np.full((3,), index, np.float32))
++            actual = jittorb.numpy(step(x))
++            if previous is not None:
++                np.testing.assert_allclose(actual, previous + 1, rtol=2e-6, atol=2e-6)
++            previous = actual.copy()
++        assert len(calls) == 4
++        assert step.stats["replayed"] == 0
++        assert "random" in step.refused
++    finally:
++        step.invalidate()
++
++
++def test_jit_contract_remains_eager_and_explicit_compile_is_rejected(jittorb):
++    function = lambda x: x * 2
++    assert jittorb.jit(function) is function
++    with pytest.raises(NotImplementedError, match="jit_compile"):
++        jittorb.jit(function, jit_compile=True)
++
++
++@pytest.mark.parametrize("kind", ["ordered", "default", "namedtuple", "numpy"])
++def test_opaque_capture_inputs_remain_eager_and_observe_mutations(jittorb, kind):
++    if kind == "ordered":
++        holder = OrderedDict(x=None)
++    elif kind == "default":
++        holder = defaultdict(lambda: None, x=None)
++    elif kind == "namedtuple":
++        holder = namedtuple("Holder", "values")([None])
++    else:
++        holder = np.zeros((2,), dtype=np.float32)
++    calls = []
++
++    def function(*, payload):
++        calls.append(True)
++        if kind == "namedtuple":
++            value = payload.values[0]
++        elif kind == "numpy":
++            value = jittorb.convert_to_tensor(payload.copy())
++        else:
++            value = payload["x"]
++        return jittorb.sum(value * value)
++
++    step = jittorb.capture_step(function, record=False)
++    try:
++        for index in range(5):
++            data = np.full((2,), 0.4 + index, dtype=np.float32)
++            if kind == "numpy":
++                holder[:] = data
++            elif kind == "namedtuple":
++                holder.values[0] = jittorb.convert_to_tensor(data)
++            else:
++                holder["x"] = jittorb.convert_to_tensor(data)
++            np.testing.assert_allclose(
++                jittorb.numpy(step(payload=holder)), np.sum(data * data), rtol=2e-6
++            )
++        assert len(calls) == 5
++        assert step.stats["replayed"] == 0
++        assert "plain containers" in step.refused
++    finally:
++        step.invalidate()
++
++
++def test_plain_pytree_capture_observes_replaced_leaves_and_aliases(jittorb):
++    eager = jittorb.value_and_grad(
++        lambda tree: jittorb.sum(tree["a"][0] ** 2 + tree["b"] * 3)
++    )
++    step = jittorb.capture_step(eager, record=False)
++    holder = {"a": [None], "b": None}
++    try:
++        for index in range(6):
++            data = np.full((3,), 0.2 + index * 0.1, np.float32)
++            value = jittorb.convert_to_tensor(data)
++            holder["a"][0] = holder["b"] = value
++            actual, gradients = step(holder)
++            np.testing.assert_allclose(
++                jittorb.numpy(actual), np.sum(data**2 + 3 * data), rtol=2e-6
++            )
++            np.testing.assert_allclose(jittorb.numpy(gradients["a"][0]), 2 * data)
++            np.testing.assert_allclose(jittorb.numpy(gradients["b"]), np.full((3,), 3))
++        assert step.stats["captured"] >= 1 and step.stats["replayed"] >= 3
++    finally:
++        step.invalidate()
+diff --git a/tests/test_eager_contracts.py b/tests/test_eager_contracts.py
+new file mode 100644
+index 0000000..190c5cc
+--- /dev/null
++++ b/tests/test_eager_contracts.py
+@@ -0,0 +1,131 @@
++"""Eager conversion, tree and control-flow boundaries used by public callers."""
++
++from collections import OrderedDict, defaultdict, namedtuple
++
++import jittor as jt
++import numpy as np
++import pytest
++
++
++def _check(backend, value, expected, device):
++    value.sync()
++    if np.asarray(expected).size:
++        assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
++    np.testing.assert_allclose(backend.numpy(value), expected, rtol=2e-6, atol=2e-6)
++
++
++@pytest.mark.parametrize(
++    "dtype", ["bool", "int64", "float32", "float64", "complex64", "complex128"]
++)
++@pytest.mark.parametrize("shape", [(), (1,), (1, 1)])
++def test_item_preserves_scalar_type_and_value(jittorb, jittor_device, dtype, shape):
++    data = np.asarray(2 + 0.5j if "complex" in dtype else 2, dtype=dtype).reshape(shape)
++    tensor = jittorb.convert_to_tensor(data)
++    _check(jittorb, tensor, data, jittor_device)
++    result = jittorb.item(tensor)
++    assert type(result) is type(data.item())
++    assert result == data.item()
++
++
++@pytest.mark.parametrize("shape", [(0,), (2,), (2, 2)])
++def test_item_rejects_non_scalar_cardinality(jittorb, shape):
++    with pytest.raises((ValueError, RuntimeError)):
++        jittorb.item(jittorb.zeros(shape, dtype="float32"))
++
++
++@pytest.mark.parametrize("dtype", ["complex64", "complex128"])
++def test_conversion_identity_and_real_cast_keep_source_and_gradient(
++    jittorb, jittor_device, dtype
++):
++    data = np.asarray([0.25 + 0.5j, -0.75 - 0.2j], dtype=dtype)
++    x = jittorb.convert_to_tensor(data)
++    assert jittorb.convert_to_tensor(x) is x
++    real_dtype = "float64" if dtype == "complex128" else "float32"
++    y = jittorb.cast(x, real_dtype)
++    grad = jt.grad(jittorb.sum(y * y), x)
++    _check(jittorb, grad, 2 * data.real + 0j, jittor_device)
++    _check(jittorb, x, data, jittor_device)
++    assert jittorb.dtype(x) == dtype
++    assert jittorb.dtype(y) == real_dtype
++
++
++def test_rich_tree_round_trip_keeps_structure_and_repeated_leaf_identity(jittorb):
++    pair = namedtuple("Pair", "first second")
++    x = jittorb.ones((2,), dtype="float32")
++    tree = OrderedDict([("z", pair(x, None)), ("a", defaultdict(list, {"w": [x]}))])
++    leaves, spec = jittorb.tree_flatten(tree)
++    assert len(leaves) == 2 and all(leaf is x for leaf in leaves)
++    restored = jittorb.tree_unflatten(spec, leaves)
++    assert isinstance(restored, OrderedDict) and list(restored) == ["z", "a"]
++    assert isinstance(restored["z"], pair) and restored["z"].second is None
++    assert isinstance(restored["a"], defaultdict)
++    assert restored["a"].default_factory is list
++    assert restored["z"].first is restored["a"]["w"][0] is x
++    mapped = jittorb.tree_map(lambda a, b: a + b, tree, restored)
++    np.testing.assert_array_equal(jittorb.numpy(mapped["z"].first), [2, 2])
++    with pytest.raises((TypeError, ValueError)):
++        jittorb.tree_map(lambda a, b: a + b, {"x": x}, {"y": x})
++
++
++@pytest.mark.parametrize("selected", [False, True])
++def test_cond_only_runs_selected_branch_and_preserves_ad(
++    jittorb, jittor_device, selected
++):
++    calls = []
++    x = jittorb.convert_to_tensor(np.asarray([0.3, -0.7], np.float32))
++
++    def loss(value):
++        def branch(flag, coefficient):
++            calls.append(flag)
++            return jittorb.sum(value * value) * coefficient
++
++        return jittorb.cond(selected, lambda: branch(True, 2), lambda: branch(False, 3))
++
++    gradient = jittorb.grad(loss)(x)
++    assert calls == [selected]
++    _check(
++        jittorb,
++        gradient,
++        np.asarray([0.3, -0.7]) * (4 if selected else 6),
++        jittor_device,
++    )
++
++
++@pytest.mark.parametrize("index", [0, 1, -1])
++def test_switch_preserves_eager_index_and_selected_branch(
++    jittorb, jittor_device, index
++):
++    calls = []
++
++    def branch(number):
++        calls.append(number)
++        return jittorb.convert_to_tensor(np.asarray(number, np.float32))
++
++    actual = jittorb.switch(
++        jittorb.convert_to_tensor(np.asarray(index, np.int64)),
++        [lambda: branch(0), lambda: branch(1)],
++    )
++    assert calls == [index % 2]
++    _check(jittorb, actual, index % 2, jittor_device)
++
++
++@pytest.mark.parametrize("index", [0.0, 1.2])
++def test_switch_rejects_float_index_without_executing_branch(jittorb, index):
++    calls = []
++    with pytest.raises(TypeError):
++        jittorb.switch(
++            jittorb.convert_to_tensor(np.asarray(index, np.float32)),
++            [lambda: calls.append(0), lambda: calls.append(1)],
++        )
++    assert calls == []
++
++
++@pytest.mark.parametrize("index", [-3, 2])
++def test_switch_out_of_range_does_not_execute_branch(jittorb, index):
++    calls = []
++    with pytest.raises(IndexError):
++        jittorb.switch(
++            jittorb.convert_to_tensor(np.asarray(index, np.int64)),
++            [lambda: calls.append(0), lambda: calls.append(1)],
++        )
++    assert calls == []
+diff --git a/tests/test_extended_contracts.py b/tests/test_extended_contracts.py
+new file mode 100644
+index 0000000..0975e00
+--- /dev/null
++++ b/tests/test_extended_contracts.py
+@@ -0,0 +1,224 @@
++"""Bounded higher-AD, optimizer-group and empty-sparse integration contracts."""
++
++from collections import OrderedDict
++
++import jittor as jt
++import numpy as np
++import pytest
++
++
++def _check(backend, device, tensor, expected, tolerance=3e-6):
++    tensor.sync(device_sync=True, weak_sync=False)
++    assert tuple(tensor.shape) == expected.shape
++    assert backend.dtype(tensor) == str(expected.dtype)
++    if expected.size:
++        assert tensor.location() == ("device" if device == "cuda" else "cpu")
++        assert backend.device(tensor) == ("gpu:0" if device == "cuda" else "cpu")
++    # Leave live optimizer storage on its original device.
++    snapshot = backend.device_move(tensor, "cpu")
++    snapshot.sync(device_sync=True, weak_sync=False)
++    np.testing.assert_allclose(
++        backend.numpy(snapshot), expected, rtol=tolerance, atol=tolerance
++    )
++
++
++def _complex_coordinates(backend, value):
++    return backend.cast(value[0], "complex128") + 1j * backend.cast(
++        value[1], "complex128"
++    )
++
++
++def test_complex128_jacobians_in_explicit_real_coordinates(jittorb, jittor_device):
++    # Non-holomorphic/general complex Jacobians need 2n real coordinates;
++    # this test deliberately does not impose a complex-only Jacobian convention.
++    data = np.asarray([[0.4, -0.7], [0.2, 0.3]], dtype=np.float64)
++    inputs = jittorb.convert_to_tensor(data)
++    scale = 0.7
++
++    def function(value, *, scale):
++        z = _complex_coordinates(jittorb, value)
++        return scale * jittorb.stack([jittorb.real(z**2), jittorb.imag(z**2)])
++
++    expected = np.zeros((2, 2, 2, 2), dtype=np.float64)
++    for i in range(2):
++        expected[0, i, 0, i] = 2 * scale * data[0, i]
++        expected[0, i, 1, i] = -2 * scale * data[1, i]
++        expected[1, i, 0, i] = 2 * scale * data[1, i]
++        expected[1, i, 1, i] = 2 * scale * data[0, i]
++    for mode in ("jacfwd", "jacrev"):
++        actual = getattr(jittorb, mode)(function)(inputs, scale=scale)
++        _check(jittorb, jittor_device, actual, expected, tolerance=2e-11)
++
++
++def test_complex128_real_loss_hessian_has_cross_components(jittorb, jittor_device):
++    data = np.asarray([[0.4, -0.7], [0.2, 0.3]], dtype=np.float64)
++
++    def loss(value):
++        z = _complex_coordinates(jittorb, value)
++        magnitude = jittorb.real(z * jittorb.conj(z))
++        return jittorb.sum(magnitude**2)
++
++    expected = np.zeros((2, 2, 2, 2), dtype=np.float64)
++    for i in range(2):
++        x, y = data[:, i]
++        expected[0, i, 0, i] = 12 * x**2 + 4 * y**2
++        expected[1, i, 1, i] = 4 * x**2 + 12 * y**2
++        expected[0, i, 1, i] = expected[1, i, 0, i] = 8 * x * y
++    actual = jittorb.hessian(loss)(jittorb.convert_to_tensor(data))
++    _check(jittorb, jittor_device, actual, expected, tolerance=2e-11)
++
++
++def test_optimizer_many_group_leaves_and_independent_snapshot(jittorb, jittor_device):
++    target = "gpu:0" if jittor_device == "cuda" else "cpu"
++    initial = [
++        np.linspace(-0.4, 0.7, (1, 3, 17, 257)[i % 4], dtype=np.float32) + i / 100
++        for i in range(24)
++    ]
++    hyperparameters = [(0.03, 0.0, 0.0), (0.05, 0.8, 0.2), (0.02, 0.9, 0.0)]
++    decay = 0.04
++
++    def parameter(data):
++        value = jittorb.device_move(jittorb.convert_to_tensor(data), target)
++        value.sync(device_sync=True, weak_sync=False)
++        return value
++
++    def factory(leaves):
++        groups = [
++            {
++                "params": leaves[index * 8 : (index + 1) * 8],
++                "lr": lr,
++                "momentum": momentum,
++                "dampening": dampening,
++            }
++            for index, (lr, momentum, dampening) in enumerate(hyperparameters)
++        ]
++        return jt.optim.SGD(groups, lr=0.1, weight_decay=decay)
++
++    def tree(leaves):
++        return OrderedDict([("weights", tuple(leaves)), ("empty", [None, {}])])
++
++    params = tree([parameter(data) for data in initial])
++    optimizer = jittorb.optimizer(factory)
++    expected = [data.copy() for data in initial]
++    buffers = [None] * len(initial)
++
++    def advance(step, adapter, current):
++        gradients = [
++            np.full_like(data, (step + 1) * 0.03 + (index - 12) * 0.01)
++            for index, data in enumerate(initial)
++        ]
++        previous = current["weights"]
++        result = adapter.update(tree([parameter(g) for g in gradients]), current)
++        assert all(a is b for a, b in zip(previous, result["weights"]))
++        assert result["empty"] == [None, {}]
++        return result, gradients
++
++    def advance_reference(gradients):
++        for index, gradient in enumerate(gradients):
++            lr, momentum, dampening = hyperparameters[index // 8]
++            update = gradient + decay * expected[index]
++            if momentum:
++                buffers[index] = (
++                    update.copy()
++                    if buffers[index] is None
++                    else momentum * buffers[index] + (1 - dampening) * update
++                )
++                update = buffers[index]
++            expected[index] -= lr * update
++
++    for step in range(2):
++        params, gradients = advance(step, optimizer, params)
++        advance_reference(gradients)
++        for actual, reference in zip(params["weights"], expected):
++            _check(jittorb, jittor_device, actual, reference)
++
++    def copy_state(value):
++        if isinstance(value, jt.Var):
++            value = value.copy().stop_grad()
++            value.sync(device_sync=True, weak_sync=False)
++        return value
++
++    saved_state = jittorb.tree_map(copy_state, optimizer.optimizer.state_dict())
++    saved_leaves, _ = jittorb.tree_flatten(saved_state)
++    snapshot_tensors = [value for value in saved_leaves if isinstance(value, jt.Var)]
++    snapshot_arrays = [
++        jittorb.numpy(jittorb.device_move(value, "cpu")).copy()
++        for value in snapshot_tensors
++    ]
++    saved_step = optimizer.optimizer.n_step
++
++    def restored_factory(leaves):
++        native = factory(leaves)
++        native.load_state_dict(saved_state)
++        native.n_step = saved_step
++        return native
++
++    restored = jittorb.optimizer(restored_factory)
++    restored_params = tree([parameter(data.copy()) for data in expected])
++    for step in range(2, 4):
++        params, gradients = advance(step, optimizer, params)
++        advance_reference(gradients)
++        # Updating the original alone must not mutate the saved checkpoint.
++        for tensor, snapshot in zip(snapshot_tensors, snapshot_arrays):
++            _check(jittorb, jittor_device, tensor, snapshot, tolerance=0)
++        restored_params, _ = advance(step, restored, restored_params)
++        for actual, resumed, reference in zip(
++            params["weights"], restored_params["weights"], expected
++        ):
++            _check(jittorb, jittor_device, actual, reference)
++            _check(jittorb, jittor_device, resumed, reference)
++        assert optimizer.optimizer.n_step == restored.optimizer.n_step == step + 1
++    for tensor, snapshot in zip(snapshot_tensors, snapshot_arrays):
++        _check(jittorb, jittor_device, tensor, snapshot, tolerance=0)
++
++
++@pytest.mark.parametrize(
++    "shape,dtype,csr",
++    [
++        ((3, 4), "complex64", False),
++        ((3, 4), "complex128", True),
++        ((0, 4), "float32", False),
++        ((3, 0), "float64", True),
++    ],
++)
++def test_empty_sparse_coo_csr_products_and_gradients(
++    jittorb, jittor_device, monkeypatch, shape, dtype, csr
++):
++    rows, columns = shape
++    indices = jittorb.convert_to_tensor(np.empty((0, 2), dtype=np.int32))
++    values = jittorb.convert_to_tensor(np.empty((0,), dtype=dtype))
++    vector = jittorb.convert_to_tensor(np.ones(columns, dtype=dtype))
++    matrix = jittorb.convert_to_tensor(np.ones((columns, 2), dtype=dtype))
++
++    def objective(entries, rhs_vector, rhs_matrix):
++        sparse = jittorb.coo_sparse_matrix(indices, entries, shape).coalesce()
++        if csr:
++            sparse = jittorb.sparse_csr_from_coo(sparse, strict=True)
++        dense = jittorb.to_dense(sparse)
++        product_vector = jittorb.sparse_dense_matmul(sparse, rhs_vector)
++        product_matrix = jittorb.sparse_dense_matmul(sparse, rhs_matrix)
++        loss = jittorb.sum(jittorb.real(product_vector))
++        loss += jittorb.sum(jittorb.real(product_matrix))
++        return loss, (dense, product_vector, product_matrix)
++
++    def forbidden(*args, **kwargs):
++        raise AssertionError("empty sparse computation must not fetch arrays")
++
++    with monkeypatch.context() as guard:
++        guard.setattr(jt.Var, "numpy", forbidden)
++        guard.setattr(jittorb, "numpy", forbidden)
++        (loss, outputs), gradients = jittorb.value_and_grad(
++            objective, argnums=(0, 1, 2), has_aux=True
++        )(values, vector, matrix)
++    real_dtype = "float64" if dtype in ("float64", "complex128") else "float32"
++    expected = [
++        np.asarray(0, dtype=real_dtype),
++        np.zeros(shape, dtype=dtype),
++        np.zeros(rows, dtype=dtype),
++        np.zeros((rows, 2), dtype=dtype),
++        np.zeros(0, dtype=dtype),
++        np.zeros(columns, dtype=dtype),
++        np.zeros((columns, 2), dtype=dtype),
++    ]
++    for actual, reference in zip((loss, *outputs, *gradients), expected):
++        _check(jittorb, jittor_device, actual, reference)
+diff --git a/tools/torch-reference/native_batch_reference.py b/tools/torch-reference/native_batch_reference.py
+new file mode 100644
+index 0000000..18a975a
+--- /dev/null
++++ b/tools/torch-reference/native_batch_reference.py
+@@ -0,0 +1,44 @@
++"""Independent PyTorch process oracle for nontrivial native-batched circuits."""
++
++from typing import Any, Dict
++
++import numpy as np
++import tensorcircuit as tc
++
++
++def native_batch_circuit(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
++    backend = tc.set_backend("pytorch")
++    tc.set_dtype("complex64")
++    params = backend.convert_to_tensor(inputs["params"])
++    shared = backend.convert_to_tensor(inputs["shared"])
++    initial = backend.convert_to_tensor(inputs["initial"])
++    factor = backend.convert_to_tensor(inputs["scale"])
++    _, depth, nqubits, _ = params.shape
++
++    def objective(theta: Any, weight: Any, state: Any, *, factor: Any) -> Any:
++        circuit = tc.Circuit(nqubits, inputs=state)
++        for layer in range(depth):
++            for qubit in range(nqubits):
++                circuit.rx(qubit, theta=theta[layer, qubit, 0])
++                circuit.ry(qubit, theta=theta[layer, qubit, 1] + weight[qubit])
++                circuit.rz(qubit, theta=theta[layer, qubit, 2])
++            for qubit in range(nqubits - 1):
++                circuit.cnot(qubit, qubit + 1)
++            circuit.cnot(nqubits - 1, 0)
++        energy = 0.6 * circuit.expectation_ps(z=[0, nqubits - 1], reuse=True)
++        energy += 0.4 * circuit.expectation_ps(x=[1], reuse=True)
++        energy -= 0.2 * circuit.expectation_ps(y=[0], reuse=True)
++        return factor * backend.real(energy), {"state": circuit.state()}
++
++    (values, aux), (gradient, shared_gradient) = backend.vvag(
++        objective, argnums=(0, 1), vectorized_argnums=(0, 2), has_aux=True
++    )(params, shared, initial, factor=factor)
++    return {
++        name: value.detach().cpu().numpy()
++        for name, value in {
++            "values": values,
++            "state": aux["state"],
++            "gradient": gradient,
++            "shared_gradient": shared_gradient,
++        }.items()
++    }

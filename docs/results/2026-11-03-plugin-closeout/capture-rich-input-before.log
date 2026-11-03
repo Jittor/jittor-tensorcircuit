@@ -1,0 +1,223 @@
+[i 1103 04:50:11.618944 72 compiler.py:635] Jittor(2.0.0) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor
+[i 1103 04:50:11.619265 72 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1103 04:50:11.619433 72 compiler.py:637] cache_path: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/unit-cpu/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfg1d275ac1
+[i 1103 04:50:11.645733 72 __init__.py:1160] Found /usr/local/cuda/bin/nvcc(12.9.86) at /usr/local/cuda/bin/nvcc.
+[i 1103 04:50:11.660260 72 __init__.py:1160] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1103 04:50:11.669868 72 __init__.py:1160] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1103 04:50:15.496779 72 __init__.py:1160] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1103 04:50:23.472185 72 env_report.py:212] environment set 3 setting(s): nvcc_path='' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_mkl='0' from JT_BUILD_USE_MKL
+{
+  "core": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+  "results": [
+    {
+      "container": "dict",
+      "records": [
+        {
+          "input": 2.0,
+          "expected_value": 4.0,
+          "expected_gradient": [
+            4.0
+          ],
+          "actual_value": 4.0,
+          "actual_gradient": [
+            4.0
+          ],
+          "stats": {
+            "eager": 1,
+            "captured": 0,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null,
+          "last_invalidated": null,
+          "function_calls": 1
+        },
+        {
+          "input": 3.0,
+          "expected_value": 9.0,
+          "expected_gradient": [
+            6.0
+          ],
+          "actual_value": 9.0,
+          "actual_gradient": [
+            6.0
+          ],
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null,
+          "last_invalidated": null,
+          "function_calls": 2
+        },
+        {
+          "input": 4.0,
+          "expected_value": 16.0,
+          "expected_gradient": [
+            8.0
+          ],
+          "actual_value": 16.0,
+          "actual_gradient": [
+            8.0
+          ],
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 1,
+            "graph": 0
+          },
+          "refused": null,
+          "last_invalidated": null,
+          "function_calls": 2
+        },
+        {
+          "input": 5.0,
+          "expected_value": 25.0,
+          "expected_gradient": [
+            10.0
+          ],
+          "actual_value": 25.0,
+          "actual_gradient": [
+            10.0
+          ],
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 2,
+            "graph": 0
+          },
+          "refused": null,
+          "last_invalidated": null,
+          "function_calls": 2
+        },
+        {
+          "input": 6.0,
+          "expected_value": 36.0,
+          "expected_gradient": [
+            12.0
+          ],
+          "actual_value": 36.0,
+          "actual_gradient": [
+            12.0
+          ],
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 3,
+            "graph": 0
+          },
+          "refused": null,
+          "last_invalidated": null,
+          "function_calls": 2
+        }
+      ]
+    },
+    {
+      "container": "OrderedDict",
+      "records": [
+        {
+          "input": 2.0,
+          "expected_value": 4.0,
+          "expected_gradient": [
+            4.0
+          ],
+          "actual_value": 4.0,
+          "actual_gradient": [
+            4.0
+          ],
+          "stats": {
+            "eager": 1,
+            "captured": 0,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null,
+          "last_invalidated": null,
+          "function_calls": 1
+        },
+        {
+          "input": 3.0,
+          "expected_value": 9.0,
+          "expected_gradient": [
+            6.0
+          ],
+          "actual_value": 9.0,
+          "actual_gradient": [
+            6.0
+          ],
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null,
+          "last_invalidated": null,
+          "function_calls": 2
+        },
+        {
+          "input": 4.0,
+          "expected_value": 16.0,
+          "expected_gradient": [
+            8.0
+          ],
+          "actual_value": 9.0,
+          "actual_gradient": [
+            6.0
+          ],
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 1,
+            "graph": 0
+          },
+          "refused": null,
+          "last_invalidated": null,
+          "function_calls": 2
+        },
+        {
+          "input": 5.0,
+          "expected_value": 25.0,
+          "expected_gradient": [
+            10.0
+          ],
+          "actual_value": 9.0,
+          "actual_gradient": [
+            6.0
+          ],
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 2,
+            "graph": 0
+          },
+          "refused": null,
+          "last_invalidated": null,
+          "function_calls": 2
+        },
+        {
+          "input": 6.0,
+          "expected_value": 36.0,
+          "expected_gradient": [
+            12.0
+          ],
+          "actual_value": 9.0,
+          "actual_gradient": [
+            6.0
+          ],
+          "stats": {
+            "eager": 1,
+            "captured": 1,
+            "replayed": 3,
+            "graph": 0
+          },
+          "refused": null,
+          "last_invalidated": null,
+          "function_calls": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 """Opt-in scan batching: values, dtype promotion and first-order AD only."""
 
+import jittor as jt
 import numpy as np
 import pytest
 
@@ -130,3 +131,86 @@ def test_native_cumsum_nonfinite_components_do_not_mix(
     actual = jittorb.numpy(value)
     np.testing.assert_array_equal(actual.real, expected.real)
     np.testing.assert_array_equal(actual.imag, expected.imag)
+
+
+@pytest.mark.parametrize("dtype", ["float32", "complex64"])
+@pytest.mark.parametrize("axis", [None, -1])
+@pytest.mark.parametrize("nesting", [0, 1, 2])
+@pytest.mark.parametrize("materialized", [False, True])
+@pytest.mark.parametrize("placement_kind", ["host-copy", "explicit-cpu"])
+def test_cumsum_cpu_accumulation_uses_input_device_under_cuda(
+    jittorb,
+    jittor_device,
+    monkeypatch,
+    dtype,
+    axis,
+    nesting,
+    materialized,
+    placement_kind,
+):
+    if jittor_device != "cuda":
+        pytest.skip("CPU inputs under an ambient CUDA runtime require the CUDA profile")
+    data = np.full((2, 3, 4099), 0.03, dtype=dtype)
+    if np.iscomplexobj(data):
+        data.imag = 0.03
+    if placement_kind == "host-copy":
+        # .cpu() stages bytes on the host, but preserves CUDA execution intent.
+        x = jittorb.convert_to_tensor(data).cpu()
+    else:
+        placement = jt.core._set_construction_placement(0, 0)
+        try:
+            x = jittorb.convert_to_tensor(data)
+        finally:
+            jt.core._restore_construction_placement(placement)
+        assert x.placement_backend == 0
+    if materialized:
+        x.sync()
+        assert x.location() == "cpu"
+    else:
+        assert x.location() == "none"
+        assert jittorb.device(x) == "cpu"
+        if placement_kind == "host-copy":
+            assert x.device == "cpu"
+    assert jt.flags.use_cuda == 1
+    execution_backend = "cpu" if placement_kind == "explicit-cpu" else "cuda"
+    assert jt.core.dispatch_context([x])[0] == execution_backend
+    cast = jittorb.cast
+    calls = []
+
+    def checked_cast(value, target):
+        calls.append(str(target))
+        return cast(value, target)
+
+    # Do not replace jt.cumsum: native vmap installs its wrappers once, and
+    # pytest restoring a pre-install entry point would invalidate that state.
+    monkeypatch.setattr(jittorb, "cast", checked_cast)
+
+    def scan(value):
+        return jittorb.cumsum(value, axis)
+
+    mapped = scan
+    for _ in range(nesting):
+        mapped = jittorb.vmap(mapped, native=True)
+    result = mapped(x)
+    result.sync()
+    assert result.location() == ("cpu" if execution_backend == "cpu" else "device")
+    assert jt.flags.use_cuda == 1
+    accumulator = (
+        ("complex128" if dtype == "complex64" else "float64")
+        if execution_backend == "cpu"
+        else dtype
+    )
+    assert calls == ([accumulator, dtype] if execution_backend == "cpu" else [])
+    wide = data.astype(np.complex128 if np.iscomplexobj(data) else np.float64)
+    if nesting == 0:
+        expected = np.cumsum(wide, axis=axis)
+    elif nesting == 1:
+        expected = np.stack([np.cumsum(sample, axis=axis) for sample in wide])
+    else:
+        expected = np.stack(
+            [np.stack([np.cumsum(row, axis=axis) for row in sample]) for sample in wide]
+        )
+    expected = expected.astype(dtype)
+    assert tuple(result.shape) == expected.shape
+    assert str(result.dtype) == dtype
+    np.testing.assert_allclose(jittorb.numpy(result), expected, atol=2e-6, rtol=2e-5)

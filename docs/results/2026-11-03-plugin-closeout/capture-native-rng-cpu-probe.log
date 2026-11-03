@@ -1,0 +1,431 @@
+[i 1103 04:54:00.645264 00 compiler.py:635] Jittor(2.0.0) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor
+[i 1103 04:54:00.645706 00 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1103 04:54:00.645874 00 compiler.py:637] cache_path: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/unit-cpu/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfg1d275ac1
+[i 1103 04:54:00.658243 00 __init__.py:1160] Found /usr/local/cuda/bin/nvcc(12.9.86) at /usr/local/cuda/bin/nvcc.
+[i 1103 04:54:00.664552 00 __init__.py:1160] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1103 04:54:00.670335 00 __init__.py:1160] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1103 04:54:04.440271 00 __init__.py:1160] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1103 04:54:11.540933 00 env_report.py:212] environment set 3 setting(s): nvcc_path='' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_mkl='0' from JT_BUILD_USE_MKL
+{
+  "core": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+  "plugin_rng_source": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/src/jittor_tensorcircuit/_native_random.py",
+  "plugin_rng_sha256": "c0ed57e5fced391b7efbdc8dd5a61a9cc14605ae442552b6286df6aaa5bf08bf",
+  "probe_sha256": "c73c51d9a54bed0782b41addfa458beea7d240b32fdbcc2f154fdd8bc9f8745f",
+  "eager_samples": [
+    [
+      0.0006495881825685501,
+      0.9176363945007324,
+      0.7152417302131653,
+      0.0679609477519989,
+      0.21968071162700653,
+      0.17361246049404144,
+      0.9047031402587891,
+      0.3457714915275574
+    ],
+    [
+      0.3816016912460327,
+      0.5795103907585144,
+      0.8306724429130554,
+      0.11155888438224792,
+      0.9701237082481384,
+      0.8694851994514465,
+      0.4373157024383545,
+      0.965116024017334
+    ],
+    [
+      0.7053988575935364,
+      0.638949453830719,
+      0.8234990239143372,
+      0.547905683517456,
+      0.6513358950614929,
+      0.0021351254545152187,
+      0.8850613832473755,
+      0.22622905671596527
+    ],
+    [
+      0.23185190558433533,
+      0.7350885272026062,
+      0.6330859065055847,
+      0.275273859500885,
+      0.5279465913772583,
+      0.1988193392753601,
+      0.556628942489624,
+      0.26243728399276733
+    ],
+    [
+      0.7835984826087952,
+      0.9395546317100525,
+      0.09479641914367676,
+      0.24344076216220856,
+      0.5090011358261108,
+      0.7820703387260437,
+      0.2561030089855194,
+      0.3231096565723419
+    ],
+    [
+      0.5042275190353394,
+      0.5516737699508667,
+      0.9808132648468018,
+      0.5285342931747437,
+      0.07604170590639114,
+      0.032928284257650375,
+      0.42568159103393555,
+      0.430691659450531
+    ],
+    [
+      0.6349272131919861,
+      0.222146674990654,
+      0.6190665364265442,
+      0.6517364978790283,
+      0.7352780103683472,
+      0.8172677159309387,
+      0.8189932703971863,
+      0.8200976252555847
+    ],
+    [
+      0.38094279170036316,
+      0.5054717659950256,
+      0.4642724394798279,
+      0.026839185506105423,
+      0.08620665967464447,
+      0.8754002451896667,
+      0.8522329926490784,
+      0.4797341227531433
+    ],
+    [
+      0.891295313835144,
+      6.485311314463615e-05,
+      0.08999410271644592,
+      0.5308302640914917,
+      0.6644327640533447,
+      0.12117324024438858,
+      0.5586888790130615,
+      0.8837983012199402
+    ],
+    [
+      0.9977894425392151,
+      0.8468477129936218,
+      0.9690336585044861,
+      0.5490034818649292,
+      0.10133616626262665,
+      0.15697064995765686,
+      0.20568376779556274,
+      0.9269773960113525
+    ]
+  ],
+  "eager_state_sha256": [
+    "b657e449a28e6786cc2a2db848e380741c47d51fb991a690d4d18985fecadbb7",
+    "ecf38534efda8476b20793d96daebb8144eeb8538c909c210464875a9fef3e16",
+    "aa20f52b51aed3a6c3e2580d9c48a5ff9dd11cc5592afe03869af8ecb214f90e",
+    "a8186905bdf5d263216ff5322b99e4e44120b9fb934b3c4395344af99413aeb6",
+    "3cf5d6c0f2db1cb44a53d353c737ebeeb3c16cef76f4d5e208c44a9540cc78b6",
+    "20f901e384ecf85c61c479c7f0d84fd4cfd540e183f4075862af497391886258",
+    "47af30cab6b5a6c0af99adf6dbfbeb85b049427f8834af7ce3eb8c2c6c410e0f",
+    "3477d2d53c242729b0af45fc997198d98b45d74119ba6f5c540754d2c5bcb98d",
+    "446ab4e2cf18707ae31928471abb0e7b3b3aea968d08b122669314234c6c9795",
+    "ae3a668a8e2517dfb49227f354519a3c58c48b03aedf48a1fe410d9c886769b0",
+    "329164c77200f4214647ba9ea04cc6938ca95db0330ac1cc6c1a066d28e6c37d"
+  ],
+  "arms": [
+    {
+      "label": "baseline",
+      "records": [
+        {
+          "call": 1,
+          "sample": [
+            0.0006495881825685501,
+            0.9176363945007324,
+            0.7152417302131653,
+            0.0679609477519989,
+            0.21968071162700653,
+            0.17361246049404144,
+            0.9047031402587891,
+            0.3457714915275574
+          ],
+          "sample_matches_eager_draws": [
+            1
+          ],
+          "state_matches_after_eager_draws": [
+            1
+          ],
+          "state_sha256": "ecf38534efda8476b20793d96daebb8144eeb8538c909c210464875a9fef3e16",
+          "trace_state_sha256": "ecf38534efda8476b20793d96daebb8144eeb8538c909c210464875a9fef3e16",
+          "function_calls": 1,
+          "stats": {
+            "eager": 1,
+            "captured": 0,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "call": 2,
+          "sample": [
+            0.7053988575935364,
+            0.638949453830719,
+            0.8234990239143372,
+            0.547905683517456,
+            0.6513358950614929,
+            0.0021351254545152187,
+            0.8850613832473755,
+            0.22622905671596527
+          ],
+          "sample_matches_eager_draws": [
+            3
+          ],
+          "state_matches_after_eager_draws": [
+            3
+          ],
+          "state_sha256": "a8186905bdf5d263216ff5322b99e4e44120b9fb934b3c4395344af99413aeb6",
+          "trace_state_sha256": "aa20f52b51aed3a6c3e2580d9c48a5ff9dd11cc5592afe03869af8ecb214f90e",
+          "function_calls": 2,
+          "stats": {
+            "eager": 2,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: TensorCircuit random draws must advance in eager order"
+        },
+        {
+          "call": 3,
+          "sample": [
+            0.23185190558433533,
+            0.7350885272026062,
+            0.6330859065055847,
+            0.275273859500885,
+            0.5279465913772583,
+            0.1988193392753601,
+            0.556628942489624,
+            0.26243728399276733
+          ],
+          "sample_matches_eager_draws": [
+            4
+          ],
+          "state_matches_after_eager_draws": [
+            4
+          ],
+          "state_sha256": "3cf5d6c0f2db1cb44a53d353c737ebeeb3c16cef76f4d5e208c44a9540cc78b6",
+          "trace_state_sha256": "3cf5d6c0f2db1cb44a53d353c737ebeeb3c16cef76f4d5e208c44a9540cc78b6",
+          "function_calls": 3,
+          "stats": {
+            "eager": 3,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: TensorCircuit random draws must advance in eager order"
+        },
+        {
+          "call": 4,
+          "sample": [
+            0.7835984826087952,
+            0.9395546317100525,
+            0.09479641914367676,
+            0.24344076216220856,
+            0.5090011358261108,
+            0.7820703387260437,
+            0.2561030089855194,
+            0.3231096565723419
+          ],
+          "sample_matches_eager_draws": [
+            5
+          ],
+          "state_matches_after_eager_draws": [
+            5
+          ],
+          "state_sha256": "20f901e384ecf85c61c479c7f0d84fd4cfd540e183f4075862af497391886258",
+          "trace_state_sha256": "20f901e384ecf85c61c479c7f0d84fd4cfd540e183f4075862af497391886258",
+          "function_calls": 4,
+          "stats": {
+            "eager": 4,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: TensorCircuit random draws must advance in eager order"
+        },
+        {
+          "call": 5,
+          "sample": [
+            0.5042275190353394,
+            0.5516737699508667,
+            0.9808132648468018,
+            0.5285342931747437,
+            0.07604170590639114,
+            0.032928284257650375,
+            0.42568159103393555,
+            0.430691659450531
+          ],
+          "sample_matches_eager_draws": [
+            6
+          ],
+          "state_matches_after_eager_draws": [
+            6
+          ],
+          "state_sha256": "47af30cab6b5a6c0af99adf6dbfbeb85b049427f8834af7ce3eb8c2c6c410e0f",
+          "trace_state_sha256": "47af30cab6b5a6c0af99adf6dbfbeb85b049427f8834af7ce3eb8c2c6c410e0f",
+          "function_calls": 5,
+          "stats": {
+            "eager": 5,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: TensorCircuit random draws must advance in eager order"
+        }
+      ]
+    },
+    {
+      "label": "finished_random_leaf",
+      "records": [
+        {
+          "call": 1,
+          "sample": [
+            0.0006495881825685501,
+            0.9176363945007324,
+            0.7152417302131653,
+            0.0679609477519989,
+            0.21968071162700653,
+            0.17361246049404144,
+            0.9047031402587891,
+            0.3457714915275574
+          ],
+          "sample_matches_eager_draws": [
+            1
+          ],
+          "state_matches_after_eager_draws": [
+            1
+          ],
+          "state_sha256": "ecf38534efda8476b20793d96daebb8144eeb8538c909c210464875a9fef3e16",
+          "trace_state_sha256": "ecf38534efda8476b20793d96daebb8144eeb8538c909c210464875a9fef3e16",
+          "function_calls": 1,
+          "stats": {
+            "eager": 1,
+            "captured": 0,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "call": 2,
+          "sample": [
+            0.3816016912460327,
+            0.5795103907585144,
+            0.8306724429130554,
+            0.11155888438224792,
+            0.9701237082481384,
+            0.8694851994514465,
+            0.4373157024383545,
+            0.965116024017334
+          ],
+          "sample_matches_eager_draws": [
+            2
+          ],
+          "state_matches_after_eager_draws": [
+            2
+          ],
+          "state_sha256": "aa20f52b51aed3a6c3e2580d9c48a5ff9dd11cc5592afe03869af8ecb214f90e",
+          "trace_state_sha256": "aa20f52b51aed3a6c3e2580d9c48a5ff9dd11cc5592afe03869af8ecb214f90e",
+          "function_calls": 2,
+          "stats": {
+            "eager": 2,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: TensorCircuit random draws must advance in eager order"
+        },
+        {
+          "call": 3,
+          "sample": [
+            0.7053988575935364,
+            0.638949453830719,
+            0.8234990239143372,
+            0.547905683517456,
+            0.6513358950614929,
+            0.0021351254545152187,
+            0.8850613832473755,
+            0.22622905671596527
+          ],
+          "sample_matches_eager_draws": [
+            3
+          ],
+          "state_matches_after_eager_draws": [
+            3
+          ],
+          "state_sha256": "a8186905bdf5d263216ff5322b99e4e44120b9fb934b3c4395344af99413aeb6",
+          "trace_state_sha256": "a8186905bdf5d263216ff5322b99e4e44120b9fb934b3c4395344af99413aeb6",
+          "function_calls": 3,
+          "stats": {
+            "eager": 3,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: TensorCircuit random draws must advance in eager order"
+        },
+        {
+          "call": 4,
+          "sample": [
+            0.23185190558433533,
+            0.7350885272026062,
+            0.6330859065055847,
+            0.275273859500885,
+            0.5279465913772583,
+            0.1988193392753601,
+            0.556628942489624,
+            0.26243728399276733
+          ],
+          "sample_matches_eager_draws": [
+            4
+          ],
+          "state_matches_after_eager_draws": [
+            4
+          ],
+          "state_sha256": "3cf5d6c0f2db1cb44a53d353c737ebeeb3c16cef76f4d5e208c44a9540cc78b6",
+          "trace_state_sha256": "3cf5d6c0f2db1cb44a53d353c737ebeeb3c16cef76f4d5e208c44a9540cc78b6",
+          "function_calls": 4,
+          "stats": {
+            "eager": 4,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: TensorCircuit random draws must advance in eager order"
+        },
+        {
+          "call": 5,
+          "sample": [
+            0.7835984826087952,
+            0.9395546317100525,
+            0.09479641914367676,
+            0.24344076216220856,
+            0.5090011358261108,
+            0.7820703387260437,
+            0.2561030089855194,
+            0.3231096565723419
+          ],
+          "sample_matches_eager_draws": [
+            5
+          ],
+          "state_matches_after_eager_draws": [
+            5
+          ],
+          "state_sha256": "20f901e384ecf85c61c479c7f0d84fd4cfd540e183f4075862af497391886258",
+          "trace_state_sha256": "20f901e384ecf85c61c479c7f0d84fd4cfd540e183f4075862af497391886258",
+          "function_calls": 5,
+          "stats": {
+            "eager": 5,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: TensorCircuit random draws must advance in eager order"
+        }
+      ]
+    }
+  ]
+}

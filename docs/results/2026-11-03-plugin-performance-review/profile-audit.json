@@ -1,0 +1,582 @@
+{
+  "accepted": true,
+  "issues": [],
+  "profiles": [
+    {
+      "workload": "eigh",
+      "mode": "python",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-python",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/eigh-pytorch.npz",
+      "input_sha256": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        },
+        "profile_vs_torch": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        },
+        "profile_vs_baseline": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        },
+        "complete_factors_vs_torch": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      },
+      "independent_checks": {
+        "spectral": {
+          "reconstruction_max_abs": 3.0995847737358417e-06,
+          "orthogonality_max_abs": 1.0728836059570312e-06
+        }
+      },
+      "device_timing_available": false,
+      "attribution_scope": "host/Python only"
+    },
+    {
+      "workload": "eigh",
+      "mode": "native",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-native",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/eigh-pytorch.npz",
+      "input_sha256": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        },
+        "profile_vs_torch": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        },
+        "profile_vs_baseline": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        },
+        "complete_factors_vs_torch": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      },
+      "independent_checks": {
+        "spectral": {
+          "reconstruction_max_abs": 3.0995847737358417e-06,
+          "orthogonality_max_abs": 1.0728836059570312e-06
+        }
+      },
+      "device_timing_available": true,
+      "attribution_scope": "instrumented kernel/host"
+    },
+    {
+      "workload": "eigh_value_and_grad",
+      "mode": "python",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-python",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-pytorch.npz",
+      "input_sha256": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "gradient": 9.567946790411952e-07,
+          "value": 0.0
+        },
+        "profile_vs_torch": {
+          "gradient": 9.567946790411952e-07,
+          "value": 0.0
+        },
+        "profile_vs_baseline": {
+          "gradient": 0.0,
+          "value": 0.0
+        },
+        "complete_factors_vs_torch": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      },
+      "independent_checks": {
+        "spectral": {
+          "reconstruction_max_abs": 3.0995847737358417e-06,
+          "orthogonality_max_abs": 1.0728836059570312e-06
+        }
+      },
+      "device_timing_available": false,
+      "attribution_scope": "host/Python only"
+    },
+    {
+      "workload": "eigh_value_and_grad",
+      "mode": "native",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-native",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-pytorch.npz",
+      "input_sha256": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "gradient": 9.567946790411952e-07,
+          "value": 0.0
+        },
+        "profile_vs_torch": {
+          "gradient": 9.567946790411952e-07,
+          "value": 0.0
+        },
+        "profile_vs_baseline": {
+          "gradient": 0.0,
+          "value": 0.0
+        },
+        "complete_factors_vs_torch": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        }
+      },
+      "independent_checks": {
+        "spectral": {
+          "reconstruction_max_abs": 3.0995847737358417e-06,
+          "orthogonality_max_abs": 1.0728836059570312e-06
+        }
+      },
+      "device_timing_available": true,
+      "attribution_scope": "instrumented kernel/host"
+    },
+    {
+      "workload": "cumsum",
+      "mode": "python",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-python",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/cumsum-pytorch.npz",
+      "input_sha256": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "value": 1.2157009905422456e-06
+        },
+        "profile_vs_torch": {
+          "value": 1.2157009905422456e-06
+        },
+        "profile_vs_baseline": {
+          "value": 0.0
+        }
+      },
+      "independent_checks": {
+        "scan_baseline_numpy": {
+          "value": 4.2649612623790745e-06
+        },
+        "scan_profile_numpy": {
+          "value": 4.2649612623790745e-06
+        }
+      },
+      "device_timing_available": false,
+      "attribution_scope": "host/Python only"
+    },
+    {
+      "workload": "cumsum",
+      "mode": "native",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-native",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/cumsum-pytorch.npz",
+      "input_sha256": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "value": 1.2157009905422456e-06
+        },
+        "profile_vs_torch": {
+          "value": 1.2157009905422456e-06
+        },
+        "profile_vs_baseline": {
+          "value": 0.0
+        }
+      },
+      "independent_checks": {
+        "scan_baseline_numpy": {
+          "value": 4.2649612623790745e-06
+        },
+        "scan_profile_numpy": {
+          "value": 4.2649612623790745e-06
+        }
+      },
+      "device_timing_available": true,
+      "attribution_scope": "instrumented kernel/host"
+    },
+    {
+      "workload": "cumsum_value_and_grad",
+      "mode": "python",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-python",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/cumsum_value_and_grad-pytorch.npz",
+      "input_sha256": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "gradient": 0.0068750628270208836,
+          "value": 0.203125
+        },
+        "profile_vs_torch": {
+          "gradient": 0.0068750628270208836,
+          "value": 0.296875
+        },
+        "profile_vs_baseline": {
+          "gradient": 0.0,
+          "value": 0.09375
+        }
+      },
+      "independent_checks": {
+        "scan_baseline_numpy": {
+          "gradient": 0.03259437531232834,
+          "value": 0.21875
+        },
+        "scan_profile_numpy": {
+          "gradient": 0.03259437531232834,
+          "value": 0.3125
+        }
+      },
+      "device_timing_available": false,
+      "attribution_scope": "host/Python only"
+    },
+    {
+      "workload": "cumsum_value_and_grad",
+      "mode": "native",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-native",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/cumsum_value_and_grad-pytorch.npz",
+      "input_sha256": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "gradient": 0.0068750628270208836,
+          "value": 0.296875
+        },
+        "profile_vs_torch": {
+          "gradient": 0.0068750628270208836,
+          "value": 0.21875
+        },
+        "profile_vs_baseline": {
+          "gradient": 0.0,
+          "value": 0.078125
+        }
+      },
+      "independent_checks": {
+        "scan_baseline_numpy": {
+          "gradient": 0.03259437531232834,
+          "value": 0.3125
+        },
+        "scan_profile_numpy": {
+          "gradient": 0.03259437531232834,
+          "value": 0.234375
+        }
+      },
+      "device_timing_available": true,
+      "attribution_scope": "instrumented kernel/host"
+    },
+    {
+      "workload": "vqe_vvag",
+      "mode": "python",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-python",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag-pytorch.npz",
+      "input_sha256": "e81dbc5ff6198c060122bf84ba2fa6b78829046cbbecf3a82446521cbb9a459f",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        },
+        "profile_vs_torch": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        },
+        "profile_vs_baseline": {
+          "gradient": 0.0,
+          "value": 0.0
+        }
+      },
+      "independent_checks": {},
+      "device_timing_available": false,
+      "attribution_scope": "host/Python only"
+    },
+    {
+      "workload": "vqe_vvag",
+      "mode": "native",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-native",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag-pytorch.npz",
+      "input_sha256": "e81dbc5ff6198c060122bf84ba2fa6b78829046cbbecf3a82446521cbb9a459f",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        },
+        "profile_vs_torch": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        },
+        "profile_vs_baseline": {
+          "gradient": 0.0,
+          "value": 0.0
+        }
+      },
+      "independent_checks": {},
+      "device_timing_available": true,
+      "attribution_scope": "instrumented kernel/host"
+    },
+    {
+      "workload": "vqe_vvag_native",
+      "mode": "python",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-python",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag_native-pytorch.npz",
+      "input_sha256": "e81dbc5ff6198c060122bf84ba2fa6b78829046cbbecf3a82446521cbb9a459f",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        },
+        "profile_vs_torch": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        },
+        "profile_vs_baseline": {
+          "gradient": 2.9802322387695312e-08,
+          "value": 0.0
+        }
+      },
+      "independent_checks": {},
+      "device_timing_available": false,
+      "attribution_scope": "host/Python only"
+    },
+    {
+      "workload": "vqe_vvag_native",
+      "mode": "native",
+      "accepted": true,
+      "prefix": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-native",
+      "oracle": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag_native-pytorch.npz",
+      "input_sha256": "e81dbc5ff6198c060122bf84ba2fa6b78829046cbbecf3a82446521cbb9a459f",
+      "profile_steps": 10,
+      "max_absolute_errors": {
+        "baseline_vs_torch": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        },
+        "profile_vs_torch": {
+          "gradient": 3.0994415283203125e-06,
+          "value": 1.9550323486328125e-05
+        },
+        "profile_vs_baseline": {
+          "gradient": 5.960464477539063e-08,
+          "value": 0.0
+        }
+      },
+      "independent_checks": {},
+      "device_timing_available": true,
+      "attribution_scope": "instrumented kernel/host"
+    }
+  ],
+  "artifacts_sha256": {
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-sequence.json": "5461955bca357dbae6534b9b7df6d46ebb393bb70c2328c02f3cd27c781c4041",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-measurements.json": "58270376e52b61abb38e8d349b147db70ecf2d6d1ed049524a639017464bbd97",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/request.json": "c72d6b3c4fea97ae75528d3f425ebd4136c9f2a8a382fd6c42d7925c7283a2f3",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/request.json": "de29ea74cd5206e829ed15554cc12e60799195ed12c99d5553f2488625ad6b83",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-python.request.json": "50b7c6df6d280fc0eec999d46b4f48f2e258689516fc60dd9d00bed273f55a0e",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-python.profile.json": "ef5ecc3d16283ff12bccacb67771d5b5e062fb04a29adb8ed289213d2a8e19cc",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-python.json": "4f444eea96bd88933642109ab8e0195b18f8eddcfef96ad128f637b83fc2fcea",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/eigh-pytorch.json": "d604fb929e7125d4e67c680bc60dfc3ebefb36bdccc08ebd28a016c704283989",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-eigh-python.json": "532abf31f4a7c5e6a112f2898185726123ecf9d1fca2c2ab5b839a76976b35bc",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/inputs.npz": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-python.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-python.profile.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/eigh-pytorch.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-python-spectral-validation.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/eigh-pytorch-spectral-validation.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-python.prof": "630d87f295207b080d7e29a10563785458153213a8ea5240a7ec5ad1ba6d9d28",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-native.request.json": "6f28a7022cf5322dd2a8416c837722241f4873802bdaf70c4948baf95604ff69",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-native.profile.json": "a13db462c0cf2aa3fc5bbdcde00f9d501fea2797bb597ddcdf7cd9472cef5afb",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-native.json": "017965623c2c5b590c81ebb5dc9c6a49cbeef796a83d9c667f75111d1112bf25",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-eigh-native.json": "f0ef13989b155b7c5ace312b7c8a407e9545ef8b8bb8e810f5d787918d3503ed",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-native.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-native.profile.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-native-spectral-validation.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh-native.trace.json": "0917f5841cf0ec1123d864cc5486af9a85485391026d0d7cf95104a7eb72f15b",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-python.request.json": "438418131faa6d2719bcf15e7d9e7265a1e10b6df495131a0a02e8855508b225",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-python.profile.json": "a25e6c66c0220b5e038d8d66b1b65e82268b1eb474c6c7e053ea4dc4a0e8af54",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-python.json": "c98ec30cdf67dbabd80dfa50d1f2d23ef8a8b9028d6e2834dbf6d65ee5615077",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-pytorch.json": "25030c822293258579274fe6646f1c1ca653a9ac0bd09d5db0306810e8873320",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-eigh-value-and-grad-python.json": "dd5d88ffe5bb213fdecfd5806d9a82690ca1457ee6845a12064d307ad7a2ddeb",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-python.npz": "c8e8ea2290a18953a6d0c7a42cfeebb593023f43cda562c8e863095d8013777a",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-python.profile.npz": "c8e8ea2290a18953a6d0c7a42cfeebb593023f43cda562c8e863095d8013777a",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-pytorch.npz": "626f0b9ddd96648dfa207b7ef04411000f3e5a72c04070c90c0e8af0969aa200",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-python-spectral-validation.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-eigh/eigh_value_and_grad-pytorch-spectral-validation.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-python.prof": "4353ee4996cf87e9a5a7961506785de1a4eabc992d3918ad01dbb6193773b1a9",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-native.request.json": "57b65ca2872fcef251bbd41332e17adaec5a68b064689600a67f7e607d0b05ee",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-native.profile.json": "e7d576bda026ca746c7cfae0f31da12ee523bcf5cc738ae6711986c11a43944f",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-native.json": "f2f320365bc004dcd88846090f71ab846b2c66fb70edd9658170cca4e94ea650",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-eigh-value-and-grad-native.json": "bfab878b50c850e08c37aa9bd977c830b7ce50e5aab5cd4d97e39a3f3264f369",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-native.npz": "c8e8ea2290a18953a6d0c7a42cfeebb593023f43cda562c8e863095d8013777a",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-native.profile.npz": "c8e8ea2290a18953a6d0c7a42cfeebb593023f43cda562c8e863095d8013777a",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-native-spectral-validation.npz": "dea6746ab3cfa3b1eb15235128ee328967f69b25c93443f0de906390cbf16335",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/eigh_value_and_grad-native.trace.json": "2231e22efb651c39a07818306b11815c951868f7b5969215edd81ab3ebc5f10e",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-python.request.json": "019c65fc5f00dff5dcec2b03e45b1b989f4ea3c230319c3ac27edfc04c1a0f58",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-python.profile.json": "13a282eb5d97e6299f74bb31011f17de218f35b87917817d3c1680542489a7cd",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-python.json": "cb3753902544b0b2fec990f6c63d290539579b7e6a566a1ff4036669fae9bd60",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/cumsum-pytorch.json": "bbd9104b545e0e257844a3a27f3f822941e4d8c905590ba501ba7677798bfbbf",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-cumsum-python.json": "5b82832c85f764f0b42bd9fa307a4c4be2defb120ccb9bcd5b51c3aa25a49e25",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/inputs.npz": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-python.npz": "8a226d26b01c720a4668f26a14c0adb58b53143cf631d8d8bd917b093939f403",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-python.profile.npz": "8a226d26b01c720a4668f26a14c0adb58b53143cf631d8d8bd917b093939f403",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/cumsum-pytorch.npz": "7bb31f3f1eef3e8e6d49630a9599ca7e80b64592a06a6e86bd7ca09247b5b53a",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-python.prof": "4ef6f50aa6513156217699719539a6454081731ff09330ae6838edd97824c7ec",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-native.request.json": "f0c2da37955c1a4ef6eaab97757819b15d6fedbc28b675b547c73bb010f37dba",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-native.profile.json": "c755174d9157f073cfce6cbd9639feb5c4f7705d0bbb3e574e0f23c3800a1480",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-native.json": "9484bff02b89b3a9ebc91e6e8ecb39ff76a0c06c6f0588dfd433cb95d5ed6d71",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-cumsum-native.json": "fbc2aee8020ef51be52829df5173c5043a2193ffb2b456a9fc557f0526f05fc5",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-native.npz": "8a226d26b01c720a4668f26a14c0adb58b53143cf631d8d8bd917b093939f403",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-native.profile.npz": "8a226d26b01c720a4668f26a14c0adb58b53143cf631d8d8bd917b093939f403",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum-native.trace.json": "7cac9ad6324be1087d9f69ebfc940c1bfd287558807d3b714b89f2b6100568b7",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-python.request.json": "4fba43750d15263013b7a3cde55ffe1111bc6efb4f14330eebb38ec6090b33ae",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-python.profile.json": "ffa2e809daf217ade3400b389482d83d4e2f2577a17913d1529ea55b662cddf3",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-python.json": "4eeda02b65a56571c47c09e7401567ba506dc97e96d1d30e3f92656ef17e7bf2",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/cumsum_value_and_grad-pytorch.json": "48a84c025fe488380996eb157f5b73375c522d23b26b739631c0ed3261544e68",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-cumsum-value-and-grad-python.json": "eee6d69a838a071f3415fa1155bb32ccefb55a013e7dba5acfba461b58d4f46d",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-python.npz": "8e88af33a9598f6e1afab634dc1d7e8c611b96824e59a556d72476469173b32d",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-python.profile.npz": "5756af3e92d7d7acf894d951aacc2dd01eabf2466f2a3d09e26c821a0f1b079b",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-scan/cumsum_value_and_grad-pytorch.npz": "24fd100ec0d06d625aa2aa5289798937697eb89bab7b29e6d1710d3e06ead40e",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-python.prof": "938bb0e7be33104d96e94df98810abf1287d44be65ab2e657249be9e528b4a02",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-native.request.json": "935e325b35e126bb9c8a73e0cb4c515029bff38dd75c7599348e39e425b58897",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-native.profile.json": "636b81bcd870c9ca3afbf8b8168da8facd5194b42acfd772bd28bae660212120",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-native.json": "dcdc2bcbc012e10e3ee012e835d235fce55f4228afac53c34f29a21499879722",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-cumsum-value-and-grad-native.json": "1a85713e9de199469aeacb5ebb9a3dacf41c8882874ffe2b69e57b048313375e",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-native.npz": "5756af3e92d7d7acf894d951aacc2dd01eabf2466f2a3d09e26c821a0f1b079b",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-native.profile.npz": "6d5160484bee5c9749b7bdc3854a7d58ac25e67699279c2ea09f67b95f62ebe4",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/cumsum_value_and_grad-native.trace.json": "6706da9d536b8b2704048be47aa2e465cd01538d19d286308b440b6942830ca4",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/request.json": "739a9e659a9b1bbd257d55bdb89fdd2bb2d20b2f3a023b85a361fc46031fae2f",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-python.request.json": "0fd553129fb47cd2723145af69c3a39478be5ecacc8c7d49d05d4b65a4608ef9",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-python.profile.json": "f10165a789a72c6f1ed24b1692f751654811445119f62b414eba86f55e1ca176",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-python.json": "ed4c6508664fb67e3b09a55c42e0e785005d73a054483996eea4ce4aa6848f15",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag-pytorch.json": "df5afda9d7db4e8e22523e30ae02fc446838bef5aa00d1ae02a07f07600a156d",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-vqe-vvag-python.json": "639d9a741444bb6cdfff9c310d080d2c75f52a1636bfbf7270edf25370e22162",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/inputs.npz": "e81dbc5ff6198c060122bf84ba2fa6b78829046cbbecf3a82446521cbb9a459f",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-python.npz": "2c02246ed4d70b22279a07e25a2da95e2bb44892619cf45425db5b20af8a57dd",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-python.profile.npz": "2c02246ed4d70b22279a07e25a2da95e2bb44892619cf45425db5b20af8a57dd",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag-pytorch.npz": "cd3836104447c66a893eabe4471c6b1e26ad1691ee768512d1a48e8fb26e721a",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-python.prof": "69731ff3837830b109797454909fd29cf1dd713c0a854d48a6b34ad97f481b85",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-native.request.json": "a42dd86e809d1442c9806431e976b2141a31a6efbfa5ad72a69ea0337761621c",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-native.profile.json": "8d3c8b6f198e6e439cbec58a3839cbea5d79a144aecb6e214cf286b0be32c4bc",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-native.json": "6abf0cfdead62317fcb38e4b8efeda7bb0159cd24cc0555da3cdf34880e32e34",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-vqe-vvag-native.json": "b7d9dfe40b677a10460974920473c16888e50ac0859be2653a03af9f38c72dc6",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-native.npz": "2c02246ed4d70b22279a07e25a2da95e2bb44892619cf45425db5b20af8a57dd",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-native.profile.npz": "2c02246ed4d70b22279a07e25a2da95e2bb44892619cf45425db5b20af8a57dd",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag-native.trace.json": "e357c4ef0226c17d4596e46f8dbaf5b8214c5473c451e48142a3398dfeb54670",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-python.request.json": "fb45d15aec7db2aee683f3fecce842ae3d3a6f0fe9f62a396f70499aaae9c109",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-python.profile.json": "46a32040d3dffa41fab17e852ddc8260d87e9216eb1fc905b3d8cfad8b0ad869",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-python.json": "59bb484bedca67e17d9dcdb494c47c67e7f6f182583e3a35c8e46f54d319b881",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag_native-pytorch.json": "cd1278f423fd926377485b22c3cb09cc03b20cda85853975b06931c158eba772",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-vqe-vvag-native-python.json": "4e4552c711c89efdf2233324a203f2e7a30a5825d40677c21facc71d8016cf17",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-python.npz": "4d25da772a6acf8c38869f61158774895a40b53d579a91c7b83d315a268d5114",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-python.profile.npz": "7939ae09884bf9a9b44e56d545eae56ff7dcd5d6ec223403087dad5ff89ed24f",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/plugin-formal-r1-expanded-r2-pauli-batching/vqe_vvag_native-pytorch.npz": "cd3836104447c66a893eabe4471c6b1e26ad1691ee768512d1a48e8fb26e721a",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-python.prof": "1f16956a618becd28db44ff55200d761d623ed4f09f16cdd03211e6a2a4392e2",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-native.request.json": "a0b5c398c83538036addb883d8aaeeaa3ef4c7269db6a4b2d8aee552411c5cc3",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-native.profile.json": "ebce38beeadb40f9ece9e78f13568293565b7d2c25bb75d089dadcab68eac329",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-native.json": "fbe2fbda070fc6286b94ed2c734aaf75068a10f3e5afb294316bae460bbde9cd",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profile-vqe-vvag-native-native.json": "041194931fec894f30744e48c13bfd7fc38736936e1fa516d7fad94083a5ce82",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-native.npz": "4d25da772a6acf8c38869f61158774895a40b53d579a91c7b83d315a268d5114",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-native.profile.npz": "7a124a88c8cfbc8f118429f6b229d65f9fd2eb78125d062c2b1c0d086896d05e",
+    "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-review-20261103.3njUa3/profiles/vqe_vvag_native-native.trace.json": "ec54ae67b98dba088c36bf27ee1a7016ec1113955fb40085e9a74abbe3141218"
+  },
+  "source": {
+    "core": "d373fc34b4a1ad692d43ef104a4ebd9a501279f7",
+    "core_tree": "c2cc198c6518a5f8eff451b7b96bca3d009f6010",
+    "core_status": "",
+    "plugin": "ef66b6cb38bee75a57e4ccd503a5c04b0bcb5a33",
+    "tensorcircuit": "e606e50b3b692315ea67f8c9da0378094570e77c",
+    "files": {
+      "src/jittor_tensorcircuit/__init__.py": "4b03f6bb6460cd9f849ef9fc3634f255c7fd14bc5dd173054658aac264523994",
+      "src/jittor_tensorcircuit/_native_random.py": "47be8e6b589b16fd27bc4f6f38a3b92e48b7f30a8ae6ace24b2f10a3cbbe82f7",
+      "src/jittor_tensorcircuit/_native_vmap.py": "f49060224478db382ca2a23563003cdabd114fb6d67ea18b4bb721d2661054dd",
+      "src/jittor_tensorcircuit/_quantum.py": "0db1617336bae3a920fe520c918df5f9cd1ff335bade410f032b698b3d94f1d5",
+      "src/jittor_tensorcircuit/backend.py": "6d27bd994da7fec121683087d793184385e0dbe8150a09cfecf88dd99f2f8a2a",
+      "tests/conftest.py": "adb69049886e225761cff7291c08f2f0505494f794828041b7f88790cf5fa2be",
+      "tests/test_autodiff.py": "a79db536f18a36a2ba11749c83b1f22a80ca87e9e64687a7777453b42711f494",
+      "tests/test_autodiff_wrapper_reuse.py": "2a8a051bf57beccfdb8a78a0f2fc7ff58eb8c50875a6fa044a5faf51763aa6a8",
+      "tests/test_capabilities.py": "bb4c2189b629f151be422c903170f608560b16c2894add136d43eb2e5b245efb",
+      "tests/test_capture_step.py": "65c2569339c809c59d2aa0a3e9fe32d0dab78ca9f0611368584bd2863418a0c6",
+      "tests/test_complex_svd_joint_ad.py": "0ab3728e95346a8a76f1d1410de8def6e3049e600d0938c7bc973cf8461e6ef1",
+      "tests/test_contractions.py": "609a76381847fd9ad364bac52c116ea872a7b7d04ba857224a9c80f96830d548",
+      "tests/test_cumsum.py": "fb81e16142a7c8a6d5ef93d8dfeb23be8898aefa5186665773c63db42ad39cff",
+      "tests/test_dlpack_layouts.py": "4fed0ea867b161fc81f485e11f4d45d95720a8936bcdaefde669372c46203e57",
+      "tests/test_documentation_tool.py": "ad0b4ca4a26e44d542d9518b001da453e7c09c57009f0eb0b3f4465740b92bea",
+      "tests/test_eager_contracts.py": "22256c8a4111b2c071e510d487f3c311348d0ab03559b8dd85014d008ec0b66b",
+      "tests/test_extended_contracts.py": "5aff972c6f1ebb819057462978887ffff13a2754c17adb348168f1c034e79351",
+      "tests/test_lexsort.py": "357a97c301e3a7f5416b66aede8de3ceff9e4203ce3678a2481a88ebe344b68d",
+      "tests/test_matmul_fastpath.py": "08882973855d5550d8d5f0eafa98a43eb1283ae88de41df37deac6caa542e120",
+      "tests/test_measure_sample.py": "4c2ec4808e99975af44b5d5c4955750604de2863b47a304b0dc91d94001dbe34",
+      "tests/test_mps_qr_regression.py": "d02056936ef3db17d61c6c5a81091784083e93cec32f71f1f937b522a869d26b",
+      "tests/test_native_cumsum.py": "7e7fd32499dbc37fc411ee04ef351b9a633358884bd2ba6f627e6f67aa7f6664",
+      "tests/test_native_linalg_ad.py": "c63c96e30da1089da2a9f882c7278554bb2fa09d7caff099a42edc1d020393ab",
+      "tests/test_native_ops.py": "6799f7742612aa1952abdbf9923f18c2888574f55d8cf6221f787eb7063a5091",
+      "tests/test_native_random.py": "1e86894f81f2418c95dde7712dd7de0be5d7507754807983800098c20ce601c3",
+      "tests/test_native_vmap.py": "7907483ad66c964e48891c91b81457dcfe765881c5597e9925cdf3f684267c42",
+      "tests/test_optimizer.py": "93907ec7427c60aa3e38a03f3f7f9cfba25ee9a9a0269e66dfdd4d2ccf17f78c",
+      "tests/test_optimizer_lifecycle.py": "e7e1ed87945e20fdd8743ea03972ca57961ea88e8bd040a1806a6ef0cf02bc4c",
+      "tests/test_pauli_power.py": "0f84d40fc5a0909777d29209cc51329ab8991e544709d05f71e3d16214e887b1",
+      "tests/test_performance_harness.py": "bf1fa0a1f2bee0c39e455c8c5b0ec4fd5794ca84cc696bd7d2e5bbe6cafd0820",
+      "tests/test_performance_profile.py": "dadc7a8821e58ee8c4c004ebc354f2a125529ad3f05f01e0ae54994e04807a1d",
+      "tests/test_plugin.py": "181c61abcb7d3cc936b5f56d051bb3baab0d9c79f325adee2c7fd2025a58891b",
+      "tests/test_pytorch_differential.py": "f12256bd3af2b135a9b387683d87e079dc869665bd7d82db66872843e98892a5",
+      "tests/test_pytorch_parity.py": "3cc46ad982c9fc05a5ca3ccaf17c01b9e9b2b58af3429d5adb977739dbeaf2b4",
+      "tests/test_qr_fastpath.py": "c1be9479f1e75c1260992f775abdec00711e74bc7ac67b3ae9bd1d3b551093cd",
+      "tests/test_random.py": "b10ac12353c80db338d3f5df59168064d731c93dcfdd44a5d0615405f4a6d1dc",
+      "tests/test_refactor_device.py": "4e2a9f10e47636ac6998764ce90ffecd893357662e58407cecf40ad9ad96bc80",
+      "tests/test_refactor_division.py": "d4ffc4de6176feeeae9ba33711b79f92a38b1ccbc8afa49f35425fad22a9139d",
+      "tests/test_refactor_native_regressions.py": "75db98af52265fc12c1423cd9c826a27266491a50b508f0d7d35ac665998ca71",
+      "tests/test_refactor_reductions.py": "c35109073cae11d98c0ba1d3dc0ee63891ae1c92a0ccca734dea290af544e06e",
+      "tests/test_refactor_sign.py": "8aa06f8b8be0a5ec26beb04f5774c1a19e2a60385bb5980fe669a5aac5f7a86a",
+      "tests/test_shape_metadata.py": "f1dda1d91aff21a0d686995cf55c19bfe01a818e601c6109f885cdce0ef93619",
+      "tests/test_std_stability.py": "99f2fd7fe1ce2a1634b13048390f9013e93457fc1e008c1e666d1d48f5db9470",
+      "tests/test_tensor_semantics.py": "4bdc07dcf238f8a29ff561bccdc6324e6e3046672e05a98ae9dd4e60af9c28ca",
+      "tests/test_tensordot_contracts.py": "19bc0e0e88cf365982afbcf9d31bce644b2d0fd99cfbd0aaf832f28c3a69d12f",
+      "tests/test_tensordot_cuda_plan.py": "d03f9bc2e079174f7b8a73e23eeb25a47ec0445d50d47411aedd6ea432488fbd",
+      "tests/test_tensordot_edges.py": "302e017789bcdf6a0492e954e61e8fecc826e0bf92fdccd0993a691bff648216",
+      "tests/test_upstream_integration.py": "0e1d45567da0056f03e33740b3cef310bbb0eb334dbb81959e81bc4176b7b529",
+      "tools/backend_capabilities.py": "8dbb1f62de950cad367efe867834d91eebd54488e65e8e45d6d07f133374e186",
+      "tools/check_documentation.py": "45881a17fe1e57901dc7f239f441750be6bb2f74087c6406f030b6ef26ad2347",
+      "tools/performance/profile_workload.py": "30715d7277c83f19859a39ab259965978447d69d5245d49ce896f48cd3cad35a",
+      "tools/performance/run.py": "5343d11ae5533a0aa9cb88d19df4550e81c1afe17cd2e43358d30f6370d20c3f",
+      "tools/performance/worker.py": "25159a7aa3a2058fa61a13bb8175228b2b5840f7bddce0ddcfb0d11fbabcbc3c",
+      "tools/probe_core_enhancements.py": "6df2fbc66d4950fb36dbc92087eec38d114f7387285566db78396f8730f42402",
+      "tools/probe_refactor_device_placement.py": "527affb18b3b06e5cc53490c45e8e6a0bd75493fb78facaaebd8f9cd7140ac83",
+      "tools/probe_refactor_interop.py": "9b625e51111590faf96f66396663d7a6817732589abbf0f5c6e3e573eb1e2120",
+      "tools/reproduce_grad_dtype_order.py": "1d61439b582e99022fd71bce8c640f806ecbe332e211dd590279dbfb1b62faf1",
+      "tools/torch-reference/contraction_reference.py": "17ff6c70786e66d998c7b3530b65981ca8be816a3b4ab5aa3061490aa07f83c0",
+      "tools/torch-reference/cumsum_reference.py": "bd38fd9059c1084c2e5b0678c0eba79326476c287c454973bd80c47db3085c65",
+      "tools/torch-reference/linalg_ad_reference.py": "77f16f3c4dbf84d43d17cf06e96b1aefba1a1a59b0a52323d939d7d12a785bc7",
+      "tools/torch-reference/native_batch_reference.py": "02f9635969be6ceb6be662c840a7713913ba4775b74bf47d9cde472fa65a1fe7",
+      "tools/torch-reference/runner.py": "fe327a546bd5bdce7c36633f8be7efc57ed67be9a1b2276cd19a58dc06dfef01",
+      "tools/torch-reference/std_reference.py": "0a0b9c1c76d3f568865ff1705904b06bfcda9132c87893b0cbdf65591642e443",
+      "tools/torch-reference/tensor_reference.py": "bb6e8b863db372132536ede05fcd5ffa3090777945b889bc890e67ff610f206e"
+    }
+  },
+  "audit_script_sha256": "26638d6336650a6eb9f0546b37bc636995904ec737238ac1dbf32e62fd8f4bd0",
+  "formal_comparison": false,
+  "rtol": 0.0002,
+  "atol": 2e-05,
+  "scope": [
+    "Offline reads only; no framework, GPU, or benchmark execution",
+    "Full baseline and final profiled arrays compared with historical matching-input Torch",
+    "eigh factors: full dtype/shape, reconstruction, orthogonality and Torch comparison",
+    "cumsum: additionally checked against NumPy forward/analytic full gradient",
+    "Profile intermediate steps have original device checks, not saved numerical snapshots",
+    "eigh AD factor artifact is a separate untimed computation; profiled AD retains complete value/gradient",
+    "Device residency and execution observations are from original workers, not replayed offline",
+    "Python/native instrumentation includes input/output metadata checks outside baseline timers",
+    "Historical Torch times are never combined with these profiles into new performance ratios",
+    "Shared performance cache; first-call is not strict cold-cache",
+    "Native profiles lacking device timing are explicitly host-only"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "accepted": true,
+  "checks": [
+    {
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "-m",
+        "black",
+        "--check",
+        "src",
+        "tests",
+        "tools/torch-reference/runner.py"
+      ],
+      "exit_code": 0,
+      "seconds": 2.287406905001262,
+      "stdout": "",
+      "stderr": "All done! ✨ 🍰 ✨\n49 files would be left unchanged.\n"
+    },
+    {
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "-m",
+        "mypy",
+        "src"
+      ],
+      "exit_code": 0,
+      "seconds": 13.552750639006263,
+      "stdout": "Success: no issues found in 5 source files\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "tools/backend_capabilities.py",
+        "check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6317088930081809,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "-m",
+        "pytest",
+        "--noconftest",
+        "-q",
+        "tests/test_capabilities.py"
+      ],
+      "exit_code": 0,
+      "seconds": 3.6160486709995894,
+      "stdout": ".                                                                        [100%]\n1 passed in 0.86s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python",
+        "-m",
+        "pytest",
+        "--noconftest",
+        "-q",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/test_capture_ab_protocol.py",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/test_summarize_measurements.py",
+        "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/test_format_measurements.py"
+      ],
+      "exit_code": 0,
+      "seconds": 20.36012593100895,
+      "stdout": "........................................                                 [100%]\n40 passed in 17.64s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 5.245110452000517,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "scope": "Static/capability/protocol checks; full CPU/CUDA evidence remains the unchanged prior source snapshot."
+}

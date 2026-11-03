@@ -1,0 +1,52 @@
+[i 1103 05:57:56.747735 20 compiler.py:635] Jittor(2.0.0) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor
+[i 1103 05:57:56.748096 20 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1103 05:57:56.748247 20 compiler.py:637] cache_path: /tmp/jttc-plugin-closeout-20261103.ou7v2B/unit-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgeccf7385
+[i 1103 05:57:56.760243 20 __init__.py:1184] Found nvcc(12.2.140) at /root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc
+[i 1103 05:57:56.766621 20 __init__.py:1160] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1103 05:57:56.773920 20 __init__.py:1160] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1103 05:57:57.186883 20 compiler.py:693] cuda key:cu12.2.140_sm_90
+[i 1103 05:57:58.926782 20 init.cc:125] Found device architectures: [90,]
+[i 1103 05:58:00.410598 20 __init__.py:1160] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1103 05:58:18.089883 20 env_report.py:212] environment set 3 setting(s): nvcc_path='/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jitto...' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_mkl='0' from JT_BUILD_USE_MKL
+[i 1103 05:58:30.564302 20 device.cc:56] CUDA enabled.
+[w 1103 05:59:09.930087 20 lock.cc:147] waiting for the build lock, holder record: {"pid": 4097203, "time": 1793685545, "cmd": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python -m pytest -v -ra --jittor-device cuda --junitxml /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/vmap-iterable-cuda.xml tests/test_native_vmap.py -k argnums -x "}
+
+{
+  "device": "cuda",
+  "expected_physical_location": "device",
+  "expected_backend_device": "gpu:0",
+  "residency_checks_before_host_fetch": 27,
+  "source_hashes": {
+    "README.md": "032c9fc408a804649bde4f6df426aad47bcd08a63d879404cdbd760f25d01c48",
+    "example.py": "9f46baea271ede2e8fe03a59797a173037bef139793059f5b738259cefbb7f97",
+    "docs/usage.md": "134d445fdb7a3e1d403103a10250b7c8878a873c5056ec2aba8f8fe399e015e9"
+  },
+  "script_sha256": "dca223d0ff6c98a6391fe46d47861e6d5b117f260db3c8ded627e3a5cd7e8008",
+  "core_module": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+  "results": {
+    "readme_rx": {
+      "value_max_abs_error": 3.9984185962183005e-08,
+      "gradient_max_abs_error": 2.54829179868743e-07
+    },
+    "example_two_qubits": {
+      "value_max_abs_error": 7.152557373046875e-07,
+      "gradient_max_abs_error": 3.5762786865234375e-07
+    },
+    "usage_native_vmap_vvag": {
+      "max_abs_error": 0.0
+    },
+    "usage_native_rng_checkpoint": {
+      "zero_and_nonzero_replay_exact": true
+    },
+    "usage_internal_ad_capture": {
+      "max_abs_error": 2.54829179868743e-07,
+      "stats": {
+        "eager": 1,
+        "captured": 1,
+        "replayed": 3,
+        "graph": 0
+      },
+      "refused": null
+    }
+  }
+}

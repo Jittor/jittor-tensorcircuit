@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 1486 items
+
+tests/test_autodiff.py::test_gradient_aliases_match_pytorch[float32] PASSED [  0%]
+tests/test_autodiff.py::test_gradient_aliases_match_pytorch[float64] PASSED [  0%]
+tests/test_autodiff.py::test_gradient_aliases_match_pytorch[complex64] PASSED [  0%]
+tests/test_autodiff.py::test_gradient_aliases_match_pytorch[complex128] PASSED [  0%]
+tests/test_autodiff.py::test_nested_pytree_aux_and_stopped_inputs PASSED [  0%]
+tests/test_autodiff.py::test_grad_preserves_nested_differentiation PASSED [  0%]
+tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition PASSED [  0%]
+tests/test_autodiff.py::test_convert_to_tensor_preserves_numpy_precision[float64] PASSED [  0%]
+tests/test_autodiff.py::test_convert_to_tensor_preserves_numpy_precision[complex128] PASSED [  0%]
+tests/test_autodiff.py::test_convert_to_tensor_preserves_numpy_precision[int64] PASSED [  0%]
+tests/test_autodiff.py::test_invalid_argnums_fail_before_function[argnums0] PASSED [  0%]
+tests/test_autodiff.py::test_invalid_argnums_fail_before_function[argnums1] PASSED [  0%]
+tests/test_autodiff.py::test_invalid_argnums_fail_before_function[argnums2] PASSED [  0%]
+tests/test_autodiff.py::test_invalid_argnums_fail_before_function[1] PASSED [  0%]
+tests/test_autodiff.py::test_invalid_argnums_fail_before_function[-2] PASSED [  1%]
+tests/test_autodiff.py::test_invalid_argnums_fail_before_function[0] PASSED [  1%]
+tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs PASSED [  1%]
+tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state[float32-False] PASSED [  1%]
+tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state[float32-True] PASSED [  1%]
+tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state[complex64-False] PASSED [  1%]
+tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state[complex64-True] PASSED [  1%]
+tests/test_autodiff_wrapper_reuse.py::test_vvag_builds_one_transform_with_fresh_call_state[False-False] 

@@ -1,0 +1,37 @@
+[performance] stage=setup event=begin
+[performance] stage=setup event=end
+[performance] stage=first-call event=begin
+[performance] stage=first-call event=end
+[performance] stage=warmup event=begin
+[performance] stage=warmup event=end
+[performance] stage=samples event=begin
+[performance] stage=samples event=end
+[performance] stage=repeatability event=begin
+[performance] stage=repeatability event=end
+[performance] stage=output-validation event=begin
+Traceback (most recent call last):
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py", line 1123, in <module>
+    main()
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py", line 918, in main
+    validate_spectral(factor_arrays, spectral_numpy, rtol=rtol, atol=atol)
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py", line 358, in validate_spectral
+    np.testing.assert_allclose(reconstruction, matrix, rtol=rtol, atol=atol)
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/torch-cuda-venv/lib/python3.11/site-packages/numpy/testing/_private/utils.py", line 1504, in assert_allclose
+    assert_array_compare(compare, actual, desired, err_msg=str(err_msg),
+  File "/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py", line 81, in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/torch-cuda-venv/lib/python3.11/site-packages/numpy/testing/_private/utils.py", line 797, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError: 
+Not equal to tolerance rtol=0.0002, atol=2e-05
+
+Mismatched elements: 32 / 32 (100%)
+Max absolute difference: 2.5135872
+Max relative difference: 5.412837
+ x: array([[ 0.057589-0.483661j, -0.28384 +0.786319j, -0.134502+1.451675j,
+        -0.460026+0.234876j],
+       [ 0.578646+0.09387j , -0.653593-0.773548j,  0.212551+0.002284j,...
+ y: array([[-0.08996 -0.143092j,  0.809592+0.51862j , -1.329117+0.666771j,
+         0.369517-0.166398j],
+       [ 0.439666-0.039246j, -0.870772+0.015881j,  0.137725+0.081968j,...

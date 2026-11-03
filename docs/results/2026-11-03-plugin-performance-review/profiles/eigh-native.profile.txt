@@ -1,0 +1,37 @@
+jt.profile: 5.356 ms wall, 10 executor batches, 50 operators launched, 10 steps
+Host
+  Python + graph construction      1.843 ms  34.4%
+  executor planning                0.088 ms   1.7%
+  JIT compile / kernel lookup      0.111 ms   2.1%
+  operator launch                  3.243 ms  60.5%
+  waiting on device                0.070 ms   1.3%
+  device graph launch              0.000 ms   0.0%
+  (launch: 64.9 us per operator, of which allocation 4.0 us)
+Device
+  busy 0.695 ms (13.0% of wall), kernels 0.695 ms in 90 launches, copies/memsets 0.000 ms in 0
+  attributed to operators: 93.1%
+Verdict: host-bound (device idle 87% of wall time; host: 34% Python + graph construction, 64% executor planning/launch, 1% waiting on the device)
+
+operator                                          calls    host us  host%   wait us  device us   dev%  dev avg kernels  call site
+---------------------------------------------------------------------------------------------------------------------------------
+numpy_code                                           10     2517.8  80.0%                585.2  84.2%     58.5      20  src/jittor_tensorcircuit/backend.py:695
+(device work outside any operator)                    0        0.0   0.0%                 47.6   6.9%               30  
+cutt_transpose                                       10      165.3   5.3%                 17.6   2.5%      1.8      10  src/jittor_tensorcircuit/backend.py:694
+fused(unary.cast)                                    10      142.5   4.5%                 15.6   2.2%      1.6      10  src/jittor_tensorcircuit/backend.py:1084
+fused(unary.conj)                                    10      197.1   6.3%                 15.1   2.2%      1.5      10  src/jittor_tensorcircuit/backend.py:694
+fused(binary.add, unary.cast, binary.multiply)       10      124.8   4.0%                 13.8   2.0%      1.4      10  src/jittor_tensorcircuit/backend.py:694
+
+kernel                                                        calls   device us  issued by
+_Z30batch_parallel_jacobi_templateI6float2fLi16EEviiiPT_m...     10       563.0  numpy_code
+cupy_copy__complex64_complex64                                   20        33.5  (outside any operator)
+_Z18syevj_music_kernelILi16EEvPi                                 10        22.1  numpy_code
+_Z14transposeTiledIdEviii4int2iiPK15TensorConvInOutPKT_PS4_      10        17.6  cutt_transpose
+_Z23func_70335adbb13b8401_0iiPN6jittor9complex64EPfiy            10        15.6  fused(unary.cast)
+_Z23func_6a61695147df66ee_0iiiPN6jittor9complex64ES1_iy          10        15.1  fused(unary.conj)
+cupy_copy__float32_complex64                                     10        14.2  (outside any operator)
+_Z23func_f7d57ed86bce545c_0fiiiPN6jittor9complex64ES1_S1_iy      10        13.8  fused(binary.add, unary.cast, binary.multiply)
+
+  sampled us    launch us    device us    ops  Python call site
+         n/a       2517.8        585.2     10  src/jittor_tensorcircuit/backend.py:695
+         n/a        487.2         46.5     30  src/jittor_tensorcircuit/backend.py:694
+         n/a        142.5         15.6     10  src/jittor_tensorcircuit/backend.py:1084

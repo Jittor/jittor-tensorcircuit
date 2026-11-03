@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="1" skipped="1" tests="7" time="25.313" timestamp="2026-11-03T04:51:49.670968" hostname="dsw-491193-7ff66f9ffc-qhjwn"><testcase classname="tests.test_capture_step" name="test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots[False]" time="4.172" /><testcase classname="tests.test_capture_step" name="test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots[True]" time="0.040"><skipped type="pytest.skip" message="CUDA graph recording requires the CUDA profile">/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tests/test_capture_step.py:29: CUDA graph recording requires the CUDA profile</skipped></testcase><testcase classname="tests.test_capture_step" name="test_replayed_external_ad_is_rejected_including_mixed_paths" time="0.358" /><testcase classname="tests.test_capture_step" name="test_capture_revalidates_shape_dtype_and_keyword_values" time="0.449" /><testcase classname="tests.test_capture_step" name="test_numpy_random_inside_capture_advances_once_per_call" time="0.040" /><testcase classname="tests.test_capture_step" name="test_stateful_capture_draws_match_independent_eager_stream[randu-False]" time="0.045" /><testcase classname="tests.test_capture_step" name="test_stateful_capture_draws_match_independent_eager_stream[randu-True]" time="12.034"><failure message="AssertionError: &#10;Arrays are not equal&#10;&#10;Mismatched elements: 8 / 8 (100%)&#10;Max absolute difference: 0.86735&#10;Max relative difference: 0.46395126&#10; x: array([1.705399, 1.638949, 1.823499, 1.547906, 1.651336, 1.002135,&#10;       1.885061, 1.226229], dtype=float32)&#10; y: array([1.381602, 1.57951 , 1.830673, 1.111559, 1.970124, 1.869485,&#10;       1.437316, 1.965116], dtype=float32)">jittorb = jittor_backend, native = True, distribution = 'randu'
+
+    @pytest.mark.parametrize("native", [False, True])
+    @pytest.mark.parametrize("distribution", ["randu", "randn", "randc"])
+    def test_stateful_capture_draws_match_independent_eager_stream(
+        jittorb, native, distribution
+    ):
+        generator = jittorb.set_random_state(83, get_only=True, native=native)
+        reference = jittorb.set_random_state(83, get_only=True, native=native)
+        weights = jittorb.convert_to_tensor(np.asarray([0.2, 0.5, 0.3], np.float32))
+        calls = []
+    
+        def draw(g):
+            if distribution == "randc":
+                return jittorb.stateful_randc(g, 3, (8,), weights)
+            return getattr(jittorb, "stateful_" + distribution)(g, (8,))
+    
+        def function(x):
+            calls.append(True)
+            return x + draw(generator)
+    
+        step = jittorb.capture_step(function, record=False)
+        try:
+            for index in range(5):
+                x = jittorb.convert_to_tensor(np.full((8,), index, np.float32))
+                actual = jittorb.numpy(step(x))
+                expected = jittorb.numpy(x + draw(reference))
+&gt;               np.testing.assert_array_equal(actual, expected)
+
+tests/test_capture_step.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (&lt;built-in function eq&gt;, array([1.7053988, 1.6389494, 1.823499 , 1.5479057, 1.651336 , 1.0021352,
+       1.8850614, 1.... array([1.3816017, 1.5795105, 1.8306725, 1.1115589, 1.9701238, 1.8694851,
+       1.4373157, 1.965116 ], dtype=float32))
+kwds = {'err_msg': '', 'header': 'Arrays are not equal', 'strict': False, 'verbose': True}
+
+    @wraps(func)
+    def inner(*args, **kwds):
+        with self._recreate_cm():
+&gt;           return func(*args, **kwds)
+E           AssertionError: 
+E           Arrays are not equal
+E           
+E           Mismatched elements: 8 / 8 (100%)
+E           Max absolute difference: 0.86735
+E           Max relative difference: 0.46395126
+E            x: array([1.705399, 1.638949, 1.823499, 1.547906, 1.651336, 1.002135,
+E                  1.885061, 1.226229], dtype=float32)
+E            y: array([1.381602, 1.57951 , 1.830673, 1.111559, 1.970124, 1.869485,
+E                  1.437316, 1.965116], dtype=float32)
+
+/root/.local/share/uv/python/cpython-3.11.13-linux-x86_64-gnu/lib/python3.11/contextlib.py:81: AssertionError</failure></testcase></testsuite></testsuites>

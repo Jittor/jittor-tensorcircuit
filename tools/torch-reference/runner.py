@@ -18,6 +18,7 @@ from linalg_ad_reference import (
     native_linalg_higher_ad,
     native_solve_higher_ad,
 )
+from native_batch_reference import native_batch_circuit
 from std_reference import sgd_dampening, std_stability
 from tensor_reference import tensor_array_contract, tensor_conversion
 
@@ -520,6 +521,7 @@ def _sgd_momentum_lifecycle(inputs: Dict[str, np.ndarray]) -> Dict[str, np.ndarr
 
 
 CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
+    "native_batch_circuit": native_batch_circuit,
     "entangled_circuit_hessian": entangled_circuit_hessian,
     "native_linalg_higher_ad": native_linalg_higher_ad,
     "native_solve_higher_ad": native_solve_higher_ad,

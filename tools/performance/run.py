@@ -25,6 +25,16 @@ WORKLOADS = DEFAULT_WORKLOADS + (
     "solve_value_and_grad",
     "mps_forward",
     "mps_value_and_grad",
+    "cumsum",
+    "cumsum_value_and_grad",
+    "svd",
+    "svd_value_and_grad",
+    "eigh",
+    "eigh_value_and_grad",
+    "mps_truncated_forward",
+    "mps_truncated_value_and_grad",
+    "pauli_expectations",
+    "sample_state",
 )
 JITTOR_TREE = "e0d9446028b39d63d5028837db4971c89c6686ef"
 TC_REVISION = "e606e50b3b692315ea67f8c9da0378094570e77c"
@@ -60,6 +70,7 @@ def parse_args(argv=None):
     parser.add_argument("--nqubits", type=positive_int, default=4)
     parser.add_argument("--depth", type=positive_int, default=2)
     parser.add_argument("--batch", type=positive_int, default=2)
+    parser.add_argument("--shots", type=positive_int, default=256)
     parser.add_argument("--matrix-size", type=positive_int, default=64)
     parser.add_argument(
         "--matrix-shape",
@@ -69,6 +80,18 @@ def parse_args(argv=None):
         help="Matmul (M,K)@(K,N); QR (M,K); solve (K,K) with RHS (K,N)",
     )
     parser.add_argument("--matrix-batch", type=positive_int, default=1)
+    parser.add_argument(
+        "--scan-axis",
+        type=int,
+        default=-1,
+        help="cumsum axis; defaults to the last axis",
+    )
+    parser.add_argument(
+        "--mps-max-rank",
+        type=positive_int,
+        default=1,
+        help="Fixed SVD rank cap for explicit mps_truncated_* workloads only",
+    )
     parser.add_argument(
         "--matrix-layout",
         choices=("contiguous", "transpose-left", "transpose-right", "transpose-both"),
@@ -99,17 +122,36 @@ def parse_args(argv=None):
     args = parser.parse_args(argv)
     if args.nqubits < 2:
         parser.error("--nqubits must be at least 2")
+    if "sample_state" in args.workloads and args.forward_mode != "inference":
+        parser.error(
+            "sample_state requires --forward-mode inference (discrete samples)"
+        )
     if "," in args.cuda_visible_device or not args.cuda_visible_device.strip():
         parser.error("--cuda-visible-device must select exactly one GPU")
-    if any(workload.startswith("qr") for workload in args.workloads):
+    if any(workload.startswith(("qr", "svd")) for workload in args.workloads):
         if args.matrix_batch != 1 or args.matrix_layout != "contiguous":
-            parser.error("QR workloads currently require unbatched contiguous inputs")
+            parser.error(
+                "QR/SVD workloads currently require unbatched contiguous inputs"
+            )
+    if any(workload.startswith("eigh") for workload in args.workloads):
+        if args.matrix_layout != "contiguous":
+            parser.error("eigh workloads currently require contiguous inputs")
+    if any(workload.startswith("cumsum") for workload in args.workloads):
+        rank = 3 if args.matrix_batch > 1 else 2
+        if not -rank <= args.scan_axis < rank:
+            parser.error("--scan-axis is out of range for the input rank")
+        if args.matrix_layout not in ("contiguous", "transpose-left"):
+            parser.error("cumsum has one input: select contiguous or transpose-left")
     if (
-        any(workload.startswith("mps_") for workload in args.workloads)
+        any(
+            workload.startswith("mps_")
+            or workload in ("pauli_expectations", "sample_state")
+            for workload in args.workloads
+        )
         and args.nqubits > 16
     ):
         parser.error(
-            "MPS workloads require nqubits <=16 for full dense-state validation"
+            "MPS/Pauli/sample workloads require nqubits <=16 for full dense-state validation"
         )
     return args
 
@@ -141,6 +183,10 @@ def make_inputs(path, config):
     params = rng.uniform(0.05, 0.35, size=(batch, depth, 2, n)).astype(real_dtype)
     inputs = dict(left=matrices[0], right=matrices[1], params=params)
     workloads = config.get("workloads", DEFAULT_WORKLOADS)
+    if "sample_state" in workloads:
+        inputs["sample_status"] = rng.uniform(
+            0.001, 0.999, size=config.get("shots", 256)
+        ).astype(real_dtype)
     if any(workload.startswith("qr") for workload in workloads):
         inputs["qr_matrix"] = (
             (rng.normal(size=(m, k)) + 1j * rng.normal(size=(m, k))) / k**0.5
@@ -157,12 +203,46 @@ def make_inputs(path, config):
         inputs["solve_matrix"] = (z @ z.swapaxes(-1, -2).conj() + 2 * np.eye(k)).astype(
             dtype
         )
+    if any(workload.startswith(("svd", "eigh")) for workload in workloads):
+
+        def unitary(shape):
+            z = rng.normal(size=shape) + 1j * rng.normal(size=shape)
+            return np.linalg.qr(z)[0]
+
+        if any(workload.startswith("svd") for workload in workloads):
+            rank = min(m, k)
+            u, v = unitary((m, rank)), unitary((k, rank))
+            s = np.linspace(3, 1, rank)
+            inputs["svd_matrix"] = ((u * s) @ v.conj().T).astype(dtype)
+            for key, shape in (
+                ("svd_u_weights", (m, rank)),
+                ("svd_s_weights", (rank,)),
+                ("svd_vh_weights", (rank, k)),
+            ):
+                inputs[key] = rng.uniform(0.5, 1.5, size=shape).astype(real_dtype)
+        if any(workload.startswith("eigh") for workload in workloads):
+            vectors = unitary(leading + (k, k))
+            eigenvalues = np.linspace(1, 3, k)
+            matrix = (vectors * eigenvalues) @ vectors.swapaxes(-1, -2).conj()
+            inputs["eigh_matrix"] = (
+                (matrix + matrix.swapaxes(-1, -2).conj()) / 2
+            ).astype(dtype)
+            inputs["eigh_values_weights"] = rng.uniform(
+                0.5, 1.5, size=leading + (k,)
+            ).astype(real_dtype)
+            inputs["eigh_vectors_weights"] = rng.uniform(
+                0.5, 1.5, size=leading + (k, k)
+            ).astype(real_dtype)
     np.savez(path, **inputs)
 
 
 def required_outputs(workload):
     if workload == "qr":
         return {"q", "r"}
+    if workload == "svd":
+        return {"u", "s", "vh"}
+    if workload == "eigh":
+        return {"eigenvalues", "eigenvectors"}
     if workload in ("matmul_value_and_grad", "solve_value_and_grad"):
         return {"value", "gradient_left", "gradient_right"}
     if workload.endswith("value_and_grad") or workload in (
@@ -369,13 +449,85 @@ def compare_results(jittor, pytorch, directory, workload, forward_mode=None):
                 return {"status": "incorrect", "reason": f"Nonfinite output: {key}"}
             errors[key] = float(np.max(np.abs(a - b), initial=0))
             try:
-                np.testing.assert_allclose(a, b, rtol=rtol, atol=atol)
+                if a.dtype.kind in "biu":
+                    np.testing.assert_array_equal(a, b)
+                else:
+                    np.testing.assert_allclose(a, b, rtol=rtol, atol=atol)
             except AssertionError:
                 return {
                     "status": "incorrect",
                     "reason": f"Value mismatch: {key}",
                     "max_absolute_errors": errors,
                 }
+    if workload.startswith("mps_truncated_"):
+        for result in (jittor, pytorch):
+            validation = result.get("validation", {})
+            if validation.get("truncated_state_energy_checked") is not True:
+                return {
+                    "status": "incorrect",
+                    "reason": "Missing truncated-state energy validation",
+                }
+            rules = validation.get("mps_split_rules")
+            bonds = validation.get("mps_bond_dimensions")
+            cap = rules.get("max_singular_values") if isinstance(rules, dict) else None
+            if (
+                type(cap) is not int
+                or cap < 1
+                or set(rules) != {"max_singular_values"}
+                or not isinstance(bonds, list)
+                or not bonds
+                or any(type(bond) is not int or not 1 <= bond <= cap for bond in bonds)
+            ):
+                return {
+                    "status": "incorrect",
+                    "reason": "Invalid truncation rank metadata",
+                }
+        for key in ("mps_split_rules", "mps_bond_dimensions"):
+            if jittor["validation"].get(key) != pytorch["validation"].get(key):
+                return {
+                    "status": "incorrect",
+                    "reason": f"Mismatched truncation metadata: {key}",
+                }
+        paths = [
+            directory / f"{workload}-{backend}-dense-validation.npz"
+            for backend in ("jittor", "pytorch")
+        ]
+        if not all(path.is_file() for path in paths):
+            return {
+                "status": "incorrect",
+                "reason": "Missing complete truncated-state artifact",
+            }
+        with np.load(paths[0]) as actual, np.load(paths[1]) as expected:
+            for key in ("mps_state", "dense_state"):
+                if key not in actual or key not in expected:
+                    return {"status": "incorrect", "reason": f"Missing state: {key}"}
+                a, b = actual[key], expected[key]
+                if (
+                    a.shape != b.shape
+                    or a.dtype != b.dtype
+                    or not np.isfinite(a).all()
+                    or not np.isfinite(b).all()
+                ):
+                    return {
+                        "status": "incorrect",
+                        "reason": f"Invalid state shape/dtype/finite values: {key}",
+                    }
+                errors[key] = float(np.max(np.abs(a - b), initial=0))
+                try:
+                    np.testing.assert_allclose(a, b, rtol=rtol, atol=atol)
+                except AssertionError:
+                    return {
+                        "status": "incorrect",
+                        "reason": f"State mismatch: {key}",
+                        "max_absolute_errors": errors,
+                    }
+    if workload in ("pauli_expectations", "sample_state"):
+        state_comparison = compare_state_artifacts(
+            jittor, pytorch, directory, workload, precision, rtol=rtol, atol=atol
+        )
+        if state_comparison["status"] != "passed":
+            return state_comparison
+        errors.update(state_comparison["max_absolute_errors"])
     return {
         "status": "passed",
         "rtol": rtol,
@@ -384,6 +536,78 @@ def compare_results(jittor, pytorch, directory, workload, forward_mode=None):
         "p50_jittor_over_pytorch": jittor["p50_s"] / pytorch["p50_s"],
         "p90_jittor_over_pytorch": jittor["p90_s"] / pytorch["p90_s"],
     }
+
+
+def compare_state_artifacts(
+    jittor, pytorch, directory, workload, precision, *, rtol, atol
+):
+    """A few equal samples/observables do not establish complete-state agreement."""
+    if any(
+        result.get("validation", {}).get("complete_state_reference_saved") is not True
+        for result in (jittor, pytorch)
+    ):
+        return {
+            "status": "incorrect",
+            "reason": "Missing complete-state validation metadata",
+        }
+    paths = [
+        directory / f"{workload}-{backend}-state-validation.npz"
+        for backend in ("jittor", "pytorch")
+    ]
+    if not all(path.is_file() for path in paths):
+        return {
+            "status": "incorrect",
+            "reason": "Missing complete-state validation artifact",
+        }
+    real_dtype = np.dtype("float64" if precision == "complex128" else "float32")
+    errors = {}
+    with np.load(paths[0]) as actual, np.load(paths[1]) as expected:
+        for archive in (actual, expected):
+            if set(archive.files) != {"state", "probability"}:
+                return {
+                    "status": "incorrect",
+                    "reason": "Incomplete state/probability artifact",
+                }
+            state, probability = archive["state"], archive["probability"]
+            if (
+                state.ndim != 1
+                or state.size < 4
+                or state.size & (state.size - 1)
+                or state.dtype != np.dtype(precision)
+                or probability.dtype != real_dtype
+                or probability.shape != state.shape
+                or not np.isfinite(state).all()
+                or not np.isfinite(probability).all()
+                or not np.any(np.abs(state) > 0)
+                or np.any(probability < 0)
+                or not np.isclose(np.sum(probability), 1, rtol=rtol, atol=atol)
+            ):
+                return {
+                    "status": "incorrect",
+                    "reason": "Invalid complete state/probability shape/dtype/domain",
+                }
+            reference = np.abs(state) ** 2
+            reference /= np.sum(reference)
+            if not np.allclose(probability, reference, rtol=rtol, atol=atol):
+                return {
+                    "status": "incorrect",
+                    "reason": "Probability does not match complete state",
+                }
+        for key in ("state", "probability"):
+            a, b = actual[key], expected[key]
+            if a.shape != b.shape:
+                return {
+                    "status": "incorrect",
+                    "reason": f"Complete {key} shape mismatch",
+                }
+            errors[key] = float(np.max(np.abs(a - b)))
+            if not np.allclose(a, b, rtol=rtol, atol=atol):
+                return {
+                    "status": "incorrect",
+                    "reason": f"Complete {key} mismatch",
+                    "max_absolute_errors": errors,
+                }
+    return {"status": "passed", "max_absolute_errors": errors}
 
 
 def main(argv=None):

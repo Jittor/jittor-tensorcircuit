@@ -1,0 +1,25 @@
+[performance] stage=setup event=begin
+[i 1103 12:34:12.406675 04 compiler.py:635] Jittor(2.0.0) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor
+[i 1103 12:34:12.407064 04 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1103 12:34:12.407234 04 compiler.py:637] cache_path: /tmp/jttc-plugin-closeout-20261103.ou7v2B/performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgeccf7385
+[i 1103 12:34:12.421160 04 __init__.py:1184] Found nvcc(12.2.140) at /root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc
+[i 1103 12:34:12.426790 04 __init__.py:1160] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1103 12:34:12.432070 04 __init__.py:1160] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1103 12:34:12.850451 04 compiler.py:693] cuda key:cu12.2.140_sm_90
+[i 1103 12:34:14.750901 04 init.cc:125] Found device architectures: [90,]
+[i 1103 12:34:14.831558 04 __init__.py:1160] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1103 12:34:32.746310 04 env_report.py:212] environment set 3 setting(s): nvcc_path='/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jitto...' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_mkl='0' from JT_BUILD_USE_MKL
+[i 1103 12:34:44.679227 04 device.cc:56] CUDA enabled.
+[performance] stage=setup event=end
+[performance] stage=first-call event=begin
+[performance] stage=first-call event=end
+[performance] stage=warmup event=begin
+[performance] stage=warmup event=end
+[performance] stage=samples event=begin
+[performance] stage=samples event=end
+[performance] stage=repeatability event=begin
+[performance] stage=repeatability event=end
+[performance] stage=output-validation event=begin
+[performance] stage=output-validation event=end
+[performance] stage=finalize event=begin
+[performance] stage=finalize event=end

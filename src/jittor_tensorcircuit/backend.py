@@ -30,6 +30,7 @@ from ._native_random import (
     native_randn,
     native_randu,
 )
+from ._native_vmap import clone_batched_gradient_target, loop_vmap
 
 Tensor = Any
 ArgNums = Union[int, Sequence[int]]
@@ -601,6 +602,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         dtype: Optional[Any] = None,
         seed: Optional[int] = None,
     ) -> Tensor:
+        jt.graph_replay_barrier(
+            "TensorCircuit random draws must advance in eager order"
+        )
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
         if dtype_name not in (
             "float16",
@@ -642,6 +646,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         dtype: Optional[Any] = None,
         seed: Optional[int] = None,
     ) -> Tensor:
+        jt.graph_replay_barrier(
+            "TensorCircuit random draws must advance in eager order"
+        )
         low, high = boundaries or (0.0, 1.0)
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
         if dtype_name not in (
@@ -1419,27 +1426,23 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         if not a.shape or a.shape[dim] <= 1 or any(size == 0 for size in a.shape):
             return a
 
-        if not isinstance(a, jt.Var):
-            # The input check above leaves only BatchedVar here. Native vmap
-            # has a scan batching rule, but no reindex/stop_fuse rule for the
-            # fallback below. Axis normalization and integer promotion stay
-            # shared; this opt-in path does not promise higher-order AD.
-            return jt.cumsum(a, dim)
-
-        # Inclusive doubling scan built from device-resident, differentiable
-        # shifts. Keep the established default path while native scan's AD,
-        # transform coverage and performance are validated separately.
-        # O(log N) rounds deliberately remain separate kernels to avoid repeated
-        # reindex expansion across stages; stop_fuse does not synchronize data.
-        result = a
-        offset = 1
-        while offset < a.shape[dim]:
-            coordinates = [f"i{index}" for index in range(len(a.shape))]
-            coordinates[dim] = f"i{dim}-{offset}"
-            shifted = result.reindex(a.shape, coordinates, overflow_value=0)
-            result = (result + shifted).stop_fuse()
-            offset *= 2
-        return result
+        # The core owns storage-layout adaptation, complex component scans,
+        # reverse-scan AD and native batching. Keep the public axis/promotion
+        # contract here without rebuilding an O(log N) sequence of kernels.
+        dtype = self.dtype(a)
+        if dtype in ("float32", "complex64"):
+            # The CPU core accumulates sequentially in the output dtype. Long
+            # rows lose accuracy in both forward and reverse scans. Widen only
+            # this path; half already has a float32 accumulator in the core.
+            # Ask the same placement resolver as the native scan dispatch.
+            # Host residency alone is not an execution device: .cpu() staging
+            # keeps its source placement, unlike explicit CPU construction.
+            # Native vmap wrappers expose their underlying physical Var.
+            physical = a if isinstance(a, jt.Var) else a._physical()
+            if jt.core.dispatch_context([physical])[0] == "cpu":
+                wide_dtype = "float64" if dtype == "float32" else "complex128"
+                return self.cast(jt.cumsum(self.cast(a, wide_dtype), dim), dtype)
+        return jt.cumsum(a, dim)
 
     def size(self, a: Tensor) -> int:
         return reduce(mul, a.shape, 1)
@@ -1655,6 +1658,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         States are a same-device string protocol, not interchangeable with
         NumPy ``bit_generator.state``.
         """
+        jt.graph_replay_barrier(
+            "TensorCircuit random state changes require eager execution"
+        )
         generator = (
             make_native_generator(seed)
             if native or is_native_generator(seed)
@@ -1674,6 +1680,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     ) -> Tensor:
         from ._native_vmap import is_native_vmap_active
 
+        jt.graph_replay_barrier(
+            "TensorCircuit random draws must advance in eager order"
+        )
         if is_native_vmap_active():
             raise NotImplementedError(
                 "stateful random inside native vmap is not supported"
@@ -1696,6 +1705,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     ) -> Tensor:
         from ._native_vmap import is_native_vmap_active
 
+        jt.graph_replay_barrier(
+            "TensorCircuit random draws must advance in eager order"
+        )
         if is_native_vmap_active():
             raise NotImplementedError(
                 "stateful random inside native vmap is not supported"
@@ -1717,6 +1729,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     ) -> Tensor:
         from ._native_vmap import is_native_vmap_active
 
+        jt.graph_replay_barrier(
+            "TensorCircuit random draws must advance in eager order"
+        )
         if is_native_vmap_active():
             raise NotImplementedError(
                 "stateful random inside native vmap is not supported"
@@ -1797,7 +1812,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         prepared = list(args)
         for index in indices:
             leaves, spec = self.tree_flatten(args[index])
-            if not leaves or not all(isinstance(leaf, jt.Var) for leaf in leaves):
+            if not leaves or not all(self.is_tensor(leaf) for leaf in leaves):
                 raise TypeError("differentiated pytree leaves must be Jittor Vars")
             if any(
                 not str(leaf.dtype).startswith(("float", "complex")) for leaf in leaves
@@ -1810,7 +1825,15 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             prepared[index] = self.tree_unflatten(
                 spec,
                 [
-                    leaf.clone().start_grad() if leaf.is_stop_grad() else leaf.clone()
+                    (
+                        (
+                            leaf.clone().start_grad()
+                            if leaf.is_stop_grad()
+                            else leaf.clone()
+                        )
+                        if isinstance(leaf, jt.Var)
+                        else clone_batched_gradient_target(leaf)
+                    )
                     for leaf in leaves
                 ],
             )
@@ -1825,7 +1848,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         target_sizes = []
         for index in indices:
             leaves, spec = self.tree_flatten(args[index])
-            if not leaves or not all(isinstance(leaf, jt.Var) for leaf in leaves):
+            if not leaves or not all(self.is_tensor(leaf) for leaf in leaves):
                 raise TypeError("differentiated pytree leaves must be Jittor Vars")
             flat_targets.extend(leaves)
             target_specs.append(spec)
@@ -1911,6 +1934,46 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             )
         return f
 
+    def capture_step(
+        self, f: Callable[..., Any], *, record: bool = True
+    ) -> Callable[..., Any]:
+        """Explicitly replay a deterministic step that completes AD internally.
+
+        This is not ``jit`` or an externally differentiable transform. Python
+        side effects are trace-time effects; pass changing numerical values as
+        tensor arguments. Adapter RNG operations refuse capture and retain
+        eager stream advancement. Only plain tuple/list/dict inputs of Vars
+        and immutable Python scalars can replay; other containers run eagerly.
+        The core exposes replay diagnostics through ``stats``/``refused`` and
+        releases its retained graph with ``invalidate``.
+        """
+
+        def supported(value: Any) -> bool:
+            if isinstance(value, jt.Var) or value is None:
+                return True
+            if type(value) in (bool, int, float, str):
+                return True
+            if type(value) in (tuple, list):
+                return all(supported(child) for child in value)
+            if type(value) is dict:
+                return all(
+                    type(key) in (bool, int, float, str) and supported(child)
+                    for key, child in value.items()
+                )
+            return False
+
+        def checked(*args: Any, **kwargs: Any) -> Any:
+            # The core treats non-plain containers/objects as constants by id.
+            # Refuse replay before tracing their tensor leaves into an opaque
+            # holder, otherwise replacing a leaf could replay the old value.
+            if not supported(args) or not supported(kwargs):
+                jt.graph_replay_barrier(
+                    "TensorCircuit capture inputs require plain containers"
+                )
+            return f(*args, **kwargs)
+
+        return jt.capture_step(checked, record=record)
+
     def vmap(
         self,
         f: Callable[..., Any],
@@ -1930,29 +1993,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
             return native_vmap(self, f, vectorized_argnums)
 
-        indices = (
-            (vectorized_argnums,)
-            if isinstance(vectorized_argnums, int)
-            else tuple(vectorized_argnums)
-        )
-
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
-            flat, _ = self.tree_flatten(args[indices[0]])
-            size = int(flat[0].shape[0])
-            outputs = []
-            for batch_index in range(size):
-                sliced = tuple(
-                    (
-                        self.tree_map(lambda leaf: leaf[batch_index], arg)
-                        if argument_index in indices
-                        else arg
-                    )
-                    for argument_index, arg in enumerate(args)
-                )
-                outputs.append(f(*sliced, **kwargs))
-            return self.tree_map(lambda *xs: self.stack(xs), *outputs)
-
-        return wrapper
+        return loop_vmap(self, f, vectorized_argnums)
 
     def vectorized_value_and_grad(
         self,
@@ -2021,7 +2062,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return true_fun() if pred else false_fun()
 
     def switch(self, index: Tensor, branches: Sequence[Callable[[], Tensor]]) -> Tensor:
-        return branches[int(index.item())]()
+        # Do not silently truncate a floating-point branch index.
+        return branches[integer_index(index.item())]()
 
     def device(self, a: Tensor) -> str:
         location = a.location()
@@ -2032,8 +2074,18 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             # reside here. A logical GPU label would skip a necessary copy.
             return "cpu"
         if location == "none":
-            # Native device preserves a pending host-copy destination and the
-            # tensor's own CUDA index; the ambient flag alone loses both.
+            # A host staging copy keeps its execution placement, but its
+            # pending allocation destination is CPU. Other explicitly placed
+            # tensors must use that placement: native Var.device currently
+            # falls back to the ambient flag before materialization.
+            if getattr(a, "_pending_host_copy", False):
+                return "cpu"
+            if int(getattr(a, "placement_backend", -1)) >= 0:
+                backend, index = jt.core.dispatch_context([a])
+                return self._dev2str(
+                    "cpu" if backend == "cpu" else f"{backend}:{index}"
+                )
+            # Preserve the native legacy tensor's own CUDA index.
             return self._dev2str(a.device)
         if location == "disk":
             raise NotImplementedError(

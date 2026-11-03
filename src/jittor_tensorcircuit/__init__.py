@@ -38,7 +38,7 @@ def _register_interfaces() -> None:
 
 
 def _register_quantum() -> None:
-    """Route ``PauliStringSum2COO`` around Jittor's missing complex pow."""
+    """Register the plugin's device-resident Pauli COO construction."""
     from tensorcircuit import quantum
 
     from ._quantum import pauli_string_to_coo

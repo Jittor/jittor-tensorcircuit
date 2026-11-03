@@ -326,21 +326,85 @@ def test_native_vmap_real_inv_and_qr(jittorb):
     )
 
 
-@pytest.mark.parametrize("indices", [(), (0, 0), (0, -1), 1, -2, "0"])
-def test_native_vmap_invalid_argnums_fail_before_function(jittorb, indices):
+@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
+@pytest.mark.parametrize("indices", [(), (0, 0), (0, -1), 1, -2, "0", (0, "1")])
+def test_vmap_invalid_argnums_fail_before_function(jittorb, indices, native):
     x = jittorb.convert_to_tensor(np.asarray([[0.2]], np.float32))
 
     def unexpected(*args):
         pytest.fail("invalid vectorized_argnums must fail before function execution")
 
     with pytest.raises((TypeError, ValueError), match="vectorized_argnums"):
-        jittorb.vmap(unexpected, indices, native=True)(x)
+        jittorb.vmap(unexpected, indices, native=native)(x)
+
+
+@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
+@pytest.mark.parametrize(
+    "make_indices",
+    [
+        pytest.param(lambda: range(1), id="range-positive"),
+        pytest.param(lambda: range(-2, -1), id="range-negative"),
+        pytest.param(lambda: (np.int64(0),), id="numpy-tuple"),
+        pytest.param(lambda: np.asarray([0], np.int32), id="numpy-array-int32"),
+        pytest.param(lambda: np.asarray([-2], np.int64), id="numpy-array-int64"),
+        pytest.param(lambda: (index for index in (0,)), id="generator"),
+        pytest.param(lambda: iter((-2,)), id="iterator"),
+    ],
+)
+def test_vmap_preserves_integer_iterable_argnums(
+    jittorb, jittor_device, make_indices, native
+):
+    data = np.asarray([[0.2, -0.3], [0.4, 0.1], [-0.6, 0.8]], np.float32)
+    shared = np.asarray([0.7, -0.2], np.float32)
+    calls = []
+
+    def function(x, offset):
+        calls.append((tuple(x.shape), tuple(offset.shape)))
+        return x * x + offset
+
+    mapped = jittorb.vmap(function, make_indices(), native=native)
+    # One-shot iterables are consumed once when constructing the wrapper.
+    for shift in (0.0, 0.1):
+        calls.clear()
+        current = data + shift
+        result = mapped(
+            jittorb.convert_to_tensor(current), jittorb.convert_to_tensor(shared)
+        )
+        assert calls == [((2,), (2,))] * (1 if native else len(data))
+        assert tuple(result.shape) == data.shape and jittorb.dtype(result) == "float32"
+        result.sync()
+        assert jittorb.device(result) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        np.testing.assert_allclose(
+            jittorb.numpy(result), current * current + shared, atol=1e-6
+        )
+
+
+@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
+@pytest.mark.parametrize(
+    "indices,error",
+    [
+        pytest.param("0", TypeError, id="str"),
+        pytest.param(bytes([0]), TypeError, id="bytes"),
+        pytest.param(bytearray([0]), TypeError, id="bytearray"),
+        pytest.param([0.0], ValueError, id="float"),
+        pytest.param([np.float64(0)], ValueError, id="numpy-float"),
+    ],
+)
+def test_vmap_text_and_noninteger_argnums_fail_before_function(
+    jittorb, indices, error, native
+):
+    def unexpected(*args):
+        pytest.fail("invalid vectorized_argnums must fail before function execution")
+
+    with pytest.raises(error, match="vectorized_argnums"):
+        jittorb.vmap(unexpected, indices, native=native)
 
 
 @pytest.mark.parametrize(
     "case", ["scalar", "empty", "nontensor", "mismatch", "emptytree"]
 )
-def test_native_vmap_invalid_mapped_inputs_fail_before_function(jittorb, case):
+@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
+def test_vmap_invalid_mapped_inputs_fail_before_function(jittorb, case, native):
     mapped = {
         "scalar": np.asarray(0.3, np.float32),
         "empty": np.empty((0, 2), np.float32),
@@ -359,8 +423,70 @@ def test_native_vmap_invalid_mapped_inputs_fail_before_function(jittorb, case):
     def unexpected(*args):
         pytest.fail("invalid mapped inputs must fail before function execution")
 
-    with pytest.raises((TypeError, ValueError), match="native vmap"):
-        jittorb.vmap(unexpected, native=True)(x)
+    with pytest.raises((TypeError, ValueError), match="vmap"):
+        jittorb.vmap(unexpected, native=native)(x)
+
+
+@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
+def test_vmap_mismatched_arguments_fail_before_any_sample(jittorb, native):
+    inputs = jittorb.convert_to_tensor(np.zeros((2, 3), dtype=np.float32))
+    other = jittorb.convert_to_tensor(np.zeros((1, 3), dtype=np.float32))
+    calls = []
+
+    def function(x, y):
+        calls.append(tuple(x.shape))
+        return x + y
+
+    with pytest.raises(ValueError, match="batch sizes must match"):
+        jittorb.vmap(function, (0, 1), native=native)(inputs, other)
+    assert calls == []
+
+
+@pytest.mark.parametrize("native", [False, True], ids=["loop", "native"])
+def test_vmap_negative_argnums_map_pytrees_and_vvag(jittorb, native):
+    data = np.asarray([[0.4, -0.7], [0.2, 0.3]], dtype=np.float32)
+    x = jittorb.convert_to_tensor(data)
+    params = OrderedDict([("first", x), ("second", [x]), ("none", None)])
+    calls = []
+
+    def loss(tree, shared, *, scale):
+        calls.append(tuple(tree["first"].shape))
+        value = jittorb.sum(tree["first"] ** 2)
+        value += 3 * jittorb.sum(tree["second"][0] ** 2)
+        return scale * value + 2 * jittorb.sum(shared**2)
+
+    values, (gradient, shared_gradient) = jittorb.vvag(
+        loss, argnums=(-2, -1), vectorized_argnums=-2, native=native
+    )(params, x, scale=0.5)
+    assert calls == [(2,)] * (1 if native else 2)
+    assert isinstance(gradient, OrderedDict)
+    assert gradient["none"] is None
+    np.testing.assert_allclose(
+        jittorb.numpy(values),
+        2 * np.sum(data**2, axis=1) + 2 * np.sum(data**2),
+        atol=1e-6,
+    )
+    np.testing.assert_allclose(jittorb.numpy(gradient["first"]), data, atol=1e-6)
+    np.testing.assert_allclose(
+        jittorb.numpy(gradient["second"][0]), 3 * data, atol=1e-6
+    )
+    np.testing.assert_allclose(jittorb.numpy(shared_gradient), 8 * data, atol=1e-6)
+
+
+def test_loop_vmap_failure_does_not_retry_completed_samples(jittorb):
+    data = np.asarray([[0.2], [0.3], [0.4]], np.float32)
+    inputs = jittorb.convert_to_tensor(data)
+    calls = []
+
+    def function(x):
+        calls.append(tuple(x.shape))
+        if len(calls) == 2:
+            raise RuntimeError("requested second-sample failure")
+        return x**2
+
+    with pytest.raises(RuntimeError, match="second-sample failure"):
+        jittorb.vmap(function)(inputs)
+    assert calls == [(1,), (1,)]
 
 
 def test_native_vmap_unsupported_operator_never_retries(jittorb):
@@ -463,3 +589,255 @@ def test_native_vmap_rejects_stateful_random_without_advancing_state(
     # The failure must also restore context, so normal eager RNG remains usable.
     draw().sync()
     assert state() != before
+
+
+def _assert_native_results(backend, results, device):
+    # Check residency before any NumPy fetch, including aliased aux outputs.
+    for tensor, expected in results:
+        tensor.sync(device_sync=True, weak_sync=False)
+        assert tuple(tensor.shape) == expected.shape
+        assert backend.dtype(tensor) == str(expected.dtype)
+    for tensor, _ in results:
+        assert tensor.location() == ("device" if device == "cuda" else "cpu")
+        assert backend.device(tensor) == ("gpu:0" if device == "cuda" else "cpu")
+    for tensor, expected in results:
+        actual = backend.numpy(tensor)
+        assert np.all(np.isfinite(actual))
+        np.testing.assert_allclose(actual, expected, rtol=2e-5, atol=2e-6)
+
+
+@pytest.mark.parametrize("transform", ["grad", "value_and_grad"])
+@pytest.mark.parametrize("dtype", ["float32", "complex64"])
+def test_native_vmap_of_ad_preserves_aliases_kwargs_and_aux(
+    jittorb, jittor_device, transform, dtype
+):
+    data = np.asarray([[0.4, -0.7], [0.2, 0.3]], dtype=dtype)
+    if dtype == "complex64":
+        data += np.asarray([[0.1j, -0.2j], [0.3j, 0.1j]], dtype=dtype)
+    x = jittorb.convert_to_tensor(data).stop_grad()
+    params = OrderedDict([("a", x), ("b", [x]), ("empty", None)])
+    calls = []
+
+    def norm(value):
+        return jittorb.sum(jittorb.real(value * jittorb.conj(value)))
+
+    def loss(tree, shared, *, captured):
+        calls.append(tuple(tree["a"].shape))
+        value = norm(tree["a"]) + 3 * norm(tree["b"][0])
+        value += 2 * norm(shared) + 5 * norm(captured)
+        return value, {"sample": tree["a"], "empty": None}
+
+    inner = getattr(jittorb, transform)(loss, argnums=(-1, 0), has_aux=True)
+    result = jittorb.vmap(inner, native=True)(params, x, captured=x)
+    if transform == "grad":
+        (shared_gradient, tree_gradient), (aux,) = result
+        values = None
+    else:
+        (values, aux), (shared_gradient, tree_gradient) = result
+    assert calls == [(2,)]
+    assert x.is_stop_grad()
+    assert not is_native_vmap_active()
+    assert isinstance(tree_gradient, OrderedDict)
+    assert tree_gradient["empty"] is None and aux["empty"] is None
+    # Inner grad returns each sample's shared gradient; unlike vvag this must
+    # not sum over samples. Positional/leaf clones exclude the keyword alias.
+    results = [
+        (tree_gradient["a"], 2 * data),
+        (tree_gradient["b"][0], 6 * data),
+        (shared_gradient, np.broadcast_to(4 * data, (2, 2, 2))),
+        (aux["sample"], data),
+    ]
+    if values is not None:
+        expected_values = 4 * np.sum(np.abs(data) ** 2, axis=1)
+        expected_values += 7 * np.sum(np.abs(data) ** 2)
+        results.append((values, expected_values))
+    _assert_native_results(jittorb, results, jittor_device)
+
+
+def test_native_nested_ad_keeps_levels_and_second_derivative(jittorb, jittor_device):
+    data = (np.arange(24, dtype=np.float32).reshape(2, 3, 4) + 1) / 16
+    x = jittorb.convert_to_tensor(data)
+    calls = []
+
+    def loss(row):
+        calls.append(tuple(row.shape))
+        return jittorb.sum(row**3)
+
+    mapped = jittorb.vmap(jittorb.vmap(jittorb.grad(loss), native=True), native=True)
+    gradients = mapped(x)
+    assert calls == [(4,)]
+    calls.clear()
+    second = jittorb.grad(lambda values: jittorb.sum(mapped(values)))(x)
+    assert calls == [(4,)]
+    assert not is_native_vmap_active()
+    _assert_native_results(
+        jittorb, [(gradients, 3 * data**2), (second, 6 * data)], jittor_device
+    )
+
+
+def test_native_vmap_of_vvag_and_shared_constant_derivatives(jittorb, jittor_device):
+    data = np.arange(24, dtype=np.float32).reshape(2, 3, 4) / 8
+    weights = np.asarray([0.2, -0.3, 0.5, 0.7], np.float32)
+    x = jittorb.convert_to_tensor(data)
+    shared = jittorb.convert_to_tensor(weights)
+    calls = []
+
+    def loss(row, weight):
+        calls.append(tuple(row.shape))
+        return jittorb.sum(row + weight)
+
+    vvag = jittorb.vvag(loss, argnums=(0, 1), native=True)
+    values, (mapped_gradient, shared_gradient) = jittorb.vmap(vvag, native=True)(
+        x, shared
+    )
+    assert calls == [(4,)]
+    _assert_native_results(
+        jittorb,
+        [
+            (values, (data + weights).sum(axis=-1)),
+            (mapped_gradient, np.ones_like(data)),
+            (shared_gradient, np.full((2, 4), 3, dtype=np.float32)),
+        ],
+        jittor_device,
+    )
+
+
+def test_native_nested_grad_with_outer_mapped_inner_shared_target(
+    jittorb, jittor_device
+):
+    data = (np.arange(24, dtype=np.float32).reshape(2, 3, 4) + 1) / 8
+    weights = (np.arange(8, dtype=np.float32).reshape(2, 4) - 3) / 4
+    x = jittorb.convert_to_tensor(data)
+    shared = jittorb.convert_to_tensor(weights).stop_grad()
+
+    def outer(rows, weight):
+        inner_ad = jittorb.value_and_grad(
+            lambda row, inner_weight: jittorb.sum(row * inner_weight), argnums=(0, 1)
+        )
+        return jittorb.vmap(inner_ad, native=True)(rows, weight)
+
+    values, (mapped_gradient, shared_gradient) = jittorb.vmap(
+        outer, (0, 1), native=True
+    )(x, shared)
+    assert shared.is_stop_grad()
+    _assert_native_results(
+        jittorb,
+        [
+            (values, (data * weights[:, None, :]).sum(axis=-1)),
+            (mapped_gradient, np.broadcast_to(weights[:, None, :], data.shape)),
+            (shared_gradient, data),
+        ],
+        jittor_device,
+    )
+
+
+def test_native_vmap_of_grad_shared_only_and_unused_targets(jittorb, jittor_device):
+    data = np.arange(12, dtype=np.float32).reshape(3, 4) / 8
+    weights = np.asarray([0.2, -0.3, 0.5, 0.7], np.float32)
+    x = jittorb.convert_to_tensor(data)
+    shared = jittorb.convert_to_tensor(weights).stop_grad()
+
+    def loss(row, weight):
+        return jittorb.sum(weight**2)
+
+    values, (unused_gradient, shared_gradient) = jittorb.vmap(
+        jittorb.value_and_grad(loss, argnums=(0, 1)), native=True
+    )(x, shared)
+    assert shared.is_stop_grad()
+    _assert_native_results(
+        jittorb,
+        [
+            (values, np.full(3, np.sum(weights**2), dtype=np.float32)),
+            (unused_gradient, np.zeros_like(data)),
+            (shared_gradient, np.broadcast_to(2 * weights, (3, 4))),
+        ],
+        jittor_device,
+    )
+
+
+def test_native_ad_exception_does_not_retry_or_poison_next_call(jittorb):
+    calls = []
+
+    def loss(tree, *, fail):
+        leaves, _ = jittorb.tree_flatten(tree)
+        calls.append((type(tree), fail))
+        if fail:
+            raise RuntimeError("requested user failure")
+        value = sum(jittorb.sum(leaf**2) for leaf in leaves)
+        return value, tree
+
+    mapped = jittorb.vmap(jittorb.value_and_grad(loss, has_aux=True), native=True)
+    x = jittorb.convert_to_tensor(np.asarray([[0.2], [0.3]], np.float32)).stop_grad()
+    with pytest.raises(RuntimeError, match="requested user failure"):
+        mapped({"x": x}, fail=True)
+    assert calls == [(dict, True)]
+    assert x.is_stop_grad()
+    assert not is_native_vmap_active()
+    (values, aux), gradient = mapped([x], fail=False)
+    assert calls == [(dict, True), (list, False)]
+    assert isinstance(aux, list) and isinstance(gradient, list)
+    np.testing.assert_allclose(jittorb.numpy(values), [0.04, 0.09], atol=1e-7)
+    np.testing.assert_allclose(jittorb.numpy(gradient[0]), [[0.4], [0.6]])
+    assert x.is_stop_grad()
+    assert not is_native_vmap_active()
+
+
+@pytest.mark.reference
+@pytest.mark.parametrize("nqubits,depth,batch", [(3, 2, 3), (4, 1, 2)])
+def test_native_entangled_circuit_matches_loop_and_pytorch(
+    jittorb, jittor_device, pytorch_reference, nqubits, depth, batch
+):
+    rng = np.random.default_rng(1426 + nqubits)
+    data = rng.uniform(-0.8, 0.8, (batch, depth, nqubits, 3)).astype(np.float32)
+    weights = rng.uniform(-0.6, 0.6, nqubits).astype(np.float32)
+    initial = (
+        rng.normal(size=(batch, 2**nqubits)) + 1j * rng.normal(size=(batch, 2**nqubits))
+    ).astype(np.complex64)
+    initial /= np.linalg.norm(initial, axis=1, keepdims=True)
+    scale = np.asarray(0.7, dtype=np.float32)
+    expected, _ = pytorch_reference(
+        "native_batch_circuit",
+        {"params": data, "shared": weights, "initial": initial, "scale": scale},
+    )
+    params = jittorb.convert_to_tensor(data)
+    shared = jittorb.convert_to_tensor(weights)
+    state = jittorb.convert_to_tensor(initial)
+    factor = jittorb.convert_to_tensor(scale)
+    calls = []
+
+    def objective(theta, weight, initial_state, *, factor):
+        calls.append(tuple(theta.shape))
+        circuit = tc.Circuit(nqubits, inputs=initial_state)
+        for layer in range(depth):
+            for qubit in range(nqubits):
+                circuit.rx(qubit, theta=theta[layer, qubit, 0])
+                circuit.ry(qubit, theta=theta[layer, qubit, 1] + weight[qubit])
+                circuit.rz(qubit, theta=theta[layer, qubit, 2])
+            for qubit in range(nqubits - 1):
+                circuit.cnot(qubit, qubit + 1)
+            circuit.cnot(nqubits - 1, 0)
+        energy = 0.6 * circuit.expectation_ps(z=[0, nqubits - 1], reuse=True)
+        energy += 0.4 * circuit.expectation_ps(x=[1], reuse=True)
+        energy -= 0.2 * circuit.expectation_ps(y=[0], reuse=True)
+        return factor * jittorb.real(energy), {"state": circuit.state()}
+
+    for native in (True, False):
+        calls.clear()
+        (values, aux), (gradient, shared_gradient) = jittorb.vvag(
+            objective,
+            argnums=(0, 1),
+            vectorized_argnums=(0, 2),
+            has_aux=True,
+            native=native,
+        )(params, shared, state, factor=factor)
+        assert calls == [(depth, nqubits, 3)] * (1 if native else batch)
+        _assert_native_results(
+            jittorb,
+            [
+                (values, expected["values"]),
+                (aux["state"], expected["state"]),
+                (gradient, expected["gradient"]),
+                (shared_gradient, expected["shared_gradient"]),
+            ],
+            jittor_device,
+        )

@@ -1,0 +1,49 @@
+jt.profile: 28.091 ms wall, 10 executor batches, 980 operators launched, 10 steps
+Host
+  Python + graph construction      9.791 ms  34.9%
+  executor planning                1.077 ms   3.8%
+  JIT compile / kernel lookup      1.001 ms   3.6%
+  operator launch                 15.447 ms  55.0%
+  waiting on device                0.774 ms   2.8%
+  device graph launch              0.000 ms   0.0%
+  (launch: 15.8 us per operator, of which allocation 2.4 us)
+Device
+  busy 2.362 ms (8.4% of wall), kernels 2.312 ms in 680 launches, copies/memsets 0.051 ms in 60
+  attributed to operators: 95.9%
+Verdict: host-bound (device idle 92% of wall time; host: 35% Python + graph construction, 62% executor planning/launch, 3% waiting on the device)
+
+operator                                          calls    host us  host%   wait us  device us   dev%  dev avg kernels  call site
+---------------------------------------------------------------------------------------------------------------------------------
+numpy_code                                           20     5804.6  40.8%               1170.1  49.5%     58.5      40  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697
+cublas_batched_matmul                                70     1460.7  10.3%                214.7   9.1%      3.1      70  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697
+cutt_transpose                                       70      872.4   6.1%                126.4   5.4%      1.8      70  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697
+(device work outside any operator)                    0        0.0   0.0%                 95.9   4.1%               60  
+fused(unary.cast, binary.subtract, unary.conj...     20      292.4   2.1%                 66.8   2.8%      3.3      40  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697
+fused(unary.cast)                                    40      352.5   2.5%                 56.6   2.4%      1.4      40  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697
+fused(binary.add)                                    30      298.1   2.1%                 45.8   1.9%      1.5      30  tools/performance/worker.py:759
+fused(unary.sqrt)                                    30      204.3   1.4%                 44.7   1.9%      1.5      30  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697
+fused(unary.cast, binary.add, binary.multiply...     10      199.6   1.4%                 44.3   1.9%      4.4      20  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697
+fused(unary.abs, reduce.maximum)                     10      190.7   1.3%                 44.3   1.9%      4.4      30  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697
+fused(unary.cast, binary.multiply, reduce.add)       10      173.8   1.2%                 43.6   1.8%      4.4      20  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697
+fused(unary.conj)                                    30      247.7   1.7%                 42.8   1.8%      1.4      30  ...astpath-candidate/src/jittor_tensorcircuit/backend.py:697
+... 23 more rows
+
+kernel                                                        calls   device us  issued by
+_Z30batch_parallel_jacobi_templateI6float2fLi16EEviiiPT_m...     20      1126.3  numpy_code
+sm80_xmma_gemm_cf32cf32_f32f32_cf32_nn_n_tilesize32x32x8_...     70       214.7  cublas_batched_matmul
+_Z14transposeTiledIdEviii4int2iiPK15TensorConvInOutPKT_PS4_      70       126.4  cutt_transpose
+cupy_copy__complex64_complex64                                   40        67.1  (outside any operator)
+_Z23func_8ee1e259706574fc_0iPfS_iy                               30        44.7  fused(unary.sqrt)
+_Z18syevj_music_kernelILi16EEvPi                                 20        43.9  numpy_code
+_Z23func_6a61695147df66ee_0iiiPN6jittor9complex64ES1_iy          30        42.8  fused(unary.conj)
+_Z22func_3cdcd7aa67c27e9_1iiiPfiiiiPN6jittor9complex64ES_iiy     20        40.9  fused(unary.cast, binary.subtract, unary.conj, binary.mul...
+memcpy HtoD                                                      50        37.4  array
+_Z23func_5784e89db9a7e595_1iiiPfiiiiPN6jittor9complex64ES...     10        31.6  fused(unary.cast, binary.add, binary.multiply, reduce.add)
+
+  sampled us    launch us    device us    ops  Python call site
+         n/a      12775.9       2051.8    860  ...eview-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:697
+         n/a        761.2         71.7     40  ...eview-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:696
+         n/a        338.1         56.8     20  ...eview-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:919
+         n/a        431.9         42.0     30  ...view-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:1873
+         n/a        179.2         30.9     20  tools/performance/worker.py:759
+         n/a        435.6         13.1     10  ...view-20261103.3njUa3/tensor-fastpath-candidate/src/jittor_tensorcircuit/backend.py:1833

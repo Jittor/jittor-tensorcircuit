@@ -1311,3 +1311,482 @@ def test_performance_execution_context_and_assertions_are_outside_timer(monkeypa
         events
         == ["enter", "inputs", "clock", "call", "sync", "clock", "outputs", "exit"] * 3
     )
+
+
+@pytest.mark.parametrize("dtype", ["complex64", "complex128"])
+def test_performance_spectral_inputs_are_separated_and_reproducible(tmp_path, dtype):
+    config = dict(
+        seed=3,
+        nqubits=2,
+        depth=1,
+        batch=1,
+        matrix_size=5,
+        dtype=dtype,
+        matrix_shape=(7, 5, 2),
+        workloads=("svd", "eigh"),
+    )
+    paths = [tmp_path / "a.npz", tmp_path / "b.npz"]
+    for path in paths:
+        runner.make_inputs(path, config)
+    with np.load(paths[0]) as a, np.load(paths[1]) as b:
+        for key in a.files:
+            np.testing.assert_array_equal(a[key], b[key])
+        assert a["svd_matrix"].shape == (7, 5)
+        assert a["eigh_matrix"].shape == (5, 5)
+        assert a["svd_matrix"].dtype == a["eigh_matrix"].dtype == np.dtype(dtype)
+        np.testing.assert_allclose(
+            np.linalg.svd(a["svd_matrix"], compute_uv=False),
+            np.linspace(3, 1, 5),
+            rtol=1e-6,
+        )
+        np.testing.assert_allclose(
+            np.linalg.eigvalsh(a["eigh_matrix"]), np.linspace(1, 3, 5), rtol=1e-6
+        )
+        for key in (
+            "svd_u_weights",
+            "svd_s_weights",
+            "svd_vh_weights",
+            "eigh_values_weights",
+            "eigh_vectors_weights",
+        ):
+            assert np.ptp(a[key]) > 0.05
+
+
+def test_performance_eigh_supports_batch_without_flattening(tmp_path):
+    path = tmp_path / "inputs.npz"
+    runner.make_inputs(
+        path,
+        dict(
+            seed=7,
+            nqubits=2,
+            depth=1,
+            batch=1,
+            matrix_size=3,
+            matrix_batch=4,
+            workloads=("eigh",),
+        ),
+    )
+    with np.load(path) as arrays:
+        matrix = arrays["eigh_matrix"]
+        assert matrix.shape == (4, 3, 3)
+        w, v = np.linalg.eigh(matrix)
+        factors = worker.canonical_spectral({"eigenvalues": w, "eigenvectors": v})
+        worker.validate_spectral(factors, matrix, rtol=2e-4, atol=2e-5)
+
+
+@pytest.mark.parametrize("shape", [(6, 4), (4, 4), (4, 6)])
+def test_performance_svd_full_factors_only_remove_column_phases(shape):
+    rng = np.random.default_rng(13)
+    matrix = rng.normal(size=shape) + 1j * rng.normal(size=shape)
+    u, s, vh = np.linalg.svd(matrix, full_matrices=False)
+    phase = np.exp(1j * rng.uniform(-2, 2, size=s.size))
+    canonical = worker.canonical_spectral(dict(u=u, s=s, vh=vh))
+    changed = worker.canonical_spectral(
+        dict(u=u * phase, s=s, vh=vh * phase.conj()[:, None])
+    )
+    for key in canonical:
+        np.testing.assert_allclose(canonical[key], changed[key], rtol=1e-12, atol=1e-12)
+    worker.validate_spectral(canonical, matrix, rtol=1e-12, atol=1e-12)
+    # A plain V transpose (the legacy TN PyTorch decomposition's return) is
+    # not V^H. Magnitude-only losses would miss this oracle defect.
+    with pytest.raises(AssertionError):
+        worker.validate_spectral(
+            dict(u=u, s=s, vh=vh.conj()), matrix, rtol=1e-12, atol=1e-12
+        )
+
+
+def test_performance_spectral_factors_use_public_backend_without_oracle_patch():
+    matrix = np.asarray([[2 + 0.1j, 0.4 - 0.2j], [0.3 + 0.5j, 1.2 - 0.4j]])
+    u, s, vh = np.linalg.svd(matrix)
+    calls = []
+
+    def legacy_svd(value):
+        assert value is matrix
+        calls.append(value)
+        return u, s.astype(np.complex128), vh.conj(), np.zeros(0)
+
+    backend = SimpleNamespace(svd=legacy_svd, real=np.real)
+    factors = worker.spectral_factors(backend, "svd_value_and_grad", matrix)
+    assert calls == [matrix]
+    assert factors["s"].dtype == np.float64
+    np.testing.assert_array_equal(factors["vh"], vh.conj())
+    with pytest.raises(AssertionError):
+        worker.validate_spectral(factors, matrix, rtol=1e-12, atol=1e-12)
+
+
+def test_performance_eigh_phase_invariance_and_reconstruction_gate():
+    rng = np.random.default_rng(17)
+    q, _ = np.linalg.qr(rng.normal(size=(4, 4)) + 1j * rng.normal(size=(4, 4)))
+    w = np.arange(1, 5, dtype=np.float64)
+    matrix = (q * w) @ q.conj().T
+    phase = np.exp(1j * rng.uniform(-2, 2, size=4))
+    a = worker.canonical_spectral(dict(eigenvalues=w, eigenvectors=q))
+    b = worker.canonical_spectral(dict(eigenvalues=w, eigenvectors=q * phase))
+    for key in a:
+        np.testing.assert_allclose(a[key], b[key], rtol=1e-12, atol=1e-12)
+    worker.validate_spectral(a, matrix, rtol=1e-12, atol=1e-12)
+    with pytest.raises(AssertionError):
+        worker.validate_spectral(
+            {**a, "eigenvalues": w + 0.1}, matrix, rtol=1e-12, atol=1e-12
+        )
+    with pytest.raises(ValueError, match="strictly ascending"):
+        worker.validate_spectral(
+            {**a, "eigenvalues": np.ones(4)}, matrix, rtol=1e-12, atol=1e-12
+        )
+
+
+@pytest.mark.parametrize("axis", [0, 1, -1])
+def test_performance_scan_has_independent_forward_and_gradient_gate(axis):
+    matrix = np.asarray([[1 + 2j, 3 - 1j, -2 + 1j], [2 - 3j, 1 + 2j, 4 + 1j]])
+    expected = np.cumsum(matrix, axis=axis)
+    gradient = 2 * np.flip(
+        np.cumsum(np.flip(expected, axis=axis), axis=axis), axis=axis
+    )
+    forward = {"value": expected}
+    autodiff = {"value": np.sum(np.abs(expected) ** 2), "gradient": gradient}
+    for arrays in (forward, autodiff):
+        worker.validate_scan(arrays, matrix, axis, rtol=1e-12, atol=1e-12)
+    with pytest.raises(AssertionError):
+        worker.validate_scan(
+            {**autodiff, "gradient": gradient * 0.9},
+            matrix,
+            axis,
+            rtol=1e-12,
+            atol=1e-12,
+        )
+
+
+def test_performance_scan_rejects_numpy_scalar_broadcasting():
+    with pytest.raises(ValueError, match="output shape"):
+        worker.validate_scan(
+            {"value": np.asarray(1)}, np.ones((1, 1)), 0, rtol=1e-12, atol=1e-12
+        )
+    with pytest.raises(ValueError, match="loss/gradient shapes"):
+        worker.validate_scan(
+            {"value": np.asarray(1), "gradient": np.asarray(2)},
+            np.ones((1, 1)),
+            0,
+            rtol=1e-12,
+            atol=1e-12,
+        )
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ("--workloads", "svd", "--matrix-batch", "2"),
+        ("--workloads", "svd", "--matrix-layout", "transpose-left"),
+        ("--workloads", "eigh", "--matrix-layout", "transpose-left"),
+        ("--workloads", "cumsum", "--scan-axis", "2"),
+        ("--workloads", "cumsum", "--matrix-layout", "transpose-right"),
+        ("--workloads", "sample_state"),
+        ("--workloads", "sample_state", "--forward-mode", "trainable"),
+        ("--workloads", "pauli_expectations", "--nqubits", "17"),
+    ],
+)
+def test_performance_new_families_reject_unsupported_modes(extra):
+    with pytest.raises(SystemExit):
+        runner.parse_args(performance_arguments(*extra))
+
+
+@pytest.mark.parametrize(
+    "workload,outputs",
+    [
+        (
+            "svd",
+            {
+                "u": np.ones((2, 2), np.complex64),
+                "s": np.ones(2, np.float32),
+                "vh": np.ones((2, 2), np.complex64),
+            },
+        ),
+        (
+            "eigh",
+            {
+                "eigenvalues": np.ones(2, np.float32),
+                "eigenvectors": np.ones((2, 2), np.complex64),
+            },
+        ),
+        ("cumsum", {"value": np.ones((2, 3), np.complex64)}),
+        (
+            "cumsum_value_and_grad",
+            {
+                "value": np.asarray(1, np.float32),
+                "gradient": np.ones((2, 3), np.complex64),
+            },
+        ),
+        (
+            "svd_value_and_grad",
+            {
+                "value": np.asarray(1, np.float32),
+                "gradient": np.ones((2, 3), np.complex64),
+            },
+        ),
+        (
+            "eigh_value_and_grad",
+            {
+                "value": np.asarray(1, np.float32),
+                "gradient": np.ones((2, 2), np.complex64),
+            },
+        ),
+        ("pauli_expectations", {"value": np.ones(3, np.float32)}),
+        ("sample_state", {"value": np.ones(3, np.int64)}),
+    ],
+)
+def test_performance_new_output_contracts_are_complete(tmp_path, workload, outputs):
+    assert runner.required_outputs(workload) == set(outputs)
+    worker.validate_output_arrays(outputs, workload, "complex64")
+    metadata = result_metadata()
+    if workload in ("pauli_expectations", "sample_state"):
+        metadata["validation"] = {"complete_state_reference_saved": True}
+        for backend in ("jittor", "pytorch"):
+            np.savez(
+                tmp_path / f"{workload}-{backend}-state-validation.npz",
+                state=np.asarray([1, 0, 0, 0], np.complex64),
+                probability=np.asarray([1, 0, 0, 0], np.float32),
+            )
+    for backend in ("jittor", "pytorch"):
+        np.savez(tmp_path / f"{workload}-{backend}.npz", **outputs)
+    assert (
+        runner.compare_results(metadata, metadata, tmp_path, workload)["status"]
+        == "passed"
+    )
+    np.savez(
+        tmp_path / f"{workload}-jittor.npz",
+        **{k: v for k, v in outputs.items() if k != next(iter(outputs))},
+    )
+    assert (
+        runner.compare_results(metadata, metadata, tmp_path, workload)["status"]
+        == "incorrect"
+    )
+
+
+def test_performance_numpy_pauli_reference_keeps_every_term_and_norm():
+    bell = np.asarray([1, 0, 0, 1], dtype=np.complex64) / np.sqrt(2)
+    np.testing.assert_allclose(
+        worker.numpy_pauli_expectations(bell, 2), [0, 0, 1], atol=1e-6
+    )
+    np.testing.assert_allclose(
+        worker.numpy_pauli_expectations(bell * 0.5, 2), [0, 0, 0.25], atol=1e-6
+    )
+
+
+@pytest.mark.parametrize("workload", ["sample_state", "pauli_expectations"])
+@pytest.mark.parametrize(
+    "failure",
+    [
+        None,
+        "missing",
+        "metadata",
+        "phase",
+        "probability",
+        "dtype",
+        "shape",
+        "nonfinite",
+    ],
+)
+def test_performance_matching_samples_or_terms_do_not_hide_wrong_state(
+    tmp_path, workload, failure
+):
+    metadata = result_metadata()
+    metadata["validation"] = {"complete_state_reference_saved": failure != "metadata"}
+    for backend in ("jittor", "pytorch"):
+        values = np.ones(3, np.int64 if workload == "sample_state" else np.float32)
+        np.savez(tmp_path / f"{workload}-{backend}.npz", value=values)
+        state = np.asarray([1, 0, 0, 0], np.complex64)
+        probability = np.asarray([1, 0, 0, 0], np.float32)
+        if backend == "jittor":
+            if failure == "missing":
+                continue
+            if failure == "phase":
+                state *= 1j
+            elif failure == "probability":
+                probability = probability[::-1].copy()
+            elif failure == "dtype":
+                state = state.astype(np.complex128)
+            elif failure == "shape":
+                state = state.reshape((2, 2))
+            elif failure == "nonfinite":
+                state[0] = np.nan
+        np.savez(
+            tmp_path / f"{workload}-{backend}-state-validation.npz",
+            state=state,
+            probability=probability,
+        )
+    result = runner.compare_results(metadata, metadata, tmp_path, workload)
+    assert result["status"] == ("passed" if failure is None else "incorrect")
+    assert ("p50_jittor_over_pytorch" in result) == (failure is None)
+
+
+@pytest.mark.parametrize(
+    "family,arrays",
+    [
+        (
+            "svd",
+            {
+                "u": np.eye(2, dtype=np.complex128),
+                "s": np.asarray([2, 1], np.float32),
+                "vh": np.eye(2, dtype=np.complex64),
+            },
+        ),
+        (
+            "eigh",
+            {
+                "eigenvalues": np.asarray([1, 2], np.float64),
+                "eigenvectors": np.eye(2, dtype=np.complex64),
+            },
+        ),
+    ],
+)
+def test_performance_spectral_ad_validation_factors_keep_dtype_contract(family, arrays):
+    with pytest.raises(RuntimeError, match="dtype"):
+        worker.validate_output_arrays(arrays, family, "complex64")
+
+
+def test_performance_state_sampling_uses_shared_status_not_backend_seed(tmp_path):
+    config = dict(
+        seed=7,
+        nqubits=2,
+        depth=1,
+        batch=1,
+        matrix_size=2,
+        workloads=("sample_state",),
+        shots=12,
+    )
+    path = tmp_path / "inputs.npz"
+    runner.make_inputs(path, config)
+    with np.load(path) as arrays:
+        status = arrays["sample_status"]
+        assert status.shape == (12,) and status.dtype == np.float32
+        assert np.all((status > 0) & (status < 1))
+    bell = np.asarray([1, 0, 0, 1], np.complex64) / np.sqrt(2)
+    np.testing.assert_array_equal(
+        worker.numpy_state_samples(bell, np.asarray([0.1, 0.2, 0.8, 0.9])), [3, 3, 0, 0]
+    )
+
+
+def test_performance_integer_samples_are_compared_exactly(tmp_path):
+    for backend, value in (("jittor", 10001), ("pytorch", 10000)):
+        np.savez(
+            tmp_path / f"sample_state-{backend}.npz",
+            value=np.asarray([value], np.int64),
+        )
+    comparison = runner.compare_results(
+        result_metadata(), result_metadata(), tmp_path, "sample_state"
+    )
+    assert comparison["status"] == "incorrect"
+    assert "p50_jittor_over_pytorch" not in comparison
+
+
+@pytest.mark.parametrize("native_dtype", ["int32", "int64"])
+def test_performance_sample_normalization_is_inside_public_call(native_dtype):
+    events = []
+    status = np.asarray([0.1, 0.9], np.float32)
+    samples = np.asarray([3, 0], native_dtype)
+
+    class Circuit:
+        def sample(self, **kwargs):
+            events.append("sample")
+            assert kwargs["batch"] == 2
+            assert kwargs["allow_state"] is True
+            assert kwargs["format"] == "sample_int"
+            assert kwargs["status"] is status
+            return samples
+
+    class Backend:
+        def dtype(self, value):
+            events.append("native-dtype")
+            assert value is samples
+            return value.dtype.name
+
+        def cast(self, value, dtype):
+            events.append("cast")
+            assert value is samples and dtype == "int64"
+            return value.astype(dtype)
+
+    result, original_dtype = worker.sample_state_int64(Backend(), Circuit(), 2, status)
+    assert events == ["sample", "native-dtype", "cast"]
+    assert original_dtype == native_dtype and result.dtype == np.int64
+    np.testing.assert_array_equal(result, samples)
+    worker.validate_output_arrays({"value": result}, "sample_state", "complex64")
+
+
+@pytest.mark.parametrize("native_dtype", ["float32", "float64", "bool", "uint64"])
+def test_performance_sample_normalization_does_not_hide_invalid_native_dtype(
+    native_dtype,
+):
+    class Circuit:
+        def sample(self, **kwargs):
+            return np.ones(2, native_dtype)
+
+    class Backend:
+        def dtype(self, value):
+            return value.dtype.name
+
+        def cast(self, value, dtype):
+            pytest.fail("Invalid public samples must not be silently cast")
+
+    with pytest.raises(RuntimeError, match="native sample dtype"):
+        worker.sample_state_int64(Backend(), Circuit(), 2, np.asarray([0.1, 0.9]))
+
+
+def test_performance_sample_output_keeps_strict_int64_gate():
+    with pytest.raises(RuntimeError, match="dtype"):
+        worker.validate_output_arrays(
+            {"value": np.asarray([0, 3], np.int32)}, "sample_state", "complex64"
+        )
+
+
+@pytest.mark.parametrize("bad", [0, 1, np.nan, np.inf])
+def test_performance_sample_status_domain_is_checked(bad):
+    with pytest.raises(ValueError, match="strictly inside"):
+        worker.numpy_state_samples(np.ones(4, np.complex64), np.asarray([bad]))
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        np.zeros(4, np.complex64),
+        np.ones(4, np.complex128),
+        np.ones((2, 2), np.complex64),
+        np.full(4, np.nan, np.complex64),
+    ],
+)
+def test_performance_complete_state_domain_is_checked(bad):
+    with pytest.raises(ValueError, match="Complete state"):
+        worker.validate_state_array(bad, 2, "complex64")
+
+
+@pytest.mark.parametrize("failure", [None, "missing", "state", "bond", "energy"])
+def test_performance_truncated_mps_needs_complete_state_agreement(tmp_path, failure):
+    workload = "mps_truncated_value_and_grad"
+    a = result_metadata()
+    a["validation"] = dict(
+        truncated_state_energy_checked=True,
+        mps_split_rules={"max_singular_values": 1},
+        mps_bond_dimensions=[1],
+    )
+    b = json.loads(json.dumps(a))
+    if failure == "bond":
+        a["validation"]["mps_bond_dimensions"] = [2]
+    if failure == "energy":
+        a["validation"]["truncated_state_energy_checked"] = False
+    for backend in ("jittor", "pytorch"):
+        np.savez(
+            tmp_path / f"{workload}-{backend}.npz",
+            value=np.asarray(1, np.float32),
+            gradient=np.ones(3, np.float32),
+        )
+        if failure == "missing" and backend == "jittor":
+            continue
+        state = np.asarray([1, 0, 0, 0], np.complex64)
+        if failure == "state" and backend == "jittor":
+            state[1] = 0.1
+        np.savez(
+            tmp_path / f"{workload}-{backend}-dense-validation.npz",
+            mps_state=state,
+            dense_state=state,
+        )
+    result = runner.compare_results(a, b, tmp_path, workload)
+    assert result["status"] == ("passed" if failure is None else "incorrect")
+    assert ("p50_jittor_over_pytorch" in result) == (failure is None)

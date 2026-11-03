@@ -5,6 +5,10 @@
 详细逐接口状态见[能力矩阵](backend-capabilities.md)，未解决的上游问题见
 [core-gaps](jittor-core-gaps.md)。
 
+本文描述 P3 开发源码；原生 scan、内部 AD capture 及新增变换边界修复尚未进入
+已发布的 `v0.1.0b1` wheel。请按[开发安装](installation.md#开发安装)选择固定核心，
+不要仅凭相同包版本号混用源码和发行版的支持声明。
+
 ## 自动微分
 
 `grad/value_and_grad` 要求目标函数返回实标量；复数线路的实期望值通常用
@@ -35,16 +39,51 @@ values, gradients = K.vvag(f, native=True)(x)
 都已原生向量化；共享 target 的核心求导仍可能逐样本执行。
 稀疏/custom callback batching 和 stateful random 不属于这个原生合同。
 
+原生模式也可组合 `K.vmap(K.grad(f), native=True)`，适用范围以确定性算子的
+batching rule 为限。插件保留求导参数位置、重复叶子及嵌套 batch level 的隔离，
+不要求用户把输入改成无别名的数组。两种模式都会在执行函数前检查所有映射叶子的
+batch 大小、非空首轴和 `vectorized_argnums`；支持负参数位置，不支持重复位置。
+
 小型稠密 TFIM 的 CPU/CUDA 完整值/梯度已对照到 batch 1/2/4/8，并包含
 6 比特、3 层的控制组。batch 较大时 native 路径可明显减少 loop 开销，
 但 batch 1 并非更快；请按实际线路测量后显式选用，不自动扩大支持范围。
 条件与数据见[批处理性能与分层定位](performance.md#61-分层-profile-给出的具体方向)。
 
 `K.jit` 默认返回 eager callable，显式 `jit_compile=True` 会拒绝执行。
-算子 JIT 不等于函数级 compile；`capture_step` 不支持穿过捕获/重放分支的外部 AD。
-`d373fc34b` 已测的 `record=False` 直接及混合求导路径均明确拒绝，不能据此声明
-外部 AD 或 CUDA graph replay 支持。插件尚未集成内部 AD capture，
-范围见[定向报告](results/2026-11-01-fix-flaw-verification/README.md)。
+算子 JIT 不等于函数级 compile，也不等于下面的整步重放。
+
+### 显式内部 AD capture
+
+开发源码提供 `K.capture_step`，用于在函数内部完成求导的确定性整步。
+例如，沿用 README 中的 `energy`：
+
+```python
+step = K.capture_step(K.value_and_grad(energy), record=False)
+try:
+    for angle in (0.2, 0.3, 0.4, 0.5, 0.6):
+        theta = K.convert_to_tensor(np.asarray(angle, dtype=np.float32))
+        value, gradient = step(theta)
+        print(K.numpy(value), K.numpy(gradient))
+    print(step.stats, step.refused)
+finally:
+    step.invalidate()
+```
+
+变化的数值应通过张量参数传入。`record=False` 使用 executor 重放；CUDA 可以显式
+选择 `record=True` 尝试设备图录制，但仅传入该选项不代表录制成功，要检查
+`stats["graph"]`。收益取决于线路和规模，应独立测量；两者都不是通用 `K.jit`。
+
+- 重放输入限 Var、普通 tuple/list/dict 和不可变 Python 标量。OrderedDict、
+  defaultdict、namedtuple、NumPy 数组等其他输入会拒绝重放并保持 eager，
+  避免按容器身份捕获后忽略其内部变化；eager 求导的 pytree 支持不因此缩小。
+- 函数中的 Python 副作用只在 eager/trace 时发生，不能依靠它们逐步更新状态；
+  不把可变 closure 或任意 Python 对象当作动态输入。
+- 插件随机接口会拒绝捕获，保持 eager 随机流推进。这不承诺任意外部 NumPy
+  调用、用户 callback 或 Python 副作用都能被识别和安全重放。
+- 必须在函数内部求导并返回值/梯度；不能再对捕获后的输出执行外部 AD。
+  直接求导和混合 eager/replay 路径均应明确报错，而不是返回不完整梯度。
+- `invalidate()` 释放保留的图；`refused` 表示该 wrapper 已回到 eager，不能把
+  fallback 的计时称为 capture 加速。该接口尚不声明任意优化器更新的捕获支持。
 
 ## 随机状态
 
@@ -79,8 +118,16 @@ host read 保留源张量的 GPU 驻留；旧核心或其他 allocator 路径可
 插件报告真实 residency，不按全局 CUDA flag 给 CPU 存储贴 GPU 标签。
 读回后仅在实际驻留改变时，才需通过 `K.device_move` 迁回 CUDA。
 
-`d373fc34b` 已验证 GPU0/GPU1 两种 source/ambient 方向的常量导数控制：
-梯度留在目标的实际设备，同步和读回不改变 ambient，见[定向报告](results/2026-11-01-fix-flaw-verification/README.md)。
+对尚未物化的 Var，本轮开发源码优先识别 pending CPU copy，再按显式 placement
+解析 `K.device` 标签；该查询不为确定设备而同步张量。标签代表待执行的放置意图，
+不代表数据已经驻留；物化后的物理检查仍按上文执行。legacy FollowRuntime 的
+`.cpu()` 可能只是主机暂存，后续仍按 CUDA 执行，不等价于显式 CPU construction。
+纯核心 pending 标签缺口与插件保护分别见 [core-gaps §3.24](jittor-core-gaps.md#324-未物化显式-placement-的设备标签)。
+
+11-01 在 `d373fc34b` 上已验证 GPU0/GPU1 两种 source/ambient 方向的常量导数控制：
+梯度留在目标的实际设备，同步和读回不改变 ambient，见[11-01 定向报告](results/2026-11-01-fix-flaw-verification/README.md)。
+11-03 本轮只有一张可见 GPU，未重新验证多 GPU 控制；不能把新源码的单 GPU
+回归或 pending 标签保护写成新的多 GPU 验收。
 任意 GPU 间迁移、所有求导路径及 stream/互操作组合仍未完整验收；
 使用多 GPU 时须检查真实设备，不能只比较数值。
 
@@ -123,7 +170,14 @@ optimizer adapter 支持基础 SGD/Adam 多步更新，要求参数 Var 身份�
 `state_dict()` 也不等于独立快照，这一点同样适用于 PyTorch。
 复数参数、任意 lazy 保存及跨设备 checkpoint 尚未完整验收。
 
-默认 `cumsum` 是设备内可微 doubling scan；`expm` 使用 eager scaling-and-squaring；
+开发源码的 `cumsum` 委托原生设备 scan，插件保留轴校验、整数提升、标量和空输入
+语义；不再为普通 Var 重建 O(log N) 轮 doubling scan。
+CPU float32/complex64 使用 float64/complex128 中间累加，再转回原 dtype，以保护
+长序列及其反向扫描的精度；CUDA 和 half 路径不作该提升。使用核心的执行设备解析，
+不单看全局 CUDA 开关或物理驻留：legacy tensor 的 `.cpu()` 可只是主机暂存，
+后续仍按 CUDA 执行；显式 CUDA placement 的 `.cpu()` 则建立显式 CPU placement。
+这一保护不表示所有 dtype 的原生累加精度已经一致。
+`expm` 使用 eager scaling-and-squaring；
 `lobpcg_standard` 是 dense `eigh` fallback，`eigsh_lanczos` 是 Python eager 实现。
 稀疏接口以二维 COO/CSR 为主。这些路径不代表原生迭代复杂度或 PyTorch 性能等价，
 实际性能与后续优化见[性能开发](performance.md)。

@@ -1,0 +1,184 @@
+{
+  "purpose": "small configuration smoke only; warmup=1 repeat=2",
+  "known_reference_gap": "unpatched TN0.5.1 public complex SVD returns V.T; preserve failures, no replacement or ratio",
+  "groups": {
+    "families": {
+      "exit_status": 1,
+      "source_unchanged": false,
+      "report": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/expanded-performance-numeric-smoke-r1-families/report.json",
+      "comparisons": {
+        "cumsum": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 1.1920928955078125e-07
+          },
+          "p50_jittor_over_pytorch": 6.749263636992476,
+          "p90_jittor_over_pytorch": 6.788916099228694
+        },
+        "cumsum_value_and_grad": {
+          "status": "not_compared",
+          "reason": "A worker did not complete"
+        },
+        "svd": {
+          "status": "not_compared",
+          "reason": "A worker did not complete"
+        },
+        "svd_value_and_grad": {
+          "status": "not_compared",
+          "reason": "A worker did not complete"
+        },
+        "eigh": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "eigenvalues": 0.0,
+            "eigenvectors": 0.0
+          },
+          "p50_jittor_over_pytorch": 3.8735239701158286,
+          "p90_jittor_over_pytorch": 3.7271968484478553
+        },
+        "eigh_value_and_grad": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.0,
+            "gradient": 4.769757993017265e-07
+          },
+          "p50_jittor_over_pytorch": 1.677464000677038,
+          "p90_jittor_over_pytorch": 1.6808981350173178
+        },
+        "mps_truncated_forward": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 5.4836273193359375e-06,
+            "mps_state": 1.0134980357179302e-06,
+            "dense_state": 5.000777036912041e-07
+          },
+          "p50_jittor_over_pytorch": 1.0501180311505212,
+          "p90_jittor_over_pytorch": 1.06040317552474
+        },
+        "mps_truncated_value_and_grad": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 5.4836273193359375e-06,
+            "gradient": 1.5497207641601562e-06,
+            "mps_state": 1.0134980357179302e-06,
+            "dense_state": 5.000777036912041e-07
+          },
+          "p50_jittor_over_pytorch": 0.6738044184386949,
+          "p90_jittor_over_pytorch": 0.6548463153568705
+        },
+        "pauli_expectations": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 7.301568984985352e-07,
+            "state": 5.000777036912041e-07,
+            "probability": 1.2665987014770508e-07
+          },
+          "p50_jittor_over_pytorch": 0.9061982645948097,
+          "p90_jittor_over_pytorch": 0.8577640792076825
+        },
+        "sample_state": {
+          "status": "not_compared",
+          "reason": "A worker did not complete"
+        }
+      }
+    },
+    "scan-view-batch": {
+      "exit_status": 0,
+      "source_unchanged": true,
+      "report": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/expanded-performance-numeric-smoke-r1-scan-view-batch/report.json",
+      "comparisons": {
+        "cumsum": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.0
+          },
+          "p50_jittor_over_pytorch": 5.321675475850879,
+          "p90_jittor_over_pytorch": 4.847145384695847
+        },
+        "cumsum_value_and_grad": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.0,
+            "gradient": 0.0
+          },
+          "p50_jittor_over_pytorch": 1.093713558134222,
+          "p90_jittor_over_pytorch": 1.2151054447773861
+        }
+      }
+    },
+    "eigh-batch": {
+      "exit_status": 0,
+      "source_unchanged": true,
+      "report": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/expanded-performance-numeric-smoke-r1-eigh-batch/report.json",
+      "comparisons": {
+        "eigh": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "eigenvalues": 0.0,
+            "eigenvectors": 0.0
+          },
+          "p50_jittor_over_pytorch": 7.445065843600676,
+          "p90_jittor_over_pytorch": 8.859577400953171
+        },
+        "eigh_value_and_grad": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 0.0,
+            "gradient": 4.793399170921475e-07
+          },
+          "p50_jittor_over_pytorch": 1.5338860942149877,
+          "p90_jittor_over_pytorch": 1.5096376605900077
+        }
+      }
+    },
+    "batching": {
+      "exit_status": 0,
+      "source_unchanged": true,
+      "report": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/expanded-performance-numeric-smoke-r1-batching/report.json",
+      "comparisons": {
+        "vqe_vvag": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 4.76837158203125e-06,
+            "gradient": 8.344650268554688e-07
+          },
+          "p50_jittor_over_pytorch": 1.0166787088090083,
+          "p90_jittor_over_pytorch": 1.0476339807984296
+        },
+        "vqe_vvag_native": {
+          "status": "passed",
+          "rtol": 0.0002,
+          "atol": 2e-05,
+          "max_absolute_errors": {
+            "value": 4.76837158203125e-06,
+            "gradient": 8.344650268554688e-07
+          },
+          "p50_jittor_over_pytorch": 0.6059813261520144,
+          "p90_jittor_over_pytorch": 0.6171374194679584
+        }
+      }
+    }
+  }
+}

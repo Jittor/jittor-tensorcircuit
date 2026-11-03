@@ -1,0 +1,550 @@
+[i 1103 05:26:10.876229 40 compiler.py:635] Jittor(2.0.0) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor
+[i 1103 05:26:10.877158 40 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1103 05:26:10.877807 40 compiler.py:637] cache_path: /tmp/jttc-plugin-closeout-20261103.ou7v2B/unit-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgeccf7385
+[i 1103 05:26:10.888840 40 __init__.py:1184] Found nvcc(12.2.140) at /root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc
+[i 1103 05:26:10.894879 40 __init__.py:1160] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1103 05:26:10.900574 40 __init__.py:1160] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1103 05:26:11.272187 40 compiler.py:693] cuda key:cu12.2.140_sm_90
+[i 1103 05:26:13.571104 40 init.cc:125] Found device architectures: [90,]
+[i 1103 05:26:15.110830 40 __init__.py:1160] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1103 05:26:32.920082 40 env_report.py:212] environment set 3 setting(s): nvcc_path='/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jitto...' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_mkl='0' from JT_BUILD_USE_MKL
+[i 1103 05:26:32.936822 40 device.cc:56] CUDA enabled.
+[i 1103 05:26:32.937359 40 device.cc:56] CUDA enabled.
+[i 1103 05:27:06.947658 40 device.cc:56] CUDA enabled.
+[i 1103 05:27:19.035537 40 device.cc:56] CUDA enabled.
+{
+  "core_module": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor/__init__.py",
+  "core_source_hashes": {
+    "python/jittor/_core/var.py": "36fe4f80768c346171669031ac60d906797bc74da681b925c8ed1a4e0c6c7a0e",
+    "src/runtime/dispatch_context.cc": "2e7159c48d931da34ddb80270e10f7170eb28fe0e1c9ff9f52f15bd0cbdf185e",
+    "src/core/var_holder.h": "0ab18409cc5ddd80538fb41c2171f62c53e4929f187cc216280236e478c6740d",
+    "src/ops/composite/device_copy_op.cc": "310b978c50762a5b144ff9abc9738662449b395ca3a2cdb433ce42f2e3a412ed"
+  },
+  "script_sha256": "ff71f46c81eddc2eab72440e21e3a588cb35735ac3ef6d04ce09ae8a172a0df0",
+  "records": [
+    {
+      "case": "explicit_cpu_under_ambient_cuda",
+      "source_pending": {
+        "location": "none",
+        "device": "cuda:0",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": false,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "pending": {
+        "location": "none",
+        "device": "cuda:0",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": false,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "synchronized": {
+        "location": "cpu",
+        "device": "cpu",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": false,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "arithmetic_pending": {
+        "location": "none",
+        "device": "cuda:0",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": false,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "arithmetic_synchronized": {
+        "location": "cpu",
+        "device": "cpu",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": false,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "arithmetic_after_host_fetch": {
+        "location": "cpu",
+        "device": "cpu",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": false,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "actual_output": [
+        1.5,
+        -2.0,
+        5.0
+      ],
+      "expected_output": [
+        1.5,
+        -2.0,
+        5.0
+      ],
+      "source_actual_output": [
+        0.25,
+        -1.5,
+        2.0
+      ],
+      "source_after_host_fetch": {
+        "location": "cpu",
+        "device": "cpu",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": false,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "ambient_unchanged": true,
+      "value_exact": true,
+      "arithmetic_exact": true,
+      "expected_pending_device": "cpu",
+      "native_pending_device_matches_destination": false,
+      "expected_execution_backend": "cpu",
+      "expected_synchronized_location": "cpu",
+      "placement_and_execution_correct": true
+    },
+    {
+      "case": "explicit_cuda_under_ambient_cpu",
+      "source_pending": {
+        "location": "none",
+        "device": "cpu",
+        "device_id": 0,
+        "placement_backend": 1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 0,
+        "ambient_device_id": 0
+      },
+      "pending": {
+        "location": "none",
+        "device": "cpu",
+        "device_id": 0,
+        "placement_backend": 1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 0,
+        "ambient_device_id": 0
+      },
+      "synchronized": {
+        "location": "device",
+        "device": "cuda:0",
+        "device_id": 0,
+        "placement_backend": 1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 0,
+        "ambient_device_id": 0
+      },
+      "arithmetic_pending": {
+        "location": "none",
+        "device": "cpu",
+        "device_id": 0,
+        "placement_backend": 1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 0,
+        "ambient_device_id": 0
+      },
+      "arithmetic_synchronized": {
+        "location": "device",
+        "device": "cuda:0",
+        "device_id": 0,
+        "placement_backend": 1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 0,
+        "ambient_device_id": 0
+      },
+      "arithmetic_after_host_fetch": {
+        "location": "device",
+        "device": "cuda:0",
+        "device_id": 0,
+        "placement_backend": 1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 0,
+        "ambient_device_id": 0
+      },
+      "actual_output": [
+        1.5,
+        -2.0,
+        5.0
+      ],
+      "expected_output": [
+        1.5,
+        -2.0,
+        5.0
+      ],
+      "source_actual_output": [
+        0.25,
+        -1.5,
+        2.0
+      ],
+      "source_after_host_fetch": {
+        "location": "device",
+        "device": "cuda:0",
+        "device_id": 0,
+        "placement_backend": 1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 0,
+        "ambient_device_id": 0
+      },
+      "ambient_unchanged": true,
+      "value_exact": true,
+      "arithmetic_exact": true,
+      "expected_pending_device": "cuda:0",
+      "native_pending_device_matches_destination": false,
+      "expected_execution_backend": "cuda",
+      "expected_synchronized_location": "device",
+      "placement_and_execution_correct": true
+    },
+    {
+      "case": "legacy_cuda_host_staging_under_ambient_cuda",
+      "source_pending": {
+        "location": "none",
+        "device": "cuda:0",
+        "device_id": 0,
+        "placement_backend": -1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "pending": {
+        "location": "none",
+        "device": "cpu",
+        "device_id": 0,
+        "placement_backend": -1,
+        "pending_host_copy": true,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "synchronized": {
+        "location": "cpu",
+        "device": "cpu",
+        "device_id": 0,
+        "placement_backend": -1,
+        "pending_host_copy": true,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "arithmetic_pending": {
+        "location": "none",
+        "device": "cuda:0",
+        "device_id": 0,
+        "placement_backend": -1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "arithmetic_synchronized": {
+        "location": "device",
+        "device": "cuda:0",
+        "device_id": 0,
+        "placement_backend": -1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "arithmetic_after_host_fetch": {
+        "location": "device",
+        "device": "cuda:0",
+        "device_id": 0,
+        "placement_backend": -1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "actual_output": [
+        1.5,
+        -2.0,
+        5.0
+      ],
+      "expected_output": [
+        1.5,
+        -2.0,
+        5.0
+      ],
+      "source_actual_output": [
+        0.25,
+        -1.5,
+        2.0
+      ],
+      "source_after_host_fetch": {
+        "location": "device",
+        "device": "cuda:0",
+        "device_id": 0,
+        "placement_backend": -1,
+        "pending_host_copy": true,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "ambient_unchanged": true,
+      "value_exact": true,
+      "arithmetic_exact": true,
+      "expected_pending_device": "cpu",
+      "native_pending_device_matches_destination": true,
+      "expected_execution_backend": "cuda",
+      "expected_synchronized_location": "cpu",
+      "placement_and_execution_correct": true
+    },
+    {
+      "case": "explicit_cuda_host_copy_under_ambient_cuda",
+      "source_pending": {
+        "location": "none",
+        "device": "cuda:0",
+        "device_id": 0,
+        "placement_backend": 1,
+        "pending_host_copy": false,
+        "dispatch_backend": "cuda",
+        "dispatch_device_id": 0,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "pending": {
+        "location": "none",
+        "device": "cpu",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": true,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "synchronized": {
+        "location": "cpu",
+        "device": "cpu",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": true,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "arithmetic_pending": {
+        "location": "none",
+        "device": "cuda:0",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": false,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "arithmetic_synchronized": {
+        "location": "cpu",
+        "device": "cpu",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": false,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "arithmetic_after_host_fetch": {
+        "location": "cpu",
+        "device": "cpu",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": false,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "actual_output": [
+        1.5,
+        -2.0,
+        5.0
+      ],
+      "expected_output": [
+        1.5,
+        -2.0,
+        5.0
+      ],
+      "source_actual_output": [
+        0.25,
+        -1.5,
+        2.0
+      ],
+      "source_after_host_fetch": {
+        "location": "cpu",
+        "device": "cpu",
+        "device_id": -1,
+        "placement_backend": 0,
+        "pending_host_copy": true,
+        "dispatch_backend": "cpu",
+        "dispatch_device_id": -1,
+        "shape": [
+          3
+        ],
+        "dtype": "float32",
+        "ambient_use_cuda": 1,
+        "ambient_device_id": 0
+      },
+      "ambient_unchanged": true,
+      "value_exact": true,
+      "arithmetic_exact": true,
+      "expected_pending_device": "cpu",
+      "native_pending_device_matches_destination": true,
+      "expected_execution_backend": "cpu",
+      "expected_synchronized_location": "cpu",
+      "placement_and_execution_correct": true
+    }
+  ]
+}

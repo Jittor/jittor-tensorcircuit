@@ -1,0 +1,43 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 32 items
+
+tests/test_cumsum.py::test_cumsum_long_constants_keep_accumulation_precision[float32] PASSED [  3%]
+tests/test_cumsum.py::test_cumsum_long_constants_keep_accumulation_precision[complex64] PASSED [  6%]
+tests/test_cumsum.py::test_cumsum_long_rows[float32] PASSED              [  9%]
+tests/test_cumsum.py::test_cumsum_long_rows[float64] PASSED              [ 12%]
+tests/test_cumsum.py::test_cumsum_long_rows[complex64] PASSED            [ 15%]
+tests/test_cumsum.py::test_cumsum_long_rows[complex128] PASSED           [ 18%]
+tests/test_cumsum.py::test_cumsum_float16_uses_wide_accumulation[1.0] PASSED [ 21%]
+tests/test_cumsum.py::test_cumsum_float16_uses_wide_accumulation[0.03] PASSED [ 25%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False-None-float32] PASSED [ 28%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False-None-float64] PASSED [ 31%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False-None-complex64] PASSED [ 34%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False-None-complex128] PASSED [ 37%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False--1-float32] PASSED [ 40%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False--1-float64] PASSED [ 43%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False--1-complex64] PASSED [ 46%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False--1-complex128] PASSED [ 50%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False-0-float32] PASSED [ 53%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False-0-float64] PASSED [ 56%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False-0-complex64] PASSED [ 59%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[False-0-complex128] PASSED [ 62%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True-None-float32] PASSED [ 65%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True-None-float64] PASSED [ 68%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True-None-complex64] PASSED [ 71%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True-None-complex128] PASSED [ 75%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True--1-float32] PASSED [ 78%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True--1-float64] PASSED [ 81%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True--1-complex64] PASSED [ 84%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True--1-complex128] PASSED [ 87%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True-0-float32] PASSED [ 90%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True-0-float64] PASSED [ 93%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True-0-complex64] PASSED [ 96%]
+tests/test_native_cumsum.py::test_native_cumsum_values_and_first_gradient[True-0-complex128] PASSED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/scan-cpu-fix-r1.xml -
+======================== 32 passed in 138.13s (0:02:18) ========================

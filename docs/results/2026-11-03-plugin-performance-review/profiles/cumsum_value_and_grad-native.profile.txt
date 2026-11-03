@@ -1,0 +1,44 @@
+jt.profile: 6.934 ms wall, 10 executor batches, 390 operators launched, 10 steps
+Host
+  Python + graph construction      4.054 ms  58.5%
+  executor planning                0.232 ms   3.4%
+  JIT compile / kernel lookup      0.255 ms   3.7%
+  operator launch                  2.334 ms  33.7%
+  waiting on device                0.059 ms   0.8%
+  device graph launch              0.000 ms   0.0%
+  (launch: 6.0 us per operator, of which allocation 1.6 us)
+Device
+  busy 0.494 ms (7.1% of wall), kernels 0.436 ms in 150 launches, copies/memsets 0.058 ms in 10
+  attributed to operators: 100.0%
+Verdict: host-bound (device idle 93% of wall time; host: 58% Python + graph construction, 41% executor planning/launch, 1% waiting on the device)
+
+operator                                          calls    host us  host%   wait us  device us   dev%  dev avg kernels  call site
+---------------------------------------------------------------------------------------------------------------------------------
+cub_cumsum                                           40      306.1  15.2%                172.8  35.0%      4.3      40  src/jittor_tensorcircuit/backend.py:1445
+fused(unary.conj, binary.multiply, unary.cast...     10      155.9   7.7%                 96.6  19.6%      9.7      20  src/jittor_tensorcircuit/backend.py:917
+setitem                                              40      344.1  17.1%                 75.1  15.2%      1.9      40  src/jittor_tensorcircuit/backend.py:1445
+copy                                                 10      298.9  14.8%                 57.7  11.7%      5.8      10  src/jittor_tensorcircuit/backend.py:1832
+fused(unary.cast)                                    20      208.3  10.3%                 35.9   7.3%      1.8      20  src/jittor_tensorcircuit/backend.py:1445
+fused(unary.imag)                                    20      163.3   8.1%                 35.6   7.2%      1.8      20  src/jittor_tensorcircuit/backend.py:1445
+fused(unary.conj x3, unary.cast, binary.multi...     10      151.2   7.5%                 20.0   4.0%      2.0      10  src/jittor_tensorcircuit/backend.py:1866
+reshape                                              80      122.7   6.1%                  0.0   0.0%      0.0       0  src/jittor_tensorcircuit/backend.py:1445
+tape                                                 80      143.5   7.1%                  0.0   0.0%      0.0       0  src/jittor_tensorcircuit/backend.py:1445
+empty                                                20       27.7   1.4%                  0.0   0.0%      0.0       0  src/jittor_tensorcircuit/backend.py:1445
+reinterpret_view                                     20       31.1   1.5%                  0.0   0.0%      0.0       0  src/jittor_tensorcircuit/backend.py:1445
+tapes                                                40       63.0   3.1%                  0.0   0.0%      0.0       0  src/jittor_tensorcircuit/backend.py:1445
+
+kernel                                                        calls   device us  issued by
+_ZN6jittor15BlockScanKernelEPfS0_ii                              40       172.8  cub_cumsum
+_Z23func_c406e2c14713bd93_1iiPN6jittor9complex64EPfiy            10        83.8  fused(unary.conj, binary.multiply, unary.cast, reduce.add)
+_ZN6jittor10slice_funcEiiPfS0_iiS0_PNS_10IndexFaultE             40        75.1  setitem
+memcpy DtoD                                                      10        57.7  copy
+_Z23func_70335adbb13b8401_0iiPN6jittor9complex64EPfiy            20        35.9  fused(unary.cast)
+_Z23func_3816cb556593b4c0_0iiPN6jittor9complex64EPfiy            20        35.6  fused(unary.imag)
+_Z23func_cce9534c70fa7fa8_0fiiPN6jittor9complex64ES1_iy          10        20.0  fused(unary.conj x3, unary.cast, binary.multiply x2, unar...
+_Z23func_c406e2c14713bd93_0Pfi                                   10        12.8  fused(unary.conj, binary.multiply, unary.cast, reduce.add)
+
+  sampled us    launch us    device us    ops  Python call site
+         n/a       1409.8        319.5    360  src/jittor_tensorcircuit/backend.py:1445
+         n/a        155.9         96.6     10  src/jittor_tensorcircuit/backend.py:917
+         n/a        298.9         57.7     10  src/jittor_tensorcircuit/backend.py:1832
+         n/a        151.2         20.0     10  src/jittor_tensorcircuit/backend.py:1866

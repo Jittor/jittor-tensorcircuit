@@ -1,0 +1,30 @@
+[performance] stage=setup event=begin
+[i 1103 05:38:37.360305 48 compiler.py:635] Jittor(2.0.0) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/fix-flaw-20261101/python/jittor
+[i 1103 05:38:37.360657 48 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1103 05:38:37.360820 48 compiler.py:637] cache_path: /tmp/jttc-plugin-closeout-20261103.ou7v2B/performance-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/809778f7f99b/default/cfgeccf7385
+[i 1103 05:38:37.371812 48 __init__.py:1184] Found nvcc(12.2.140) at /root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc
+[i 1103 05:38:37.378148 48 __init__.py:1160] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1103 05:38:37.384075 48 __init__.py:1160] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1103 05:38:37.752965 48 compiler.py:693] cuda key:cu12.2.140_sm_90
+[i 1103 05:38:39.505725 48 init.cc:125] Found device architectures: [90,]
+[i 1103 05:38:39.571570 48 __init__.py:1160] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1103 05:38:57.316879 48 env_report.py:212] environment set 3 setting(s): nvcc_path='/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jitto...' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_mkl='0' from JT_BUILD_USE_MKL
+[i 1103 05:39:09.500682 48 device.cc:56] CUDA enabled.
+[performance] stage=setup event=end
+[performance] stage=first-call event=begin
+[performance] stage=first-call event=end
+[performance] stage=warmup event=begin
+[performance] stage=warmup event=end
+[performance] stage=samples event=begin
+[performance] stage=samples event=end
+[performance] stage=repeatability event=begin
+[performance] stage=repeatability event=end
+[performance] stage=output-validation event=begin
+Traceback (most recent call last):
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py", line 1123, in <module>
+    main()
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py", line 898, in main
+    validate_output_arrays(arrays, workload, dtype)
+  File "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tools/performance/worker.py", line 416, in validate_output_arrays
+    raise RuntimeError(
+RuntimeError: Unexpected value dtype: int32; expected int64

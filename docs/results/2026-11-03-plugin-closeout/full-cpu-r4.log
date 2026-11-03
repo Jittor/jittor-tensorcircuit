@@ -1,0 +1,46 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 1510 items
+
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[None-float32] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[None-float64] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[None-complex64] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[None-complex128] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[0-float32] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[0-float64] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[0-complex64] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[0-complex128] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[-1-float32] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[-1-float64] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[-1-complex64] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_values_first_and_second_gradients[-1-complex128] PASSED [  0%]
+tests/test_cumsum.py::test_cumsum_long_rows[float32] PASSED              [  0%]
+tests/test_cumsum.py::test_cumsum_long_rows[float64] PASSED              [  0%]
+tests/test_cumsum.py::test_cumsum_long_rows[complex64] PASSED            [  0%]
+tests/test_cumsum.py::test_cumsum_long_rows[complex128] PASSED           [  1%]
+tests/test_cumsum.py::test_cumsum_long_constants_keep_accumulation_precision[float32] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_long_constants_keep_accumulation_precision[complex64] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data0-None] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data1-0] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data2--1] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data3-1] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data4-None] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data5-1] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data6-0] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data7-None] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data8--1] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data9--3] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_scalar_empty_and_integer_shapes[data10-1] PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_rejects_invalid_axes_and_inputs PASSED [  1%]
+tests/test_cumsum.py::test_cumsum_uses_native_scan_without_numpy_code PASSED [  2%]
+tests/test_cumsum.py::test_cumsum_view_values_and_base_gradients[slice-None-float32] PASSED [  2%]
+tests/test_cumsum.py::test_cumsum_view_values_and_base_gradients[slice-None-float64] PASSED [  2%]
+tests/test_cumsum.py::test_cumsum_view_values_and_base_gradients[slice-None-complex64] PASSED [  2%]
+tests/test_cumsum.py::test_cumsum_view_values_and_base_gradients[slice-None-complex128] PASSED [  2%]
+tests/test_cumsum.py::test_cumsum_view_values_and_base_gradients[slice-0-float32] PASSED [  2%]
+tests/test_cumsum.py::test_cumsum_view_values_and_base_gradients[slice-0-float64] PASSED [  2%]
+tests/test_cumsum.py::test_cumsum_view_values_and_base_gradients[slice-0-complex64] 

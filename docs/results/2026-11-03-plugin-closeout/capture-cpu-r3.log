@@ -1,0 +1,72 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 49 items
+
+tests/test_capture_step.py::test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots[False] PASSED [  2%]
+tests/test_capture_step.py::test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots[True] SKIPPED [  4%]
+tests/test_capture_step.py::test_replayed_external_ad_is_rejected_including_mixed_paths PASSED [  6%]
+tests/test_capture_step.py::test_capture_revalidates_shape_dtype_and_keyword_values PASSED [  8%]
+tests/test_capture_step.py::test_numpy_random_inside_capture_advances_once_per_call PASSED [ 10%]
+tests/test_capture_step.py::test_stateful_capture_draws_match_independent_eager_stream[randu-False] PASSED [ 12%]
+tests/test_capture_step.py::test_stateful_capture_draws_match_independent_eager_stream[randu-True] PASSED [ 14%]
+tests/test_capture_step.py::test_stateful_capture_draws_match_independent_eager_stream[randn-False] PASSED [ 16%]
+tests/test_capture_step.py::test_stateful_capture_draws_match_independent_eager_stream[randn-True] PASSED [ 18%]
+tests/test_capture_step.py::test_stateful_capture_draws_match_independent_eager_stream[randc-False] PASSED [ 20%]
+tests/test_capture_step.py::test_stateful_capture_draws_match_independent_eager_stream[randc-True] PASSED [ 22%]
+tests/test_capture_step.py::test_seeded_random_capture_operations_execute_once[randn] PASSED [ 24%]
+tests/test_capture_step.py::test_seeded_random_capture_operations_execute_once[random_uniform] PASSED [ 26%]
+tests/test_capture_step.py::test_seeded_random_capture_operations_execute_once[set_random_state] PASSED [ 28%]
+tests/test_capture_step.py::test_jit_contract_remains_eager_and_explicit_compile_is_rejected PASSED [ 30%]
+tests/test_capture_step.py::test_opaque_capture_inputs_remain_eager_and_observe_mutations[ordered] PASSED [ 32%]
+tests/test_capture_step.py::test_opaque_capture_inputs_remain_eager_and_observe_mutations[default] PASSED [ 34%]
+tests/test_capture_step.py::test_opaque_capture_inputs_remain_eager_and_observe_mutations[namedtuple] PASSED [ 36%]
+tests/test_capture_step.py::test_opaque_capture_inputs_remain_eager_and_observe_mutations[numpy] PASSED [ 38%]
+tests/test_capture_step.py::test_plain_pytree_capture_observes_replaced_leaves_and_aliases PASSED [ 40%]
+tests/test_native_random.py::test_native_generator_opt_in_identity_and_device PASSED [ 42%]
+tests/test_native_random.py::test_native_generator_warning_contract PASSED [ 44%]
+tests/test_native_random.py::test_native_state_advances_before_fetch_and_replays_mixed_draws PASSED [ 46%]
+tests/test_native_random.py::test_native_interleaving_and_implicit_stream_isolation PASSED [ 48%]
+tests/test_native_random.py::test_native_draws_do_not_advance_global_stream PASSED [ 51%]
+tests/test_native_random.py::test_native_uniform_endpoints[float32] PASSED [ 53%]
+tests/test_native_random.py::test_native_uniform_endpoints[float64] PASSED [ 55%]
+tests/test_native_random.py::test_native_uniform_nonrepresentable_bounds_and_empty_interval PASSED [ 57%]
+tests/test_native_random.py::test_native_uniform_equal_bounds[float32] PASSED [ 59%]
+tests/test_native_random.py::test_native_uniform_equal_bounds[float64] PASSED [ 61%]
+tests/test_native_random.py::test_native_real_distribution_shape_and_dtype[float32] PASSED [ 63%]
+tests/test_native_random.py::test_native_real_distribution_shape_and_dtype[float64] PASSED [ 65%]
+tests/test_native_random.py::test_native_choice_shape_dtype_and_zero_weight_support[int64] PASSED [ 67%]
+tests/test_native_random.py::test_native_choice_shape_dtype_and_zero_weight_support[float64] PASSED [ 69%]
+tests/test_native_random.py::test_native_choice_shape_dtype_and_zero_weight_support[complex64] PASSED [ 71%]
+tests/test_native_random.py::test_native_choice_shape_dtype_and_zero_weight_support[complex128] PASSED [ 73%]
+tests/test_native_random.py::test_native_choice_candidate_gradient PASSED [ 75%]
+tests/test_native_random.py::test_native_choice_distribution_large_weights_and_replay PASSED [ 77%]
+tests/test_native_random.py::test_native_large_nonzero_state_restore[uniform-float32] PASSED [ 79%]
+tests/test_native_random.py::test_native_large_nonzero_state_restore[uniform-float64] PASSED [ 81%]
+tests/test_native_random.py::test_native_large_nonzero_state_restore[normal-float32] PASSED [ 83%]
+tests/test_native_random.py::test_native_large_nonzero_state_restore[normal-float64] PASSED [ 85%]
+tests/test_native_random.py::test_native_path_never_fetches_or_host_samples PASSED [ 87%]
+tests/test_native_random.py::test_native_invalid_arguments_do_not_advance_generator PASSED [ 89%]
+tests/test_native_random.py::test_native_nonfinite_device_weights_do_not_advance_generator[float32] PASSED [ 91%]
+tests/test_native_random.py::test_native_nonfinite_device_weights_do_not_advance_generator[float64] PASSED [ 93%]
+tests/test_native_random.py::test_native_generator_device_mismatch_fails_before_sampling PASSED [ 95%]
+tests/test_native_random.py::test_native_generator_bell_circuit_sampling[False] PASSED [ 97%]
+tests/test_native_random.py::test_native_generator_bell_circuit_sampling[True] PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/test_native_random.py::test_native_draws_do_not_advance_global_stream
+  /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tests/test_native_random.py:94: UserWarning: set_global_seed: cupy is installed but could not be seeded (CUDARuntimeError: cudaErrorNoDevice: no CUDA-capable device is detected); its random numbers will not be reproducible.
+    jt.set_global_seed(173)
+
+tests/test_native_random.py::test_native_draws_do_not_advance_global_stream
+  /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit/tests/test_native_random.py:101: UserWarning: set_global_seed: cupy is installed but could not be seeded (CUDARuntimeError: cudaErrorNoDevice: no CUDA-capable device is detected); its random numbers will not be reproducible.
+    jt.set_global_seed(173)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/plugin-closeout-20261103.aon0T8/capture-cpu-r3.xml -
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_capture_step.py:29: CUDA graph recording requires the CUDA profile
+============ 48 passed, 1 skipped, 2 warnings in 633.72s (0:10:33) =============
