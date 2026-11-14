@@ -4,7 +4,7 @@
 
 状态：本文限定 CPU 与 NVIDIA CUDA，只保留该范围内未闭合的核心能力、已测精度与性能边界；不将其他加速后端的真机验证作为前置。局部验证不等于完整 beta、wheel、全 API 或所有变换组合验收。
 
-更新日期：2026-11-14。开发核心已切换至 `quantum-core-compat@c23193fd7`；已完成重点兼容复验及 scan/eigh 四项 GPU 有界复测，不跑完整回归或性能扫描。11-01 的谱/性能证据保持原来源，
+更新日期：2026-11-15。开发核心已切换至 `quantum-core-compat@c23193fd7`；已完成重点兼容复验及 scan/eigh 四项 GPU 有界复测，不跑完整回归或性能扫描。11-01 的谱/性能证据保持原来源，
 新增 capture 拒绝收尾、CPU scan 累加精度及未物化设备标签问题见 §3.22–§3.24。插件收尾验收单列于
 [11-03 报告](results/2026-11-03-plugin-closeout/README.md)。
 11-03 旧 `d373` 冻结核心的追加 GPU 分层诊断已通过 12 份 profile 的完整数值/来源审计；
@@ -58,7 +58,7 @@ P0 为当前 complex64 beta 正确性阻塞或未闭合验收前置；P1 为其�
 ## 2. 当前未闭合清单
 
 本节是同一批未闭合问题的优先级索引，第 3 节给出对应证据与验收条件，不是两份清单；条目编号不表示优先级。
-当前共 12 项，均为 P2；包含精度、一般合同、扩展和性能，不表示 12 个基础 beta 正确性阻塞。
+当前共 13 项，均为 P2；包含精度、一般合同、扩展和性能，不表示 13 个基础 beta 正确性阻塞。
 
 | 优先级 | 问题 | 当前证据 |
 | --- | --- | --- |
@@ -68,6 +68,7 @@ P0 为当前 complex64 beta 正确性阻塞或未闭合验收前置；P1 为其�
 | P2，设备元数据 | 未物化显式 placement 的 Var.device 标签错误 | CPU↔CUDA 双方向标签随 ambient 而非显式归属，实际执行正确；插件已适配，见 §3.24 |
 | P2，GPU 性能 | 小矩阵 eigh 回调与高阶连接下的一阶重算成本 | c231 前向 p50 J/T 9.551/9.244，AD 2.864/3.040；两次 solver 是 d373 历史 profile 证据，见 §3.26 |
 | P2，GPU 性能 | CUDA scan 调度与复数拆分/重组 | c231 前向 p50 J/T 4.252/5.628，AD 0.844/0.844；拆组与短行交叉点仍为历史证据，见 §3.25 |
+| P2，GPU 启动性能 | 每种新形状/置换的融合 kernel 需单独 nvcc 编译 | 11-15 实测单个融合 kernel 编译约 5–12 s；首调远高于其他框架，形状多变的线路会在稳态反复编译，见 §3.27 |
 | P2，规模/启动边界 | MPS 启动、末尾验证与全局 live_ops 阈值 | 11-01 旧插件 R1 worker 超时最后位于 dense 验证；该批 R2 完整通过，但总耗时原因与更大规模策略未定，不复活旧生命周期问题，见 §3.14 |
 | P2 | native vmap 的 sparse/custom batching | 相应通用 batching rule 未实现，见 §3.8 |
 | P2，性能 | CUDA ArrayOp 多元素小常量上传 | d373 vvag/eigh AD 新 profile 确认上传与 wait；尚无上传策略 A/B 收益，见 §3.16 |
@@ -266,6 +267,26 @@ p50/p90 较低，但前向不稳且未分离 AD 的两项修改归因，本轮�
 同时报告前向/AD 的回调/solver 次数及未插桩 p50/p90/first-call。
 不能要求任意近重根满足固定 allclose，也不能用有界一阶提速替代高阶验收。
 详见[分层诊断](results/2026-11-03-plugin-performance-review/diagnosis.md)。
+
+<a id="cuda-kernel-compile-latency"></a>
+
+### 3.27 新形状融合 kernel 的编译延迟
+
+优先级：P2，GPU 启动性能。Owner：`src/core/parallel_compiler.cc`、
+`src/codegen/jit_compiler.cc`、fused/transpose 的 jit key 生成。
+
+11-15 四后端基准中，DMCircuit TFIM（6 比特、2 层）`value_and_grad` 的慢调用约
+11.8 s，`jt.profile` 记为 99.6% “JIT compile / kernel lookup”、设备空闲；栈与
+子进程确认主线程在 `parallel_compile_all_ops` 等待 nvcc 编译 `fuse_transpose`
+与复数 `binary add` 的融合 kernel，每次新增约一个 `.so`。触发原因是
+TensorNetwork 平行边无序导致置换每次不同（上游修复见
+[11-15 报告](results/2026-11-15-benchmark-fixes/README.md)），但它暴露的核心特性是：
+同一算子仅置换/步长不同即需要新的完整编译，单个约 5–12 s。共享缓存下的
+首调也因此偏高（MPS 6 比特 eager 首调 167 s，同点 PyTorch 约 25 s，主要为库初始化）。
+
+可评估：将置换/步长作为运行时参数而非编译期常量以减少变体；NVRTC 或预编译
+通用 kernel 缩短单次编译；提供预热/编译进度接口。验收需报告新形状首调、
+kernel 变体数和稳态无回退，不能以关闭融合或延长缓存掩盖。
 
 <a id="314-重复-mps-value-and-grad-的长尾与存活图定位"></a>
 

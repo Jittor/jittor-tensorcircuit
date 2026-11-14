@@ -531,12 +531,19 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return r.reshape(left_dims + (center,)), q.reshape((center,) + right_dims)
 
     def shape_concat(self, values: Sequence[Tensor], axis: int) -> Tensor:
+        if not any(self.is_tensor(v) for v in values):
+            # Host shape pieces stay on the host: TensorNetwork feeds the
+            # result straight to reshape, which would read a device copy back.
+            return np.concatenate(
+                [np.asarray(v, dtype=np.int64).reshape(-1) for v in values], axis
+            )
         tensors = [self.convert_to_tensor(v, dtype="int32") for v in values]
         return jt.concat(tensors, dim=axis)
 
     def shape_tensor(self, tensor: Tensor) -> Tensor:
-        shape = self.shape_tuple(tensor)
-        return jt.array(shape, dtype="int32")
+        # Shapes are host metadata. A device vector made TensorNetwork's edge
+        # flattening synchronize on every reshape and refuse step capture.
+        return np.asarray(self.shape_tuple(tensor), dtype=np.int32)
 
     def shape_tuple(self, tensor: Tensor) -> Tuple[Optional[int], ...]:
         if isinstance(tensor, _JITTOR_TENSOR_TYPES):
@@ -552,6 +559,9 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def shape_prod(self, values: Tensor) -> Tensor:
         if isinstance(values, jt.Var):
             return values.prod()
+        if not any(self.is_tensor(v) for v in values):
+            # Python integer: an int32 product of large flattened axes overflows.
+            return int(np.prod(np.asarray(values, dtype=np.int64)))
         return reduce(mul, values, 1)
 
     def sqrt(self, tensor: Tensor) -> Tensor:

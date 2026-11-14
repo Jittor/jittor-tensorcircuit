@@ -257,3 +257,33 @@ def test_plain_pytree_capture_observes_replaced_leaves_and_aliases(jittorb):
         assert step.stats["captured"] >= 1 and step.stats["replayed"] >= 3
     finally:
         step.invalidate()
+
+
+@pytest.mark.parametrize("record", [False, True])
+def test_capture_gradient_descent_matches_eager(jittorb, jittor_device, record):
+    """Each input is the lazy update built from the previous replay's gradient."""
+    if record and jittor_device != "cuda":
+        pytest.skip("CUDA graph recording requires the CUDA profile")
+    value_and_grad = jittorb.value_and_grad(lambda x: _energy(jittorb, x))
+    start = np.asarray([[0.4, -0.3, 0.2], [0.1, 0.5, -0.6]], np.float32)
+
+    def descend(call):
+        parameters = jittorb.convert_to_tensor(start)
+        losses = []
+        for _ in range(8):
+            loss, gradient = call(parameters)
+            parameters = parameters - 0.2 * gradient
+            losses.append(float(jittorb.numpy(loss)))
+        return np.asarray(losses), jittorb.numpy(parameters)
+
+    step = jittorb.capture_step(value_and_grad, record=record)
+    try:
+        expected_losses, expected_parameters = descend(value_and_grad)
+        actual_losses, actual_parameters = descend(step)
+        assert step.refused is None and step.stats["replayed"] >= 5
+        np.testing.assert_allclose(actual_losses, expected_losses, rtol=2e-5, atol=2e-6)
+        np.testing.assert_allclose(
+            actual_parameters, expected_parameters, rtol=2e-5, atol=2e-6
+        )
+    finally:
+        step.invalidate()

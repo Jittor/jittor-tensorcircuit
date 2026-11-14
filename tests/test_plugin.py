@@ -231,10 +231,10 @@ class TestPlugin:
         assert backend.shape_tuple(scalar) == ()
         assert backend.shape_tuple(vector) == (1,)
         assert backend.shape_tuple(cast_vector) == (1,)
-        np.testing.assert_array_equal(backend.numpy(backend.shape_tensor(vector)), [1])
+        np.testing.assert_array_equal(backend.shape_tensor(vector), [1])
         scalar_shape = backend.shape_tensor(scalar)
         assert backend.shape_tuple(scalar_shape) == (0,)
-        np.testing.assert_array_equal(backend.numpy(scalar_shape), [])
+        np.testing.assert_array_equal(scalar_shape, [])
         assert backend.shape_tuple(backend.reshape(vector, ())) == ()
 
     def test_zero_dimensional_contract_survives_native_ops(self, jittorb):

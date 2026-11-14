@@ -107,3 +107,76 @@ def test_shape_metadata_non_jittor_inputs_keep_integer_normalization(jittorb):
 def test_shape_metadata_non_jittor_invalid_dimension_still_raises(jittorb):
     with pytest.raises(TypeError):
         jittorb.shape_tuple(SimpleNamespace(shape=(None,)))
+
+
+def test_shape_vector_helpers_stay_on_host(jittorb):
+    tensor = jittorb.ones((2, 3, 4), dtype="complex64") * 2
+    with (
+        patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")),
+        patch.object(jt.Var, "item", side_effect=AssertionError("host scalar")),
+    ):
+        shape = jittorb.shape_tensor(tensor)
+        assert isinstance(shape, np.ndarray) and shape.dtype == np.int32
+        np.testing.assert_array_equal(shape, [2, 3, 4])
+        prod = jittorb.shape_prod(shape[1:])
+        assert type(prod) is int and prod == 12
+        joined = jittorb.shape_concat([shape[:1], [prod]], axis=-1)
+        np.testing.assert_array_equal(joined, [2, 12])
+        assert jittorb.shape_tuple(jittorb.reshape(tensor, joined)) == (2, 12)
+    assert jittorb.shape_tensor(jittorb.ones((), dtype="float32")).shape == (0,)
+    # Large flattened axes must not overflow an int32 product.
+    assert jittorb.shape_prod(np.asarray([2**20, 2**12], np.int32)) == 2**32
+    # Device integer vectors keep their tensor results.
+    device = jittorb.convert_to_tensor(np.asarray([2, 3], np.int32))
+    np.testing.assert_array_equal(jittorb.numpy(jittorb.shape_prod(device)), 6)
+    np.testing.assert_array_equal(
+        jittorb.numpy(jittorb.shape_concat([device, [4]], axis=-1)), [2, 3, 4]
+    )
+
+
+def test_trace_edge_flattening_needs_no_host_reads(jittorb):
+    """DMCircuit expectations flatten parallel trace edges in TensorNetwork."""
+    import tensorcircuit as tc
+
+    def energy(theta):
+        circuit = tc.DMCircuit(3)
+        for qubit in range(3):
+            circuit.h(qubit)
+        circuit.rzz(0, 1, theta=theta[0])
+        circuit.rx(2, theta=theta[1])
+        circuit.depolarizing(1, px=0.02, py=0.02, pz=0.02)
+        return jittorb.real(
+            circuit.expectation_ps(z=[0, 1]) + circuit.expectation_ps(x=[2])
+        )
+
+    theta = jittorb.convert_to_tensor(np.asarray([0.3, -0.2], np.float32))
+    reference = [jittorb.numpy(v) for v in jittorb.value_and_grad(energy)(theta)]
+    reads = []
+    original_item = jt.Var.item
+
+    def counted_item(self, *args, **kwargs):
+        reads.append("item")
+        return original_item(self, *args, **kwargs)
+
+    with patch.object(jt.Var, "item", counted_item):
+        value, gradient = jittorb.value_and_grad(energy)(theta)
+    assert reads == []
+    np.testing.assert_allclose(jittorb.numpy(value), reference[0], rtol=2e-5, atol=2e-6)
+    np.testing.assert_allclose(
+        jittorb.numpy(gradient), reference[1], rtol=2e-5, atol=2e-6
+    )
+
+    step = jittorb.capture_step(jittorb.value_and_grad(energy), record=False)
+    try:
+        for index in range(4):
+            point = np.asarray([0.3 + 0.05 * index, -0.2], np.float32)
+            got = step(jittorb.convert_to_tensor(point))
+            want = jittorb.value_and_grad(energy)(jittorb.convert_to_tensor(point))
+            for actual, expected in zip(got, want):
+                np.testing.assert_allclose(
+                    jittorb.numpy(actual), jittorb.numpy(expected), rtol=2e-4, atol=2e-5
+                )
+        assert step.refused is None
+        assert step.stats["replayed"] >= 2
+    finally:
+        step.invalidate()

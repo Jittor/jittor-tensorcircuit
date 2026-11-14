@@ -1,6 +1,6 @@
 # 正确性约束下的性能开发
 
-更新日期：2026-11-14。本文是性能报告的主要入口，区分固定源码的性能证据与候选验证。
+更新日期：2026-11-15。本文是性能报告的主要入口，区分固定源码的性能证据与候选验证。
 当前开发组合为 `quantum-core-compat@c23193fd7` / TensorCircuit-NG `85b41063`
 （1.10.0）/ TensorNetwork-NG 0.5.4，已完成有限重点复验。11-03 插件收尾固定于
 `fix-flaw@d373fc34b`，范围见[11-03 报告](results/2026-11-03-plugin-closeout/README.md)。
@@ -12,6 +12,16 @@
 
 性能研究仍只聚焦 GPU；新组合已完成有限重点正确性复验，以及下列四项有界性能复测。
 CPU 既有计时保留为历史证据，暂不继续性能扫描，CPU 正确性回归要求不变。
+
+### 11-15 基准中发现问题的修复
+
+四后端（Jittor / PyTorch / JAX / TensorFlow）GPU 基准暴露两类执行路径问题，已修复，
+详见[11-15 报告](results/2026-11-15-benchmark-fixes/README.md)：插件 shape 元数据
+改为 host 返回，DMCircuit 每次梯度的 76 次 host 读回降为 0，capture 由拒绝变为可回放
+（6 比特 DM 加 CUDA graph 约 1.8 ms）；核心 `52571d644` 修复 capture 回放读取上一次
+回放派生输入时的静默错误，训练循环可安全使用 capture。TensorNetwork 平行边无序
+导致的反复编译另有上游补丁，新增 core-gaps [§3.27](jittor-core-gaps.md#cuda-kernel-compile-latency)。
+这些是修复与诊断数据，不是新的正式跨框架比值。
 
 ### 11-14 scan / 小矩阵 eigh 小范围复测
 

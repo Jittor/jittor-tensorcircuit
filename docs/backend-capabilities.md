@@ -151,8 +151,8 @@ QR 因子复用候选未取得稳定 A/B 收益，已撤回。保留秩检测同
 | backend.searchsorted | concrete | concrete | verified-pass | P2 |
 | backend.serialize_tensor | concrete | abstract_stub | verified-pass | P1 |
 | backend.set_random_state | concrete | concrete | functional-fallback | P2 |
-| backend.shape_concat | concrete | concrete | unverified |  |
-| backend.shape_prod | concrete | concrete | unverified |  |
+| backend.shape_concat | concrete | concrete | verified-pass | P1 |
+| backend.shape_prod | concrete | concrete | verified-pass | P1 |
 | backend.shape_tensor | concrete | concrete | verified-pass | P0 |
 | backend.shape_tuple | concrete | concrete | verified-pass | P0 |
 | backend.sigmoid | concrete | concrete | verified-pass | P2 |

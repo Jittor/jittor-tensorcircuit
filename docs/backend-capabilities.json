@@ -5566,13 +5566,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -5583,6 +5583,8 @@
         }
       ],
       "id": "backend.shape_concat",
+      "note": "Host shape pieces concatenate on the host as int64 without fetch or synchronization; inputs containing Jittor tensors keep the int32 device concatenation.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -5595,7 +5597,11 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_shape_metadata.py::test_shape_vector_helpers_stay_on_host",
+        "tests/test_shape_metadata.py::test_trace_edge_flattening_needs_no_host_reads"
+      ]
     },
     {
       "assessment": {
@@ -5603,13 +5609,13 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         },
         "cuda-complex128-eager": {
           "status": "unverified"
         },
         "cuda-complex64-eager": {
-          "status": "unverified"
+          "status": "verified-pass"
         }
       },
       "contracts": [
@@ -5620,6 +5626,8 @@
         }
       ],
       "id": "backend.shape_prod",
+      "note": "A Jittor Var keeps the native product; host shape sequences return an exact Python integer computed in int64, so flattened axes beyond int32 do not overflow.",
+      "priority": "P1",
       "pytorch_gap": false,
       "resolution": {
         "jittor": {
@@ -5632,7 +5640,11 @@
           "kind": "inherited",
           "owner": "TensorNetworkPyTorchBackend"
         }
-      }
+      },
+      "tests": [
+        "tests/test_shape_metadata.py::test_shape_vector_helpers_stay_on_host",
+        "tests/test_shape_metadata.py::test_trace_edge_flattening_needs_no_host_reads"
+      ]
     },
     {
       "assessment": {
@@ -5657,7 +5669,7 @@
         }
       ],
       "id": "backend.shape_tensor",
-      "note": "A rank-0 tensor produces an empty int32 shape vector while a length-one vector produces [1].",
+      "note": "Returns host int32 metadata, as TensorNetwork's NumPy and JAX backends do: a rank-0 tensor produces an empty vector while a length-one vector produces [1]. A device vector made TensorNetwork edge flattening read every shape back with a synchronization and refused step capture.",
       "priority": "P0",
       "pytorch_gap": false,
       "resolution": {
@@ -5674,7 +5686,9 @@
       },
       "tests": [
         "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector",
-        "tests/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops"
+        "tests/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops",
+        "tests/test_shape_metadata.py::test_shape_vector_helpers_stay_on_host",
+        "tests/test_shape_metadata.py::test_trace_edge_flattening_needs_no_host_reads"
       ]
     },
     {
@@ -7798,8 +7812,8 @@
         "functional-fallback": 15,
         "missing": 8,
         "partial": 51,
-        "unverified": 59,
-        "verified-pass": 53
+        "unverified": 57,
+        "verified-pass": 55
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
@@ -7814,8 +7828,8 @@
         "functional-fallback": 15,
         "missing": 8,
         "partial": 51,
-        "unverified": 59,
-        "verified-pass": 53
+        "unverified": 57,
+        "verified-pass": 55
       }
     },
     "pytorch_gap_priorities": {
