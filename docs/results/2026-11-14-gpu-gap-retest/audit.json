@@ -1,0 +1,340 @@
+{
+  "accepted": true,
+  "scope": "8 paired observations, not full regression or isolated-core A/B",
+  "frameworks_imported": false,
+  "sources_unchanged_across_all_groups": true,
+  "historical_inputs_byte_identical": true,
+  "rows": [
+    {
+      "round": 1,
+      "workload": "cumsum",
+      "input_sha256": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+      "metrics": {
+        "jittor": {
+          "p50_ms": 0.11911598267033696,
+          "p90_ms": 0.13702806318178773,
+          "first_call_s": 11.66847835702356,
+          "setup_s": 63.10734260606114
+        },
+        "pytorch": {
+          "p50_ms": 0.02801598748192191,
+          "p90_ms": 0.03329410683363676,
+          "first_call_s": 0.08649692195467651,
+          "setup_s": 44.764199018944055
+        }
+      },
+      "comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 1.2157009905422456e-06
+        },
+        "p50_jittor_over_pytorch": 4.2517145878652265,
+        "p90_jittor_over_pytorch": 4.115685213196631
+      },
+      "historical_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 1.2157009905422456e-06
+        },
+        "p50_jittor_over_pytorch": 4.155796271641794,
+        "p90_jittor_over_pytorch": 4.549767624108614
+      }
+    },
+    {
+      "round": 1,
+      "workload": "cumsum_value_and_grad",
+      "input_sha256": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+      "metrics": {
+        "jittor": {
+          "p50_ms": 0.4084539832547307,
+          "p90_ms": 0.46297369990497833,
+          "first_call_s": 18.0060178169515,
+          "setup_s": 54.91906918003224
+        },
+        "pytorch": {
+          "p50_ms": 0.48396142665296793,
+          "p90_ms": 0.5308466264978051,
+          "first_call_s": 24.994841336039826,
+          "setup_s": 40.703901246073656
+        }
+      },
+      "comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 0.0,
+          "gradient": 0.0068750628270208836
+        },
+        "p50_jittor_over_pytorch": 0.8439804512511676,
+        "p90_jittor_over_pytorch": 0.8721421156227176
+      },
+      "historical_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 0.28125,
+          "gradient": 0.0068750628270208836
+        },
+        "p50_jittor_over_pytorch": 0.709401771574871,
+        "p90_jittor_over_pytorch": 0.6385945936533122
+      }
+    },
+    {
+      "round": 1,
+      "workload": "eigh",
+      "input_sha256": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+      "metrics": {
+        "jittor": {
+          "p50_ms": 1.0605220450088382,
+          "p90_ms": 1.1189715703949332,
+          "first_call_s": 9.483369468944147,
+          "setup_s": 53.9047245120164
+        },
+        "pytorch": {
+          "p50_ms": 0.11104252189397812,
+          "p90_ms": 0.12824368895962837,
+          "first_call_s": 0.9920217379694805,
+          "setup_s": 41.08007573406212
+        }
+      },
+      "comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 4.76837158203125e-07,
+          "eigenvectors": 8.971687179837318e-07
+        },
+        "p50_jittor_over_pytorch": 9.550594014979326,
+        "p90_jittor_over_pytorch": 8.725353890491952
+      },
+      "historical_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        },
+        "p50_jittor_over_pytorch": 11.896637930910964,
+        "p90_jittor_over_pytorch": 24.328802988035417
+      }
+    },
+    {
+      "round": 1,
+      "workload": "eigh_value_and_grad",
+      "input_sha256": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+      "metrics": {
+        "jittor": {
+          "p50_ms": 3.5076375352218747,
+          "p90_ms": 3.5651654354296625,
+          "first_call_s": 21.151900055003352,
+          "setup_s": 54.391287731938064
+        },
+        "pytorch": {
+          "p50_ms": 1.2246969854459167,
+          "p90_ms": 1.2915719533339143,
+          "first_call_s": 14.910127687035128,
+          "setup_s": 40.27219176001381
+        }
+      },
+      "comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 7.62939453125e-06,
+          "gradient": 4.297909981687553e-06
+        },
+        "p50_jittor_over_pytorch": 2.8640860367144048,
+        "p90_jittor_over_pytorch": 2.760330484280769
+      },
+      "historical_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 0.0,
+          "gradient": 9.567946790411952e-07
+        },
+        "p50_jittor_over_pytorch": 1.881089747277098,
+        "p90_jittor_over_pytorch": 1.8760788771986165
+      }
+    },
+    {
+      "round": 2,
+      "workload": "cumsum",
+      "input_sha256": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+      "metrics": {
+        "jittor": {
+          "p50_ms": 0.15718047507107258,
+          "p90_ms": 0.19347288180142644,
+          "first_call_s": 1.6906041159527376,
+          "setup_s": 54.850533465039916
+        },
+        "pytorch": {
+          "p50_ms": 0.027928967028856277,
+          "p90_ms": 0.030726566910743713,
+          "first_call_s": 0.006255000946111977,
+          "setup_s": 41.90073604392819
+        }
+      },
+      "comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 1.2157009905422456e-06
+        },
+        "p50_jittor_over_pytorch": 5.627865681844707,
+        "p90_jittor_over_pytorch": 6.2965993683393755
+      },
+      "historical_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 1.2157009905422456e-06
+        },
+        "p50_jittor_over_pytorch": 4.017912408200774,
+        "p90_jittor_over_pytorch": 4.388287865653266
+      }
+    },
+    {
+      "round": 2,
+      "workload": "cumsum_value_and_grad",
+      "input_sha256": "6326af3e8921540acc4ffa0d13b965ab6dc0765daa94fbcb356f562d303eaf29",
+      "metrics": {
+        "jittor": {
+          "p50_ms": 0.4681189311668277,
+          "p90_ms": 0.5161935929208994,
+          "first_call_s": 2.0691022149985656,
+          "setup_s": 54.86107211804483
+        },
+        "pytorch": {
+          "p50_ms": 0.5543924635276198,
+          "p90_ms": 0.6353756645694375,
+          "first_call_s": 15.086023688898422,
+          "setup_s": 40.89865675591864
+        }
+      },
+      "comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 0.015625,
+          "gradient": 0.0068750628270208836
+        },
+        "p50_jittor_over_pytorch": 0.8443818449265518,
+        "p90_jittor_over_pytorch": 0.8124226685179989
+      },
+      "historical_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 0.25,
+          "gradient": 0.0068750628270208836
+        },
+        "p50_jittor_over_pytorch": 0.8360940744509237,
+        "p90_jittor_over_pytorch": 0.7592554204097931
+      }
+    },
+    {
+      "round": 2,
+      "workload": "eigh",
+      "input_sha256": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+      "metrics": {
+        "jittor": {
+          "p50_ms": 0.9962404728867114,
+          "p90_ms": 1.0375393205322325,
+          "first_call_s": 7.403414639993571,
+          "setup_s": 55.575206629000604
+        },
+        "pytorch": {
+          "p50_ms": 0.10776601266115904,
+          "p90_ms": 0.11760203633457422,
+          "first_call_s": 0.2794000859139487,
+          "setup_s": 40.701357725891285
+        }
+      },
+      "comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 4.76837158203125e-07,
+          "eigenvectors": 8.971687179837318e-07
+        },
+        "p50_jittor_over_pytorch": 9.244477440388549,
+        "p90_jittor_over_pytorch": 8.822460502133353
+      },
+      "historical_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "eigenvalues": 0.0,
+          "eigenvectors": 0.0
+        },
+        "p50_jittor_over_pytorch": 2.6434689600734353,
+        "p90_jittor_over_pytorch": 3.0593346964037322
+      }
+    },
+    {
+      "round": 2,
+      "workload": "eigh_value_and_grad",
+      "input_sha256": "9efaba4057689a8a7f713469d2876390e0c455b355a1efc08954a451fd5fbb71",
+      "metrics": {
+        "jittor": {
+          "p50_ms": 3.633026499301195,
+          "p90_ms": 3.71449023950845,
+          "first_call_s": 6.837349512032233,
+          "setup_s": 52.87442957505118
+        },
+        "pytorch": {
+          "p50_ms": 1.1952539789490402,
+          "p90_ms": 1.2667890870943666,
+          "first_call_s": 14.91097162803635,
+          "setup_s": 39.92683057091199
+        }
+      },
+      "comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 7.62939453125e-06,
+          "gradient": 4.297909981687553e-06
+        },
+        "p50_jittor_over_pytorch": 3.039543530736148,
+        "p90_jittor_over_pytorch": 2.932208903084549
+      },
+      "historical_comparison": {
+        "status": "passed",
+        "rtol": 0.0002,
+        "atol": 2e-05,
+        "max_absolute_errors": {
+          "value": 0.0,
+          "gradient": 9.567946790411952e-07
+        },
+        "p50_jittor_over_pytorch": 1.6679474857318919,
+        "p90_jittor_over_pytorch": 1.4682436977196593
+      }
+    }
+  ],
+  "independent_validation_replayed": "scan NumPy values/analytic gradients and eigh reconstruction/orthogonality for both backends",
+  "limitations": [
+    "Workers compare first/final full outputs; archives retain final arrays, not every timed output",
+    "Existing correctness compile cache; not cold-start measurements",
+    "New core/plugin/TC/TN/math combination, not causal attribution to one patch",
+    "No HVP, layout expansion, near-degenerate spectra, new profiler, or wheel acceptance"
+  ]
+}

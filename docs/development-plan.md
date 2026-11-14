@@ -12,7 +12,9 @@
 （2.0.2）、TensorCircuit-NG `85b41063`（1.10.0）、TensorNetwork-NG 0.5.4。
 所选 CPU 插件 49 项、核心机制 9 项及 CUDA 42 项重点测试已通过，
 一个近简并 SVD 旧最小反例的误差明显改善，但精度合同仍保留边界。本轮不跑全套，不构建或发布新 wheel，
-也未执行新性能采样。最近完整源码回归仍属于 11-03 的旧依赖组合，不能转记为
+随后补了 scan/eigh 四项 GPU 小范围复测，8/8 配对通过原数值门槛，
+scan 前向与 eigh 前向/AD 仍落后，见[性能报告](performance.md)。
+最近完整源码回归仍属于 11-03 的旧依赖组合，不能转记为
 新组合通过。上游已有实现与本地实测分开记录，未完成复验的核心条目继续保留。
 
 ### 11-03 历史源码收尾
@@ -167,8 +169,10 @@ CPU r1、CUDA r1/r2 的三次 600 s 预算超时保留为未完成记录，不�
 或整组通过。CUDA r3 移除了三个高阶节点，因此普通 SVD/eigh HVP 与纠缠线路
 Hessian 没有因该轮完成而通过补验。后续仅保留 `svd/complex64/below` 旧最小反例
 单例诊断已完成：projector/G/HVP 相对误差降至约 0.90%/2.19%/5.02%，不算精度合同闭合。
-原拟六例谱诊断和三项短 GPU 性能采样已取消。本轮不跑完整
-CPU/CUDA 套件、不验收新 wheel、不生成新的速度比，也不继承以下历史全量数字。
+原拟六例谱诊断和三项短 GPU 性能采样已取消，不补写该阶段的完成状态。
+随后另行完成 scan/eigh 前向与 AD 的两轮有界复测，8/8 配对通过，记录在
+[小范围性能报告](results/2026-11-14-gpu-gap-retest/README.md)。两批均不跑完整
+CPU/CUDA 套件、不验收新 wheel，也不继承以下历史全量数字。
 
 本次补齐 `gather` 与 CSR 构造/导入，并适配新的 Pauli 稀疏分派。
 新上游的 `fft`、`special_ive` 仍未在插件实现；`flip`、batched/奇异 PSD
@@ -299,8 +303,8 @@ complex64 分级为 CPU/CUDA 各 53 verified-pass、51 partial、15 functional-f
 ## 下一步优先级
 
 1. **在新组合上按需扩展接口与回归。** 固定 c231 / TC 85b410 / TN 0.5.4，
-   CPU 49 / 核心 9 / CUDA 42 项、单例谱诊断及静态检查已有记录；本轮不跑全套、
-   不做新性能采样，不据有限通过宣布新的完整发布验收。后续补普通 SVD/eigh HVP、
+   CPU 49 / 核心 9 / CUDA 42 项、单例谱诊断及静态检查已有记录；本轮不跑全套。
+   scan/eigh 小范围性能复测已单列，不据有限通过宣布新的完整发布验收。后续补普通 SVD/eigh HVP、
    线路 Hessian 及新上游 API 合同。已实现的 scalar/tiny fusion 与切片梯度聚合
    不再列作缺少核心实现；CUDA kernel/JIT key、不同 dtype/规模、缓存增长及收益
    留作独立扩围，保留数值、alias 和高阶合同，不用强制融合或特定线路 kernel 代替。
@@ -311,7 +315,8 @@ complex64 分级为 CPU/CUDA 各 53 verified-pass、51 partial、15 functional-f
    已增加 scan、分解/截断、采样及逐项 Pauli 数值门禁；逐项 Pauli workload 仍沿用
    既有 state reuse，不是新的批量收缩算法。更多形状属于按需求的后续覆盖，
    不把单个工作负载外推为主要功能全部领先；CPU 性能继续暂缓。
-   本轮正式测量已发现短 scan 原生算法较 doubling 慢，以及 GPU cumsum 前向、
+   c231 小范围复测仍见 scan 前向与 eigh 前向/AD 落后，scan AD 保持优势；
+   不将跨版本差异归因于单项核心修改。11-03 历史测量已发现短 scan 原生算法较 doubling 慢，以及 GPU cumsum 前向、
    小矩阵 eigh 和默认 loop vvag 的落后点；匹配输入的 12 份 Python/native
    profile 和 48 case 短 scan 交叉点现已完成。已证实核心 scan 拆组/调度、
    eigh callback/AD 重算和常量/metadata 工作；默认 loop 的重复主要是

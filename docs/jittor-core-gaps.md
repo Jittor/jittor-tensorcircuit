@@ -4,7 +4,7 @@
 
 状态：本文限定 CPU 与 NVIDIA CUDA，只保留该范围内未闭合的核心能力、已测精度与性能边界；不将其他加速后端的真机验证作为前置。局部验证不等于完整 beta、wheel、全 API 或所有变换组合验收。
 
-更新日期：2026-11-14。开发核心已切换至 `quantum-core-compat@c23193fd7`；本轮只做重点兼容复验，不跑完整回归或正式性能扫描。11-01 的谱/性能证据保持原来源，
+更新日期：2026-11-14。开发核心已切换至 `quantum-core-compat@c23193fd7`；已完成重点兼容复验及 scan/eigh 四项 GPU 有界复测，不跑完整回归或性能扫描。11-01 的谱/性能证据保持原来源，
 新增 capture 拒绝收尾、CPU scan 累加精度及未物化设备标签问题见 §3.22–§3.24。插件收尾验收单列于
 [11-03 报告](results/2026-11-03-plugin-closeout/README.md)。
 11-03 旧 `d373` 冻结核心的追加 GPU 分层诊断已通过 12 份 profile 的完整数值/来源审计；
@@ -21,6 +21,10 @@ shape 元数据的补证见 §3.16–§3.17。新诊断不改写 11-03 原正式
 完整范围与未完成项见[本轮报告](results/2026-11-14-upstream-sync/README.md)。§3.26 的 callback 与
 反向 live solver 连接仍在；scan、sparse batching、shape 导出等未见对应实现变化。
 没有新运行证据的条目保留旧来源，不因合入提交就宣称闭合。
+
+随后进行的[GPU 小范围复测](results/2026-11-14-gpu-gap-retest/README.md)有 8/8 配对通过
+原数值门槛；c231 下 scan 前向及小矩阵 eigh 前向/AD 仍慢于 PyTorch，scan AD
+两轮均更快。§3.25–§3.26 保留并补入当前计时，不把旧 profiler 次数改标为新版本实测。
 
 <!-- Compatibility anchors for historical reports; not current gap entries. -->
 <a id="319-小但非零谱间隙被阈值截断的梯度边界"></a>
@@ -44,8 +48,9 @@ shape 元数据的补证见 §3.16–§3.17。新诊断不改写 11-03 原正式
 P0 为当前 complex64 beta 正确性阻塞或未闭合验收前置；P1 为其他数值错误及必要能力缺口；P2 为原生扩展、已测精度范围与性能。源码事实、历史实测、本轮实测分开记录。11-03 固定插件源码的完整回归为 CPU r6 1484 passed、57 skipped；完整 1541 节点，exit 0、source_unchanged=true、CUDA r3 1538 passed、2 skipped、1 xfailed；完整 1541 节点，exit 0、source_unchanged=true；CUDA r2 整轮超时另保留，不能计为完整通过。精确来源、skip 与最终结果见[11-03 报告](results/2026-11-03-plugin-closeout/README.md)。这不代替完整 core tier、新 wheel 独立安装或发布验收；尚未完成且没有确认新缺陷的扩围列入[开发计划](development-plan.md)。
 
 数值范围与一般合同继续按 §3.21–§3.24 跟进；插件局部保护不关闭核心条目，
-也不把它们升级为基础 eager beta 阻塞。GPU 性能侧优先推进已有本轮机制
-证据的 §3.25 CUDA scan、§3.26 小矩阵 eigh，并结合 §3.16 小常量上传、
+也不把它们升级为基础 eager beta 阻塞。GPU 性能侧优先推进当前复测仍落后的
+§3.26 小矩阵 eigh、§3.25 CUDA scan 前向；机制线索来自 11-03 历史 profile，
+新核心尚未重新分层计数。结合 §3.16 小常量上传、
 §3.17 shape 元数据和插件小范围候选做匹配 A/B。§3.14 MPS 启动/验证及
 规模边界继续保留，不解释为旧生命周期泄漏。§3.8 sparse/custom 规则与
 已实现的有界融合分别按实际应用扩展；CPU 性能扫描暂缓，正确性不豁免。
@@ -61,8 +66,8 @@ P0 为当前 complex64 beta 正确性阻塞或未闭合验收前置；P1 为其�
 | P2，原生 capture 边界 | 拒绝 capture 后重复执行已同步的随机算子 | 纯核心 CPU 复现中第 2 次调用额外推进 Generator；插件随机接口已有局部保护，不构成插件 beta 阻塞，见 §3.22 |
 | P2，CPU 精度范围 | float32/complex64 长序列 scan 的累加精度 | 原生值/G/HVP 超出既定容差；插件提升中间精度后通过有界对照，CUDA 不受该保护影响，见 §3.23 |
 | P2，设备元数据 | 未物化显式 placement 的 Var.device 标签错误 | CPU↔CUDA 双方向标签随 ambient 而非显式归属，实际执行正确；插件已适配，见 §3.24 |
-| P2，GPU 性能 | CUDA scan 调度与复数拆分/重组 | 本轮 profile 确认实/虚扫描及拆组 kernel；短行三臂交叉点已验，见 §3.25 |
-| P2，GPU 性能 | 小矩阵 eigh 回调与高阶连接下的一阶重算成本 | callback/op/CUPTI 三层确认 AD 每步两次 solver；保留高阶合同，见 §3.26 |
+| P2，GPU 性能 | 小矩阵 eigh 回调与高阶连接下的一阶重算成本 | c231 前向 p50 J/T 9.551/9.244，AD 2.864/3.040；两次 solver 是 d373 历史 profile 证据，见 §3.26 |
+| P2，GPU 性能 | CUDA scan 调度与复数拆分/重组 | c231 前向 p50 J/T 4.252/5.628，AD 0.844/0.844；拆组与短行交叉点仍为历史证据，见 §3.25 |
 | P2，规模/启动边界 | MPS 启动、末尾验证与全局 live_ops 阈值 | 11-01 旧插件 R1 worker 超时最后位于 dense 验证；该批 R2 完整通过，但总耗时原因与更大规模策略未定，不复活旧生命周期问题，见 §3.14 |
 | P2 | native vmap 的 sparse/custom batching | 相应通用 batching rule 未实现，见 §3.8 |
 | P2，性能 | CUDA ArrayOp 多元素小常量上传 | d373 vvag/eigh AD 新 profile 确认上传与 wait；尚无上传策略 A/B 收益，见 §3.16 |
@@ -171,6 +176,14 @@ copy；四组对照分别检查 pending、同步后、算术结果和 host fetch
 及其 CUDA scan dispatch、构图和执行链。完整证据见
 [性能复审](results/2026-11-03-plugin-performance-review/README.md)。
 
+11-14 当前组合（插件 `7973d10a` / 核心 c231 / TC 1.10.0 / TN 0.5.4）
+重测同一 32×4099 complex64 输入：两轮 inference 前向 p50 J/T 为
+4.251715/5.627866，p90 为 4.115685/6.296599；AD p50 为
+0.843980/0.844382、p90 为 0.872142/0.812423。每点预热 3 / 采样 30，
+反转框架顺序，4/4 配对通过数值与设备门禁。因此保留前向性能项，不泛化为
+scan 全部慢。复用既有编译缓存，不是冷启动；本轮未重新 profile，也未重测短行
+分流。绝对时间与完整原始证据见[复测报告](results/2026-11-14-gpu-gap-retest/README.md)。
+
 冻结插件 `6d27bd99` 与 d373 的正式 32×4099 complex64 `K.cumsum`
 inference 前向，两轮 p50 为 PyTorch 的 4.156/4.018 倍；AD 则为
 0.709/0.836 倍。不能把前向慢项泛化为 scan 全部慢，也不能把跨框架差距
@@ -209,6 +222,14 @@ placement。先报告同核心完整公共调用的未插桩 A/B，再报告跨�
 优先级：P2，GPU 性能，不是已测输入的正确性阻塞。Owner：
 `python/jittor/linalg/decompositions.py::_Eigh`、`_helpers.py` 的 callback /
 CuPy bridge 与高阶连接。此项与 §3.21 近重谱 SVD 精度问题分开。
+
+11-14 当前组合以同一 batch2×8×8 complex64 输入重测：两轮前向 p50 J/T
+为 9.550594/9.244477，AD 为 2.864086/3.039544；p90 分别为
+8.725354/8.822461 和 2.760330/2.932209。4/4 配对通过原数值门槛，
+完整谱重构/正交性、相位规范化因子和一阶梯度均通过；未补 HVP 或近重谱。
+这确认当前小矩阵前向/AD 仍有性能缺口，不证明以下旧 profile 的耗时分配与
+两次 solver 数量在新实现中完全相同。新旧数学策略及依赖同时变化，不能由
+跨批差异给某个核心补丁作因果归因，详见[复测报告](results/2026-11-14-gpu-gap-retest/README.md)。
 
 冻结插件 `6d27bd99` 的正式 batch2×8×8 complex64 eigh 前向，两轮
 p50 为 PyTorch 的 11.897/2.643 倍，AD 为 1.881/1.668 倍；轮间波动
