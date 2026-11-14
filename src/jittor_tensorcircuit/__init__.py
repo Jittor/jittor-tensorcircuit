@@ -38,14 +38,16 @@ def _register_interfaces() -> None:
 
 
 def _register_quantum() -> None:
-    """Register the plugin's device-resident Pauli COO construction."""
+    """Register the host-built Pauli COO path on older TensorCircuit releases."""
     from tensorcircuit import quantum
 
     from ._quantum import pauli_string_to_coo
 
-    # PauliStringSum2COO looks up its per-backend builder in this table and
-    # only creates a jitted ps2coo_core when the backend has no entry.
-    quantum.PauliString2COO_jit["jittor"] = pauli_string_to_coo
+    # Recent TensorCircuit uses backend COO/CSR constructors directly. Older
+    # releases still dispatch through this table; do not recreate it upstream.
+    builders = getattr(quantum, "PauliString2COO_jit", None)
+    if builders is not None:
+        builders["jittor"] = pauli_string_to_coo
 
 
 def _register_autoray() -> None:

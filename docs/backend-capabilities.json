@@ -1582,6 +1582,94 @@
           "status": "unverified"
         },
         "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, indptr: Tensor, indices: Tensor, values: Tensor, shape: Tensor)"
+        }
+      ],
+      "id": "backend.csr_sparse_matrix",
+      "note": "Direct rank-2 SparseCSR construction is integrated on Jittor 2.0.2 c23193fd, TensorCircuit-NG master 85b41063 and TensorNetwork-NG 0.5.4. Targeted CPU/CUDA float32/complex64 tests cover int32/int64 row pointers and column indices, duplicate entries, empty rows, dense conversion, matrix products and gradients with respect to both stored values and the dense RHS, without full-array host fetch during native computation. Metadata rank, dimensions, dtype and length errors are covered. Valid CSR row-pointer contents and column bounds are caller preconditions; no arbitrary malformed-storage, native sparse batching, complex128 or higher-order contract is certified. See results/2026-11-14-upstream-sync/README.md for the focused evidence, not full-suite or performance acceptance.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients",
+        "tests/test_upstream_backend_contracts.py::test_empty_csr_constructor",
+        "tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.csr_sparse_matrix_from_numpy",
+      "note": "Imports SciPy rank-2 CSR row pointers, column indices and values through the native constructor. On Jittor 2.0.2 c23193fd, TensorCircuit-NG master 85b41063 and TensorNetwork-NG 0.5.4, targeted CPU/CUDA tests cover float32/complex64 duplicates and empty rows, complex64 zero-nnz and zero-size dimensions, vector products, and the public PauliStringSum2CSR numerical path with pre-host-fetch physical-device checks. SciPy construction remains a host operation; this does not claim differentiability through SciPy, a device-native Pauli builder, sparse batching or full complex128 coverage. See results/2026-11-14-upstream-sync/README.md for the focused evidence, not full-suite or performance acceptance.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      },
+      "tests": [
+        "tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients",
+        "tests/test_upstream_backend_contracts.py::test_empty_csr_constructor",
+        "tests/test_pauli_power.py::test_pauli_sum_builders_match_kronecker_oracle"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
           "status": "verified-pass"
         },
         "cuda-complex128-eager": {
@@ -2401,6 +2489,81 @@
     {
       "assessment": {
         "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor)"
+        }
+      ],
+      "id": "backend.fft",
+      "priority": "P2",
+      "pytorch_gap": true,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "unverified"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, a: Tensor, axes: Sequence[int])"
+        }
+      ],
+      "id": "backend.flip",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "generic_fallback",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
           "status": "unverified"
         },
         "cpu-complex64-eager": {
@@ -2527,6 +2690,52 @@
         "tests/test_dlpack_layouts.py",
         "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
         "tests/test_native_ops.py::test_dlpack_protocol_roundtrip"
+      ]
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "unverified"
+        },
+        "cpu-complex64-eager": {
+          "status": "partial"
+        },
+        "cuda-complex128-eager": {
+          "status": "unverified"
+        },
+        "cuda-complex64-eager": {
+          "status": "partial"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
+          "signature": "(self: Any, operand: Tensor, indices: Tensor, axis: int=0)"
+        }
+      ],
+      "id": "backend.gather",
+      "note": "Targeted CPU/CUDA float32/complex64 tests on Jittor 2.0.2 c23193fd, TensorCircuit-NG master 85b41063 and TensorNetwork-NG 0.5.4 cover shared-axis int32/int64 indexing, positive/negative axes, scalar/multidimensional/empty index shapes, repeated-index gradients, paired loop vmap and shared-input loop vvag. Construction does not fetch arrays to the host; materialized nonempty outputs are checked on the requested physical device. Rank/axis/index-dtype errors are covered. Indices must satisfy TensorCircuit's nonnegative in-range precondition; native batching, compiled transforms, higher derivatives and full complex128 support are not established. This is scoped upstream-sync evidence, not a new full-suite or performance acceptance; see results/2026-11-14-upstream-sync/README.md.",
+      "priority": "P2",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "JittorBackend"
+        },
+        "pytorch": {
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
+        }
+      },
+      "tests": [
+        "tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device",
+        "tests/test_upstream_backend_contracts.py::test_gather_duplicate_gradients_and_shared_vvag",
+        "tests/test_upstream_backend_contracts.py::test_gather_paired_loop_vmap",
+        "tests/test_upstream_backend_contracts.py::test_gather_rejects_invalid_axis",
+        "tests/test_upstream_backend_contracts.py::test_gather_rejects_noninteger_indices_and_scalar_operand"
       ]
     },
     {
@@ -4428,9 +4637,9 @@
           "owner": "JittorBackend"
         },
         "pytorch": {
-          "implementation": "abstract_stub",
-          "kind": "inherited",
-          "owner": "AbstractBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
         }
       },
       "tests": [
@@ -6069,6 +6278,43 @@
         {
           "layer": "tensorcircuit",
           "owner": "ExtendedBackend",
+          "signature": "(self: Any, v: int, x: Tensor, M: int)"
+        }
+      ],
+      "id": "backend.special_ive",
+      "pytorch_gap": false,
+      "resolution": {
+        "jittor": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        },
+        "pytorch": {
+          "implementation": "abstract_stub",
+          "kind": "inherited",
+          "owner": "ExtendedBackend"
+        }
+      }
+    },
+    {
+      "assessment": {
+        "cpu-complex128-eager": {
+          "status": "missing"
+        },
+        "cpu-complex64-eager": {
+          "status": "missing"
+        },
+        "cuda-complex128-eager": {
+          "status": "missing"
+        },
+        "cuda-complex64-eager": {
+          "status": "missing"
+        }
+      },
+      "contracts": [
+        {
+          "layer": "tensorcircuit",
+          "owner": "ExtendedBackend",
           "signature": "(self: Any, v: int, z: Tensor, M: int)"
         }
       ],
@@ -6155,9 +6401,9 @@
           "owner": "ExtendedBackend"
         },
         "pytorch": {
-          "implementation": "generic_fallback",
-          "kind": "inherited",
-          "owner": "ExtendedBackend"
+          "implementation": "concrete",
+          "kind": "direct",
+          "owner": "PyTorchBackend"
         }
       }
     },
@@ -6542,8 +6788,9 @@
         },
         "pytorch": {
           "implementation": "concrete",
-          "kind": "inherited",
-          "owner": "TensorNetworkPyTorchBackend"
+          "kind": "monkey_patch",
+          "owner": "PyTorchBackend",
+          "target": "_svd_torch"
         }
       },
       "tests": [
@@ -7531,56 +7778,56 @@
     "verified-pass": "Targeted tests pass for this profile."
   },
   "summary": {
-    "contract_methods": 180,
+    "contract_methods": 186,
     "jittor_resolution": {
-      "abstract_stub": 6,
-      "concrete": 145,
-      "generic_fallback": 29
+      "abstract_stub": 8,
+      "concrete": 148,
+      "generic_fallback": 30
     },
     "profile_status": {
       "cpu-complex128-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 0,
-        "missing": 6,
+        "missing": 8,
         "partial": 0,
-        "unverified": 173,
+        "unverified": 177,
         "verified-pass": 1
       },
       "cpu-complex64-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 15,
-        "missing": 6,
-        "partial": 48,
-        "unverified": 58,
+        "missing": 8,
+        "partial": 51,
+        "unverified": 59,
         "verified-pass": 53
       },
       "cuda-complex128-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 0,
-        "missing": 6,
+        "missing": 8,
         "partial": 0,
-        "unverified": 173,
+        "unverified": 177,
         "verified-pass": 1
       },
       "cuda-complex64-eager": {
         "blocked-upstream": 0,
         "functional-fallback": 15,
-        "missing": 6,
-        "partial": 48,
-        "unverified": 58,
+        "missing": 8,
+        "partial": 51,
+        "unverified": 59,
         "verified-pass": 53
       }
     },
     "pytorch_gap_priorities": {
       "P0": 0,
       "P1": 0,
-      "P2": 0,
+      "P2": 1,
       "P3": 0
     },
-    "pytorch_parity_gaps": 0,
+    "pytorch_parity_gaps": 1,
     "pytorch_resolution": {
       "abstract_stub": 9,
-      "concrete": 146,
+      "concrete": 152,
       "generic_fallback": 25
     }
   },

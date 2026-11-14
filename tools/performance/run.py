@@ -37,6 +37,7 @@ WORKLOADS = DEFAULT_WORKLOADS + (
     "sample_state",
 )
 JITTOR_TREE = "e0d9446028b39d63d5028837db4971c89c6686ef"
+JITTOR_VERSION = "2.0.0"
 TC_REVISION = "e606e50b3b692315ea67f8c9da0378094570e77c"
 
 
@@ -118,8 +119,15 @@ def parse_args(argv=None):
     parser.add_argument("--timeout", type=positive_int, default=1800)
     parser.add_argument("--seed", type=int, default=20261016)
     parser.add_argument("--jittor-tree", default=JITTOR_TREE)
+    parser.add_argument(
+        "--jittor-version",
+        default=JITTOR_VERSION,
+        help="Exact expected Jittor runtime version; independent source-tree checks remain mandatory",
+    )
     parser.add_argument("--tensorcircuit-revision", default=TC_REVISION)
     args = parser.parse_args(argv)
+    if not args.jittor_version or args.jittor_version != args.jittor_version.strip():
+        parser.error("--jittor-version must be a nonempty exact version")
     if args.nqubits < 2:
         parser.error("--nqubits must be at least 2")
     if "sample_state" in args.workloads and args.forward_mode != "inference":

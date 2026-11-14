@@ -1,0 +1,687 @@
+diff --git a/backend-capabilities.overrides.toml b/backend-capabilities.overrides.toml
+index abe3cf6..684e9a2 100644
+--- a/backend-capabilities.overrides.toml
++++ b/backend-capabilities.overrides.toml
+@@ -360,6 +360,30 @@ profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+ note = "N-D, sub-tensor, update/add/sub and repeated-index accumulation semantics pass targeted tests."
+ tests = ["tests/test_native_ops.py::test_scatter_and_sparse_ops"]
+ 
++[[capability]]
++id = "backend.gather"
++priority = "P2"
++status = "partial"
++profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
++note = "Targeted CPU/CUDA float32/complex64 tests on Jittor 2.0.2 c23193fd, TensorCircuit-NG master 85b41063 and TensorNetwork-NG 0.5.4 cover shared-axis int32/int64 indexing, positive/negative axes, scalar/multidimensional/empty index shapes, repeated-index gradients, paired loop vmap and shared-input loop vvag. Construction does not fetch arrays to the host; materialized nonempty outputs are checked on the requested physical device. Rank/axis/index-dtype errors are covered. Indices must satisfy TensorCircuit's nonnegative in-range precondition; native batching, compiled transforms, higher derivatives and full complex128 support are not established. This is scoped upstream-sync evidence, not a new full-suite or performance acceptance; see results/2026-11-14-upstream-sync/README.md."
++tests = ["tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device", "tests/test_upstream_backend_contracts.py::test_gather_duplicate_gradients_and_shared_vvag", "tests/test_upstream_backend_contracts.py::test_gather_paired_loop_vmap", "tests/test_upstream_backend_contracts.py::test_gather_rejects_invalid_axis", "tests/test_upstream_backend_contracts.py::test_gather_rejects_noninteger_indices_and_scalar_operand"]
++
++[[capability]]
++id = "backend.csr_sparse_matrix"
++priority = "P2"
++status = "partial"
++profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
++note = "Direct rank-2 SparseCSR construction is integrated on Jittor 2.0.2 c23193fd, TensorCircuit-NG master 85b41063 and TensorNetwork-NG 0.5.4. Targeted CPU/CUDA float32/complex64 tests cover int32/int64 row pointers and column indices, duplicate entries, empty rows, dense conversion, matrix products and gradients with respect to both stored values and the dense RHS, without full-array host fetch during native computation. Metadata rank, dimensions, dtype and length errors are covered. Valid CSR row-pointer contents and column bounds are caller preconditions; no arbitrary malformed-storage, native sparse batching, complex128 or higher-order contract is certified. See results/2026-11-14-upstream-sync/README.md for the focused evidence, not full-suite or performance acceptance."
++tests = ["tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients", "tests/test_upstream_backend_contracts.py::test_empty_csr_constructor", "tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata"]
++
++[[capability]]
++id = "backend.csr_sparse_matrix_from_numpy"
++priority = "P2"
++status = "partial"
++profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
++note = "Imports SciPy rank-2 CSR row pointers, column indices and values through the native constructor. On Jittor 2.0.2 c23193fd, TensorCircuit-NG master 85b41063 and TensorNetwork-NG 0.5.4, targeted CPU/CUDA tests cover float32/complex64 duplicates and empty rows, complex64 zero-nnz and zero-size dimensions, vector products, and the public PauliStringSum2CSR numerical path with pre-host-fetch physical-device checks. SciPy construction remains a host operation; this does not claim differentiability through SciPy, a device-native Pauli builder, sparse batching or full complex128 coverage. See results/2026-11-14-upstream-sync/README.md for the focused evidence, not full-suite or performance acceptance."
++tests = ["tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients", "tests/test_upstream_backend_contracts.py::test_empty_csr_constructor", "tests/test_pauli_power.py::test_pauli_sum_builders_match_kronecker_oracle"]
++
+ [[capability_group]]
+ ids = ["backend.coo_sparse_matrix", "backend.sparse_csr_from_coo", "backend.sparse_dense_matmul", "backend.to_dense", "backend.is_sparse"]
+ priority = "P2"
+diff --git a/pyproject.toml b/pyproject.toml
+index 29c082c..62e44ed 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -10,9 +10,9 @@ readme = "README.md"
+ requires-python = ">=3.9"
+ license = { text = "Apache-2.0" }
+ dependencies = [
+-    "jittor==2.0.0",
+-    "tensorcircuit-ng>=1.8,<1.9",
+-    "tensornetwork-ng>=0.5.1,<0.6",
++    "jittor==2.0.2",
++    "tensorcircuit-ng>=1.10,<1.11",
++    "tensornetwork-ng>=0.5.4,<0.6",
+ ]
+ 
+ [project.optional-dependencies]
+diff --git a/src/jittor_tensorcircuit/__init__.py b/src/jittor_tensorcircuit/__init__.py
+index 910ef54..97168ad 100644
+--- a/src/jittor_tensorcircuit/__init__.py
++++ b/src/jittor_tensorcircuit/__init__.py
+@@ -38,14 +38,16 @@ def _register_interfaces() -> None:
+ 
+ 
+ def _register_quantum() -> None:
+-    """Register the plugin's device-resident Pauli COO construction."""
++    """Register the host-built Pauli COO path on older TensorCircuit releases."""
+     from tensorcircuit import quantum
+ 
+     from ._quantum import pauli_string_to_coo
+ 
+-    # PauliStringSum2COO looks up its per-backend builder in this table and
+-    # only creates a jitted ps2coo_core when the backend has no entry.
+-    quantum.PauliString2COO_jit["jittor"] = pauli_string_to_coo
++    # Recent TensorCircuit uses backend COO/CSR constructors directly. Older
++    # releases still dispatch through this table; do not recreate it upstream.
++    builders = getattr(quantum, "PauliString2COO_jit", None)
++    if builders is not None:
++        builders["jittor"] = pauli_string_to_coo
+ 
+ 
+ def _register_autoray() -> None:
+diff --git a/src/jittor_tensorcircuit/backend.py b/src/jittor_tensorcircuit/backend.py
+index 1f56c2c..0325359 100644
+--- a/src/jittor_tensorcircuit/backend.py
++++ b/src/jittor_tensorcircuit/backend.py
+@@ -1557,6 +1557,26 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+     def repeat(self, a: Any, repeats: Any, axis: Optional[int] = None) -> Any:
+         return jt.repeat_interleave(a, repeats, dim=axis)
+ 
++    def gather(self, operand: Tensor, indices: Tensor, axis: int = 0) -> Tensor:
++        """Select a shared index tensor along one axis without a host fetch."""
++        ndim = len(operand.shape)
++        axis = integer_index(axis)
++        if not -ndim <= axis < ndim:
++            raise ValueError("gather axis is out of range for the operand")
++        axis %= ndim
++        if self.dtype(indices) not in ("int32", "int64"):
++            raise TypeError("gather indices must have int32 or int64 dtype")
++        index_shape = tuple(indices.shape)
++        # A single flat advanced index keeps the selected axis in place;
++        # reshape restores arbitrary-rank indices, including scalar/empty ones.
++        flat = indices.reshape((reduce(mul, index_shape, 1),))
++        selection = (slice(None),) * axis + (flat,)
++        selected = operand[selection]
++        output_shape = (
++            tuple(operand.shape[:axis]) + index_shape + tuple(operand.shape[axis + 1 :])
++        )
++        return selected.reshape(output_shape)
++
+     def scatter(
+         self,
+         operand: Tensor,
+@@ -1600,6 +1620,35 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
+             indices.transpose((1, 0)), values, jt.NanoVector(sparse_dims)
+         )
+ 
++    def csr_sparse_matrix(
++        self, indptr: Tensor, indices: Tensor, values: Tensor, shape: Tensor
++    ) -> SparseCSR:
++        """Construct native CSR storage, retaining the values' gradient graph."""
++        indptr = self.convert_to_tensor(indptr)
++        indices = self.convert_to_tensor(indices)
++        values = self.convert_to_tensor(values)
++        if isinstance(shape, jt.Var):
++            sparse_dims = tuple(int(i) for i in self.numpy(shape).tolist())
++        else:
++            sparse_dims = tuple(int(i) for i in shape)
++        if len(sparse_dims) != 2:
++            raise NotImplementedError(
++                "JittorBackend currently exposes rank-2 CSR matrices only."
++            )
++        if any(size < 0 for size in sparse_dims):
++            raise ValueError("CSR dimensions must be nonnegative")
++        if any(len(array.shape) != 1 for array in (indptr, indices, values)):
++            raise ValueError("CSR indptr, indices and values must be rank-1 tensors")
++        if any(
++            self.dtype(array) not in ("int32", "int64") for array in (indptr, indices)
++        ):
++            raise TypeError("CSR indptr and indices must have int32 or int64 dtype")
++        return SparseCSR(indptr, indices, values, jt.NanoVector(sparse_dims))
++
++    def csr_sparse_matrix_from_numpy(self, a: Tensor) -> SparseCSR:
++        """Import a SciPy CSR matrix through its row pointers and stored values."""
++        return self.csr_sparse_matrix(a.indptr, a.indices, a.data, a.shape)
++
+     def sparse_dense_matmul(self, sp_a: Tensor, b: Tensor) -> Tensor:
+         if not self.is_sparse(sp_a):
+             raise TypeError("`sp_a` must be a Jittor SparseVar")
+diff --git a/tests/test_pauli_power.py b/tests/test_pauli_power.py
+index fc058f6..7412def 100644
+--- a/tests/test_pauli_power.py
++++ b/tests/test_pauli_power.py
+@@ -1,12 +1,8 @@
+-"""Complex ``power`` and the Pauli-string Hamiltonian builders.
+-
+-Jittor has no complex pow kernel, and TensorCircuit's ``ps2coo_core`` raises a
+-complex tensor to a tensor power while ``PauliStringSum2COO`` also requests
+-``jit_compile=True``. Both used to make every sparse/dense Pauli-sum builder fail.
+-"""
++"""Complex power and public dense/COO/CSR Pauli-string Hamiltonian contracts."""
+ 
+ from functools import reduce
+ 
++from jittor.sparse import SparseCSR
+ import numpy as np
+ import pytest
+ import tensorcircuit as tc
+@@ -29,20 +25,27 @@ def _dense_pauli_sum(strings, weights):
+     )
+ 
+ 
+-def test_pauli_sum_builders_match_kronecker_oracle(jittorb):
++def test_pauli_sum_builders_match_kronecker_oracle(jittorb, jittor_device):
+     expected = _dense_pauli_sum(STRINGS, WEIGHTS)
++
++    def check(actual):
++        assert jittorb.is_tensor(actual)
++        assert jittorb.dtype(actual) == "complex64"
++        actual.sync(device_sync=True, weak_sync=False)
++        assert actual.location() == ("device" if jittor_device == "cuda" else "cpu")
++        np.testing.assert_allclose(jittorb.numpy(actual), expected, atol=1e-6)
++
+     dense = tc.quantum.PauliStringSum2Dense(STRINGS, WEIGHTS)
+-    assert jittorb.is_tensor(dense)
+-    assert jittorb.dtype(dense) == "complex64"
+-    np.testing.assert_allclose(jittorb.numpy(dense), expected, atol=1e-6)
++    check(dense)
+ 
+     sparse = tc.quantum.PauliStringSum2COO(STRINGS, WEIGHTS)
+     assert jittorb.is_sparse(sparse)
++    check(jittorb.to_dense(sparse))
++    csr = tc.quantum.PauliStringSum2CSR(STRINGS, WEIGHTS)
++    assert isinstance(csr, SparseCSR)
++    check(jittorb.to_dense(csr))
+     np.testing.assert_allclose(
+-        jittorb.numpy(jittorb.to_dense(sparse)), expected, atol=1e-6
+-    )
+-    np.testing.assert_allclose(
+-        tc.quantum.PauliStringSum2COO_numpy(STRINGS, WEIGHTS).todense(),
++        tc.quantum.PauliStringSum2COO(STRINGS, WEIGHTS, numpy=True).toarray(),
+         expected,
+         atol=1e-6,
+     )
+diff --git a/tests/test_performance_harness.py b/tests/test_performance_harness.py
+index 895a171..43c16d4 100644
+--- a/tests/test_performance_harness.py
++++ b/tests/test_performance_harness.py
+@@ -478,9 +478,79 @@ def test_performance_candidate_source_is_explicit_opt_in(tmp_path):
+     config = runner.parse_args(arguments + ["--plugin-source", str(tmp_path)])
+     assert config.plugin_source == tmp_path
+     assert config.jittor_tree == runner.JITTOR_TREE
++    assert config.jittor_version == runner.JITTOR_VERSION == "2.0.0"
+     assert config.tensorcircuit_revision == runner.TC_REVISION
+ 
+ 
++def test_performance_new_runtime_uses_explicit_version_and_source_pins():
++    arguments = [
++        "--jittor-python",
++        "jpython",
++        "--torch-python",
++        "tpython",
++        "--output",
++        "results",
++        "--jittor-version",
++        "2.0.2",
++        "--jittor-tree",
++        "candidate-tree",
++        "--tensorcircuit-revision",
++        "candidate-revision",
++    ]
++    config = runner.parse_args(arguments)
++    assert config.jittor_version == "2.0.2"
++    assert config.jittor_tree == "candidate-tree"
++    assert config.tensorcircuit_revision == "candidate-revision"
++
++
++@pytest.mark.parametrize("version", ["", " ", " 2.0.2"])
++def test_performance_cli_rejects_blank_or_padded_jittor_version(version):
++    with pytest.raises(SystemExit):
++        runner.parse_args(
++            [
++                "--jittor-python",
++                "jpython",
++                "--torch-python",
++                "tpython",
++                "--output",
++                "results",
++                "--jittor-version",
++                version,
++            ]
++        )
++
++
++@pytest.mark.parametrize("version", ["2.0.0", "2.0.2"])
++def test_performance_jittor_exact_version_validation(version):
++    worker.validate_jittor_version(SimpleNamespace(__version__=version), version)
++
++
++@pytest.mark.parametrize("expected", [None, "", " ", " 2.0.2", 2.0])
++def test_performance_jittor_rejects_invalid_expected_version(expected):
++    with pytest.raises(RuntimeError, match="nonempty exact Jittor version"):
++        worker.validate_jittor_version(SimpleNamespace(__version__="2.0.2"), expected)
++
++
++@pytest.mark.parametrize(
++    "actual,expected",
++    [
++        ("2.0.2", "2.0.0"),
++        ("2.0.0", "2.0.2"),
++        ("2.0.2+modified", "2.0.2"),
++        (None, "2.0.2"),
++    ],
++)
++def test_performance_jittor_rejects_mismatched_runtime_version(actual, expected):
++    with pytest.raises(RuntimeError, match="Expected Jittor"):
++        worker.validate_jittor_version(SimpleNamespace(__version__=actual), expected)
++
++
++def test_performance_legacy_request_still_requires_jittor_2_0_0():
++    worker.validate_jittor_version(SimpleNamespace(__version__="2.0.0"))
++    with pytest.raises(RuntimeError, match="Expected Jittor 2.0.0"):
++        worker.validate_jittor_version(SimpleNamespace(__version__="2.0.2"))
++
++
+ def test_performance_candidate_source_only_injected_into_jittor(tmp_path, monkeypatch):
+     package = tmp_path / "src/jittor_tensorcircuit"
+     package.mkdir(parents=True)
+diff --git a/tools/performance/run.py b/tools/performance/run.py
+index 5ba883a..8484059 100644
+--- a/tools/performance/run.py
++++ b/tools/performance/run.py
+@@ -37,6 +37,7 @@ WORKLOADS = DEFAULT_WORKLOADS + (
+     "sample_state",
+ )
+ JITTOR_TREE = "e0d9446028b39d63d5028837db4971c89c6686ef"
++JITTOR_VERSION = "2.0.0"
+ TC_REVISION = "e606e50b3b692315ea67f8c9da0378094570e77c"
+ 
+ 
+@@ -118,8 +119,15 @@ def parse_args(argv=None):
+     parser.add_argument("--timeout", type=positive_int, default=1800)
+     parser.add_argument("--seed", type=int, default=20261016)
+     parser.add_argument("--jittor-tree", default=JITTOR_TREE)
++    parser.add_argument(
++        "--jittor-version",
++        default=JITTOR_VERSION,
++        help="Exact expected Jittor runtime version; independent source-tree checks remain mandatory",
++    )
+     parser.add_argument("--tensorcircuit-revision", default=TC_REVISION)
+     args = parser.parse_args(argv)
++    if not args.jittor_version or args.jittor_version != args.jittor_version.strip():
++        parser.error("--jittor-version must be a nonempty exact version")
+     if args.nqubits < 2:
+         parser.error("--nqubits must be at least 2")
+     if "sample_state" in args.workloads and args.forward_mode != "inference":
+diff --git a/tools/performance/worker.py b/tools/performance/worker.py
+index 79bf26e..37268a5 100644
+--- a/tools/performance/worker.py
++++ b/tools/performance/worker.py
+@@ -466,6 +466,15 @@ def one_input_value_and_grad(backend, function, value):
+     return call
+ 
+ 
++def validate_jittor_version(framework, expected="2.0.0"):
++    """Preserve historical requests while pinning new runtimes explicitly."""
++    if not isinstance(expected, str) or not expected or expected != expected.strip():
++        raise RuntimeError("Expected a nonempty exact Jittor version")
++    actual = getattr(framework, "__version__", None)
++    if not isinstance(actual, str) or actual != expected:
++        raise RuntimeError(f"Expected Jittor {expected}, got {actual!r}")
++
++
+ def validate_pytorch(framework):
+     distribution = importlib.metadata.distribution("torch")
+     expected = Path(distribution.locate_file("torch/__init__.py")).resolve()
+@@ -619,8 +628,9 @@ def main():
+         import jittor_tensorcircuit as plugin
+ 
+         provenance = plugin_provenance(plugin, plugin_source)
+-        if framework.__version__ != "2.0.0":
+-            raise RuntimeError("Expected Jittor 2.0.0")
++        expected_jittor_version = config.get("jittor_version", "2.0.0")
++        validate_jittor_version(framework, expected_jittor_version)
++        provenance["expected_jittor_version"] = expected_jittor_version
+         core_source = source_info(framework, tree=config["jittor_tree"])
+         if config["device"] == "cuda" and not framework.compiler.has_cuda:
+             raise RuntimeError("Requested CUDA, but Jittor has no CUDA compiler")
+diff --git a/tools/torch-reference/pyproject.toml b/tools/torch-reference/pyproject.toml
+index 9e1579e..c9d27e0 100644
+--- a/tools/torch-reference/pyproject.toml
++++ b/tools/torch-reference/pyproject.toml
+@@ -7,7 +7,7 @@ dependencies = [
+     "numpy==1.26.4",
+     "scipy==1.17.1",
+     "tensorcircuit-ng",
+-    "tensornetwork-ng==0.5.1",
++    "tensornetwork-ng==0.5.4",
+     "torch==2.5.1",
+ ]
+ 
+diff --git a/tools/torch-reference/uv.lock b/tools/torch-reference/uv.lock
+index 02ce894..adf1e67 100644
+--- a/tools/torch-reference/uv.lock
++++ b/tools/torch-reference/uv.lock
+@@ -33,25 +33,6 @@ wheels = [
+     { url = "https://files.pythonhosted.org/packages/91/4c/e0ce1ef95d4000ebc1c11801f9b944fa5910ecc15b5e351865763d8657f8/graphviz-0.21-py3-none-any.whl", hash = "sha256:54f33de9f4f911d7e84e4191749cac8cc5653f815b06738c54db9a15ab8b1e42", size = 47300, upload-time = "2025-06-15T09:35:04.433Z" },
+ ]
+ 
+-[[package]]
+-name = "h5py"
+-version = "3.16.0"
+-source = { registry = "https://pypi.org/simple" }
+-dependencies = [
+-    { name = "numpy" },
+-]
+-sdist = { url = "https://files.pythonhosted.org/packages/db/33/acd0ce6863b6c0d7735007df01815403f5589a21ff8c2e1ee2587a38f548/h5py-3.16.0.tar.gz", hash = "sha256:a0dbaad796840ccaa67a4c144a0d0c8080073c34c76d5a6941d6818678ef2738", size = 446526, upload-time = "2026-03-06T13:49:08.07Z" }
+-wheels = [
+-    { url = "https://files.pythonhosted.org/packages/ba/95/a825894f3e45cbac7554c4e97314ce886b233a20033787eda755ca8fecc7/h5py-3.16.0-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:719439d14b83f74eeb080e9650a6c7aa6d0d9ea0ca7f804347b05fac6fbf18af", size = 3721663, upload-time = "2026-03-06T13:47:49.599Z" },
+-    { url = "https://files.pythonhosted.org/packages/bf/3b/38ff88b347c3e346cda1d3fc1b65a7aa75d40632228d8b8a5d7b58508c24/h5py-3.16.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:c3f0a0e136f2e95dd0b67146abb6668af4f1a69c81ef8651a2d316e8e01de447", size = 3087630, upload-time = "2026-03-06T13:47:51.249Z" },
+-    { url = "https://files.pythonhosted.org/packages/98/a8/2594cef906aee761601eff842c7dc598bea2b394a3e1c00966832b8eeb7c/h5py-3.16.0-cp311-cp311-manylinux_2_28_aarch64.whl", hash = "sha256:a6fbc5367d4046801f9b7db9191b31895f22f1c6df1f9987d667854cac493538", size = 4823472, upload-time = "2026-03-06T13:47:53.085Z" },
+-    { url = "https://files.pythonhosted.org/packages/52/a0/c1f604538ff6db22a0690be2dc44ab59178e115f63c917794e529356ab23/h5py-3.16.0-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:fb1720028d99040792bb2fb31facb8da44a6f29df7697e0b84f0d79aff2e9bd3", size = 5027150, upload-time = "2026-03-06T13:47:55.043Z" },
+-    { url = "https://files.pythonhosted.org/packages/2e/fd/301739083c2fc4fd89950f9bcfce75d6e14b40b0ca3d40e48a8993d1722c/h5py-3.16.0-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:314b6054fe0b1051c2b0cb2df5cbdab15622fb05e80f202e3b6a5eee0d6fe365", size = 4814544, upload-time = "2026-03-06T13:47:56.893Z" },
+-    { url = "https://files.pythonhosted.org/packages/4c/42/2193ed41ccee78baba8fcc0cff2c925b8b9ee3793305b23e1f22c20bf4c7/h5py-3.16.0-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:ffbab2fedd6581f6aa31cf1639ca2cb86e02779de525667892ebf4cc9fd26434", size = 5034013, upload-time = "2026-03-06T13:47:59.01Z" },
+-    { url = "https://files.pythonhosted.org/packages/f7/20/e6c0ff62ca2ad1a396a34f4380bafccaaf8791ff8fccf3d995a1fc12d417/h5py-3.16.0-cp311-cp311-win_amd64.whl", hash = "sha256:17d1f1630f92ad74494a9a7392ab25982ce2b469fc62da6074c0ce48366a2999", size = 3191673, upload-time = "2026-03-06T13:48:00.626Z" },
+-    { url = "https://files.pythonhosted.org/packages/f2/48/239cbe352ac4f2b8243a8e620fa1a2034635f633731493a7ff1ed71e8658/h5py-3.16.0-cp311-cp311-win_arm64.whl", hash = "sha256:85b9c49dd58dc44cf70af944784e2c2038b6f799665d0dcbbc812a26e0faa859", size = 2673834, upload-time = "2026-03-06T13:48:02.579Z" },
+-]
+-
+ [[package]]
+ name = "jinja2"
+ version = "3.1.6"
+@@ -84,7 +65,7 @@ requires-dist = [
+     { name = "numpy", specifier = "==1.26.4" },
+     { name = "scipy", specifier = "==1.17.1" },
+     { name = "tensorcircuit-ng", editable = "../../../tensorcircuit-ng" },
+-    { name = "tensornetwork-ng", specifier = "==0.5.1" },
++    { name = "tensornetwork-ng", specifier = "==0.5.4" },
+     { name = "torch", specifier = "==2.5.1", index = "https://download.pytorch.org/whl/cpu" },
+ ]
+ 
+@@ -190,6 +171,7 @@ dependencies = [
+     { name = "networkx" },
+     { name = "numpy" },
+     { name = "scipy" },
++    { name = "sympy" },
+     { name = "tensornetwork-ng" },
+ ]
+ 
+@@ -204,7 +186,7 @@ requires-dist = [
+     { name = "qiskit", marker = "extra == 'qiskit'" },
+     { name = "scipy" },
+     { name = "symengine", marker = "extra == 'qiskit'" },
+-    { name = "sympy", marker = "extra == 'qiskit'" },
++    { name = "sympy" },
+     { name = "tensorflow", marker = "extra == 'tensorflow'" },
+     { name = "tensornetwork-ng" },
+     { name = "torch", marker = "extra == 'torch'" },
+@@ -213,18 +195,17 @@ provides-extras = ["tensorflow", "jax", "torch", "qiskit", "cloud"]
+ 
+ [[package]]
+ name = "tensornetwork-ng"
+-version = "0.5.1"
++version = "0.5.4"
+ source = { registry = "https://pypi.org/simple" }
+ dependencies = [
+     { name = "graphviz" },
+-    { name = "h5py" },
+     { name = "numpy" },
+     { name = "opt-einsum" },
+     { name = "scipy" },
+ ]
+-sdist = { url = "https://files.pythonhosted.org/packages/30/e3/738c9f253c790c0964f388711757e9f0af3b3f75e3fe2cf7427c9c34d290/tensornetwork_ng-0.5.1.tar.gz", hash = "sha256:b123073969c3a5440bc364f7a0c1e428b19d3b7c0c7b4c7e6aa2e936bd7dbaf3", size = 130500, upload-time = "2024-12-02T02:32:58.195Z" }
++sdist = { url = "https://files.pythonhosted.org/packages/4e/1f/bebf6db015ac1d7c66d5f7cab177c877562937ad1475f515c5c502313fc6/tensornetwork_ng-0.5.4.tar.gz", hash = "sha256:12c3790e5519677cf0dc5f61037b01d0b9313882d45162b3296d2eea9c69f6c6", size = 127657, upload-time = "2026-11-12T11:18:35.631Z" }
+ wheels = [
+-    { url = "https://files.pythonhosted.org/packages/de/be/120e746deb786ebcb4d258c161c1863900ea76234b675053c22f64ad08b7/tensornetwork_ng-0.5.1-py3-none-any.whl", hash = "sha256:d9479a8fc35c14aac327b1aba345672fe1e303ae88ed8d5c896c79a429a59afd", size = 244061, upload-time = "2024-12-02T02:32:56.204Z" },
++    { url = "https://files.pythonhosted.org/packages/78/7c/7dcb7b4ebb98eeae23849634a25fdc278228047de788be3f9268083d9024/tensornetwork_ng-0.5.4-py3-none-any.whl", hash = "sha256:7ad9fedda9c69ace977934aa082e6c8ebab4e06484ace646d9a8bd7112dd227c", size = 151021, upload-time = "2026-11-12T11:18:33.737Z" },
+ ]
+ 
+ [[package]]
+diff --git a/tests/test_registration_compat.py b/tests/test_registration_compat.py
+new file mode 100644
+index 0000000..332e82d
+--- /dev/null
++++ b/tests/test_registration_compat.py
+@@ -0,0 +1,25 @@
++"""Idempotent Pauli registration across TensorCircuit's dispatch-table change."""
++
++import tensorcircuit as tc
++
++import jittor_tensorcircuit as jtc
++from jittor_tensorcircuit._quantum import pauli_string_to_coo
++
++
++def test_enable_without_legacy_pauli_table_does_not_recreate_it(jittorb, monkeypatch):
++    monkeypatch.delattr(tc.quantum, "PauliString2COO_jit", raising=False)
++    assert jtc.enable() is type(jittorb)
++    assert jtc.enable() is type(jittorb)
++    assert not hasattr(tc.quantum, "PauliString2COO_jit")
++    assert tc.backend is jittorb
++
++
++def test_enable_preserves_existing_legacy_pauli_table(jittorb, monkeypatch):
++    other_builder = object()
++    builders = {"numpy": other_builder, "jittor": object()}
++    monkeypatch.setattr(tc.quantum, "PauliString2COO_jit", builders, raising=False)
++    assert jtc.enable() is type(jittorb)
++    assert jtc.enable() is type(jittorb)
++    assert tc.quantum.PauliString2COO_jit is builders
++    assert builders == {"numpy": other_builder, "jittor": pauli_string_to_coo}
++    assert tc.backend is jittorb
+diff --git a/tests/test_upstream_backend_contracts.py b/tests/test_upstream_backend_contracts.py
+new file mode 100644
+index 0000000..ad71aca
+--- /dev/null
++++ b/tests/test_upstream_backend_contracts.py
+@@ -0,0 +1,216 @@
++"""Focused contracts used by the newer TensorCircuit gather and CSR callers."""
++
++import jittor as jt
++from jittor.sparse import SparseCSR
++import numpy as np
++import pytest
++from scipy.sparse import csr_matrix
++import tensorcircuit as tc
++
++
++def _check(backend, device, actual, expected):
++    actual.sync(device_sync=True, weak_sync=False)
++    assert tuple(actual.shape) == expected.shape
++    assert backend.dtype(actual) == str(expected.dtype)
++    if expected.size:
++        assert actual.location() == ("device" if device == "cuda" else "cpu")
++    np.testing.assert_allclose(backend.numpy(actual), expected, rtol=3e-5, atol=3e-5)
++
++
++@pytest.mark.parametrize("dtype", ["float32", "complex64"])
++@pytest.mark.parametrize(
++    "axis,index,index_dtype",
++    [
++        (1, [[2, 0], [2, 1]], "int32"),
++        (-1, 2, "int64"),
++        (0, np.empty((2, 0), dtype=np.int32), "int32"),
++        (-3, [1, 0, 1], "int64"),
++    ],
++)
++def test_gather_shapes_dtype_and_device(
++    jittorb, jittor_device, monkeypatch, dtype, axis, index, index_dtype
++):
++    data = np.arange(24, dtype=np.float32).reshape(2, 3, 4).astype(dtype)
++    if dtype == "complex64":
++        data += 0.25j * data
++    host_indices = np.asarray(index, dtype=index_dtype)
++    operand = jittorb.convert_to_tensor(data)
++    indices = jittorb.convert_to_tensor(host_indices)
++
++    def forbidden(*args, **kwargs):
++        raise AssertionError("gather must not fetch arrays to the host")
++
++    with monkeypatch.context() as guard:
++        guard.setattr(jt.Var, "numpy", forbidden)
++        guard.setattr(jittorb, "numpy", forbidden)
++        actual = jittorb.gather(operand, indices, axis=axis)
++    _check(jittorb, jittor_device, actual, np.take(data, host_indices, axis=axis))
++
++
++@pytest.mark.parametrize("dtype", ["float32", "complex64"])
++@pytest.mark.parametrize("axis", [0, 1])
++def test_gather_duplicate_gradients_and_shared_vvag(
++    jittorb, jittor_device, dtype, axis
++):
++    data = (np.arange(24, dtype=np.float32).reshape(2, 3, 4) / 10).astype(dtype)
++    if dtype == "complex64":
++        data += 0.2j * (data + 1)
++    index = np.array([data.shape[axis] - 1, 0, data.shape[axis] - 1], dtype=np.int32)
++    operand = jittorb.convert_to_tensor(data)
++    indices = jittorb.convert_to_tensor(index)
++
++    def loss(value, selected):
++        result = jittorb.gather(value, selected, axis=axis)
++        return jittorb.sum(jittorb.real(result * jittorb.conj(result)))
++
++    weights = np.bincount(index, minlength=data.shape[axis]).astype(np.float32)
++    weight_shape = [1] * data.ndim
++    weight_shape[axis] = data.shape[axis]
++    expected_gradient = 2 * data * weights.reshape(weight_shape)
++    _, gradient = jittorb.value_and_grad(loss)(operand, indices)
++    _check(jittorb, jittor_device, gradient, expected_gradient)
++    _, shared_gradient = jittorb.vvag(loss, vectorized_argnums=1)(
++        operand, jittorb.stack([indices, indices])
++    )
++    _check(jittorb, jittor_device, shared_gradient, 2 * expected_gradient)
++
++
++def test_gather_paired_loop_vmap(jittorb, jittor_device):
++    data = np.arange(24, dtype=np.float32).reshape(2, 3, 4)
++    indices = np.array([2, 0], dtype=np.int64)
++    select = jittorb.vmap(
++        lambda value, index: jittorb.gather(value, index), vectorized_argnums=(0, 1)
++    )
++    actual = select(jittorb.convert_to_tensor(data), jittorb.convert_to_tensor(indices))
++    _check(jittorb, jittor_device, actual, data[np.arange(2), indices])
++
++
++@pytest.mark.parametrize("axis", [-3, 2])
++def test_gather_rejects_invalid_axis(jittorb, axis):
++    operand = jittorb.ones((2, 3), dtype="float32")
++    indices = jittorb.convert_to_tensor(np.array([0], dtype=np.int32))
++    with pytest.raises(ValueError, match="axis"):
++        jittorb.gather(operand, indices, axis)
++
++
++def test_gather_rejects_noninteger_indices_and_scalar_operand(jittorb):
++    with pytest.raises(TypeError, match="indices"):
++        jittorb.gather(
++            jittorb.ones((2,), dtype="float32"),
++            jittorb.convert_to_tensor(np.array([0.0], dtype=np.float32)),
++        )
++    with pytest.raises(ValueError, match="axis"):
++        jittorb.gather(
++            jittorb.convert_to_tensor(np.array(1.0, dtype=np.float32)),
++            jittorb.convert_to_tensor(np.array(0, dtype=np.int32)),
++        )
++
++
++@pytest.mark.parametrize("dtype", ["float32", "complex64"])
++@pytest.mark.parametrize("index_dtype", ["int32", "int64"])
++def test_csr_constructor_duplicates_empty_rows_and_gradients(
++    jittorb, jittor_device, monkeypatch, dtype, index_dtype
++):
++    indptr = np.array([0, 3, 3, 5], dtype=index_dtype)
++    indices = np.array([2, 0, 2, 3, 1], dtype=index_dtype)
++    values = np.array([1.2, 0.4, -0.2, 0.7, -0.3], dtype=dtype)
++    rhs = (np.arange(8, dtype=np.float32).reshape(4, 2) / 10 + 0.1).astype(dtype)
++    if dtype == "complex64":
++        values += 0.3j * values
++        rhs += 0.2j * rhs
++    reference = csr_matrix((values, indices, indptr), shape=(3, 4))
++    dense = reference.toarray()
++    product = dense @ rhs
++    dense_gradient = 2 * product @ rhs.conj().T
++    expected_values_gradient = dense_gradient[np.array([0, 0, 0, 2, 2]), indices]
++    expected_rhs_gradient = 2 * dense.conj().T @ product
++    pointers = jittorb.convert_to_tensor(indptr)
++    columns = jittorb.convert_to_tensor(indices)
++    entries = jittorb.convert_to_tensor(values)
++    right = jittorb.convert_to_tensor(rhs)
++
++    def objective(v, r):
++        sparse = jittorb.csr_sparse_matrix(pointers, columns, v, (3, 4))
++        assert isinstance(sparse, SparseCSR)
++        assert jittorb.dtype(sparse.crow_indices) == index_dtype
++        result = jittorb.sparse_dense_matmul(sparse, r)
++        loss = jittorb.sum(jittorb.real(result * jittorb.conj(result)))
++        return loss, (jittorb.to_dense(sparse), result)
++
++    def forbidden(*args, **kwargs):
++        raise AssertionError("native CSR construction must not fetch arrays")
++
++    with monkeypatch.context() as guard:
++        guard.setattr(jt.Var, "numpy", forbidden)
++        guard.setattr(jittorb, "numpy", forbidden)
++        (_, outputs), gradients = jittorb.value_and_grad(
++            objective, argnums=(0, 1), has_aux=True
++        )(entries, right)
++        imported = jittorb.csr_sparse_matrix_from_numpy(reference)
++        imported_dense = jittorb.to_dense(imported)
++    for actual, expected in zip(
++        (*outputs, *gradients, imported_dense),
++        (dense, product, expected_values_gradient, expected_rhs_gradient, dense),
++    ):
++        _check(jittorb, jittor_device, actual, expected)
++
++
++@pytest.mark.parametrize("shape", [(3, 4), (0, 4), (3, 0)])
++def test_empty_csr_constructor(jittorb, jittor_device, shape):
++    reference = csr_matrix(shape, dtype=np.complex64)
++    sparse = jittorb.csr_sparse_matrix_from_numpy(reference)
++    dense = jittorb.to_dense(sparse)
++    right = jittorb.convert_to_tensor(np.ones(shape[1], dtype=np.complex64))
++    product = jittorb.sparse_dense_matmul(sparse, right)
++    _check(jittorb, jittor_device, dense, reference.toarray())
++    _check(jittorb, jittor_device, product, np.zeros(shape[0], dtype=np.complex64))
++
++
++@pytest.mark.parametrize(
++    "indptr,indices,values,shape,error",
++    [
++        ([0, 1], [0], [1.0], (1, 1, 1), NotImplementedError),
++        ([0, 1], [0], [[1.0]], (1, 1), ValueError),
++        ([[0, 1]], [0], [1.0], (1, 1), ValueError),
++        ([0, 1], [[0]], [1.0], (1, 1), ValueError),
++        ([0, 1], [0], [1.0], (-1, 1), ValueError),
++        ([0, 1], [0.0], [1.0], (1, 1), TypeError),
++        ([0.0, 1.0], [0], [1.0], (1, 1), TypeError),
++        ([0, 1], [0], [1.0], (2, 1), ValueError),
++        ([0, 1], [0, 0], [1.0], (1, 1), ValueError),
++    ],
++)
++def test_csr_constructor_rejects_invalid_metadata(
++    jittorb, indptr, indices, values, shape, error
++):
++    with pytest.raises(error):
++        jittorb.csr_sparse_matrix(indptr, indices, values, shape)
++
++
++def test_mps_normalized_expectation_on_unnormalized_state(jittorb, jittor_device):
++    state = 2.1 * np.array([1.0 + 0.1j, 0.4j, 0.3 + 0.7j, -0.2], dtype=np.complex64)
++    # The wavefunction= constructor normalizes by default; preserve this norm
++    # explicitly so the old sqrt(norm1 * norm2) denominator cannot pass.
++    tensors = tc.MPSCircuit.wavefunction_to_tensors(
++        jittorb.convert_to_tensor(state), norm=False
++    )
++    circuit = tc.MPSCircuit(2, tensors=tensors, center_position=0)
++    operator = np.kron(np.diag([1, -1]), np.array([[0, 1], [1, 0]])).astype(
++        np.complex64
++    )
++    raw = np.vdot(state, operator @ state)
++    norm_squared = np.vdot(state, state).real
++    assert not np.isclose(norm_squared, 1.0)
++    ops = ((tc.gates.z(), [0]), (tc.gates.x(), [1]))
++    _check(
++        jittorb,
++        jittor_device,
++        circuit.expectation(*ops),
++        np.asarray(raw, dtype=np.complex64),
++    )
++    _check(
++        jittorb,
++        jittor_device,
++        circuit.expectation(*ops, normalize=True),
++        np.asarray(raw / norm_squared, dtype=np.complex64),
++    )

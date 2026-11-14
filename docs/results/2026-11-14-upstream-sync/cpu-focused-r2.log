@@ -1,0 +1,60 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-7.4.4, pluggy-1.7.0 -- /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/quantum-core-compat-20261114.ZcuCsu/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-tensorcircuit
+configfile: pyproject.toml
+plugins: platformdirs-4.13.6
+collecting ... collected 49 items
+
+tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device[1-index0-int32-float32] PASSED [  2%]
+tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device[1-index0-int32-complex64] PASSED [  4%]
+tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device[-1-2-int64-float32] PASSED [  6%]
+tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device[-1-2-int64-complex64] PASSED [  8%]
+tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device[0-index2-int32-float32] PASSED [ 10%]
+tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device[0-index2-int32-complex64] PASSED [ 12%]
+tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device[-3-index3-int64-float32] PASSED [ 14%]
+tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device[-3-index3-int64-complex64] PASSED [ 16%]
+tests/test_upstream_backend_contracts.py::test_gather_duplicate_gradients_and_shared_vvag[0-float32] PASSED [ 18%]
+tests/test_upstream_backend_contracts.py::test_gather_duplicate_gradients_and_shared_vvag[0-complex64] PASSED [ 20%]
+tests/test_upstream_backend_contracts.py::test_gather_duplicate_gradients_and_shared_vvag[1-float32] PASSED [ 22%]
+tests/test_upstream_backend_contracts.py::test_gather_duplicate_gradients_and_shared_vvag[1-complex64] PASSED [ 24%]
+tests/test_upstream_backend_contracts.py::test_gather_paired_loop_vmap PASSED [ 26%]
+tests/test_upstream_backend_contracts.py::test_gather_rejects_invalid_axis[-3] PASSED [ 28%]
+tests/test_upstream_backend_contracts.py::test_gather_rejects_invalid_axis[2] PASSED [ 30%]
+tests/test_upstream_backend_contracts.py::test_gather_rejects_noninteger_indices_and_scalar_operand PASSED [ 32%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients[int32-float32] PASSED [ 34%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients[int32-complex64] PASSED [ 36%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients[int64-float32] PASSED [ 38%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients[int64-complex64] PASSED [ 40%]
+tests/test_upstream_backend_contracts.py::test_empty_csr_constructor[shape0] PASSED [ 42%]
+tests/test_upstream_backend_contracts.py::test_empty_csr_constructor[shape1] PASSED [ 44%]
+tests/test_upstream_backend_contracts.py::test_empty_csr_constructor[shape2] PASSED [ 46%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata[indptr0-indices0-values0-shape0-NotImplementedError] PASSED [ 48%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata[indptr1-indices1-values1-shape1-ValueError] PASSED [ 51%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata[indptr2-indices2-values2-shape2-ValueError] PASSED [ 53%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata[indptr3-indices3-values3-shape3-ValueError] PASSED [ 55%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata[indptr4-indices4-values4-shape4-ValueError] PASSED [ 57%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata[indptr5-indices5-values5-shape5-TypeError] PASSED [ 59%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata[indptr6-indices6-values6-shape6-TypeError] PASSED [ 61%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata[indptr7-indices7-values7-shape7-ValueError] PASSED [ 63%]
+tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata[indptr8-indices8-values8-shape8-ValueError] PASSED [ 65%]
+tests/test_upstream_backend_contracts.py::test_mps_normalized_expectation_on_unnormalized_state PASSED [ 67%]
+tests/test_registration_compat.py::test_enable_without_legacy_pauli_table_does_not_recreate_it PASSED [ 69%]
+tests/test_registration_compat.py::test_enable_preserves_existing_legacy_pauli_table PASSED [ 71%]
+tests/test_pauli_power.py::test_pauli_sum_builders_match_kronecker_oracle PASSED [ 73%]
+tests/test_pauli_power.py::test_hamiltonian_template_and_sparse_expectation_gradient PASSED [ 75%]
+tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state[float32-False] PASSED [ 77%]
+tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state[float32-True] PASSED [ 79%]
+tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state[complex64-False] PASSED [ 81%]
+tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state[complex64-True] PASSED [ 83%]
+tests/test_autodiff_wrapper_reuse.py::test_vvag_builds_one_transform_with_fresh_call_state[False-False] PASSED [ 85%]
+tests/test_autodiff_wrapper_reuse.py::test_vvag_builds_one_transform_with_fresh_call_state[False-True] PASSED [ 87%]
+tests/test_autodiff_wrapper_reuse.py::test_vvag_builds_one_transform_with_fresh_call_state[True-False] PASSED [ 89%]
+tests/test_autodiff_wrapper_reuse.py::test_vvag_builds_one_transform_with_fresh_call_state[True-True] PASSED [ 91%]
+tests/test_autodiff_wrapper_reuse.py::test_vvag_reuse_recovers_after_invalid_targets_and_function_failure[False] PASSED [ 93%]
+tests/test_autodiff_wrapper_reuse.py::test_vvag_reuse_recovers_after_invalid_targets_and_function_failure[True] PASSED [ 95%]
+tests/test_autodiff_wrapper_reuse.py::test_native_vvag_preserves_lazy_validation_order PASSED [ 97%]
+tests/test_autodiff.py::test_gradient_aliases_match_pytorch[float32] PASSED [100%]
+
+- generated xml file: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/upstream-sync-20261114.XShkEA/cpu-focused-r2.xml -
+============================= 49 passed in 27.68s ==============================

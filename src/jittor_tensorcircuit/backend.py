@@ -1557,6 +1557,26 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def repeat(self, a: Any, repeats: Any, axis: Optional[int] = None) -> Any:
         return jt.repeat_interleave(a, repeats, dim=axis)
 
+    def gather(self, operand: Tensor, indices: Tensor, axis: int = 0) -> Tensor:
+        """Select a shared index tensor along one axis without a host fetch."""
+        ndim = len(operand.shape)
+        axis = integer_index(axis)
+        if not -ndim <= axis < ndim:
+            raise ValueError("gather axis is out of range for the operand")
+        axis %= ndim
+        if self.dtype(indices) not in ("int32", "int64"):
+            raise TypeError("gather indices must have int32 or int64 dtype")
+        index_shape = tuple(indices.shape)
+        # A single flat advanced index keeps the selected axis in place;
+        # reshape restores arbitrary-rank indices, including scalar/empty ones.
+        flat = indices.reshape((reduce(mul, index_shape, 1),))
+        selection = (slice(None),) * axis + (flat,)
+        selected = operand[selection]
+        output_shape = (
+            tuple(operand.shape[:axis]) + index_shape + tuple(operand.shape[axis + 1 :])
+        )
+        return selected.reshape(output_shape)
+
     def scatter(
         self,
         operand: Tensor,
@@ -1599,6 +1619,35 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return sparse_array(
             indices.transpose((1, 0)), values, jt.NanoVector(sparse_dims)
         )
+
+    def csr_sparse_matrix(
+        self, indptr: Tensor, indices: Tensor, values: Tensor, shape: Tensor
+    ) -> SparseCSR:
+        """Construct native CSR storage, retaining the values' gradient graph."""
+        indptr = self.convert_to_tensor(indptr)
+        indices = self.convert_to_tensor(indices)
+        values = self.convert_to_tensor(values)
+        if isinstance(shape, jt.Var):
+            sparse_dims = tuple(int(i) for i in self.numpy(shape).tolist())
+        else:
+            sparse_dims = tuple(int(i) for i in shape)
+        if len(sparse_dims) != 2:
+            raise NotImplementedError(
+                "JittorBackend currently exposes rank-2 CSR matrices only."
+            )
+        if any(size < 0 for size in sparse_dims):
+            raise ValueError("CSR dimensions must be nonnegative")
+        if any(len(array.shape) != 1 for array in (indptr, indices, values)):
+            raise ValueError("CSR indptr, indices and values must be rank-1 tensors")
+        if any(
+            self.dtype(array) not in ("int32", "int64") for array in (indptr, indices)
+        ):
+            raise TypeError("CSR indptr and indices must have int32 or int64 dtype")
+        return SparseCSR(indptr, indices, values, jt.NanoVector(sparse_dims))
+
+    def csr_sparse_matrix_from_numpy(self, a: Tensor) -> SparseCSR:
+        """Import a SciPy CSR matrix through its row pointers and stored values."""
+        return self.csr_sparse_matrix(a.indptr, a.indices, a.data, a.shape)
 
     def sparse_dense_matmul(self, sp_a: Tensor, b: Tensor) -> Tensor:
         if not self.is_sparse(sp_a):

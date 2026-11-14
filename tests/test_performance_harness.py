@@ -478,7 +478,77 @@ def test_performance_candidate_source_is_explicit_opt_in(tmp_path):
     config = runner.parse_args(arguments + ["--plugin-source", str(tmp_path)])
     assert config.plugin_source == tmp_path
     assert config.jittor_tree == runner.JITTOR_TREE
+    assert config.jittor_version == runner.JITTOR_VERSION == "2.0.0"
     assert config.tensorcircuit_revision == runner.TC_REVISION
+
+
+def test_performance_new_runtime_uses_explicit_version_and_source_pins():
+    arguments = [
+        "--jittor-python",
+        "jpython",
+        "--torch-python",
+        "tpython",
+        "--output",
+        "results",
+        "--jittor-version",
+        "2.0.2",
+        "--jittor-tree",
+        "candidate-tree",
+        "--tensorcircuit-revision",
+        "candidate-revision",
+    ]
+    config = runner.parse_args(arguments)
+    assert config.jittor_version == "2.0.2"
+    assert config.jittor_tree == "candidate-tree"
+    assert config.tensorcircuit_revision == "candidate-revision"
+
+
+@pytest.mark.parametrize("version", ["", " ", " 2.0.2"])
+def test_performance_cli_rejects_blank_or_padded_jittor_version(version):
+    with pytest.raises(SystemExit):
+        runner.parse_args(
+            [
+                "--jittor-python",
+                "jpython",
+                "--torch-python",
+                "tpython",
+                "--output",
+                "results",
+                "--jittor-version",
+                version,
+            ]
+        )
+
+
+@pytest.mark.parametrize("version", ["2.0.0", "2.0.2"])
+def test_performance_jittor_exact_version_validation(version):
+    worker.validate_jittor_version(SimpleNamespace(__version__=version), version)
+
+
+@pytest.mark.parametrize("expected", [None, "", " ", " 2.0.2", 2.0])
+def test_performance_jittor_rejects_invalid_expected_version(expected):
+    with pytest.raises(RuntimeError, match="nonempty exact Jittor version"):
+        worker.validate_jittor_version(SimpleNamespace(__version__="2.0.2"), expected)
+
+
+@pytest.mark.parametrize(
+    "actual,expected",
+    [
+        ("2.0.2", "2.0.0"),
+        ("2.0.0", "2.0.2"),
+        ("2.0.2+modified", "2.0.2"),
+        (None, "2.0.2"),
+    ],
+)
+def test_performance_jittor_rejects_mismatched_runtime_version(actual, expected):
+    with pytest.raises(RuntimeError, match="Expected Jittor"):
+        worker.validate_jittor_version(SimpleNamespace(__version__=actual), expected)
+
+
+def test_performance_legacy_request_still_requires_jittor_2_0_0():
+    worker.validate_jittor_version(SimpleNamespace(__version__="2.0.0"))
+    with pytest.raises(RuntimeError, match="Expected Jittor 2.0.0"):
+        worker.validate_jittor_version(SimpleNamespace(__version__="2.0.2"))
 
 
 def test_performance_candidate_source_only_injected_into_jittor(tmp_path, monkeypatch):

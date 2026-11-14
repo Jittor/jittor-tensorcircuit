@@ -466,6 +466,15 @@ def one_input_value_and_grad(backend, function, value):
     return call
 
 
+def validate_jittor_version(framework, expected="2.0.0"):
+    """Preserve historical requests while pinning new runtimes explicitly."""
+    if not isinstance(expected, str) or not expected or expected != expected.strip():
+        raise RuntimeError("Expected a nonempty exact Jittor version")
+    actual = getattr(framework, "__version__", None)
+    if not isinstance(actual, str) or actual != expected:
+        raise RuntimeError(f"Expected Jittor {expected}, got {actual!r}")
+
+
 def validate_pytorch(framework):
     distribution = importlib.metadata.distribution("torch")
     expected = Path(distribution.locate_file("torch/__init__.py")).resolve()
@@ -619,8 +628,9 @@ def main():
         import jittor_tensorcircuit as plugin
 
         provenance = plugin_provenance(plugin, plugin_source)
-        if framework.__version__ != "2.0.0":
-            raise RuntimeError("Expected Jittor 2.0.0")
+        expected_jittor_version = config.get("jittor_version", "2.0.0")
+        validate_jittor_version(framework, expected_jittor_version)
+        provenance["expected_jittor_version"] = expected_jittor_version
         core_source = source_info(framework, tree=config["jittor_tree"])
         if config["device"] == "cuda" and not framework.compiler.has_cuda:
             raise RuntimeError("Requested CUDA, but Jittor has no CUDA compiler")

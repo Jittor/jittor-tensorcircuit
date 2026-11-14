@@ -1,13 +1,15 @@
 # 安装与环境配置
 
-本指南区分发行版与开发验证使用的 Jittor 2.0.0 固定源码。插件可以选择
+本指南区分发行版使用的 Jittor 2.0.0 与开发验证使用的 Jittor 2.0.2 固定源码。插件可以选择
 已发布的 beta wheel 或开发源码；两种方式不要混作同一次安装验收。
-验证环境为 Linux、Python 3.11.13，其他平台和解释器版本尚未完整验收。
+发行版与历史完整验收环境为 Linux、Python 3.11.13，其他平台和解释器版本尚未完整验收。
+当前开发组合仅完成有限重点复验，尚未完成新组合的全量或 wheel 安装验收。
 
-## 准备依赖
+## 准备发行版固定依赖
 
 需要 Git、uv 和可用的 C++ 编译工具链。以下命令在新的工作目录执行，
-保留 `.venv`、`jittor`、`tensorcircuit-ng` 和插件目录并列：
+保留 `.venv`、`jittor`、`tensorcircuit-ng` 和插件目录并列。
+本节用于安装 `v0.1.0b1`；开发源码请直接使用下方独立的开发安装步骤：
 
 ```bash
 uv venv --python 3.11.13 .venv
@@ -48,16 +50,22 @@ cd jittor_tensorcircuit-0.1.0b1
 
 ## 开发安装
 
-如果需要修改插件或使用源码优化，在独立开发目录完成“准备依赖”后，
-用以下方式替代 wheel 安装。当前 P3 开发验证固定于
-`514flowey/jittor:fix-flaw@d373fc34b`，与发布 wheel 的固定核心分开；
-相同的 `2.0.0` 版本号不足以识别这一来源：
+如果需要修改插件或使用源码优化，在新的独立开发目录执行以下命令，
+不要先安装上方发行版的旧依赖组合。当前 P3 开发验证固定于
+`514flowey/jittor:quantum-core-compat@c23193fd7`（2.0.2）、
+TensorCircuit-NG `85b41063`（1.10.0）及 TensorNetwork-NG 0.5.4。
+这是尚在重点复验的源码组合，与发布 wheel 的依赖和验收分开：
 
 ```bash
-git -C jittor fetch https://github.com/514flowey/jittor.git fix-flaw
-git -C jittor checkout --detach d373fc34b4a1ad692d43ef104a4ebd9a501279f7
+uv venv --python 3.11.13 .venv
+git clone --branch quantum-core-compat https://github.com/514flowey/jittor.git jittor
+git -C jittor checkout --detach c23193fd7e287706012b82e90ef56e68280805d1
+git clone https://github.com/tensorcircuit/tensorcircuit-ng.git tensorcircuit-ng
+git -C tensorcircuit-ng checkout --detach 85b410631164907fa8be88f94720a5a4f677e97f
 uv pip install --python .venv/bin/python \
-  --config-setting editable_mode=compat --no-deps -e ./jittor
+  --config-setting editable_mode=compat -e ./jittor 'numpy==1.26.4'
+uv pip install --python .venv/bin/python -e ./tensorcircuit-ng \
+  'tensornetwork-ng==0.5.4'
 git clone --branch xiahzuo/jittor-backend-p3 \
   https://github.com/Jittor/jittor-tensorcircuit.git jittor-tensorcircuit
 uv pip install --python .venv/bin/python -e './jittor-tensorcircuit[dev]'
@@ -68,8 +76,9 @@ cd jittor-tensorcircuit
 分支会继续变化，实际执行前记录 `git rev-parse HEAD` 及未提交改动；完整回归的精确源码记录见
 [开发计划](development-plan.md#固定基线)。源码优化验证不能代替新 wheel 的安装验收。
 已有未提交修改的核心 checkout 不应直接切换；使用独立 worktree 和虚拟环境，
-并核对 `jittor.__file__` 指向选定源码。本轮没有要求安装 TensorCircuit-NG 1.10；
-调用方继续固定为上述 `e606e50b`（1.8.0）。
+并核对 `jittor.__file__`、`tensorcircuit.__file__` 指向选定源码及实际 TensorNetwork-NG
+版本。其余解析到的依赖、编译器和 CUDA 栈也应随验证记录保存，不能仅凭上述
+源码版本或安装成功沿用历史环境的通过结论。
 
 ## CPU
 

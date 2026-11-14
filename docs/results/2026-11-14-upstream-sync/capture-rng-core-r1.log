@@ -1,0 +1,443 @@
+[i 1114 07:37:30.998445 32 compiler.py:635] Jittor(2.0.2) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/quantum-core-compat-20261114/python/jittor
+[i 1114 07:37:30.998976 32 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1114 07:37:30.999163 32 compiler.py:637] cache_path: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/quantum-core-compat-20261114.ZcuCsu/unit-cpu/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/4b830f6f2159/default/cfg1d275ac1
+[i 1114 07:37:31.013325 32 __init__.py:1164] Found /usr/local/cuda/bin/nvcc(12.9.86) at /usr/local/cuda/bin/nvcc.
+[i 1114 07:37:31.020304 32 __init__.py:1164] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1114 07:37:31.026537 32 __init__.py:1164] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1114 07:37:34.047040 32 __init__.py:1164] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1114 07:37:40.847020 32 env_report.py:235] environment set 3 setting(s): nvcc_path='' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_mkl='0' from JT_BUILD_USE_MKL
+{
+  "device": "cpu",
+  "core_module": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/quantum-core-compat-20261114/python/jittor/__init__.py",
+  "core_source_hashes": {
+    "python/jittor/_runtime/step_capture.py": "cc99a5defc6c898487134b5f2ac47d996f043ecd430a73bac45e84f493b79f16",
+    "python/jittor/_runtime/graph_replay.py": "ed43b3c5049ee61c6edadb018fe999f419d5abaf5c4f5729cf35c71633fcfcd2",
+    "python/jittor/_core/var.py": "faeb97d181c6b808e092869ba7a2aef987ee106e4ea39adcdc6d90b46b57d8fd"
+  },
+  "script_sha256": "08619cd55fb7d880802ff5368d5d5fd7b187c163b2609577581053974b0e483e",
+  "eager_samples": [
+    [
+      0.0006495881825685501,
+      0.9176363945007324,
+      0.7152417302131653,
+      0.0679609477519989,
+      0.21968071162700653,
+      0.17361246049404144,
+      0.9047031402587891,
+      0.3457714915275574
+    ],
+    [
+      0.3816016912460327,
+      0.5795103907585144,
+      0.8306724429130554,
+      0.11155888438224792,
+      0.9701237082481384,
+      0.8694851994514465,
+      0.4373157024383545,
+      0.965116024017334
+    ],
+    [
+      0.7053988575935364,
+      0.638949453830719,
+      0.8234990239143372,
+      0.547905683517456,
+      0.6513358950614929,
+      0.0021351254545152187,
+      0.8850613832473755,
+      0.22622905671596527
+    ],
+    [
+      0.23185190558433533,
+      0.7350885272026062,
+      0.6330859065055847,
+      0.275273859500885,
+      0.5279465913772583,
+      0.1988193392753601,
+      0.556628942489624,
+      0.26243728399276733
+    ],
+    [
+      0.7835984826087952,
+      0.9395546317100525,
+      0.09479641914367676,
+      0.24344076216220856,
+      0.5090011358261108,
+      0.7820703387260437,
+      0.2561030089855194,
+      0.3231096565723419
+    ],
+    [
+      0.5042275190353394,
+      0.5516737699508667,
+      0.9808132648468018,
+      0.5285342931747437,
+      0.07604170590639114,
+      0.032928284257650375,
+      0.42568159103393555,
+      0.430691659450531
+    ]
+  ],
+  "eager_state_sha256": [
+    "b657e449a28e6786cc2a2db848e380741c47d51fb991a690d4d18985fecadbb7",
+    "ecf38534efda8476b20793d96daebb8144eeb8538c909c210464875a9fef3e16",
+    "aa20f52b51aed3a6c3e2580d9c48a5ff9dd11cc5592afe03869af8ecb214f90e",
+    "a8186905bdf5d263216ff5322b99e4e44120b9fb934b3c4395344af99413aeb6",
+    "3cf5d6c0f2db1cb44a53d353c737ebeeb3c16cef76f4d5e208c44a9540cc78b6",
+    "20f901e384ecf85c61c479c7f0d84fd4cfd540e183f4075862af497391886258",
+    "47af30cab6b5a6c0af99adf6dbfbeb85b049427f8834af7ce3eb8c2c6c410e0f"
+  ],
+  "core_reexecutes_synced_random": true,
+  "finished_leaf_preserves_eager_stream": true,
+  "arms": [
+    {
+      "label": "baseline",
+      "records": [
+        {
+          "call": 1,
+          "sample": [
+            0.0006495881825685501,
+            0.9176363945007324,
+            0.7152417302131653,
+            0.0679609477519989,
+            0.21968071162700653,
+            0.17361246049404144,
+            0.9047031402587891,
+            0.3457714915275574
+          ],
+          "matches_expected_sample": true,
+          "matches_expected_state": true,
+          "sample_matches_eager_draws": [
+            1
+          ],
+          "trace_state_matches_after_eager_draws": [
+            1
+          ],
+          "state_matches_after_eager_draws": [
+            1
+          ],
+          "trace_state_sha256": "ecf38534efda8476b20793d96daebb8144eeb8538c909c210464875a9fef3e16",
+          "state_sha256": "ecf38534efda8476b20793d96daebb8144eeb8538c909c210464875a9fef3e16",
+          "function_calls": 1,
+          "stats": {
+            "eager": 1,
+            "captured": 0,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "call": 2,
+          "sample": [
+            0.7053988575935364,
+            0.638949453830719,
+            0.8234990239143372,
+            0.547905683517456,
+            0.6513358950614929,
+            0.0021351254545152187,
+            0.8850613832473755,
+            0.22622905671596527
+          ],
+          "matches_expected_sample": false,
+          "matches_expected_state": false,
+          "sample_matches_eager_draws": [
+            3
+          ],
+          "trace_state_matches_after_eager_draws": [
+            2
+          ],
+          "state_matches_after_eager_draws": [
+            3
+          ],
+          "trace_state_sha256": "aa20f52b51aed3a6c3e2580d9c48a5ff9dd11cc5592afe03869af8ecb214f90e",
+          "state_sha256": "a8186905bdf5d263216ff5322b99e4e44120b9fb934b3c4395344af99413aeb6",
+          "function_calls": 2,
+          "stats": {
+            "eager": 2,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: opaque operation"
+        },
+        {
+          "call": 3,
+          "sample": [
+            0.23185190558433533,
+            0.7350885272026062,
+            0.6330859065055847,
+            0.275273859500885,
+            0.5279465913772583,
+            0.1988193392753601,
+            0.556628942489624,
+            0.26243728399276733
+          ],
+          "matches_expected_sample": false,
+          "matches_expected_state": false,
+          "sample_matches_eager_draws": [
+            4
+          ],
+          "trace_state_matches_after_eager_draws": [
+            4
+          ],
+          "state_matches_after_eager_draws": [
+            4
+          ],
+          "trace_state_sha256": "3cf5d6c0f2db1cb44a53d353c737ebeeb3c16cef76f4d5e208c44a9540cc78b6",
+          "state_sha256": "3cf5d6c0f2db1cb44a53d353c737ebeeb3c16cef76f4d5e208c44a9540cc78b6",
+          "function_calls": 3,
+          "stats": {
+            "eager": 3,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: opaque operation"
+        },
+        {
+          "call": 4,
+          "sample": [
+            0.7835984826087952,
+            0.9395546317100525,
+            0.09479641914367676,
+            0.24344076216220856,
+            0.5090011358261108,
+            0.7820703387260437,
+            0.2561030089855194,
+            0.3231096565723419
+          ],
+          "matches_expected_sample": false,
+          "matches_expected_state": false,
+          "sample_matches_eager_draws": [
+            5
+          ],
+          "trace_state_matches_after_eager_draws": [
+            5
+          ],
+          "state_matches_after_eager_draws": [
+            5
+          ],
+          "trace_state_sha256": "20f901e384ecf85c61c479c7f0d84fd4cfd540e183f4075862af497391886258",
+          "state_sha256": "20f901e384ecf85c61c479c7f0d84fd4cfd540e183f4075862af497391886258",
+          "function_calls": 4,
+          "stats": {
+            "eager": 4,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: opaque operation"
+        },
+        {
+          "call": 5,
+          "sample": [
+            0.5042275190353394,
+            0.5516737699508667,
+            0.9808132648468018,
+            0.5285342931747437,
+            0.07604170590639114,
+            0.032928284257650375,
+            0.42568159103393555,
+            0.430691659450531
+          ],
+          "matches_expected_sample": false,
+          "matches_expected_state": false,
+          "sample_matches_eager_draws": [
+            6
+          ],
+          "trace_state_matches_after_eager_draws": [
+            6
+          ],
+          "state_matches_after_eager_draws": [
+            6
+          ],
+          "trace_state_sha256": "47af30cab6b5a6c0af99adf6dbfbeb85b049427f8834af7ce3eb8c2c6c410e0f",
+          "state_sha256": "47af30cab6b5a6c0af99adf6dbfbeb85b049427f8834af7ce3eb8c2c6c410e0f",
+          "function_calls": 5,
+          "stats": {
+            "eager": 5,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: opaque operation"
+        }
+      ]
+    },
+    {
+      "label": "finished_random_leaf",
+      "records": [
+        {
+          "call": 1,
+          "sample": [
+            0.0006495881825685501,
+            0.9176363945007324,
+            0.7152417302131653,
+            0.0679609477519989,
+            0.21968071162700653,
+            0.17361246049404144,
+            0.9047031402587891,
+            0.3457714915275574
+          ],
+          "matches_expected_sample": true,
+          "matches_expected_state": true,
+          "sample_matches_eager_draws": [
+            1
+          ],
+          "trace_state_matches_after_eager_draws": [
+            1
+          ],
+          "state_matches_after_eager_draws": [
+            1
+          ],
+          "trace_state_sha256": "ecf38534efda8476b20793d96daebb8144eeb8538c909c210464875a9fef3e16",
+          "state_sha256": "ecf38534efda8476b20793d96daebb8144eeb8538c909c210464875a9fef3e16",
+          "function_calls": 1,
+          "stats": {
+            "eager": 1,
+            "captured": 0,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": null
+        },
+        {
+          "call": 2,
+          "sample": [
+            0.3816016912460327,
+            0.5795103907585144,
+            0.8306724429130554,
+            0.11155888438224792,
+            0.9701237082481384,
+            0.8694851994514465,
+            0.4373157024383545,
+            0.965116024017334
+          ],
+          "matches_expected_sample": true,
+          "matches_expected_state": true,
+          "sample_matches_eager_draws": [
+            2
+          ],
+          "trace_state_matches_after_eager_draws": [
+            2
+          ],
+          "state_matches_after_eager_draws": [
+            2
+          ],
+          "trace_state_sha256": "aa20f52b51aed3a6c3e2580d9c48a5ff9dd11cc5592afe03869af8ecb214f90e",
+          "state_sha256": "aa20f52b51aed3a6c3e2580d9c48a5ff9dd11cc5592afe03869af8ecb214f90e",
+          "function_calls": 2,
+          "stats": {
+            "eager": 2,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: opaque operation"
+        },
+        {
+          "call": 3,
+          "sample": [
+            0.7053988575935364,
+            0.638949453830719,
+            0.8234990239143372,
+            0.547905683517456,
+            0.6513358950614929,
+            0.0021351254545152187,
+            0.8850613832473755,
+            0.22622905671596527
+          ],
+          "matches_expected_sample": true,
+          "matches_expected_state": true,
+          "sample_matches_eager_draws": [
+            3
+          ],
+          "trace_state_matches_after_eager_draws": [
+            3
+          ],
+          "state_matches_after_eager_draws": [
+            3
+          ],
+          "trace_state_sha256": "a8186905bdf5d263216ff5322b99e4e44120b9fb934b3c4395344af99413aeb6",
+          "state_sha256": "a8186905bdf5d263216ff5322b99e4e44120b9fb934b3c4395344af99413aeb6",
+          "function_calls": 3,
+          "stats": {
+            "eager": 3,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: opaque operation"
+        },
+        {
+          "call": 4,
+          "sample": [
+            0.23185190558433533,
+            0.7350885272026062,
+            0.6330859065055847,
+            0.275273859500885,
+            0.5279465913772583,
+            0.1988193392753601,
+            0.556628942489624,
+            0.26243728399276733
+          ],
+          "matches_expected_sample": true,
+          "matches_expected_state": true,
+          "sample_matches_eager_draws": [
+            4
+          ],
+          "trace_state_matches_after_eager_draws": [
+            4
+          ],
+          "state_matches_after_eager_draws": [
+            4
+          ],
+          "trace_state_sha256": "3cf5d6c0f2db1cb44a53d353c737ebeeb3c16cef76f4d5e208c44a9540cc78b6",
+          "state_sha256": "3cf5d6c0f2db1cb44a53d353c737ebeeb3c16cef76f4d5e208c44a9540cc78b6",
+          "function_calls": 4,
+          "stats": {
+            "eager": 4,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: opaque operation"
+        },
+        {
+          "call": 5,
+          "sample": [
+            0.7835984826087952,
+            0.9395546317100525,
+            0.09479641914367676,
+            0.24344076216220856,
+            0.5090011358261108,
+            0.7820703387260437,
+            0.2561030089855194,
+            0.3231096565723419
+          ],
+          "matches_expected_sample": true,
+          "matches_expected_state": true,
+          "sample_matches_eager_draws": [
+            5
+          ],
+          "trace_state_matches_after_eager_draws": [
+            5
+          ],
+          "state_matches_after_eager_draws": [
+            5
+          ],
+          "trace_state_sha256": "20f901e384ecf85c61c479c7f0d84fd4cfd540e183f4075862af497391886258",
+          "state_sha256": "20f901e384ecf85c61c479c7f0d84fd4cfd540e183f4075862af497391886258",
+          "function_calls": 5,
+          "stats": {
+            "eager": 5,
+            "captured": 1,
+            "replayed": 0,
+            "graph": 0
+          },
+          "refused": "the step contains an opaque operation: opaque operation"
+        }
+      ]
+    }
+  ]
+}

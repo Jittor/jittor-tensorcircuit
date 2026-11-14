@@ -11,6 +11,8 @@ Jittor 2.0.0、TensorCircuit-NG 和插件 wheel；不要仅按包版本号替换
 
 源码分支包含尚未进入该 wheel 的优化。发行版的依赖与验收范围见
 [v0.1.0b1 发布说明](docs/releases/0.1.0b1.md)，源码状态见[开发计划](docs/development-plan.md)。
+开发分支的新依赖组合已通过所选 CPU/CUDA 重点测试；这不等于全套、wheel 或新性能验收，
+范围见[本轮报告](docs/results/2026-11-14-upstream-sync/README.md)。
 
 ## 快速上手
 

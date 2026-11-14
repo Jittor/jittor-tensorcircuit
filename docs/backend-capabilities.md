@@ -12,8 +12,8 @@ QR 因子复用候选未取得稳定 A/B 收益，已撤回。保留秩检测同
 上述历史组合的结果属于源码回归，不是新候选或新 wheel 的安装验收。已发布的 [0.1.0b1](releases/0.1.0b1.md) 有独立的 786 项验收证据，且不含后续 matmul 与 AD 包装优化；Jittor 和 TensorCircuit 均使用固定源码 editable 安装。
 基础 eager complex64 CPU/CUDA 验收不等于全部 API、任意变换或完整 complex128 支持。complex128 全 profile、退化谱及任意 callback 的高阶 AD 不在已验收范围；待完善能力见 [核心缺口](jittor-core-gaps.md)。
 
-- 合同方法数：180
-- PyTorch 有具体路径、Jittor 仍为 stub 的差距：0
+- 合同方法数：186
+- PyTorch 有具体路径、Jittor 仍为 stub 的差距：1
 
 | 能力 | Jittor resolution | PyTorch resolution | CPU complex64 | 优先级 |
 | --- | --- | --- | --- | --- |
@@ -55,6 +55,8 @@ QR 因子复用候选未取得稳定 A/B 收益，已撤回。保留秩检测同
 | backend.copy | concrete | concrete | unverified |  |
 | backend.cos | concrete | concrete | unverified |  |
 | backend.cosh | concrete | concrete | verified-pass | P2 |
+| backend.csr_sparse_matrix | concrete | concrete | partial | P2 |
+| backend.csr_sparse_matrix_from_numpy | concrete | generic_fallback | partial | P2 |
 | backend.cumsum | concrete | concrete | verified-pass | P1 |
 | backend.deserialize_tensor | concrete | abstract_stub | verified-pass | P1 |
 | backend.det | concrete | concrete | partial | P1 |
@@ -75,9 +77,12 @@ QR 因子复用候选未取得稳定 A/B 收益，已撤回。保留秩检测同
 | backend.expand_dims | concrete | concrete | unverified |  |
 | backend.expm | concrete | concrete | functional-fallback | P2 |
 | backend.eye | concrete | concrete | partial | P1 |
+| backend.fft | abstract_stub | concrete | missing | P2 |
+| backend.flip | generic_fallback | concrete | unverified |  |
 | backend.floor | concrete | concrete | verified-pass | P2 |
 | backend.floor_divide | concrete | concrete | partial | P1 |
 | backend.from_dlpack | concrete | concrete | partial | P1 |
+| backend.gather | concrete | concrete | partial | P2 |
 | backend.gather1d | generic_fallback | generic_fallback | unverified |  |
 | backend.get_random_state | generic_fallback | generic_fallback | functional-fallback | P2 |
 | backend.gmres | generic_fallback | generic_fallback | unverified |  |
@@ -123,7 +128,7 @@ QR 因子复用候选未取得稳定 A/B 收益，已撤回。保留秩检测同
 | backend.outer_product | concrete | concrete | verified-pass | P0 |
 | backend.pivot | generic_fallback | generic_fallback | unverified |  |
 | backend.popc | concrete | concrete | partial | P2 |
-| backend.power | concrete | abstract_stub | partial | P1 |
+| backend.power | concrete | concrete | partial | P1 |
 | backend.probability_sample | generic_fallback | generic_fallback | unverified |  |
 | backend.prod | concrete | concrete | unverified |  |
 | backend.qr | concrete | concrete | partial | P0 |
@@ -163,9 +168,10 @@ QR 因子复用候选未取得稳定 A/B 收益，已撤回。保留秩检测同
 | backend.sparse_csr_from_coo | concrete | concrete | partial | P2 |
 | backend.sparse_dense_matmul | concrete | concrete | partial | P2 |
 | backend.sparse_shape | concrete | concrete | partial | P1 |
+| backend.special_ive | abstract_stub | abstract_stub | missing |  |
 | backend.special_jv | abstract_stub | abstract_stub | missing |  |
 | backend.sqrt | concrete | concrete | unverified |  |
-| backend.sqrtmh | generic_fallback | generic_fallback | unverified |  |
+| backend.sqrtmh | generic_fallback | concrete | unverified |  |
 | backend.stack | concrete | concrete | unverified |  |
 | backend.stateful_randc | concrete | concrete | functional-fallback | P1 |
 | backend.stateful_randn | concrete | concrete | functional-fallback | P1 |

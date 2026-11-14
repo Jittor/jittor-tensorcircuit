@@ -360,6 +360,30 @@ profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
 note = "N-D, sub-tensor, update/add/sub and repeated-index accumulation semantics pass targeted tests."
 tests = ["tests/test_native_ops.py::test_scatter_and_sparse_ops"]
 
+[[capability]]
+id = "backend.gather"
+priority = "P2"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Targeted CPU/CUDA float32/complex64 tests on Jittor 2.0.2 c23193fd, TensorCircuit-NG master 85b41063 and TensorNetwork-NG 0.5.4 cover shared-axis int32/int64 indexing, positive/negative axes, scalar/multidimensional/empty index shapes, repeated-index gradients, paired loop vmap and shared-input loop vvag. Construction does not fetch arrays to the host; materialized nonempty outputs are checked on the requested physical device. Rank/axis/index-dtype errors are covered. Indices must satisfy TensorCircuit's nonnegative in-range precondition; native batching, compiled transforms, higher derivatives and full complex128 support are not established. This is scoped upstream-sync evidence, not a new full-suite or performance acceptance; see results/2026-11-14-upstream-sync/README.md."
+tests = ["tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device", "tests/test_upstream_backend_contracts.py::test_gather_duplicate_gradients_and_shared_vvag", "tests/test_upstream_backend_contracts.py::test_gather_paired_loop_vmap", "tests/test_upstream_backend_contracts.py::test_gather_rejects_invalid_axis", "tests/test_upstream_backend_contracts.py::test_gather_rejects_noninteger_indices_and_scalar_operand"]
+
+[[capability]]
+id = "backend.csr_sparse_matrix"
+priority = "P2"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Direct rank-2 SparseCSR construction is integrated on Jittor 2.0.2 c23193fd, TensorCircuit-NG master 85b41063 and TensorNetwork-NG 0.5.4. Targeted CPU/CUDA float32/complex64 tests cover int32/int64 row pointers and column indices, duplicate entries, empty rows, dense conversion, matrix products and gradients with respect to both stored values and the dense RHS, without full-array host fetch during native computation. Metadata rank, dimensions, dtype and length errors are covered. Valid CSR row-pointer contents and column bounds are caller preconditions; no arbitrary malformed-storage, native sparse batching, complex128 or higher-order contract is certified. See results/2026-11-14-upstream-sync/README.md for the focused evidence, not full-suite or performance acceptance."
+tests = ["tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients", "tests/test_upstream_backend_contracts.py::test_empty_csr_constructor", "tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata"]
+
+[[capability]]
+id = "backend.csr_sparse_matrix_from_numpy"
+priority = "P2"
+status = "partial"
+profiles = ["cpu-complex64-eager", "cuda-complex64-eager"]
+note = "Imports SciPy rank-2 CSR row pointers, column indices and values through the native constructor. On Jittor 2.0.2 c23193fd, TensorCircuit-NG master 85b41063 and TensorNetwork-NG 0.5.4, targeted CPU/CUDA tests cover float32/complex64 duplicates and empty rows, complex64 zero-nnz and zero-size dimensions, vector products, and the public PauliStringSum2CSR numerical path with pre-host-fetch physical-device checks. SciPy construction remains a host operation; this does not claim differentiability through SciPy, a device-native Pauli builder, sparse batching or full complex128 coverage. See results/2026-11-14-upstream-sync/README.md for the focused evidence, not full-suite or performance acceptance."
+tests = ["tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients", "tests/test_upstream_backend_contracts.py::test_empty_csr_constructor", "tests/test_pauli_power.py::test_pauli_sum_builders_match_kronecker_oracle"]
+
 [[capability_group]]
 ids = ["backend.coo_sparse_matrix", "backend.sparse_csr_from_coo", "backend.sparse_dense_matmul", "backend.to_dense", "backend.is_sparse"]
 priority = "P2"

@@ -4,15 +4,23 @@
 
 状态：本文限定 CPU 与 NVIDIA CUDA，只保留该范围内未闭合的核心能力、已测精度与性能边界；不将其他加速后端的真机验证作为前置。局部验证不等于完整 beta、wheel、全 API 或所有变换组合验收。
 
-更新日期：2026-11-03。核心基线未变；11-01 的谱/性能证据保持原来源，
+更新日期：2026-11-14。开发核心已切换至 `quantum-core-compat@c23193fd7`；本轮只做重点兼容复验，不跑完整回归或正式性能扫描。11-01 的谱/性能证据保持原来源，
 新增 capture 拒绝收尾、CPU scan 累加精度及未物化设备标签问题见 §3.22–§3.24。插件收尾验收单列于
 [11-03 报告](results/2026-11-03-plugin-closeout/README.md)。
-同一冻结核心的追加 GPU 分层诊断已通过 12 份 profile 的完整数值/来源审计；
+11-03 旧 `d373` 冻结核心的追加 GPU 分层诊断已通过 12 份 profile 的完整数值/来源审计；
 新确认的 CUDA scan 与小矩阵 eigh 性能需求见 §3.25–§3.26，小常量上传和
 shape 元数据的补证见 §3.16–§3.17。新诊断不改写 11-03 原正式跨框架样本，
 也不证明所有插件优化已用尽，证据见[性能复审](results/2026-11-03-plugin-performance-review/README.md)。
 
-源码核对基线：`514flowey/jittor:fix-flaw`，Jittor `d373fc34b4a1ad692d43ef104a4ebd9a501279f7`，tree `c2cc198c6518a5f8eff451b7b96bca3d009f6010`。TensorCircuit-NG 为 `e606e50b3b692315ea67f8c9da0378094570e77c`，保留其已有文档改动。源码路径相对 Jittor 仓库；每项结果以自身来源记录为准。11-01 的插件冻结快照为 `70fe430d` / backend.py SHA256 前缀 `09cf208c`；11-03 为 `ef66b6cb` 上的插件收尾候选，各自保存完整哈希，不混用结果。CUDA 探针使用 NVIDIA L20Z；11-01 的多 GPU、正式性能/profile 和已关闭项见[原报告](results/2026-11-01-fix-flaw-verification/README.md)。11-03 仅有一张可见 GPU，不冒认多 GPU 复验；新 wheel 和发布验收另行进行。
+源码核对基线：`514flowey/jittor:quantum-core-compat`，Jittor `c23193fd7e287706012b82e90ef56e68280805d1`（2.0.2），tree `84b6c5807c0089ccc28df3dbfb264b91ec3e2eb5`。TensorCircuit-NG 为 `85b410631164907fa8be88f94720a5a4f677e97f`，TensorNetwork-NG 为 0.5.4；原本地文档已备份，不混入上游源码。源码路径相对 Jittor 仓库；每项结果以自身来源记录为准。11-01/11-03 的核心实测仍为 `fix-flaw@d373fc34b`，不能改标为新分支结果。CUDA 探针使用 NVIDIA L20Z；历史多 GPU、正式性能/profile 和已关闭项见[原报告](results/2026-11-01-fix-flaw-verification/README.md)。新 wheel 和发布验收另行进行。
+
+新分支已经实现更精细的 CUDA Jacobi SVD/eigh 和有界 scalar/tiny fusion。
+11-14 的 CPU 49 项插件 / 9 项核心及 CUDA 42 项重点回归通过，单例近重谱 SVD
+误差显著降低但仍保留精度边界。有界融合已有实现且 CPU 关键控制通过，原 §3.18
+实现缺口从清单移除；未测的 CUDA 编译规模、缓存和收益归开发计划，不宣称性能验收完成。
+完整范围与未完成项见[本轮报告](results/2026-11-14-upstream-sync/README.md)。§3.26 的 callback 与
+反向 live solver 连接仍在；scan、sparse batching、shape 导出等未见对应实现变化。
+没有新运行证据的条目保留旧来源，不因合入提交就宣称闭合。
 
 <!-- Compatibility anchors for historical reports; not current gap entries. -->
 <a id="319-小但非零谱间隙被阈值截断的梯度边界"></a>
@@ -21,6 +29,7 @@ shape 元数据的补证见 §3.16–§3.17。新诊断不改写 11-03 原正式
 <a id="320-多-gpu-常量导数的-placement-丢失"></a>
 <a id="315-cuda-batched-solve-的原生支持与性能"></a>
 <a id="315-cuda-batched-solve-的原生路径扩围"></a>
+<a id="318-有界-scalar-gate-与-ad-链融合"></a>
 
 已关闭项的修复历史、复验和设备合同核对保留在[11-01 历史报告及原始附件](results/2026-11-01-fix-flaw-verification/README.md)，不列入本文；11-03 的插件局部保护不等于对应核心一般合同已经修复。
 
@@ -39,16 +48,16 @@ P0 为当前 complex64 beta 正确性阻塞或未闭合验收前置；P1 为其�
 证据的 §3.25 CUDA scan、§3.26 小矩阵 eigh，并结合 §3.16 小常量上传、
 §3.17 shape 元数据和插件小范围候选做匹配 A/B。§3.14 MPS 启动/验证及
 规模边界继续保留，不解释为旧生命周期泄漏。§3.8 sparse/custom 规则与
-§3.18 有界融合分别按实际应用扩展；CPU 性能扫描暂缓，正确性不豁免。
+已实现的有界融合分别按实际应用扩展；CPU 性能扫描暂缓，正确性不豁免。
 
 ## 2. 当前未闭合清单
 
 本节是同一批未闭合问题的优先级索引，第 3 节给出对应证据与验收条件，不是两份清单；条目编号不表示优先级。
-当前共 13 项，均为 P2；包含精度、一般合同、扩展和性能，不表示 13 个基础 beta 正确性阻塞。
+当前共 12 项，均为 P2；包含精度、一般合同、扩展和性能，不表示 12 个基础 beta 正确性阻塞。
 
 | 优先级 | 问题 | 当前证据 |
 | --- | --- | --- |
-| P2，精度范围 | CUDA 近重谱 SVD 的前向与求导精度 | 已测旋转输入的 projector/G/HVP 明显偏离解析参考；不是旧固定阈值清零复发，见 §3.21 |
+| P2，精度范围 | CUDA 近重谱 SVD 的前向与求导精度 | c231 同一 complex64 旋转输入的 projector/G/HVP 相对误差降至约 0.90%/2.19%/5.02%；仍需界定精度合同，见 §3.21 |
 | P2，原生 capture 边界 | 拒绝 capture 后重复执行已同步的随机算子 | 纯核心 CPU 复现中第 2 次调用额外推进 Generator；插件随机接口已有局部保护，不构成插件 beta 阻塞，见 §3.22 |
 | P2，CPU 精度范围 | float32/complex64 长序列 scan 的累加精度 | 原生值/G/HVP 超出既定容差；插件提升中间精度后通过有界对照，CUDA 不受该保护影响，见 §3.23 |
 | P2，设备元数据 | 未物化显式 placement 的 Var.device 标签错误 | CPU↔CUDA 双方向标签随 ambient 而非显式归属，实际执行正确；插件已适配，见 §3.24 |
@@ -57,7 +66,6 @@ P0 为当前 complex64 beta 正确性阻塞或未闭合验收前置；P1 为其�
 | P2，规模/启动边界 | MPS 启动、末尾验证与全局 live_ops 阈值 | 11-01 旧插件 R1 worker 超时最后位于 dense 验证；该批 R2 完整通过，但总耗时原因与更大规模策略未定，不复活旧生命周期问题，见 §3.14 |
 | P2 | native vmap 的 sparse/custom batching | 相应通用 batching rule 未实现，见 §3.8 |
 | P2，性能 | CUDA ArrayOp 多元素小常量上传 | d373 vvag/eigh AD 新 profile 确认上传与 wait；尚无上传策略 A/B 收益，见 §3.16 |
-| P2，性能 | 有界 scalar gate/AD 链融合 | 保留防止按链长编译膨胀的守护；需有界策略，见 §3.18 |
 | P2，性能候选 | 高频 shape 元数据的批量导出 | d373 默认/native vvag 有调用及 self 时间补证，尚无核心导出接口 A/B，见 §3.17 |
 | P2 | 通用 callback 高阶规则与 legacy eig/pinv 求导 | 明确拒绝不等于已支持；不泛化到其他 linalg，见 §3.1 |
 | P2 | sparse 矩阵批处理范围 | CSR、coalesce/to_csr 与 spmm 的二维限制，见 §3.10 |
@@ -68,11 +76,19 @@ P0 为当前 complex64 beta 正确性阻塞或未闭合验收前置；P1 为其�
 
 ### 3.21 CUDA 近重谱 SVD 的精度范围
 
-优先级：P2，精度范围，不列作新的 beta P1 阻塞。Owner：`python/jittor/linalg/{decompositions,_helpers}.py` 的 CUDA SVD 前向及求导；solver 收敛原因尚未诊断。
+优先级：P2，精度范围，不列作新的 beta P1 阻塞。Owner：`python/jittor/linalg/{decompositions,_helpers}.py` 的 CUDA SVD 前向及求导；剩余近谱误差来源尚未分离。
 
 `d373fc34b` 的 CUDA complex64 旋转 SPD 2×2 输入（实际 gap `1.8792282222665304e-6`），最大左奇异向量投影、G、HVP 相对独立解析参考的 L2 误差为 `0.3345/0.4612/1.5216`，同输入独立 Torch 为 `0.01447/0.1517/0.2787`。输入 hash、dtype、host fetch 前同步后的实际设备和来源已核对。G/HVP 有限且非全零；前向投影已偏离，不能归为旧 inverse-gap cutoff 缺陷继续存在。float32、complex128 与 batch 的完整结果见[复验报告](results/2026-11-01-fix-flaw-verification/README.md)。
 
-源码中二维输入优先 `gesvdj`，异常时回退；正常分支重读奇异值，但不精化奇异向量（`_helpers.py:260–269`）。batch 走 CuPy `linalg.svd`（`decompositions.py:105–108`）。这仅界定可调查路径，未插桩实际 driver/收敛过程，不证明具体 solver 未收敛或确定的 AD 公式错误；近重谱本身也会放大舍入，Torch 不是精确 oracle。
+新基线 `_helpers.py` 已增加 eps² Jacobi 收敛设置、小矩阵 batch 路径、U/V 归一化、奇异值重读/重排与状态回退。旧版本“未精化奇异向量、batch 只走通用 CuPy”的实现描述不再适用。
+
+11-14 复用 `svd/complex64/below` 的完全相同输入与解析参考，c231 的
+projector/G/HVP 相对 L2 误差为 `0.00896985/0.02192943/0.05021982`，
+比旧结果明显降低，但不能以有限值或诊断 exit 0 判为精度合同通过。
+输入 hash、完整数组、同步后 CUDA 设备与源码前后稳定性均核对，见
+[单例结果](results/2026-11-14-upstream-sync/svd-near-below.json)。本轮未重测其余
+gap、batch、complex128 或 Torch；旧结果保持历史来源。近重谱仍会放大舍入，
+剩余误差来源与可承诺精度范围尚未分离，不将其泛化为普通良态 SVD 的数值失败。
 
 上游需明确该范围的精度合同，并评估更可靠的 driver/精化或可选精度策略；复用保存的 dtype-rounded 输入及独立解析参考，分别回归 projector/G/HVP 和 batch 成员，报告误差及策略成本。验收不能只检查 finite、非零或框架互相一致，也不要求任意接近重根都满足固定 allclose。保留已通过的非零对角控制与精确重谱约定控制，勿用静默 CPU fallback 或丢失梯度换取表面通过。
 
@@ -94,6 +110,11 @@ state 对应第 2 次 eager draw，拒绝收尾后却对应第 3 次，返回样
 与模块说明的拒绝分支 exactly-once 承诺不一致。把独立随机叶子的构造/强同步限定
 在 `keep_graph=0` 后，控制臂的 5 次样本/state 都与 eager `[1,2,3,4,5]` 精确一致。
 脚本、状态哈希和冻结来源见[11-03 复现](results/2026-11-03-plugin-closeout/README.md)。
+
+11-14 在 `c23193fd7` 复用同一纯核心反例，额外消费仍可复现：
+`core_reexecutes_synced_random=true`，局部 `keep_graph=0` 控制仍保持 eager 序列。
+因此本项不能随新分支切换删除；诊断脚本的 exit 0 表示复现执行完成，不表示该合同通过。
+新回执与完整状态记录见[11-14 报告](results/2026-11-14-upstream-sync/README.md#4-capture-rng核心问题仍可复现)。
 
 插件只在自己的同步 eager RNG 原语中采用上述保护；不能由此宣称任意用户 callback、
 optimizer 或其他有副作用算子在拒绝 capture 后均恰好执行一次。本条实测范围为 CPU
@@ -200,7 +221,7 @@ Jacobi 与 `syevj_music` kernel 也分别为各 10/20 次。因此 AD 第二次
 solver 是实际执行，不只是 lazy 构图请求。
 
 源码 `_Eigh.grad` 以 live `eigh(x)` 和 `_reconnect(cached, live)` 保持
-高阶连接，本次一阶 AD 也执行该 live solver。优化需求是在保留高阶数学
+高阶连接，11-03 实测一阶 AD 也执行该 live solver；c231 的这条连接与 `numpy_code` 回调仍保留，小矩阵 batch solver 数值改进不等于消除了重算。优化需求是在保留高阶数学
 合同的前提下减少重算或 callback/桥接成本；不能由插件删除 live/reconnect、
 Hermitian 投影、real eigenvalue dtype 或近谱保护。
 
@@ -280,16 +301,6 @@ loop 每步映射 4 个样本后只作一次联合求导，不能描述为每样
 也不能将 wait 全解释为纯传输带宽成本。
 
 候选是安全的 stream-ordered 上传或显式常量复用，必须保留 host buffer 生命周期、mutation 快照、alias、多设备、capture/replay 和错误传播；不能只改异步复制后立即释放输入，也不能按 NumPy 对象 identity 缓存转换结果。TensorCircuit 已知常量的显式复用属于独立调用方优化。
-
-### 3.18 有界 scalar gate 与 AD 链融合
-
-优先级：P2，性能策略需求，不是缺少复数算子或未使用 fusion。Owner：`src/core/fuser.cc` 的 `edge_fusable` lambda。
-
-`fuser.cc:147–157` 对 `num<=1` 的 producer→非 broadcast consumer 设置守护，Python number 常量进入 scalar consumer 是例外，`_force_fuse` 在守护之后。目的明确：避免 `x += a[i]` 等累加链随链长生成不同 kernel。因此需要有长度/形状边界的短 scalar 链融合，而非删除全局保护。
-
-旧 `8657475f`/插件 `558b52a3` 的 gate/AD kernel 计数和 native batching 融合证据留在旧报告；native batching 还改变 Python 调用数与 BLAS 形状，不能把所有收益归于 scalar 守护。本轮未独立重做此项 profile，保留为有源码依据的策略需求而非已验证收益。
-
-验收同时覆盖 CPU/CUDA、complex64/128、参数变化、qubit/depth、alias、一阶/二阶、native batching，记录完整数值、kernel/JIT key/编译数量、缓存增长和 first-call/稳态/长尾。不能全局强制融合或在插件硬编码特定线路 kernel。
 
 ### 3.17 高频 shape 元数据的批量导出
 

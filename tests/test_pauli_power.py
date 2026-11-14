@@ -1,12 +1,8 @@
-"""Complex ``power`` and the Pauli-string Hamiltonian builders.
-
-Jittor has no complex pow kernel, and TensorCircuit's ``ps2coo_core`` raises a
-complex tensor to a tensor power while ``PauliStringSum2COO`` also requests
-``jit_compile=True``. Both used to make every sparse/dense Pauli-sum builder fail.
-"""
+"""Complex power and public dense/COO/CSR Pauli-string Hamiltonian contracts."""
 
 from functools import reduce
 
+from jittor.sparse import SparseCSR
 import numpy as np
 import pytest
 import tensorcircuit as tc
@@ -29,20 +25,27 @@ def _dense_pauli_sum(strings, weights):
     )
 
 
-def test_pauli_sum_builders_match_kronecker_oracle(jittorb):
+def test_pauli_sum_builders_match_kronecker_oracle(jittorb, jittor_device):
     expected = _dense_pauli_sum(STRINGS, WEIGHTS)
+
+    def check(actual):
+        assert jittorb.is_tensor(actual)
+        assert jittorb.dtype(actual) == "complex64"
+        actual.sync(device_sync=True, weak_sync=False)
+        assert actual.location() == ("device" if jittor_device == "cuda" else "cpu")
+        np.testing.assert_allclose(jittorb.numpy(actual), expected, atol=1e-6)
+
     dense = tc.quantum.PauliStringSum2Dense(STRINGS, WEIGHTS)
-    assert jittorb.is_tensor(dense)
-    assert jittorb.dtype(dense) == "complex64"
-    np.testing.assert_allclose(jittorb.numpy(dense), expected, atol=1e-6)
+    check(dense)
 
     sparse = tc.quantum.PauliStringSum2COO(STRINGS, WEIGHTS)
     assert jittorb.is_sparse(sparse)
+    check(jittorb.to_dense(sparse))
+    csr = tc.quantum.PauliStringSum2CSR(STRINGS, WEIGHTS)
+    assert isinstance(csr, SparseCSR)
+    check(jittorb.to_dense(csr))
     np.testing.assert_allclose(
-        jittorb.numpy(jittorb.to_dense(sparse)), expected, atol=1e-6
-    )
-    np.testing.assert_allclose(
-        tc.quantum.PauliStringSum2COO_numpy(STRINGS, WEIGHTS).todense(),
+        tc.quantum.PauliStringSum2COO(STRINGS, WEIGHTS, numpy=True).toarray(),
         expected,
         atol=1e-6,
     )

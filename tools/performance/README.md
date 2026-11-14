@@ -84,9 +84,16 @@ for complex SVD must fail reconstruction, even if a magnitude-only loss and
 gradient happen to match. The harness does not patch the reference backend
 or turn its failure into a Jittor speed win. TensorNetwork versions with that
 legacy implementation need separate diagnosis before these comparisons can
-be accepted. The unpatched `tensornetwork-ng==0.5.1` reference used here has
-this defect; complex SVD and SVD-truncated MPS comparisons must not be accepted
-as speed wins until the reference is corrected and separately identified.
+be accepted. The historical `tensornetwork-ng==0.5.1` reference has this defect;
+its failed complex SVD and SVD-truncated MPS comparisons remain excluded from
+speed wins. TensorNetwork-NG 0.5.2 and later use the conjugate transpose, and
+isolated CPU checks with 0.5.4 and TensorCircuit 1.8 have passed ordinary complex
+SVD reconstruction, stable-spectrum gradients, and rank/error truncation.
+This does not retroactively validate old results or establish new GPU/MPS
+performance: every new comparison must pass the gates with its actual sources.
+TensorNetwork's newer QR/RQ fixes are also distinct from TensorCircuit's own
+overrides; changing the dependency alone does not prove that a public backend
+call uses the corrected implementation.
 The singular values use `backend.real(s)` on both sides because
 TensorNetwork's historical PyTorch adapter represents them in the input's
 complex dtype.
@@ -216,19 +223,26 @@ with measurements using the natural CPU default.
 
 ## Environment and invocation
 
-Use the installed `v0.1.0b1` plugin wheel, the release-pinned Jittor source tree,
-and the same TensorCircuit source checkout for both interpreters. The default
-source checks match the beta release (Jittor tree
+Both interpreters must use the same explicitly identified TensorCircuit source
+and matching TensorNetwork, NumPy, and SciPy distributions. For historical beta
+reproduction, use the installed `v0.1.0b1` plugin wheel. CLI defaults retain the
+original release pins: Jittor runtime `2.0.0`, Jittor tree
 `e0d9446028b39d63d5028837db4971c89c6686ef`, TensorCircuit commit
-`e606e50b3b692315ea67f8c9da0378094570e77c`). Jittor's matching public commit is
-`659e6a47f42466ba407f2d453c0d1224ba5ca0c6`. Source overrides are explicit CLI
-options and are recorded in the result; they do not imply beta verification.
+`e606e50b3b692315ea67f8c9da0378094570e77c`. Jittor's matching public commit is
+`659e6a47f42466ba407f2d453c0d1224ba5ca0c6`. These defaults do not follow the
+development branch. Candidate runs must explicitly override all three pins:
+`--jittor-version`, `--jittor-tree`, and `--tensorcircuit-revision`, and select
+`--plugin-source`. The version check remains exact; a matching version alone
+never replaces source-tree or dirty-source checks. Old request JSON without a
+Jittor-version field retains the historical `2.0.0` expectation.
+Explicit overrides are recorded in the result; they do not imply beta verification.
 Uncommitted changes in the imported framework source directories are rejected,
 including Jittor's `backends/` kernel and dispatch sources.
 This core/TensorCircuit check also applies to candidate plugin measurements.
 
 Activate the appropriate Jittor profile before running the harness. Use a
-fresh output directory and explicit interpreter paths, for example:
+fresh output directory and explicit interpreter paths. This example reproduces
+the historical beta environment, not the current development candidate:
 
 ```bash
 source scripts/activate_cpu.sh
@@ -242,7 +256,7 @@ python tools/performance/run.py \
   --matrix-size 64 --threads 1 --warmup 2 --repeat 10
 ```
 
-For current eager inference comparisons, use `--forward-mode inference
+For repeatable eager inference comparisons, use `--forward-mode inference
 --warmup 3 --repeat 30` and explicitly select the workload families you need.
 For example, this includes both default and opt-in batching:
 
@@ -251,12 +265,30 @@ For example, this includes both default and opt-in batching:
 ```
 
 Run the configuration twice with separate new output directories and reverse
-the backend order in the second round. Pin the actual candidate core with
-`--jittor-tree` and plugin checkout with `--plugin-source`; the CLI defaults above
+the backend order in the second round. Pin the actual candidate core version/tree
+and TensorCircuit revision explicitly, and the plugin checkout with
+`--plugin-source`; the CLI defaults above
 remain release pins, not the current development baseline. Use the exact source,
 input and execution settings in [the benchmark protocol and sources](../../docs/performance.md#1-基准口径)
 when reproducing published results. Do not mix historical `backend-default`
 forward timings with matched inference timings.
+
+The 2026-11-14 upstream-sync candidate selects Jittor `c23193fd` (`2.0.2`),
+TensorCircuit `85b41063`, and TensorNetwork-NG `0.5.4`. With both environments
+prepared consistently, its explicit source arguments are:
+
+```text
+--jittor-version 2.0.2
+--jittor-tree 84b6c5807c0089ccc28df3dbfb264b91ec3e2eb5
+--tensorcircuit-revision 85b410631164907fa8be88f94720a5a4f677e97f
+--plugin-source /absolute/path/to/jittor-tensorcircuit
+```
+
+These identify a candidate, not a completed release or full performance
+acceptance. A bounded warmup1/repeat5 observation may reuse an already compiled
+correctness cache only when that reuse is explicitly recorded. Such a run is
+prewarmed smoke: do not compare startup costs or infer a formal performance
+ranking from it. Full numerical, spectral, device, and source checks still apply.
 
 The existing CPU-only oracle is suitable for CPU comparisons only. CUDA needs
 a real CUDA-enabled PyTorch environment with the same TensorCircuit dependencies,
@@ -273,11 +305,14 @@ when collecting results, repeat whole runs, and vary thread counts explicitly.
 
 ### Independent CUDA PyTorch oracle
 
-Create a new environment; do not replace the CPU oracle or install PyTorch into
-the Jittor environment. The following Linux/Python 3.11 configuration uses the
+Use an existing separately maintained CUDA oracle when available; do not replace
+the CPU oracle or install PyTorch into the Jittor environment. The following is
+a historical beta-reproduction recipe for a new Linux/Python 3.11 environment,
+using the
 [official PyTorch 2.5.1 CUDA 12.1 wheels](https://pytorch.org/get-started/previous-versions/).
-Replace both absolute paths before running, and use the same pinned
-TensorCircuit checkout as the Jittor worker:
+Replace both absolute paths before running. Its old TensorCircuit/TensorNetwork
+pins are deliberate for reproducing that baseline; a new candidate must instead
+use its own explicit source revision and matching distributions on both sides:
 
 ```bash
 set -euo pipefail
@@ -373,6 +408,8 @@ source pins and acceptance scope. Use the historical environment's explicit
 
 ```text
 --jittor-tree aac8abdcf21fb2ee02d769582a3218d980f7d3f0
+--jittor-version 2.0.0
+--tensorcircuit-revision e606e50b3b692315ea67f8c9da0378094570e77c
 --plugin-source /absolute/path/to/jittor-tensorcircuit
 --forward-mode inference --warmup 3 --repeat 30
 ```

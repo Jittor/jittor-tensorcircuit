@@ -1,0 +1,12 @@
+[i 1114 08:05:47.042560 88 compiler.py:635] Jittor(2.0.2) src: /mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/quantum-core-compat-20261114/python/jittor
+[i 1114 08:05:47.043636 88 compiler.py:636] g++ at /usr/bin/g++(11.4.0)
+[i 1114 08:05:47.044261 88 compiler.py:637] cache_path: /tmp/jttc-quantum-20261114.HbqxF0/unit-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/4b830f6f2159/default/cfgeccf7385
+[i 1114 08:05:47.055794 88 __init__.py:1207] Found nvcc(12.2.140) at /root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jittor/jtcuda/cuda12.2_cudnn8_linux/bin/nvcc
+[i 1114 08:05:47.062496 88 __init__.py:1164] Found gdb(22.04.2) at /usr/bin/gdb.
+[i 1114 08:05:47.068888 88 __init__.py:1164] Found addr2line(2.38) at /usr/bin/addr2line.
+[i 1114 08:05:47.155537 88 compiler.py:693] cuda key:cu12.2.140_sm_90
+[i 1114 08:05:49.108793 88 init.cc:154] Found device architectures: [90,]
+[i 1114 08:05:49.193578 88 __init__.py:1164] Found mpicc(4.1.2) at /usr/bin/mpicc.
+[i 1114 08:06:05.521864 88 env_report.py:235] environment set 3 setting(s): nvcc_path='/root/.cache/jittor-tensorcircuit/gpu-jtcuda/.cache/jitto...' from JT_BUILD_NVCC_PATH, use_blas='1' from JT_BUILD_USE_BLAS, use_mkl='0' from JT_BUILD_USE_MKL
+[i 1114 08:06:05.522478 88 device.cc:56] CUDA enabled.
+{"case": "svd/complex64/below", "status": "ok", "policy_control": false, "oracle_errors": {"loss": {"shape_match": true, "all_finite": true, "max_abs": 0.00537170139961375, "reference_l2": 0.05820055635757314, "relative_l2": 0.0922963926085352}, "projector": {"shape_match": true, "all_finite": true, "max_abs": 0.0057519369020035205, "reference_l2": 1.0, "relative_l2": 0.008969853493693216}, "gradient": {"shape_match": true, "all_finite": true, "max_abs": 4715.11776247963, "reference_l2": 353107.9391259929, "relative_l2": 0.021929433255380125}, "hvp": {"shape_match": true, "all_finite": true, "max_abs": 4287043686.4374294, "reference_l2": 125189078257.10344, "relative_l2": 0.050219819928397476}}}

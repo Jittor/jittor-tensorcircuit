@@ -1,0 +1,385 @@
+{
+  "kind": "cuda_spectral_boundary_diagnostic",
+  "backend": "jittor",
+  "metadata": {
+    "flags": {
+      "use_cuda": 1,
+      "auto_convert_64_to_32": 0,
+      "missing_grad_error": 0,
+      "auto_flush_ops": 128,
+      "lazy_execution": 1
+    },
+    "cache_path": "/tmp/jttc-quantum-20261114.HbqxF0/unit-cuda/.cache/jittor/jt2.0/g++11.4.0/py3.11.13/Linux-5.10.134x93/arch76c605c28a/4b830f6f2159/default/cfgeccf7385/cu12.2.140_sm_90",
+    "framework_file": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/quantum-core-compat-20261114/python/jittor/__init__.py",
+    "framework_version": "2.0.2",
+    "source": {
+      "revision": "c23193fd7e287706012b82e90ef56e68280805d1",
+      "tree": "84b6c5807c0089ccc28df3dbfb264b91ec3e2eb5",
+      "root": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/quantum-core-compat-20261114",
+      "status": ""
+    },
+    "requested_device": "cuda:0",
+    "cuda_visible_devices": "0"
+  },
+  "python": "3.11.13 (main, Jun 12 2025, 12:41:02) [Clang 20.1.4 ]",
+  "executable": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/_state/quantum-core-compat-20261114.ZcuCsu/venv/bin/python",
+  "platform": "Linux-5.10.134-013.8.2.kangaroo.al8.x86_64-x86_64-with-glibc2.35",
+  "numpy": "1.26.4",
+  "script_sha256": "c68eef2b1f230350cf5c2202dd80a864cc6f5f9cbd93943d8440716f53b17eaa",
+  "oracle": "2x2 largest projector analytic gradient/HVP, Hermitian-projected SPD domain",
+  "oracle_longdouble_mantissa_bits": 63,
+  "notes": [
+    "No aggregate pass claim: inspect numeric errors, not status=ok.",
+    "Exact-repeat selected-projector derivatives are non-unique.",
+    "c128 near machine precision is ill-conditioned; factorization rounding must be distinguished from the regularization policy.",
+    "SVD input is Hermitian projected, not an unrestricted perturbation test."
+  ],
+  "cases": [
+    {
+      "name": "svd/complex64/below",
+      "operation": "svd",
+      "dtype": "complex64",
+      "policy_control": false,
+      "target_gap_ratios": [
+        0.25
+      ],
+      "inputs": {
+        "matrix": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.9999991655349731,
+              3.489919322419155e-07
+            ],
+            [
+              3.489919322419155e-07,
+              1.0000008344650269
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              2.5445515916544537e-07
+            ],
+            [
+              -2.5445515916544537e-07,
+              0.0
+            ]
+          ]
+        },
+        "weights": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.4000000059604645,
+              0.3100000023841858
+            ],
+            [
+              0.3100000023841858,
+              -0.15000000596046448
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.23000000417232513
+            ],
+            [
+              -0.23000000417232513,
+              0.0
+            ]
+          ]
+        },
+        "direction": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.10999999940395355,
+              0.27000001072883606
+            ],
+            [
+              0.27000001072883606,
+              -0.10999999940395355
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.17000000178813934
+            ],
+            [
+              -0.17000000178813934,
+              0.0
+            ]
+          ]
+        }
+      },
+      "input_sha256": "d9a0de76c9806b3e8063f37524c54aee03f8fb628f3c42c3585fb798b2af548c",
+      "spectra": [
+        {
+          "actual_gap": 1.8792282222665304e-06,
+          "legacy_threshold": 7.629401699936761e-06,
+          "actual_gap_over_legacy_threshold": 0.2463139701088366,
+          "positive_definite": true,
+          "spectrum_analytic": [
+            0.9999990603858888,
+            1.0000009396141112
+          ]
+        }
+      ],
+      "reference": {
+        "loss": {
+          "shape": [],
+          "dtype": "float128",
+          "real": 0.05820055635757314
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              0.05595333394417444,
+              0.18571024429432928
+            ],
+            [
+              0.18571024429432928,
+              0.9440466660558255
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              0.13540407500827542
+            ],
+            [
+              -0.13540407500827542,
+              0.0
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              114768.31973752037,
+              178163.92943242018
+            ],
+            [
+              178163.92943242018,
+              -114768.31973752037
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              132016.87532557666
+            ],
+            [
+              -132016.87532557666,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex256",
+          "real": [
+            [
+              78466466760.24585,
+              -32567045726.594345
+            ],
+            [
+              -32567045726.594345,
+              -78466466760.24585
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -24870741529.69172
+            ],
+            [
+              24870741529.69172,
+              0.0
+            ]
+          ]
+        }
+      },
+      "status": "ok",
+      "physical_device_checked_before_host_fetch": true,
+      "outputs": {
+        "loss": {
+          "shape": [],
+          "dtype": "float32",
+          "real": 0.06357225775718689
+        },
+        "projector": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              0.05862616002559662,
+              0.1914054900407791
+            ],
+            [
+              0.1914054900407791,
+              0.9413737058639526
+            ]
+          ],
+          "imag": [
+            [
+              -3.0505864501151336e-10,
+              0.1362096518278122
+            ],
+            [
+              -0.1362096518278122,
+              -1.3880892879569728e-08
+            ]
+          ]
+        },
+        "gradient": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              119483.4375,
+              180498.609375
+            ],
+            [
+              180498.609375,
+              -119483.4375
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              133532.625
+            ],
+            [
+              -133532.625,
+              0.0
+            ]
+          ]
+        },
+        "hvp": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            [
+              79643017216.0,
+              -36324196352.0
+            ],
+            [
+              -36324196352.0,
+              -79643017216.0
+            ]
+          ],
+          "imag": [
+            [
+              0.0,
+              -26935339008.0
+            ],
+            [
+              26935339008.0,
+              0.0
+            ]
+          ]
+        },
+        "spectrum": {
+          "shape": [
+            2
+          ],
+          "dtype": "complex64",
+          "real": [
+            1.0000008344650269,
+            0.9999989867210388
+          ],
+          "imag": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "oracle_errors": {
+        "loss": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.00537170139961375,
+          "reference_l2": 0.05820055635757314,
+          "relative_l2": 0.0922963926085352
+        },
+        "projector": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 0.0057519369020035205,
+          "reference_l2": 1.0,
+          "relative_l2": 0.008969853493693216
+        },
+        "gradient": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 4715.11776247963,
+          "reference_l2": 353107.9391259929,
+          "relative_l2": 0.021929433255380125
+        },
+        "hvp": {
+          "shape_match": true,
+          "all_finite": true,
+          "max_abs": 4287043686.4374294,
+          "reference_l2": 125189078257.10344,
+          "relative_l2": 0.050219819928397476
+        }
+      },
+      "factor_reported_gap": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 1.8477439880371094e-06
+      },
+      "factor_reported_legacy_threshold": {
+        "shape": [],
+        "dtype": "float128",
+        "real": 7.629400897712912e-06
+      }
+    }
+  ],
+  "complete": true,
+  "source_after": {
+    "revision": "c23193fd7e287706012b82e90ef56e68280805d1",
+    "tree": "84b6c5807c0089ccc28df3dbfb264b91ec3e2eb5",
+    "root": "/mnt/tidalfs-alsg-diandian-for-pai/user/xiazhuo/jittorquantum/jittor-lab/worktrees/quantum-core-compat-20261114",
+    "status": ""
+  },
+  "completed_cases": 1,
+  "exception_cases": 0
+}
