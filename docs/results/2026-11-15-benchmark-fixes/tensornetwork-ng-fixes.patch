@@ -1,24 +1,31 @@
 diff --git a/tensornetwork/backends/pytorch/pytorch_backend.py b/tensornetwork/backends/pytorch/pytorch_backend.py
-index 0ce37bb..72f99c0 100644
+index 0ce37bb..8495334 100644
 --- a/tensornetwork/backends/pytorch/pytorch_backend.py
 +++ b/tensornetwork/backends/pytorch/pytorch_backend.py
-@@ -103,7 +103,10 @@ class PyTorchBackend(abstract_backend.AbstractBackend):
+@@ -103,7 +103,11 @@ class PyTorchBackend(abstract_backend.AbstractBackend):
          return np.concatenate(values, axis)
  
      def shape_tensor(self, tensor: Tensor) -> Tensor:
 -        return torchlib.tensor(list(tensor.shape))
-+        # Keep shape metadata on the host: under `torch.set_default_device("cuda")`
-+        # it would be created on the GPU, and `shape_prod`/`reshape` convert it
-+        # with `np.array`, which fails for CUDA tensors.
-+        return torchlib.tensor(list(tensor.shape), device="cpu")
++        # Shape metadata as a NumPy vector, as the NumPy and JAX backends do.
++        # A torch tensor follows `torch.set_default_device("cuda")` and is
++        # wrapped without storage inside `torch.func` transforms; both make
++        # the `np.array` in `shape_prod`/`reshape` fail.
++        return np.array(list(tensor.shape))
  
      def shape_tuple(self, tensor: Tensor) -> Tuple[Optional[int], ...]:
          return tuple(tensor.shape)
 diff --git a/tensornetwork/backends/pytorch/pytorch_backend_test.py b/tensornetwork/backends/pytorch/pytorch_backend_test.py
-index e04668e..30cdf56 100644
+index e04668e..a9fa7ec 100644
 --- a/tensornetwork/backends/pytorch/pytorch_backend_test.py
 +++ b/tensornetwork/backends/pytorch/pytorch_backend_test.py
-@@ -92,6 +92,15 @@ def test_shape_tensor():
+@@ -86,12 +86,31 @@ def test_slice_raises_error():
+ def test_shape_tensor():
+     backend = pytorch_backend.PyTorchBackend()
+     a = backend.convert_to_tensor(np.ones([2, 3, 4]))
+-    assert isinstance(backend.shape_tensor(a), torch.Tensor)
+     actual = backend.shape_tensor(a)
+     expected = np.array([2, 3, 4])
      np.testing.assert_allclose(expected, actual)
  
  
@@ -27,8 +34,19 @@ index e04668e..30cdf56 100644
 +    a = backend.convert_to_tensor(np.ones([2, 3, 4]))
 +    with torch.device("meta"):
 +        shape = backend.shape_tensor(a)
-+    assert shape.device.type == "cpu"
-+    assert backend.shape_prod(shape[1:]) == 12
++        assert backend.shape_prod(shape[1:]) == 12
++
++
++def test_shape_helpers_inside_functorch_grad():
++    backend = pytorch_backend.PyTorchBackend()
++
++    def loss(x):
++        shape = backend.shape_tensor(x)
++        flat = backend.reshape(x, [backend.shape_prod(shape)])
++        return (flat * flat).sum()
++
++    x = torch.arange(6, dtype=torch.float64).reshape(2, 3)
++    np.testing.assert_allclose(torch.func.grad(loss)(x), 2 * x)
 +
 +
  def test_shape_tuple():

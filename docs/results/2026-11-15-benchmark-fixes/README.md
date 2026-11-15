@@ -65,13 +65,14 @@ eager 后续调用仍慢，是第 4 节 TensorNetwork 边顺序的问题，不�
    trace 边展平的转置置换每次调用不同。Jittor 按置换生成融合 kernel，
    于是同一线路的约 1/3 调用要重新 nvcc 编译（每次约 12 s）。按边在 node1 上的
    轴排序后，30 次调用中慢调用由多次降为 0、新编译 kernel 为 0，数值不变。
-2. PyTorch 后端 `shape_tensor` 随默认设备建在 CUDA 上，而 `shape_prod`/`reshape`
-   对其调用 `np.array`，使 TC 的 PyTorch 后端在 GPU 上无法运行 DMCircuit。
-   固定在 CPU 后恢复。
+2. PyTorch 后端 `shape_tensor` 返回 torch 张量：在 `torch.set_default_device("cuda")`
+   下它建在 GPU 上，在 `torch.func`（TC 的 `value_and_grad`）内又被包装成无存储张量，
+   随后 `shape_prod`/`reshape` 对其调用 `np.array` 均失败，使 TC 的 PyTorch 后端无法对
+   DMCircuit 求导。改为返回 NumPy 形状向量（与 NumPy/JAX 后端一致）后恢复。
 
-补丁见 [tensornetwork-ng-fixes.patch](tensornetwork-ng-fixes.patch)。两项新测试在修复前失败、修复后通过；TensorNetwork-NG 的
-`network_test`、`network_components_free_test` 与 PyTorch 后端测试共 949 passed
-（CPU 环境，numpy/tensorflow/jax/pytorch 四后端参数化）。我们没有该仓库的推送权限，
+补丁见 [tensornetwork-ng-fixes.patch](tensornetwork-ng-fixes.patch)。三项新测试在修复前失败、修复后通过；TensorNetwork-NG 的
+`network_test`、`network_components_free_test` 与 NumPy/PyTorch 后端测试共 1590 passed、
+5 skipped（CPU 环境，network 测试按 numpy/tensorflow/jax/pytorch 四后端参数化）。我们没有该仓库的推送权限，
 补丁需以 PR 形式提交给上游。
 
 ## 5. 仍保留的问题
