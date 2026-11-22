@@ -18,21 +18,27 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11.13"
           cache: pip
 
       - name: Install style tools
-        run: python -m pip install --upgrade pip ruff
+        run: python -m pip install black==24.8.0 mypy==1.11.2 ruff==0.17.6
 
       - name: Check lint
-        run: ruff check .
+        run: ruff check --isolated --select E9,F src tests example.py tools
 
       - name: Check formatting
-        run: ruff format --check .
+        run: black --check src tests example.py tools
+
+      - name: Check types
+        run: mypy src
 
   tests:
-    name: Unit tests
+    name: CPU tests
     runs-on: ubuntu-latest
+    env:
+      JT_BUILD_NVCC_PATH: ""
+      JT_BUILD_USE_MKL: "0"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -40,17 +46,22 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11.13"
           cache: pip
 
-      - name: Configure public Git dependency transport
-        run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
+      - name: Check out pinned dependencies
+        run: |
+          git init ../jittor
+          git -C ../jittor fetch --depth=1 https://github.com/514flowey/jittor.git 4f48361fb316f1eed5d387afaa2b95d7dbc36bce
+          git -C ../jittor checkout --detach FETCH_HEAD
+          git init ../tensorcircuit-ng
+          git -C ../tensorcircuit-ng fetch --depth=1 https://github.com/tensorcircuit/tensorcircuit-ng.git 85b410631164907fa8be88f94720a5a4f677e97f
+          git -C ../tensorcircuit-ng checkout --detach FETCH_HEAD
 
-      - name: Install project
-        run: python -m pip install --upgrade pip && python -m pip install -e .
-
-      - name: Install test tools
-        run: python -m pip install pytest
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --config-settings editable_mode=compat -e ../jittor 'numpy==1.26.4'
+          python -m pip install -e ../tensorcircuit-ng -e . 'tensornetwork-ng==0.5.4' 'cotengra==0.8.2' 'autoray==0.11.0' 'pytest==7.4.4'
 
       - name: Run unit tests
-        run: python -m pytest -q
+        run: python -m pytest -q --jittor-device=cpu

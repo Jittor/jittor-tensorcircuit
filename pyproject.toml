@@ -9,31 +9,35 @@ description = "Jittor backend plugin for TensorCircuit-NG"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }
-dynamic = ["dependencies"]
+dependencies = [
+    "jittor==2.0.2",
+    "tensorcircuit-ng>=1.10,<1.11",
+    "tensornetwork-ng>=0.5.4,<0.6",
+]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.0",
-    "ruff>=0.6.0",
+    "black[jupyter]",
+    "mypy==1.11.2",
+    "pylint==3.2.6",
+    "pytest==7.4.4",
+    "pytest-cov",
+    "pytest-xdist",
 ]
+gpu = ["cupy-cuda12x"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools.dynamic]
-dependencies = { file = ["requirements/jittor.txt"] }
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "reference: cross-process tests against the pinned PyTorch environment",
+]
 
-[tool.ruff]
-target-version = "py39"
-line-length = 88
-extend-exclude = ["__pycache__", "*.egg-info"]
+[tool.black]
+target-version = ["py311"]
 
-[tool.ruff.lint]
-select = ["E", "F", "I"]
-
-[tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
+[tool.mypy]
+follow_imports = "skip"
+ignore_missing_imports = true
