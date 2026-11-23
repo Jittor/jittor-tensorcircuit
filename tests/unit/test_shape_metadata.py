@@ -1,5 +1,6 @@
 """Shape metadata stays eager-free and preserves native vmap logical axes."""
 
+from contextlib import ExitStack
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -30,14 +31,25 @@ def test_shape_metadata_native_dimensions_are_python_ints(jittorb, dtype, shape)
 def test_shape_metadata_does_not_fetch_or_materialize_lazy_tensor(jittorb):
     tensor = jittorb.ones((2, 3), dtype="float32") * 2
     assert tensor.location() == "none"
-    with (
-        patch.object(jittorb, "numpy", side_effect=AssertionError("host fallback")),
-        patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")),
-        patch.object(jt.Var, "item", side_effect=AssertionError("host scalar")),
-        patch.object(jt.Var, "sync", side_effect=AssertionError("tensor sync")),
-        patch.object(jt, "sync", side_effect=AssertionError("tensor group sync")),
-        patch.object(jt, "sync_all", side_effect=AssertionError("global sync")),
-    ):
+    with ExitStack() as stack:
+        stack.enter_context(
+            patch.object(jittorb, "numpy", side_effect=AssertionError("host fallback"))
+        )
+        stack.enter_context(
+            patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch"))
+        )
+        stack.enter_context(
+            patch.object(jt.Var, "item", side_effect=AssertionError("host scalar"))
+        )
+        stack.enter_context(
+            patch.object(jt.Var, "sync", side_effect=AssertionError("tensor sync"))
+        )
+        stack.enter_context(
+            patch.object(jt, "sync", side_effect=AssertionError("tensor group sync"))
+        )
+        stack.enter_context(
+            patch.object(jt, "sync_all", side_effect=AssertionError("global sync"))
+        )
         _assert_python_shape(jittorb.shape_tuple(tensor), (2, 3))
         _assert_python_shape(jittorb.sparse_shape(tensor), (2, 3))
     assert tensor.location() == "none"
@@ -111,10 +123,13 @@ def test_shape_metadata_non_jittor_invalid_dimension_still_raises(jittorb):
 
 def test_shape_vector_helpers_stay_on_host(jittorb):
     tensor = jittorb.ones((2, 3, 4), dtype="complex64") * 2
-    with (
-        patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")),
-        patch.object(jt.Var, "item", side_effect=AssertionError("host scalar")),
-    ):
+    with ExitStack() as stack:
+        stack.enter_context(
+            patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch"))
+        )
+        stack.enter_context(
+            patch.object(jt.Var, "item", side_effect=AssertionError("host scalar"))
+        )
         shape = jittorb.shape_tensor(tensor)
         assert isinstance(shape, np.ndarray) and shape.dtype == np.int32
         np.testing.assert_array_equal(shape, [2, 3, 4])

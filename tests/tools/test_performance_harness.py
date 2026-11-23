@@ -13,7 +13,7 @@ import pytest
 
 
 def load_tool(name):
-    path = Path(__file__).resolve().parents[1] / "tools/performance" / f"{name}.py"
+    path = Path(__file__).resolve().parents[2] / "tools/performance" / f"{name}.py"
     spec = importlib.util.spec_from_file_location(f"performance_{name}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

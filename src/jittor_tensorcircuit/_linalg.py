@@ -1,0 +1,372 @@
+"""Linear algebra and regularized QR differentiation."""
+
+from functools import reduce
+from operator import mul
+from typing import Any, Callable, List, Optional, Tuple, Type, Union
+
+import jittor as jt
+import numpy as np
+from tensorcircuit.backends.abstract_backend import ExtendedBackend
+from tensornetwork.backends.abstract_backend import AbstractBackend
+
+from ._types import Tensor
+
+
+# TensorCircuit's PyTorch backend (pytorch_ops.torchqr_grad) clamps tiny R
+# diagonals to this value in the QR backward pass.
+_QR_EPSILON = 1e-8
+
+
+def _unit_phase(values: Tensor) -> Tensor:
+    """Return z / |z|, using one as the phase of an exact zero."""
+    magnitude = jt.abs(values)
+    nonzero = magnitude != 0
+    safe_magnitude = jt.where(nonzero, magnitude, jt.ones_like(magnitude))
+    phases = values / safe_magnitude
+    return jt.where(nonzero, phases, jt.ones_like(values))
+
+
+def _adjoint(matrix: Tensor) -> Tensor:
+    return jt.conj(matrix).transpose((1, 0))
+
+
+def _right_triangular_solve(x: Tensor, r: Tensor) -> Tensor:
+    """Return ``x @ inverse(r).H`` for a nonsingular square ``r``."""
+    return _adjoint(jt.linalg.solve(r, _adjoint(x)))
+
+
+def _qr_grad_square_and_deep(q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
+    size = r.shape[0]
+    eye = jt.init.eye((size, size), str(r.dtype))
+    diagonal = jt.diagonal(r)
+    clamped = jt.where(
+        jt.abs(diagonal) < _QR_EPSILON,
+        jt.ones_like(diagonal) * _QR_EPSILON,
+        diagonal,
+    )
+    r = r * (1 - eye) + eye * clamped.reshape((1, size))
+    qdq = jt.matmul(_adjoint(q), dq)
+    rdr = jt.matmul(r, _adjoint(dr))
+    tril = jt.tril(qdq - _adjoint(qdq) + rdr - _adjoint(rdr))
+    result = jt.matmul(q, dr + _right_triangular_solve(tril, r))
+    result = result + _right_triangular_solve(dq - jt.matmul(q, qdq), r)
+    if "complex" in str(q.dtype):
+        diagonal_m = eye * (rdr - _adjoint(qdq))
+        correction = diagonal_m - diagonal_m.real.cast(str(q.dtype))
+        result = result + _right_triangular_solve(jt.matmul(q, _adjoint(correction)), r)
+    return result
+
+
+def _qr_grad(a: Tensor, q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
+    """Port of TensorCircuit's ``torchqr_grad`` for reduced QR."""
+    rows, columns = q.shape[0], r.shape[1]
+    if rows >= columns:
+        return _qr_grad_square_and_deep(q, r, dq, dr)
+    y, u = a[:, rows:], r[:, :rows]
+    dv, du = dr[:, rows:], dr[:, :rows]
+    dx = _qr_grad_square_and_deep(q, u, dq + jt.matmul(y, _adjoint(dv)), du)
+    return jt.concat([dx, jt.matmul(q, dv)], dim=1)
+
+
+class _RegularizedQR(jt.Function):  # type: ignore[misc]
+    """Reduced QR with TensorCircuit's regularized first-order backward."""
+
+    def execute(self, a: Tensor) -> Tuple[Tensor, Tensor]:
+        q, r = jt.linalg.qr(a)
+        self.saved = (a.detach(), q.detach(), r.detach())
+        return q, r
+
+    def grad(self, dq: Optional[Tensor], dr: Optional[Tensor]) -> Tensor:
+        a, q, r = self.saved
+        dq = jt.zeros_like(q) if dq is None else dq
+        dr = jt.zeros_like(r) if dr is None else dr
+        # Saved factors are detached: this regularized branch is first-order
+        # only. Propagate the core's guard instead of silently returning a
+        # disconnected zero on a second backward.
+        return _qr_grad(a, q, r, dq, dr)._set_first_order_only()
+
+
+def _qr_matrix(matrix: Tensor) -> Tuple[Tensor, Tensor]:
+    q, r = jt.linalg.qr(matrix)
+    if not isinstance(matrix, jt.Var) or jt.flags.no_grad or matrix.is_stop_grad():
+        return q, r
+    # The native backward solves with R and fails on rank-deficient input;
+    # the PyTorch backend clamps tiny diagonals instead. Both agree otherwise,
+    # so only rank-deficient inputs leave the native higher-order path.
+    if not bool((jt.abs(jt.diagonal(r)) < _QR_EPSILON).any().item()):
+        return q, r
+    return _RegularizedQR.apply(matrix)
+
+
+class _LinearAlgebra(AbstractBackend, ExtendedBackend):
+    def svd(
+        self,
+        tensor: Tensor,
+        pivot_axis: int = -1,
+        max_singular_values: Optional[int] = None,
+        max_truncation_error: Optional[float] = None,
+        relative: Optional[bool] = False,
+    ) -> Tuple[Tensor, Tensor, Tensor, Tensor]:
+        left_dims = tuple(tensor.shape[:pivot_axis])
+        right_dims = tuple(tensor.shape[pivot_axis:])
+        matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
+        u, s, vh = jt.linalg.svd(matrix, full_matrices=False)
+        singular_value_limit = (
+            len(s) if max_singular_values is None else min(max_singular_values, len(s))
+        )
+        if max_truncation_error is None:
+            error_limit = singular_value_limit
+        else:
+            magnitudes = jt.abs(s)
+            truncation_errors = jt.sqrt(
+                jt.cumsum((magnitudes * magnitudes)[::-1], dim=0)
+            )
+            threshold: Any = max_truncation_error
+            if relative:
+                threshold = threshold * magnitudes[0]
+            error_limit = int(jt.sum(truncation_errors > threshold).item())
+        keep = min(singular_value_limit, error_limit)
+        s_rest = s[keep:]
+        u = u[:, :keep].reshape(left_dims + (keep,))
+        s = s[:keep]
+        vh = vh[:keep, :].reshape((keep,) + right_dims)
+        return u, s, vh, s_rest
+
+    def qr(
+        self,
+        tensor: Tensor,
+        pivot_axis: int = -1,
+        non_negative_diagonal: bool = False,
+    ) -> Tuple[Tensor, Tensor]:
+        left_dims = tuple(tensor.shape[:pivot_axis])
+        right_dims = tuple(tensor.shape[pivot_axis:])
+        matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
+        q, r = _qr_matrix(matrix)
+        if non_negative_diagonal:
+            phases = _unit_phase(jt.diagonal(r))
+            q = q * phases
+            r = jt.conj(phases).reshape((-1, 1)) * r
+        center = q.shape[1]
+        return q.reshape(left_dims + (center,)), r.reshape((center,) + right_dims)
+
+    def rq(
+        self,
+        tensor: Tensor,
+        pivot_axis: int = -1,
+        non_negative_diagonal: bool = False,
+    ) -> Tuple[Tensor, Tensor]:
+        left_dims = tuple(tensor.shape[:pivot_axis])
+        right_dims = tuple(tensor.shape[pivot_axis:])
+        matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
+        qh, rh = _qr_matrix(_adjoint(matrix))
+        if non_negative_diagonal:
+            phases = _unit_phase(jt.diagonal(rh))
+            qh = qh * phases
+            rh = jt.conj(phases).reshape((-1, 1)) * rh
+        r = jt.conj(rh).transpose((1, 0))
+        q = jt.conj(qh).transpose((1, 0))
+        center = r.shape[1]
+        return r.reshape(left_dims + (center,)), q.reshape((center,) + right_dims)
+
+    def norm(self, tensor: Tensor) -> Tensor:
+        # torch.norm flattens every axis; jt.norm reduces only dim=-1.
+        return jt.norm(tensor.reshape((-1,)))
+
+    def eigh(self, matrix: Tensor) -> Tuple[Tensor, Tensor]:
+        # Jittor folds the backward into the lower triangle. Projecting onto
+        # the promised Hermitian input space preserves the forward value and
+        # maps that cotangent to PyTorch's full Hermitian gradient convention.
+        matrix = (matrix + jt.conj(matrix).transpose(-1, -2)) * 0.5
+        eigenvalues, eigenvectors = jt.linalg.eigh(matrix)
+        if "complex" in self.dtype(matrix):
+            eigenvalues = self.real(eigenvalues)
+        return eigenvalues, eigenvectors
+
+    def eigsh_lanczos(
+        self,
+        A: Callable[..., Tensor],
+        args: Optional[List[Tensor]] = None,
+        initial_state: Optional[Tensor] = None,
+        shape: Optional[Tuple[int, ...]] = None,
+        dtype: Optional[Type[np.number]] = None,
+        num_krylov_vecs: int = 20,
+        numeig: int = 1,
+        tol: float = 1e-8,
+        delta: float = 1e-8,
+        ndiag: int = 20,
+        reorthogonalize: bool = False,
+    ) -> Tuple[Tensor, List[Tensor]]:
+        operator_args = [] if args is None else args
+        if num_krylov_vecs < numeig:
+            raise ValueError("`num_krylov_vecs` must be at least `numeig`")
+        if numeig > 1 and not reorthogonalize:
+            raise ValueError(
+                "`reorthogonalize=True` is required when `numeig` is greater than 1"
+            )
+        if initial_state is None:
+            if shape is None or dtype is None:
+                raise ValueError(
+                    "`shape` and `dtype` are required when `initial_state` is absent"
+                )
+            initial_state = self.randn(shape, dtype)
+        if not isinstance(initial_state, jt.Var):
+            raise TypeError(
+                f"Expected a Jittor Var initial state, got {type(initial_state)!r}"
+            )
+
+        vector = self.convert_to_tensor(initial_state)
+        initial_norm = self.norm(vector)
+        if float(np.asarray(self.numpy(initial_norm)).item()) < delta:
+            raise ValueError("`initial_state` must have non-zero norm")
+        vector = vector / initial_norm
+
+        krylov_vectors: List[Tensor] = []
+        diagonal: List[Tensor] = []
+        off_diagonal: List[Tensor] = []
+        old_eigenvalues: Optional[Tensor] = None
+
+        def tridiagonal() -> Tensor:
+            diagonal_tensor = self.stack(diagonal)
+            result = self.diagflat(diagonal_tensor)
+            if len(off_diagonal) > 1:
+                off_tensor = self.stack(off_diagonal[1:])
+                result = result + self.diagflat(off_tensor, 1)
+                result = result + self.diagflat(self.conj(off_tensor), -1)
+            return result
+
+        for iteration in range(num_krylov_vecs):
+            vector_norm = self.norm(vector)
+            if float(np.asarray(self.numpy(vector_norm)).item()) < delta:
+                break
+            vector = vector / vector_norm
+
+            if reorthogonalize:
+                for previous in krylov_vectors:
+                    overlap = self.sum(
+                        self.conj(previous).reshape((-1,)) * vector.reshape((-1,))
+                    )
+                    vector = vector - overlap * previous
+                corrected_norm = self.norm(vector)
+                if float(np.asarray(self.numpy(corrected_norm)).item()) < delta:
+                    break
+                vector = vector / corrected_norm
+
+            off_diagonal.append(vector_norm)
+            krylov_vectors.append(vector)
+            operated = A(vector, *operator_args)
+            if tuple(operated.shape) != tuple(vector.shape):
+                raise ValueError("Lanczos operator output shape must match its input")
+            diagonal.append(
+                self.sum(self.conj(vector).reshape((-1,)) * operated.reshape((-1,)))
+            )
+
+            if iteration > 0 and iteration % ndiag == 0 and len(diagonal) >= numeig:
+                eigenvalues, _ = self.eigh(tridiagonal())
+                if old_eigenvalues is not None:
+                    change = self.norm(eigenvalues[:numeig] - old_eigenvalues[:numeig])
+                    if float(np.asarray(self.numpy(change)).item()) < tol:
+                        break
+                old_eigenvalues = eigenvalues[:numeig]
+
+            residual = operated - vector * diagonal[-1]
+            if len(krylov_vectors) > 1:
+                residual = residual - krylov_vectors[-2] * off_diagonal[-1]
+            vector = residual
+
+        if not diagonal:
+            raise ValueError("Lanczos iteration did not produce a Krylov basis")
+        eigenvalues, coefficients = self.eigh(tridiagonal())
+        eigenvectors = []
+        for eigenvector_index in range(min(numeig, len(diagonal))):
+            state = self.zeros(initial_state.shape, dtype=self.dtype(initial_state))
+            for basis_index, basis in enumerate(krylov_vectors):
+                state = state + basis * coefficients[basis_index, eigenvector_index]
+            eigenvectors.append(state / self.norm(state))
+        return eigenvalues[:numeig], eigenvectors
+
+    def inv(self, matrix: Tensor) -> Tensor:
+        return jt.linalg.inv(matrix)
+
+    def diagflat(self, tensor: Tensor, k: int = 0) -> Tensor:
+        return jt.diag(tensor.reshape((-1,)), diagonal=k)
+
+    def diagonal(
+        self,
+        tensor: Tensor,
+        offset: int = 0,
+        axis1: int = -2,
+        axis2: int = -1,
+    ) -> Tensor:
+        return jt.diagonal(tensor, offset=offset, dim1=axis1, dim2=axis2)
+
+    def trace(
+        self,
+        tensor: Tensor,
+        offset: int = 0,
+        axis1: int = -2,
+        axis2: int = -1,
+    ) -> Tensor:
+        return self.diagonal(tensor, offset, axis1, axis2).sum(dim=-1)
+
+    def expm(self, a: Tensor) -> Tensor:
+        if len(a.shape) < 2 or a.shape[-1] != a.shape[-2]:
+            raise ValueError("`expm` requires square matrices in the last two axes")
+
+        row_norms = self.sum(self.abs(a), axis=(-1,))
+        norm_value = float(np.asarray(self.numpy(self.max(row_norms))).item())
+        if not np.isfinite(norm_value):
+            raise ValueError("`expm` requires finite matrix entries")
+        scale = (
+            max(0, int(np.ceil(np.log2(norm_value / 0.5)))) if norm_value > 0.5 else 0
+        )
+        scaled = a / float(2**scale)
+        size = int(a.shape[-1])
+        identity = self.eye(size, dtype=self.dtype(a))
+        if len(a.shape) > 2:
+            identity = identity.broadcast(tuple(a.shape))
+
+        result = identity
+        term = identity
+        for order in range(1, 25):
+            term = self.matmul(term, scaled) / float(order)
+            result = result + term
+        for _ in range(scale):
+            result = self.matmul(result, result)
+        return result
+
+    def lobpcg_standard(
+        self,
+        a: Union[Tensor, Callable[[Tensor], Tensor]],
+        x0: Tensor,
+        m: int = 100,
+        tol: Optional[Union[Tensor, float]] = None,
+    ) -> Tuple[Tensor, Tensor, int]:
+        del m, tol
+        if callable(a):
+            raise NotImplementedError(
+                "JittorBackend dense LOBPCG fallback does not support callable "
+                "linear operators."
+            )
+        matrix = self.to_dense(a) if self.is_sparse(a) else a
+        if len(matrix.shape) != 2 or matrix.shape[0] != matrix.shape[1]:
+            raise ValueError("`lobpcg_standard` requires a square matrix")
+        if len(x0.shape) != 2 or x0.shape[0] != matrix.shape[0]:
+            raise ValueError("`x0` must have shape (matrix_size, eigenpair_count)")
+        count = int(x0.shape[1])
+        eigenvalues, eigenvectors = self.eigh(matrix)
+        return (
+            jt.flip(eigenvalues[-count:], dim=0),
+            jt.flip(eigenvectors[:, -count:], dim=1),
+            1,
+        )
+
+    def det(self, a: Tensor) -> Tensor:
+        return jt.linalg.det(a)
+
+    def eigvalsh(self, a: Tensor) -> Tensor:
+        eigenvalues, _ = self.eigh(a)
+        return eigenvalues
+
+    def solve(self, A: Tensor, b: Tensor, **kws: Any) -> Tensor:
+        del kws
+        return jt.linalg.solve(A, b)

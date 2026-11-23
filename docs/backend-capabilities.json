@@ -1,5 +1,5 @@
 {
-  "assessment_baseline": "2026-11-03 adds scoped cumsum/item/cast/control-flow/tree/Jacobian assessments on plugin ef66b6cb plus the recorded closeout patch, backend.py SHA256 6d27bd994da7fec121683087d793184385e0dbe8150a09cfecf88dd99f2f8a2a, with clean Jittor fix-flaw@d373fc34b4a1ad692d43ef104a4ebd9a501279f7. See results/2026-11-03-plugin-closeout/README.md and candidate-source.json for the exact measured runtime/test/tool snapshot; historical grades are not automatically promoted. 063531e5 historical assessments and scoped 316e1fe79 revisions; accepted fixed historical P3 combination is based on 6c0b4c26 (backend.py SHA256 86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d); guarded equal-batch matmul and Jittor shape metadata fast paths; CUDA-only bounded tensordot metadata planning; Jittor 2.0.0@8657475f510f28a3157d1316b8132b905a081037, tree aac8abdcf21fb2ee02d769582a3218d980f7d3f0, including a4d3d41a and f33ef6b83, with TensorCircuit-NG e606e50b; current candidate scoped results and exact sources are recorded separately in development-plan.md#\u5f53\u524d\u9a8c\u6536; this historical hash does not identify the current working tree",
+  "assessment_baseline": "Historical P3 assessments and scoped updates through the November 2026 plugin closeout. Exact measured revisions and validation scope are recorded in the P3 archive.",
   "backend": "jittor",
   "capabilities": [
     {
@@ -115,10 +115,10 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
-        "tests/test_refactor_device.py",
-        "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical",
-        "tests/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda"
+        "tests/integration/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
+        "tests/unit/test_device.py",
+        "tests/integration/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical",
+        "tests/unit/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda"
       ]
     },
     {
@@ -197,10 +197,10 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
-        "tests/test_refactor_device.py",
-        "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical",
-        "tests/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda"
+        "tests/integration/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
+        "tests/unit/test_device.py",
+        "tests/integration/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical",
+        "tests/unit/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda"
       ]
     },
     {
@@ -284,7 +284,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -326,7 +326,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -442,8 +442,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -485,8 +485,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -565,8 +565,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -608,8 +608,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -651,8 +651,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -694,7 +694,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -736,7 +736,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -778,7 +778,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -820,7 +820,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -862,7 +862,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -904,8 +904,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -947,8 +947,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -990,8 +990,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -1033,8 +1033,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_broadcast_multiplication_contract",
-        "tests/test_pytorch_differential.py::test_broadcast_matches_pytorch"
+        "tests/integration/test_plugin.py::TestPlugin::test_broadcast_multiplication_contract",
+        "tests/reference/test_pytorch_differential.py::test_broadcast_matches_pytorch"
       ]
     },
     {
@@ -1076,8 +1076,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_broadcast_multiplication_contract",
-        "tests/test_pytorch_differential.py::test_broadcast_matches_pytorch"
+        "tests/integration/test_plugin.py::TestPlugin::test_broadcast_multiplication_contract",
+        "tests/reference/test_pytorch_differential.py::test_broadcast_matches_pytorch"
       ]
     },
     {
@@ -1119,8 +1119,8 @@
         }
       },
       "tests": [
-        "tests/test_eager_contracts.py::test_conversion_identity_and_real_cast_keep_source_and_gradient",
-        "tests/test_native_vmap.py::test_native_vmap_nesting_and_cast"
+        "tests/unit/test_eager_contracts.py::test_conversion_identity_and_real_cast_keep_source_and_gradient",
+        "tests/unit/test_native_vmap.py::test_native_vmap_nesting_and_cast"
       ]
     },
     {
@@ -1199,8 +1199,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -1279,10 +1279,10 @@
         }
       },
       "tests": [
-        "tests/test_eager_contracts.py::test_cond_only_runs_selected_branch_and_preserves_ad",
-        "tests/test_eager_contracts.py::test_switch_preserves_eager_index_and_selected_branch",
-        "tests/test_eager_contracts.py::test_switch_rejects_float_index_without_executing_branch",
-        "tests/test_eager_contracts.py::test_switch_out_of_range_does_not_execute_branch"
+        "tests/unit/test_eager_contracts.py::test_cond_only_runs_selected_branch_and_preserves_ad",
+        "tests/unit/test_eager_contracts.py::test_switch_preserves_eager_index_and_selected_branch",
+        "tests/unit/test_eager_contracts.py::test_switch_rejects_float_index_without_executing_branch",
+        "tests/unit/test_eager_contracts.py::test_switch_out_of_range_does_not_execute_branch"
       ]
     },
     {
@@ -1367,11 +1367,11 @@
         }
       },
       "tests": [
-        "tests/test_tensor_semantics.py::test_tensor_conversion_defaults",
-        "tests/test_tensor_semantics.py::test_tensor_conversion_negative_stride_values",
-        "tests/test_autodiff.py::test_convert_to_tensor_preserves_numpy_precision",
-        "tests/test_autodiff.py::test_gradient_aliases_match_pytorch",
-        "tests/test_eager_contracts.py::test_conversion_identity_and_real_cast_keep_source_and_gradient"
+        "tests/unit/test_tensor_semantics.py::test_tensor_conversion_defaults",
+        "tests/unit/test_tensor_semantics.py::test_tensor_conversion_negative_stride_values",
+        "tests/unit/test_autodiff.py::test_convert_to_tensor_preserves_numpy_precision",
+        "tests/unit/test_autodiff.py::test_gradient_aliases_match_pytorch",
+        "tests/unit/test_eager_contracts.py::test_conversion_identity_and_real_cast_keep_source_and_gradient"
       ]
     },
     {
@@ -1413,9 +1413,9 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_scatter_and_sparse_ops",
-        "tests/test_refactor_native_regressions.py::test_complex_coalesce_spmm_values_and_two_input_gradients",
-        "tests/test_extended_contracts.py::test_empty_sparse_coo_csr_products_and_gradients"
+        "tests/unit/test_native_ops.py::test_scatter_and_sparse_ops",
+        "tests/unit/test_native_solve_sparse.py::test_complex_coalesce_spmm_values_and_two_input_gradients",
+        "tests/unit/test_extended_contracts.py::test_empty_sparse_coo_csr_products_and_gradients"
       ]
     },
     {
@@ -1573,7 +1573,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -1615,9 +1615,9 @@
         }
       },
       "tests": [
-        "tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients",
-        "tests/test_upstream_backend_contracts.py::test_empty_csr_constructor",
-        "tests/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata"
+        "tests/integration/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients",
+        "tests/integration/test_upstream_backend_contracts.py::test_empty_csr_constructor",
+        "tests/integration/test_upstream_backend_contracts.py::test_csr_constructor_rejects_invalid_metadata"
       ]
     },
     {
@@ -1659,9 +1659,9 @@
         }
       },
       "tests": [
-        "tests/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients",
-        "tests/test_upstream_backend_contracts.py::test_empty_csr_constructor",
-        "tests/test_pauli_power.py::test_pauli_sum_builders_match_kronecker_oracle"
+        "tests/integration/test_upstream_backend_contracts.py::test_csr_constructor_duplicates_empty_rows_and_gradients",
+        "tests/integration/test_upstream_backend_contracts.py::test_empty_csr_constructor",
+        "tests/unit/test_pauli_power.py::test_pauli_sum_builders_match_kronecker_oracle"
       ]
     },
     {
@@ -1703,10 +1703,10 @@
         }
       },
       "tests": [
-        "tests/test_cumsum.py",
-        "tests/test_native_cumsum.py",
-        "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_cumsum.py",
+        "tests/unit/test_native_cumsum.py",
+        "tests/unit/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -1748,7 +1748,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_machine_epsilon_and_serialization"
+        "tests/unit/test_native_ops.py::test_machine_epsilon_and_serialization"
       ]
     },
     {
@@ -1790,8 +1790,8 @@
         }
       },
       "tests": [
-        "tests/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product",
-        "tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"
+        "tests/unit/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product",
+        "tests/unit/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"
       ]
     },
     {
@@ -1833,10 +1833,10 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
-        "tests/test_refactor_device.py",
-        "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical",
-        "tests/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda"
+        "tests/integration/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
+        "tests/unit/test_device.py",
+        "tests/integration/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical",
+        "tests/unit/test_native_cumsum.py::test_cumsum_cpu_accumulation_uses_input_device_under_cuda"
       ]
     },
     {
@@ -1878,9 +1878,9 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
-        "tests/test_refactor_device.py",
-        "tests/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical"
+        "tests/integration/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
+        "tests/unit/test_device.py",
+        "tests/integration/test_upstream_integration.py::test_move_host_buffer_to_cuda_is_physical"
       ]
     },
     {
@@ -2071,9 +2071,9 @@
         }
       },
       "tests": [
-        "tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch",
-        "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch",
-        "tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"
+        "tests/reference/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch",
+        "tests/reference/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch",
+        "tests/unit/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"
       ]
     },
     {
@@ -2189,8 +2189,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
-        "tests/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
+        "tests/reference/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"
       ]
     },
     {
@@ -2232,8 +2232,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
-        "tests/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch"
+        "tests/unit/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/reference/test_pytorch_differential.py::test_batched_complex_eigh_gradients_match_pytorch"
       ]
     },
     {
@@ -2275,8 +2275,8 @@
         }
       },
       "tests": [
-        "tests/test_contractions.py",
-        "tests/test_matmul_fastpath.py"
+        "tests/unit/test_contractions.py",
+        "tests/unit/test_matmul_fastpath.py"
       ]
     },
     {
@@ -2318,7 +2318,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_machine_epsilon_and_serialization"
+        "tests/unit/test_native_ops.py::test_machine_epsilon_and_serialization"
       ]
     },
     {
@@ -2439,8 +2439,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
-        "tests/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
+        "tests/reference/test_pytorch_differential.py::test_advanced_backend_ops_match_pytorch"
       ]
     },
     {
@@ -2482,8 +2482,8 @@
         }
       },
       "tests": [
-        "tests/test_pytorch_parity.py::test_sparse_shape_is_python_ints_for_tensornetwork_eye",
-        "tests/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"
+        "tests/integration/test_pytorch_parity.py::test_sparse_shape_is_python_ints_for_tensornetwork_eye",
+        "tests/integration/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"
       ]
     },
     {
@@ -2600,8 +2600,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -2643,9 +2643,9 @@
         }
       },
       "tests": [
-        "tests/test_refactor_division.py",
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_division.py",
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -2687,9 +2687,9 @@
         }
       },
       "tests": [
-        "tests/test_dlpack_layouts.py",
-        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
-        "tests/test_native_ops.py::test_dlpack_protocol_roundtrip"
+        "tests/unit/test_dlpack_layouts.py",
+        "tests/unit/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
+        "tests/unit/test_native_ops.py::test_dlpack_protocol_roundtrip"
       ]
     },
     {
@@ -2731,11 +2731,11 @@
         }
       },
       "tests": [
-        "tests/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device",
-        "tests/test_upstream_backend_contracts.py::test_gather_duplicate_gradients_and_shared_vvag",
-        "tests/test_upstream_backend_contracts.py::test_gather_paired_loop_vmap",
-        "tests/test_upstream_backend_contracts.py::test_gather_rejects_invalid_axis",
-        "tests/test_upstream_backend_contracts.py::test_gather_rejects_noninteger_indices_and_scalar_operand"
+        "tests/integration/test_upstream_backend_contracts.py::test_gather_shapes_dtype_and_device",
+        "tests/integration/test_upstream_backend_contracts.py::test_gather_duplicate_gradients_and_shared_vvag",
+        "tests/integration/test_upstream_backend_contracts.py::test_gather_paired_loop_vmap",
+        "tests/integration/test_upstream_backend_contracts.py::test_gather_rejects_invalid_axis",
+        "tests/integration/test_upstream_backend_contracts.py::test_gather_rejects_noninteger_indices_and_scalar_operand"
       ]
     },
     {
@@ -2814,10 +2814,10 @@
         }
       },
       "tests": [
-        "tests/test_native_random.py",
-        "tests/test_random.py::test_generator_state_identity_replay_and_isolation",
-        "tests/test_random.py::test_implicit_random_stream_reseeds_and_advances",
-        "tests/test_capture_step.py"
+        "tests/unit/test_native_random.py",
+        "tests/unit/test_random.py::test_generator_state_identity_replay_and_isolation",
+        "tests/unit/test_random.py::test_implicit_random_stream_reseeds_and_advances",
+        "tests/unit/test_capture_step.py"
       ]
     },
     {
@@ -2896,10 +2896,10 @@
         }
       },
       "tests": [
-        "tests/test_autodiff.py",
-        "tests/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state",
-        "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer",
-        "tests/test_native_vmap.py"
+        "tests/unit/test_autodiff.py",
+        "tests/unit/test_autodiff_wrapper_reuse.py::test_grad_builds_one_transform_with_fresh_call_state",
+        "tests/integration/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer",
+        "tests/unit/test_native_vmap.py"
       ]
     },
     {
@@ -2941,9 +2941,9 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jacfwd_and_hessian",
-        "tests/test_native_linalg_ad.py::test_entangled_circuit_hessian",
-        "tests/test_extended_contracts.py::test_complex128_real_loss_hessian_has_cross_components"
+        "tests/integration/test_plugin.py::TestPlugin::test_jacfwd_and_hessian",
+        "tests/unit/test_native_linalg_ad.py::test_entangled_circuit_hessian",
+        "tests/unit/test_extended_contracts.py::test_complex128_real_loss_hessian_has_cross_components"
       ]
     },
     {
@@ -3059,11 +3059,11 @@
         }
       },
       "tests": [
-        "tests/test_native_random.py",
-        "tests/test_random.py",
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
-        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
-        "tests/test_capture_step.py"
+        "tests/unit/test_native_random.py",
+        "tests/unit/test_random.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/integration/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
+        "tests/unit/test_capture_step.py"
       ]
     },
     {
@@ -3105,11 +3105,11 @@
         }
       },
       "tests": [
-        "tests/test_native_random.py",
-        "tests/test_random.py",
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
-        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
-        "tests/test_capture_step.py"
+        "tests/unit/test_native_random.py",
+        "tests/unit/test_random.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/integration/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
+        "tests/unit/test_capture_step.py"
       ]
     },
     {
@@ -3151,11 +3151,11 @@
         }
       },
       "tests": [
-        "tests/test_native_random.py",
-        "tests/test_random.py",
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
-        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
-        "tests/test_capture_step.py"
+        "tests/unit/test_native_random.py",
+        "tests/unit/test_random.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/integration/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
+        "tests/unit/test_capture_step.py"
       ]
     },
     {
@@ -3234,8 +3234,8 @@
         }
       },
       "tests": [
-        "tests/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product",
-        "tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"
+        "tests/unit/test_native_linalg_ad.py::test_real_inv_det_hessian_vector_product",
+        "tests/unit/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"
       ]
     },
     {
@@ -3277,9 +3277,9 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_scatter_and_sparse_ops",
-        "tests/test_refactor_native_regressions.py::test_complex_coalesce_spmm_values_and_two_input_gradients",
-        "tests/test_extended_contracts.py::test_empty_sparse_coo_csr_products_and_gradients"
+        "tests/unit/test_native_ops.py::test_scatter_and_sparse_ops",
+        "tests/unit/test_native_solve_sparse.py::test_complex_coalesce_spmm_values_and_two_input_gradients",
+        "tests/unit/test_extended_contracts.py::test_empty_sparse_coo_csr_products_and_gradients"
       ]
     },
     {
@@ -3358,8 +3358,8 @@
         }
       },
       "tests": [
-        "tests/test_eager_contracts.py::test_item_preserves_scalar_type_and_value",
-        "tests/test_eager_contracts.py::test_item_rejects_non_scalar_cardinality"
+        "tests/unit/test_eager_contracts.py::test_item_preserves_scalar_type_and_value",
+        "tests/unit/test_eager_contracts.py::test_item_rejects_non_scalar_cardinality"
       ]
     },
     {
@@ -3403,7 +3403,7 @@
         }
       },
       "tests": [
-        "tests/test_extended_contracts.py::test_complex128_jacobians_in_explicit_real_coordinates"
+        "tests/unit/test_extended_contracts.py::test_complex128_jacobians_in_explicit_real_coordinates"
       ]
     },
     {
@@ -3445,9 +3445,9 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jacfwd_and_hessian",
-        "tests/test_native_linalg_ad.py::test_entangled_circuit_hessian",
-        "tests/test_extended_contracts.py::test_complex128_jacobians_in_explicit_real_coordinates"
+        "tests/integration/test_plugin.py::TestPlugin::test_jacfwd_and_hessian",
+        "tests/unit/test_native_linalg_ad.py::test_entangled_circuit_hessian",
+        "tests/unit/test_extended_contracts.py::test_complex128_jacobians_in_explicit_real_coordinates"
       ]
     },
     {
@@ -3489,7 +3489,7 @@
         }
       },
       "tests": [
-        "tests/test_extended_contracts.py::test_complex128_jacobians_in_explicit_real_coordinates"
+        "tests/unit/test_extended_contracts.py::test_complex128_jacobians_in_explicit_real_coordinates"
       ]
     },
     {
@@ -3573,8 +3573,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
-        "tests/test_capture_step.py"
+        "tests/integration/test_plugin.py::TestPlugin::test_jit_and_device_move_contract",
+        "tests/unit/test_capture_step.py"
       ]
     },
     {
@@ -3616,7 +3616,7 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_real_and_complex_jvp"
+        "tests/integration/test_plugin.py::TestPlugin::test_real_and_complex_jvp"
       ]
     },
     {
@@ -3658,7 +3658,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
+        "tests/unit/test_native_ops.py::test_index_grid_repeat_and_linear_algebra"
       ]
     },
     {
@@ -3700,8 +3700,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -3743,9 +3743,9 @@
         }
       },
       "tests": [
-        "tests/test_lexsort.py",
-        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
-        "tests/test_native_ops.py::test_lexsort_uses_native_device_resident_path"
+        "tests/unit/test_lexsort.py",
+        "tests/unit/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
+        "tests/unit/test_native_ops.py::test_lexsort_uses_native_device_resident_path"
       ]
     },
     {
@@ -3824,7 +3824,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"
+        "tests/unit/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"
       ]
     },
     {
@@ -3903,8 +3903,8 @@
         }
       },
       "tests": [
-        "tests/test_contractions.py",
-        "tests/test_matmul_fastpath.py"
+        "tests/unit/test_contractions.py",
+        "tests/unit/test_matmul_fastpath.py"
       ]
     },
     {
@@ -3983,8 +3983,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -4026,10 +4026,10 @@
         }
       },
       "tests": [
-        "tests/test_tensor_semantics.py::test_reductions_values_and_gradients",
-        "tests/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries",
-        "tests/test_tensor_semantics.py::test_reduction_rejects_invalid_axes",
-        "tests/test_tensor_semantics.py::test_statistical_reduction_rejects_integer_inputs"
+        "tests/unit/test_tensor_semantics.py::test_reductions_values_and_gradients",
+        "tests/unit/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries",
+        "tests/unit/test_tensor_semantics.py::test_reduction_rejects_invalid_axes",
+        "tests/unit/test_tensor_semantics.py::test_statistical_reduction_rejects_integer_inputs"
       ]
     },
     {
@@ -4071,8 +4071,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/unit/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/reference/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -4114,8 +4114,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -4157,9 +4157,9 @@
         }
       },
       "tests": [
-        "tests/test_refactor_division.py",
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_division.py",
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -4238,9 +4238,9 @@
         }
       },
       "tests": [
-        "tests/test_pytorch_parity.py::test_norm_flattens_every_axis",
-        "tests/test_pytorch_parity.py::test_projected_subsystem_is_normalized",
-        "tests/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"
+        "tests/integration/test_pytorch_parity.py::test_norm_flattens_every_axis",
+        "tests/integration/test_pytorch_parity.py::test_projected_subsystem_is_normalized",
+        "tests/integration/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"
       ]
     },
     {
@@ -4356,9 +4356,9 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/unit/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
+        "tests/reference/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -4476,11 +4476,11 @@
         }
       },
       "tests": [
-        "tests/test_optimizer.py",
-        "tests/test_optimizer_lifecycle.py",
-        "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer",
-        "tests/test_upstream_integration.py::test_optimizer_consumes_first_order_gradient_without_mutating_it",
-        "tests/test_extended_contracts.py::test_optimizer_many_group_leaves_and_independent_snapshot"
+        "tests/unit/test_optimizer.py",
+        "tests/unit/test_optimizer_lifecycle.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer",
+        "tests/integration/test_upstream_integration.py::test_optimizer_consumes_first_order_gradient_without_mutating_it",
+        "tests/unit/test_extended_contracts.py::test_optimizer_many_group_leaves_and_independent_snapshot"
       ]
     },
     {
@@ -4522,7 +4522,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_tensornetwork_outer_product_preserves_all_axes"
+        "tests/unit/test_native_ops.py::test_tensornetwork_outer_product_preserves_all_axes"
       ]
     },
     {
@@ -4601,7 +4601,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"
+        "tests/unit/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop"
       ]
     },
     {
@@ -4643,11 +4643,11 @@
         }
       },
       "tests": [
-        "tests/test_pauli_power.py",
-        "tests/test_upstream_integration.py::test_complex_power_scalar_one_preserves_zero_gradient",
-        "tests/test_upstream_integration.py::test_complex_power_zero_logarithmic_gradient_fails_explicitly",
-        "tests/test_upstream_integration.py::test_native_vmap_complex_power_keeps_integer_path_only",
-        "tests/test_upstream_integration.py::test_nonzero_complex_power_preserves_second_order"
+        "tests/unit/test_pauli_power.py",
+        "tests/integration/test_upstream_integration.py::test_complex_power_scalar_one_preserves_zero_gradient",
+        "tests/integration/test_upstream_integration.py::test_complex_power_zero_logarithmic_gradient_fails_explicitly",
+        "tests/integration/test_upstream_integration.py::test_native_vmap_complex_power_keeps_integer_path_only",
+        "tests/integration/test_upstream_integration.py::test_nonzero_complex_power_preserves_second_order"
       ]
     },
     {
@@ -4764,19 +4764,19 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal",
-        "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction",
-        "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward",
-        "tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product",
-        "tests/test_pytorch_parity.py::test_rank_deficient_qr_gradient_matches_pytorch",
-        "tests/test_pytorch_parity.py::test_regularized_qr_backward_matches_native_when_well_conditioned",
-        "tests/test_upstream_integration.py::test_rank_deficient_qr_rejects_unsupported_second_order",
-        "tests/test_upstream_integration.py::test_nested_backend_grad_rejects_rank_deficient_qr",
-        "tests/test_qr_fastpath.py::test_qr_factorization_route_with_gradient",
-        "tests/test_qr_fastpath.py::test_qr_no_grad_bypasses_regularized_path",
-        "tests/test_qr_fastpath.py::test_rank_guard_repeated_backward_keeps_prebuilt_losses",
-        "tests/test_qr_fastpath.py::test_qr_hessian_matches_pytorch",
-        "tests/test_mps_qr_regression.py::test_untruncated_mps_eight_qubit_tfim_gradient_matches_dense"
+        "tests/integration/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal",
+        "tests/integration/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction",
+        "tests/integration/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward",
+        "tests/unit/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product",
+        "tests/integration/test_pytorch_parity.py::test_rank_deficient_qr_gradient_matches_pytorch",
+        "tests/integration/test_pytorch_parity.py::test_regularized_qr_backward_matches_native_when_well_conditioned",
+        "tests/integration/test_upstream_integration.py::test_rank_deficient_qr_rejects_unsupported_second_order",
+        "tests/integration/test_upstream_integration.py::test_nested_backend_grad_rejects_rank_deficient_qr",
+        "tests/unit/test_qr_fastpath.py::test_qr_factorization_route_with_gradient",
+        "tests/unit/test_qr_fastpath.py::test_qr_no_grad_bypasses_regularized_path",
+        "tests/unit/test_qr_fastpath.py::test_rank_guard_repeated_backward_keeps_prebuilt_losses",
+        "tests/unit/test_qr_fastpath.py::test_qr_hessian_matches_pytorch",
+        "tests/integration/test_mps_qr_regression.py::test_untruncated_mps_eight_qubit_tfim_gradient_matches_dense"
       ]
     },
     {
@@ -4818,9 +4818,9 @@
         }
       },
       "tests": [
-        "tests/test_random.py",
-        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
-        "tests/test_capture_step.py::test_seeded_random_capture_operations_execute_once"
+        "tests/unit/test_random.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
+        "tests/unit/test_capture_step.py::test_seeded_random_capture_operations_execute_once"
       ]
     },
     {
@@ -4899,9 +4899,9 @@
         }
       },
       "tests": [
-        "tests/test_random.py",
-        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
-        "tests/test_capture_step.py::test_seeded_random_capture_operations_execute_once"
+        "tests/unit/test_random.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
+        "tests/unit/test_capture_step.py::test_seeded_random_capture_operations_execute_once"
       ]
     },
     {
@@ -4980,9 +4980,9 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/unit/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
+        "tests/reference/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -5024,8 +5024,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/unit/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/reference/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -5067,8 +5067,8 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector",
-        "tests/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops"
+        "tests/integration/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector",
+        "tests/integration/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops"
       ]
     },
     {
@@ -5258,8 +5258,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_integer_floor_clip_and_boolean_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -5302,16 +5302,16 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal",
-        "tests/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction",
-        "tests/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward",
-        "tests/test_pytorch_parity.py::test_rank_deficient_qr_gradient_matches_pytorch",
-        "tests/test_upstream_integration.py::test_rank_deficient_qr_rejects_unsupported_second_order",
-        "tests/test_upstream_integration.py::test_nested_backend_grad_rejects_rank_deficient_qr",
-        "tests/test_qr_fastpath.py::test_qr_factorization_route_with_gradient",
-        "tests/test_qr_fastpath.py::test_qr_no_grad_bypasses_regularized_path",
-        "tests/test_qr_fastpath.py::test_rank_guard_repeated_backward_keeps_prebuilt_losses",
-        "tests/test_mps_qr_regression.py::test_untruncated_mps_eight_qubit_tfim_gradient_matches_dense"
+        "tests/integration/test_plugin.py::TestPlugin::test_complex_qr_with_non_negative_diagonal",
+        "tests/integration/test_plugin.py::TestPlugin::test_complex_qr_rq_phase_direction",
+        "tests/integration/test_plugin.py::TestPlugin::test_rectangular_complex_qr_and_rq_forward_and_backward",
+        "tests/integration/test_pytorch_parity.py::test_rank_deficient_qr_gradient_matches_pytorch",
+        "tests/integration/test_upstream_integration.py::test_rank_deficient_qr_rejects_unsupported_second_order",
+        "tests/integration/test_upstream_integration.py::test_nested_backend_grad_rejects_rank_deficient_qr",
+        "tests/unit/test_qr_fastpath.py::test_qr_factorization_route_with_gradient",
+        "tests/unit/test_qr_fastpath.py::test_qr_no_grad_bypasses_regularized_path",
+        "tests/unit/test_qr_fastpath.py::test_rank_guard_repeated_backward_keeps_prebuilt_losses",
+        "tests/integration/test_mps_qr_regression.py::test_untruncated_mps_eight_qubit_tfim_gradient_matches_dense"
       ]
     },
     {
@@ -5390,7 +5390,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_scatter_and_sparse_ops"
+        "tests/unit/test_native_ops.py::test_scatter_and_sparse_ops"
       ]
     },
     {
@@ -5469,8 +5469,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/unit/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/reference/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -5512,7 +5512,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_machine_epsilon_and_serialization"
+        "tests/unit/test_native_ops.py::test_machine_epsilon_and_serialization"
       ]
     },
     {
@@ -5554,10 +5554,10 @@
         }
       },
       "tests": [
-        "tests/test_native_random.py",
-        "tests/test_random.py::test_generator_state_identity_replay_and_isolation",
-        "tests/test_random.py::test_implicit_random_stream_reseeds_and_advances",
-        "tests/test_capture_step.py"
+        "tests/unit/test_native_random.py",
+        "tests/unit/test_random.py::test_generator_state_identity_replay_and_isolation",
+        "tests/unit/test_random.py::test_implicit_random_stream_reseeds_and_advances",
+        "tests/unit/test_capture_step.py"
       ]
     },
     {
@@ -5599,8 +5599,8 @@
         }
       },
       "tests": [
-        "tests/test_shape_metadata.py::test_shape_vector_helpers_stay_on_host",
-        "tests/test_shape_metadata.py::test_trace_edge_flattening_needs_no_host_reads"
+        "tests/unit/test_shape_metadata.py::test_shape_vector_helpers_stay_on_host",
+        "tests/unit/test_shape_metadata.py::test_trace_edge_flattening_needs_no_host_reads"
       ]
     },
     {
@@ -5642,8 +5642,8 @@
         }
       },
       "tests": [
-        "tests/test_shape_metadata.py::test_shape_vector_helpers_stay_on_host",
-        "tests/test_shape_metadata.py::test_trace_edge_flattening_needs_no_host_reads"
+        "tests/unit/test_shape_metadata.py::test_shape_vector_helpers_stay_on_host",
+        "tests/unit/test_shape_metadata.py::test_trace_edge_flattening_needs_no_host_reads"
       ]
     },
     {
@@ -5685,10 +5685,10 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector",
-        "tests/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops",
-        "tests/test_shape_metadata.py::test_shape_vector_helpers_stay_on_host",
-        "tests/test_shape_metadata.py::test_trace_edge_flattening_needs_no_host_reads"
+        "tests/integration/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector",
+        "tests/integration/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops",
+        "tests/unit/test_shape_metadata.py::test_shape_vector_helpers_stay_on_host",
+        "tests/unit/test_shape_metadata.py::test_trace_edge_flattening_needs_no_host_reads"
       ]
     },
     {
@@ -5730,9 +5730,9 @@
         }
       },
       "tests": [
-        "tests/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector",
-        "tests/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops",
-        "tests/test_shape_metadata.py"
+        "tests/integration/test_plugin.py::TestPlugin::test_shape_distinguishes_scalar_from_length_one_vector",
+        "tests/integration/test_plugin.py::TestPlugin::test_zero_dimensional_contract_survives_native_ops",
+        "tests/unit/test_shape_metadata.py"
       ]
     },
     {
@@ -5774,9 +5774,9 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/unit/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
+        "tests/reference/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -5897,7 +5897,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -6050,9 +6050,9 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/unit/test_native_ops.py::test_activation_encoding_and_cumulative_ops",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch",
+        "tests/reference/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -6094,9 +6094,9 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
-        "tests/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch",
-        "tests/test_native_linalg_ad.py::test_solve_two_argument_hessian_vector_product"
+        "tests/unit/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/reference/test_pytorch_differential.py::test_complex_solve_gradient_matches_pytorch",
+        "tests/unit/test_native_linalg_ad.py::test_solve_two_argument_hessian_vector_product"
       ]
     },
     {
@@ -6138,8 +6138,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -6181,9 +6181,9 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_scatter_and_sparse_ops",
-        "tests/test_refactor_native_regressions.py::test_complex_coalesce_spmm_values_and_two_input_gradients",
-        "tests/test_extended_contracts.py::test_empty_sparse_coo_csr_products_and_gradients"
+        "tests/unit/test_native_ops.py::test_scatter_and_sparse_ops",
+        "tests/unit/test_native_solve_sparse.py::test_complex_coalesce_spmm_values_and_two_input_gradients",
+        "tests/unit/test_extended_contracts.py::test_empty_sparse_coo_csr_products_and_gradients"
       ]
     },
     {
@@ -6225,9 +6225,9 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_scatter_and_sparse_ops",
-        "tests/test_refactor_native_regressions.py::test_complex_coalesce_spmm_values_and_two_input_gradients",
-        "tests/test_extended_contracts.py::test_empty_sparse_coo_csr_products_and_gradients"
+        "tests/unit/test_native_ops.py::test_scatter_and_sparse_ops",
+        "tests/unit/test_native_solve_sparse.py::test_complex_coalesce_spmm_values_and_two_input_gradients",
+        "tests/unit/test_extended_contracts.py::test_empty_sparse_coo_csr_products_and_gradients"
       ]
     },
     {
@@ -6269,8 +6269,8 @@
         }
       },
       "tests": [
-        "tests/test_pytorch_parity.py::test_sparse_shape_is_python_ints_for_tensornetwork_eye",
-        "tests/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"
+        "tests/integration/test_pytorch_parity.py::test_sparse_shape_is_python_ints_for_tensornetwork_eye",
+        "tests/integration/test_pytorch_parity.py::test_mps_local_operator_and_tensors_input"
       ]
     },
     {
@@ -6497,11 +6497,11 @@
         }
       },
       "tests": [
-        "tests/test_native_random.py",
-        "tests/test_random.py",
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
-        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
-        "tests/test_capture_step.py"
+        "tests/unit/test_native_random.py",
+        "tests/unit/test_random.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/integration/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
+        "tests/unit/test_capture_step.py"
       ]
     },
     {
@@ -6543,11 +6543,11 @@
         }
       },
       "tests": [
-        "tests/test_native_random.py",
-        "tests/test_random.py",
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
-        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
-        "tests/test_capture_step.py"
+        "tests/unit/test_native_random.py",
+        "tests/unit/test_random.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/integration/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
+        "tests/unit/test_capture_step.py"
       ]
     },
     {
@@ -6589,11 +6589,11 @@
         }
       },
       "tests": [
-        "tests/test_native_random.py",
-        "tests/test_random.py",
-        "tests/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
-        "tests/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
-        "tests/test_capture_step.py"
+        "tests/unit/test_native_random.py",
+        "tests/unit/test_random.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_stateful_random_choice_accepts_python_sequences",
+        "tests/integration/test_plugin.py::TestPlugin::test_random_dtype_aliases_and_seeded_high_precision",
+        "tests/unit/test_capture_step.py"
       ]
     },
     {
@@ -6635,11 +6635,11 @@
         }
       },
       "tests": [
-        "tests/test_std_stability.py",
-        "tests/test_tensor_semantics.py::test_reductions_values_and_gradients",
-        "tests/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries",
-        "tests/test_tensor_semantics.py::test_reduction_rejects_invalid_axes",
-        "tests/test_tensor_semantics.py::test_statistical_reduction_rejects_integer_inputs"
+        "tests/unit/test_std_stability.py",
+        "tests/unit/test_tensor_semantics.py::test_reductions_values_and_gradients",
+        "tests/unit/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries",
+        "tests/unit/test_tensor_semantics.py::test_reduction_rejects_invalid_axes",
+        "tests/unit/test_tensor_semantics.py::test_statistical_reduction_rejects_integer_inputs"
       ]
     },
     {
@@ -6681,8 +6681,8 @@
         }
       },
       "tests": [
-        "tests/test_upstream_integration.py::test_rank_deficient_qr_rejects_unsupported_second_order",
-        "tests/test_upstream_integration.py::test_stop_gradient_inside_native_vmap_preserves_source"
+        "tests/integration/test_upstream_integration.py::test_rank_deficient_qr_rejects_unsupported_second_order",
+        "tests/integration/test_upstream_integration.py::test_stop_gradient_inside_native_vmap_preserves_source"
       ]
     },
     {
@@ -6762,10 +6762,10 @@
         }
       },
       "tests": [
-        "tests/test_tensor_semantics.py::test_reductions_values_and_gradients",
-        "tests/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries",
-        "tests/test_tensor_semantics.py::test_reduction_rejects_invalid_axes",
-        "tests/test_tensor_semantics.py::test_statistical_reduction_rejects_integer_inputs"
+        "tests/unit/test_tensor_semantics.py::test_reductions_values_and_gradients",
+        "tests/unit/test_tensor_semantics.py::test_reduction_scalar_empty_and_integer_boundaries",
+        "tests/unit/test_tensor_semantics.py::test_reduction_rejects_invalid_axes",
+        "tests/unit/test_tensor_semantics.py::test_statistical_reduction_rejects_integer_inputs"
       ]
     },
     {
@@ -6808,12 +6808,12 @@
         }
       },
       "tests": [
-        "tests/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch",
-        "tests/test_native_ops.py::test_complex_svd_rank_truncation_matches_numpy",
-        "tests/test_native_ops.py::test_svd_error_truncation_matches_tensornetwork_contract",
-        "tests/test_plugin.py::TestPlugin::test_mps_rank_truncation_state_and_expectation_are_consistent",
-        "tests/test_plugin.py::TestPlugin::test_mps_error_truncation_applies_requested_bound",
-        "tests/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"
+        "tests/reference/test_pytorch_differential.py::test_complex_spectral_value_dtypes_match_pytorch",
+        "tests/unit/test_native_ops.py::test_complex_svd_rank_truncation_matches_numpy",
+        "tests/unit/test_native_ops.py::test_svd_error_truncation_matches_tensornetwork_contract",
+        "tests/integration/test_plugin.py::TestPlugin::test_mps_rank_truncation_state_and_expectation_are_consistent",
+        "tests/integration/test_plugin.py::TestPlugin::test_mps_error_truncation_applies_requested_bound",
+        "tests/unit/test_native_linalg_ad.py::test_complex_native_linalg_hessian_vector_product"
       ]
     },
     {
@@ -6855,10 +6855,10 @@
         }
       },
       "tests": [
-        "tests/test_eager_contracts.py::test_cond_only_runs_selected_branch_and_preserves_ad",
-        "tests/test_eager_contracts.py::test_switch_preserves_eager_index_and_selected_branch",
-        "tests/test_eager_contracts.py::test_switch_rejects_float_index_without_executing_branch",
-        "tests/test_eager_contracts.py::test_switch_out_of_range_does_not_execute_branch"
+        "tests/unit/test_eager_contracts.py::test_cond_only_runs_selected_branch_and_preserves_ad",
+        "tests/unit/test_eager_contracts.py::test_switch_preserves_eager_index_and_selected_branch",
+        "tests/unit/test_eager_contracts.py::test_switch_rejects_float_index_without_executing_branch",
+        "tests/unit/test_eager_contracts.py::test_switch_out_of_range_does_not_execute_branch"
       ]
     },
     {
@@ -6900,7 +6900,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -6942,7 +6942,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_real_unary_math"
+        "tests/unit/test_native_ops.py::test_real_unary_math"
       ]
     },
     {
@@ -6984,10 +6984,10 @@
         }
       },
       "tests": [
-        "tests/test_contractions.py",
-        "tests/test_tensordot_contracts.py",
-        "tests/test_tensordot_edges.py",
-        "tests/test_tensordot_cuda_plan.py"
+        "tests/unit/test_contractions.py",
+        "tests/unit/test_tensordot_contracts.py",
+        "tests/unit/test_tensordot_edges.py",
+        "tests/unit/test_tensordot_cuda_plan.py"
       ]
     },
     {
@@ -7029,10 +7029,10 @@
         }
       },
       "tests": [
-        "tests/test_pytorch_parity.py::test_tile_matches_numpy_alignment",
-        "tests/test_pytorch_parity.py::test_tile_gradient_accumulates_copies",
-        "tests/test_pytorch_parity.py::test_sample_expectation_uses_tile",
-        "tests/test_upstream_integration.py::test_tile_rejects_invalid_repeats"
+        "tests/integration/test_pytorch_parity.py::test_tile_matches_numpy_alignment",
+        "tests/integration/test_pytorch_parity.py::test_tile_gradient_accumulates_copies",
+        "tests/integration/test_pytorch_parity.py::test_sample_expectation_uses_tile",
+        "tests/integration/test_upstream_integration.py::test_tile_rejects_invalid_repeats"
       ]
     },
     {
@@ -7074,9 +7074,9 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_scatter_and_sparse_ops",
-        "tests/test_refactor_native_regressions.py::test_complex_coalesce_spmm_values_and_two_input_gradients",
-        "tests/test_extended_contracts.py::test_empty_sparse_coo_csr_products_and_gradients"
+        "tests/unit/test_native_ops.py::test_scatter_and_sparse_ops",
+        "tests/unit/test_native_solve_sparse.py::test_complex_coalesce_spmm_values_and_two_input_gradients",
+        "tests/unit/test_extended_contracts.py::test_empty_sparse_coo_csr_products_and_gradients"
       ]
     },
     {
@@ -7118,9 +7118,9 @@
         }
       },
       "tests": [
-        "tests/test_dlpack_layouts.py",
-        "tests/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
-        "tests/test_native_ops.py::test_dlpack_protocol_roundtrip"
+        "tests/unit/test_dlpack_layouts.py",
+        "tests/unit/test_native_ops.py::test_expm_lobpcg_lexsort_popc_and_interop",
+        "tests/unit/test_native_ops.py::test_dlpack_protocol_roundtrip"
       ]
     },
     {
@@ -7162,8 +7162,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -7279,9 +7279,9 @@
         }
       },
       "tests": [
-        "tests/test_eager_contracts.py::test_rich_tree_round_trip_keeps_structure_and_repeated_leaf_identity",
-        "tests/test_autodiff.py",
-        "tests/test_native_vmap.py"
+        "tests/unit/test_eager_contracts.py::test_rich_tree_round_trip_keeps_structure_and_repeated_leaf_identity",
+        "tests/unit/test_autodiff.py",
+        "tests/unit/test_native_vmap.py"
       ]
     },
     {
@@ -7323,9 +7323,9 @@
         }
       },
       "tests": [
-        "tests/test_eager_contracts.py::test_rich_tree_round_trip_keeps_structure_and_repeated_leaf_identity",
-        "tests/test_autodiff.py",
-        "tests/test_native_vmap.py"
+        "tests/unit/test_eager_contracts.py::test_rich_tree_round_trip_keeps_structure_and_repeated_leaf_identity",
+        "tests/unit/test_autodiff.py",
+        "tests/unit/test_native_vmap.py"
       ]
     },
     {
@@ -7367,9 +7367,9 @@
         }
       },
       "tests": [
-        "tests/test_eager_contracts.py::test_rich_tree_round_trip_keeps_structure_and_repeated_leaf_identity",
-        "tests/test_autodiff.py",
-        "tests/test_native_vmap.py"
+        "tests/unit/test_eager_contracts.py::test_rich_tree_round_trip_keeps_structure_and_repeated_leaf_identity",
+        "tests/unit/test_autodiff.py",
+        "tests/unit/test_native_vmap.py"
       ]
     },
     {
@@ -7411,8 +7411,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_reductions_sorting_and_counts",
-        "tests/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
+        "tests/unit/test_native_ops.py::test_reductions_sorting_and_counts",
+        "tests/reference/test_pytorch_differential.py::test_native_array_ops_match_pytorch"
       ]
     },
     {
@@ -7454,15 +7454,15 @@
         }
       },
       "tests": [
-        "tests/test_autodiff.py",
-        "tests/test_plugin.py::TestPlugin::test_circuit_value_and_gradient",
-        "tests/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer",
-        "tests/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch",
-        "tests/test_pytorch_differential.py::test_common_gate_circuit_matches_pytorch",
-        "tests/test_pytorch_differential.py::test_dmcircuit_noise_gradient_matches_pytorch",
-        "tests/test_pytorch_differential.py::test_u1_gradient_matches_pytorch_and_analytic",
-        "tests/test_native_vmap.py"
+        "tests/unit/test_autodiff.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_circuit_value_and_gradient",
+        "tests/integration/test_plugin.py::TestPlugin::test_pytree_grad_has_aux_and_optimizer",
+        "tests/reference/test_pytorch_differential.py::test_circuit_value_and_gradient_matches_pytorch",
+        "tests/reference/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch",
+        "tests/reference/test_pytorch_differential.py::test_common_gate_circuit_matches_pytorch",
+        "tests/reference/test_pytorch_differential.py::test_dmcircuit_noise_gradient_matches_pytorch",
+        "tests/reference/test_pytorch_differential.py::test_u1_gradient_matches_pytorch_and_analytic",
+        "tests/unit/test_native_vmap.py"
       ]
     },
     {
@@ -7504,11 +7504,11 @@
         }
       },
       "tests": [
-        "tests/test_native_vmap.py",
-        "tests/test_autodiff_wrapper_reuse.py",
-        "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad",
-        "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition",
-        "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"
+        "tests/unit/test_native_vmap.py",
+        "tests/unit/test_autodiff_wrapper_reuse.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_vectorized_value_and_grad",
+        "tests/unit/test_autodiff.py::test_vectorized_gradient_aliases_and_composition",
+        "tests/unit/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"
       ]
     },
     {
@@ -7550,7 +7550,7 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_vjp_real_multi_output_and_complex"
+        "tests/unit/test_native_ops.py::test_vjp_real_multi_output_and_complex"
       ]
     },
     {
@@ -7592,11 +7592,11 @@
         }
       },
       "tests": [
-        "tests/test_native_vmap.py",
-        "tests/test_native_cumsum.py",
-        "tests/test_refactor_native_regressions.py",
-        "tests/test_refactor_division.py::test_native_vmap_mod_shared_divisor_gradients",
-        "tests/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"
+        "tests/unit/test_native_vmap.py",
+        "tests/unit/test_native_cumsum.py",
+        "tests/unit/test_native_solve_sparse.py",
+        "tests/unit/test_division.py::test_native_vmap_mod_shared_divisor_gradients",
+        "tests/integration/test_plugin.py::TestPlugin::test_native_vmap_builds_parameterized_gate"
       ]
     },
     {
@@ -7640,11 +7640,11 @@
         }
       },
       "tests": [
-        "tests/test_native_vmap.py",
-        "tests/test_autodiff_wrapper_reuse.py",
-        "tests/test_plugin.py::TestPlugin::test_vectorized_value_and_grad",
-        "tests/test_autodiff.py::test_vectorized_gradient_aliases_and_composition",
-        "tests/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"
+        "tests/unit/test_native_vmap.py",
+        "tests/unit/test_autodiff_wrapper_reuse.py",
+        "tests/integration/test_plugin.py::TestPlugin::test_vectorized_value_and_grad",
+        "tests/unit/test_autodiff.py::test_vectorized_gradient_aliases_and_composition",
+        "tests/unit/test_autodiff.py::test_grad_rejects_invalid_inputs_and_outputs"
       ]
     },
     {
@@ -7686,8 +7686,8 @@
         }
       },
       "tests": [
-        "tests/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
-        "tests/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
+        "tests/unit/test_native_ops.py::test_index_grid_repeat_and_linear_algebra",
+        "tests/reference/test_pytorch_differential.py::test_tensorcircuit_workflows_match_pytorch"
       ]
     },
     {
@@ -7766,8 +7766,8 @@
     }
   ],
   "profile_constraints": {
-    "cpu-complex128-eager": "Native complex128 is registered upstream; full profile acceptance remains pending. The merged operand-cast fix is part of the baseline; see development-plan.md for scoped CPU/CUDA evidence. New complex64 linalg higher-order AD regressions do not certify complex128, degenerate spectra or arbitrary callback differentiation. Historical assessments do not establish full profile support.",
-    "cuda-complex128-eager": "Native complex128 is registered upstream; full profile acceptance remains pending. The merged operand-cast fix is part of the baseline; see development-plan.md for scoped CPU/CUDA evidence. New complex64 linalg higher-order AD regressions do not certify complex128, degenerate spectra or arbitrary callback differentiation. Historical assessments do not establish full profile support."
+    "cpu-complex128-eager": "Scoped historical evidence only. Full complex128 acceptance, degenerate spectra and arbitrary callback differentiation remain outside the verified profile.",
+    "cuda-complex128-eager": "Scoped historical evidence only. Full complex128 acceptance, degenerate spectra and arbitrary callback differentiation remain outside the verified profile."
   },
   "profiles": [
     "cpu-complex64-eager",
@@ -7777,7 +7777,12 @@
   ],
   "schema_version": 1,
   "sources": {
+    "jittor_autodiff": "jittor-tensorcircuit/src/jittor_tensorcircuit/_autodiff.py",
     "jittor_backend": "jittor-tensorcircuit/src/jittor_tensorcircuit/backend.py",
+    "jittor_contraction": "jittor-tensorcircuit/src/jittor_tensorcircuit/_contraction.py",
+    "jittor_device": "jittor-tensorcircuit/src/jittor_tensorcircuit/_device.py",
+    "jittor_linalg": "jittor-tensorcircuit/src/jittor_tensorcircuit/_linalg.py",
+    "jittor_sparse": "jittor-tensorcircuit/src/jittor_tensorcircuit/_sparse.py",
     "tensorcircuit_extended": "tensorcircuit-ng/tensorcircuit/backends/abstract_backend.py",
     "tensorcircuit_pytorch": "tensorcircuit-ng/tensorcircuit/backends/pytorch_backend.py",
     "tensornetwork_abstract": "tensornetwork-ng/tensornetwork/backends/abstract_backend.py",
@@ -7845,5 +7850,5 @@
       "generic_fallback": 25
     }
   },
-  "verification_notes": "The 2026-11-03 frozen-source CPU/CUDA suites and plugin guide examples have separate receipts in results/2026-11-03-plugin-closeout/README.md. Only newly tested bounded contracts receive revised grades; native batching remains opt-in, capture is deterministic internal-AD only, and CPU scan widening is an adapter protection, not a core fix. Capability prose/generated artifacts were updated after measurements without changing runtime, numerical tests or benchmark code. Per-method grades preserve historical evidence and scoped revisions from 316e1fe79 rather than automatically promoting whole profiles. Current candidate scoped results are recorded separately in development-plan.md#\u5f53\u524d\u9a8c\u6536, not inferred from historical candidates or framework-free checks. They do not automatically replace the accepted fixed historical assessment with a new full baseline. Historical acceptance and performance reports retain their original source identities. In the accepted historical combination, the sole allowed CUDA xfail is CuPy 13.6.0 negative-stride production, not the Jittor consumer; CUDA-only CPU skips require separate real-device coverage. QR factor reuse was withdrawn after inconclusive A/B results; rank synchronization, native full-rank QR, the previous regularized backward and its first-order-only guard remain. These are historical source regressions, not revalidation of a newly built wheel. The published 0.1.0b1 wheel has separate 786-case acceptance evidence and does not include the later matmul or AD-wrapper optimizations. Jittor and TensorCircuit use pinned editable sources; neither all-API support nor full complex128 acceptance nor PyPI-only installation is certified. See development-plan.md#\u5f53\u524d\u9a8c\u6536, releases/0.1.0b1.md and jittor-core-gaps.md for scope and open gaps."
+  "verification_notes": "Implementation and signatures are derived from the current sources. Per-method assessments retain the scope of their original tests. Historical acceptance and GPU measurements are documented in the P3 archive and the performance report."
 }

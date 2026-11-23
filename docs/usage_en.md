@@ -1,0 +1,707 @@
+# Usage Guide
+
+[中文](usage.md) | English
+
+This guide covers practical workflows for developing, training, and tuning quantum circuits on CPU and NVIDIA GPU with **jittor-tensorcircuit**, including environment setup, circuit classes, automatic differentiation, native batching, whole-graph replay (CUDA Graphs), optimizers, RNG management, device placement, DLPack interoperability, and troubleshooting.
+
+> For a high-level overview and quick installation, see the [project README](../README_en.md). For per-method status across all 186 backend contract methods, see the [backend capability matrix (Chinese)](backend-capabilities.md). For the full four-backend GPU benchmark methodology and data, see the [GPU performance report (Chinese)](performance.md).
+
+## Contents
+
+- [1. Environment Setup and Device Initialization](#1-environment-setup-and-device-initialization)
+- [2. Backend Registration, Precision, and Contractors](#2-backend-registration-precision-and-contractors)
+- [3. Quantum Circuit Workflows](#3-quantum-circuit-workflows)
+- [4. Measurement and Sampling](#4-measurement-and-sampling)
+- [5. Automatic Differentiation and Higher-Order Derivatives](#5-automatic-differentiation-and-higher-order-derivatives)
+- [6. Batching (`vmap` and `vvag`)](#6-batching-vmap-and-vvag)
+- [7. Whole-Graph Replay and CUDA Graphs (`capture_step`)](#7-whole-graph-replay-and-cuda-graphs-capture_step)
+- [8. Optimizer Adapter (`K.optimizer`)](#8-optimizer-adapter-koptimizer)
+- [9. Random Number Generation](#9-random-number-generation)
+- [10. Device Management and DLPack Interoperability](#10-device-management-and-dlpack-interoperability)
+- [11. Performance Guidance and Troubleshooting](#11-performance-guidance-and-troubleshooting)
+
+---
+
+## 1. Environment Setup and Device Initialization
+
+### 1.1 Installation
+
+Because `jittor==2.0.2` is not yet published on PyPI, install from source using the pinned [`requirements/source.txt`](../requirements/source.txt):
+
+```bash
+git clone https://github.com/Jittor/jittor-tensorcircuit.git
+cd jittor-tensorcircuit
+python -m venv .venv
+source .venv/bin/activate
+
+# Base installation
+python -m pip install -r requirements/source.txt .
+
+# Optional GPU extra (CuPy, e.g., for CUDA DLPack interoperability)
+python -m pip install -r requirements/source.txt ".[gpu]"
+
+# Editable install with development and test tools
+python -m pip install -r requirements/source.txt -e ".[dev]"
+```
+
+### 1.2 CPU and CUDA Environment Variables
+
+Jittor 2.0 does not automatically download a CUDA toolkit on import. Configure the target device before running code. The helper scripts reuse an active virtual environment if present, or fall back to `.venv` in the repository root.
+
+- **CPU mode**:
+  ```bash
+  source scripts/activate_cpu.sh
+  ```
+  Equivalent manual setup:
+  ```bash
+  export JT_BUILD_NVCC_PATH=""
+  unset nvcc_path
+  export JITTOR_HOME="${XDG_CACHE_HOME:-$HOME/.cache}/jittor-tensorcircuit/cpu"
+  ```
+
+- **CUDA mode** (benchmarks use CUDA 12.2 + cuDNN 8):
+  ```bash
+  export JTTC_CUDA_ROOT=/path/to/cuda12.2_cudnn8_linux
+  source scripts/activate_gpu_jtcuda.sh
+  python scripts/gpu_smoke.py  # Quick check for CUDA allocation and circuit gradients
+  ```
+  `activate_gpu_jtcuda.sh` points `JT_BUILD_NVCC_PATH`, `CUDA_PATH`, and `LD_LIBRARY_PATH` to `$JTTC_CUDA_ROOT` so that Jittor and optional CuPy resolve cuBLAS, cuSOLVER, and cuDNN from the same toolkit.
+
+- **Custom JIT cache directory**: By default, compiled artifacts are separated by device under `${XDG_CACHE_HOME:-$HOME/.cache}/jittor-tensorcircuit/{cpu,cuda}`. Override the parent directory via `JTTC_CACHE_BASE` (or set `JITTOR_HOME` directly).
+
+### 1.3 Enabling CUDA in Python
+
+When running on GPU, set `jt.flags.use_cuda = 1` before creating tensors or building circuits (or launch Python with `use_cuda=1` in the environment):
+
+```python
+import jittor as jt
+
+jt.flags.use_cuda = 1  # Set to 0 for CPU
+```
+
+> [!TIP]
+> On a new machine or after clearing the cache, running a new circuit structure compiles CUDA kernels on demand (~1–1.5 min for typical VQE circuits). Compiled kernels persist in `JITTOR_HOME`, so subsequent runs do not recompile.
+
+---
+
+## 2. Backend Registration, Precision, and Contractors
+
+### 2.1 Registering and Selecting the Backend
+
+`jtc.enable()` registers the `"jittor"` backend with `tensorcircuit`, `tensornetwork`, `tc.interfaces`, and optional `autoray` (used by `cotengra` contractions). Calling `enable()` multiple times is idempotent and safe:
+
+```python
+import jittor as jt
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jt.flags.use_cuda = 0  # Set to 1 after configuring CUDA
+jtc.enable()
+K = tc.set_backend("jittor")
+```
+
+All native TensorCircuit classes and APIs will then run on `JittorBackend`.
+
+### 2.2 Precision and Tensor Conversion
+
+- **Recommended precision**: `complex64` (with `float32` parameters) is the primary validated precision across CPU and CUDA regressions:
+  ```python
+  tc.set_dtype("complex64")
+  ```
+- **Double precision (`complex128`)**: Scoped operators and higher-order derivatives are tested, but full `complex128` profile acceptance is still pending. Prefer `complex64` for standard workloads.
+- **Conversion semantics**: `K.convert_to_tensor(x, dtype=None)` preserves NumPy array dtypes and follows PyTorch-like defaults for Python scalars and sequences (`float → float32`, `complex → complex64`, `int → int64`, `bool → bool`). Pass `np.float32` explicitly for circuit parameters under `complex64` to avoid unintended `float64` promotion.
+
+### 2.3 Selecting a Tensor-Network Contractor
+
+Standard TensorCircuit contractors work directly:
+
+```python
+tc.set_contractor("greedy")  # Recommended default for most circuits
+# tc.set_contractor("plain") # Fixed linear contraction for small circuits or baselines
+```
+
+If `cotengra` (included in `[dev]`) or `omeco` is installed, you can also attach a custom contractor optimizer:
+
+```python
+import cotengra as ctg
+
+opt = ctg.ReusableHyperOptimizer(
+    methods=["greedy"],
+    reconf_opts={},
+    max_repeats=32,
+    progbar=False,
+)
+tc.set_contractor("custom", optimizer=opt, preprocessing=True)
+```
+
+---
+
+## 3. Quantum Circuit Workflows
+
+The plugin reuses native TensorCircuit-NG circuit classes directly—no Jittor-specific circuit code is required.
+
+### 3.1 Statevector Circuits (`Circuit`)
+
+```python
+import numpy as np
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jtc.enable()
+K = tc.set_backend("jittor")
+tc.set_dtype("complex64")
+
+
+def energy(params):
+    n = params.shape[1]
+    c = tc.Circuit(n)
+    for i in range(n):
+        c.h(i)
+    for layer in range(params.shape[0]):
+        for i in range(n - 1):
+            c.rzz(i, i + 1, theta=params[layer, i])
+        for i in range(n):
+            c.rx(i, theta=params[layer, i])
+    # Both expectation((gate, [q])) and expectation_ps(...) are supported
+    e = sum(c.expectation_ps(z=[i, i + 1]) for i in range(n - 1))
+    e = e - sum(c.expectation_ps(x=[i]) for i in range(n))
+    return K.real(e)
+
+
+params = K.convert_to_tensor(np.full((2, 4), 0.2, dtype=np.float32))
+val, grad = K.value_and_grad(energy)(params)
+print("energy:", K.numpy(val), "grad shape:", grad.shape)
+```
+
+See [`examples/vqe_eager.py`](../examples/vqe_eager.py) for a minimal runnable script.
+
+### 3.2 Sparse-Hamiltonian Expectation (Recommended for Larger VQE)
+
+When a Hamiltonian has many Pauli terms at larger qubit counts (e.g., 16–24 qubits), pre-building a sparse matrix and calling `operator_expectation` is substantially faster than summing `expectation_ps` term by term:
+
+```python
+import numpy as np
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jtc.enable()
+K = tc.set_backend("jittor")
+tc.set_dtype("complex64")
+
+n = 8
+structures, weights = [], []
+for i in range(n - 1):
+    term = [0] * n
+    term[i] = 3      # Z
+    term[i + 1] = 3  # Z
+    structures.append(term)
+    weights.append(1.0)
+for i in range(n):
+    term = [0] * n
+    term[i] = 1      # X
+    structures.append(term)
+    weights.append(-1.0)
+
+# Build a SciPy COO matrix on the host, then import into Jittor (COO or CSR)
+coo_np = tc.quantum.PauliStringSum2COO(structures, weights, numpy=True)
+H_coo = K.coo_sparse_matrix_from_numpy(coo_np)
+# Optional CSR conversion: H_csr = K.sparse_csr_from_coo(H_coo)
+
+
+def sparse_energy(params):
+    c = tc.Circuit(n)
+    for i in range(n):
+        c.rx(i, theta=params[0, i])
+    for i in range(n - 1):
+        c.cnot(i, i + 1)
+    for i in range(n):
+        c.rz(i, theta=params[1, i])
+    return K.real(tc.templates.measurements.operator_expectation(c, H_coo))
+
+
+params = K.convert_to_tensor(np.random.randn(2, n).astype(np.float32))
+val, grad = K.value_and_grad(sparse_energy)(params)
+```
+
+### 3.3 Noisy Density-Matrix Circuits (`DMCircuit`)
+
+Built-in noise channels (such as `depolarizing`) and custom Kraus operators (`general_kraus`) are supported, including differentiation with respect to both gate and noise parameters:
+
+```python
+def noisy_loss(p):
+    c = tc.DMCircuit(2)
+    c.x(1)
+    c.ry(0, theta=0.2)
+    c.depolarizing(1, px=p, py=0.5 * p, pz=0.25 * p)
+    return K.real(c.expectation_ps(z=[1]))
+
+
+p = K.convert_to_tensor(np.asarray(0.12, dtype=np.float32))
+val, grad = K.value_and_grad(noisy_loss)(p)
+```
+
+> [!IMPORTANT]
+> GPU differentiation and `K.capture_step` replay for `DMCircuit` currently require the deterministic edge-ordering patch [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch) applied to `tensornetwork-ng` (pending upstream merge). Without it, non-deterministic edge ordering triggers recompilation on every call.
+
+### 3.4 Matrix Product State Circuits (`MPSCircuit`)
+
+Supports SVD truncation by maximum bond dimension, absolute or relative truncation error, or both, with differentiation through truncated states and expectations:
+
+```python
+split_cfg = {
+    "max_singular_values": 16,
+    # Optional error-based truncation:
+    # "max_truncation_err": 1e-3,
+    # "relative": True,
+}
+
+
+def mps_energy(params):
+    c = tc.MPSCircuit(6, split=split_cfg)
+    for i in range(6):
+        c.ry(i, theta=params[i])
+    for i in range(5):
+        c.cnot(i, i + 1)
+    return K.real(c.expectation_ps(z=[0, 5]))
+```
+
+> [!NOTE]
+> `MPSCircuit` currently lags compiled JAX and TensorFlow backends in throughput and tail stability (see the [GPU performance report (Chinese)](performance.md#采样噪声线路与-mps)). For performance-critical MPS workloads, use JAX or TensorFlow for now.
+
+### 3.5 Particle-Number-Conserving Circuits (`U1Circuit`)
+
+```python
+def u1_energy(theta):
+    c = tc.U1Circuit(4, k=2, filled=[0, 1])
+    c.swap(1, 2)
+    c.rzz(0, 2, theta=theta)
+    return K.real(c.expectation_ps(z=[0, 2]))
+
+
+theta = K.convert_to_tensor(np.asarray(0.37, dtype=np.float32))
+val, grad = K.value_and_grad(u1_energy)(theta)
+```
+
+---
+
+## 4. Measurement and Sampling
+
+### 4.1 Projective Measurement (`measure`)
+
+```python
+c = tc.Circuit(2)
+c.h(0)
+c.cnot(0, 1)
+
+# Pass explicit status values for deterministic measurement
+status = K.convert_to_tensor(np.asarray([0.25, 0.25], dtype=np.float32))
+outcome, prob = c.measure(0, 1, with_prob=True, status=status)
+```
+
+### 4.2 Batched Sampling (`sample`)
+
+TensorCircuit exposes two sampling paths:
+
+- **Statevector inverse-CDF sampling (`allow_state=True`)**: Materializes the full statevector and samples in parallel. Fast on GPU when the state fits in memory (e.g., ≤ 24 qubits), and compatible with `K.capture_step` when external `status` is supplied.
+- **Tensor-network sequential sampling (`allow_state=False`)**: Avoids materializing the full $2^n$ statevector.
+
+```python
+c = tc.Circuit(4)
+for i in range(4):
+    c.h(i)
+
+# 1. Reproducible sampling with an explicit random generator
+g = K.get_random_state(42)
+samples_int = c.sample(
+    batch=1024,
+    allow_state=True,
+    format="sample_int",
+    random_generator=g,
+)
+
+# 2. Sampling with external uniform status tensor (compatible with capture_step)
+u = K.convert_to_tensor(np.random.rand(1024).astype(np.float32))
+samples_bin = c.sample(
+    batch=1024,
+    allow_state=True,
+    format="sample_bin",
+    status=u,
+)
+
+# 3. Bitstring count dictionary
+counts = c.sample(batch=1024, allow_state=True, format="count_dict_bin")
+```
+
+---
+
+## 5. Automatic Differentiation and Higher-Order Derivatives
+
+### 5.1 `K.grad` and `K.value_and_grad`
+
+- **Real scalar output contract**: Differentiated functions must return a **real scalar `jt.Var`** (`shape == ()` and floating-point dtype). Quantum expectations are typically complex—always wrap them with `K.real(...)` before returning, or `TypeError` / `ValueError` will be raised.
+- **Supported features**:
+  - Single argument, multiple arguments (`argnums=(0, 1)`, including negative indices such as `argnums=-1`)
+  - Nested pytree arguments (`dict`, `list`, `tuple`, `namedtuple`, `OrderedDict`, etc.)
+  - Auxiliary outputs (`has_aux=True`): `value_and_grad` returns `(result, grads)` where `result = (loss, aux...)`; `grad` returns `(grads, aux_tuple)`
+  - Positional alias isolation and zero gradients for unused/stopped leaves (with Jittor's unused-target warnings suppressed)
+
+```python
+params = {
+    "rx": K.convert_to_tensor(np.array([0.2, -0.4], dtype=np.float32)),
+    "rz": [K.convert_to_tensor(np.array([0.1, 0.3], dtype=np.float32))],
+}
+
+
+def objective(tree, weight):
+    c = tc.Circuit(2)
+    c.rx(0, theta=tree["rx"][0])
+    c.rx(1, theta=tree["rx"][1])
+    c.cnot(0, 1)
+    c.rz(0, theta=tree["rz"][0][0])
+    c.rz(1, theta=tree["rz"][0][1])
+    energy = K.real(c.expectation_ps(z=[0, 1]))
+    return weight * energy, energy  # (loss, aux)
+
+
+weight = K.convert_to_tensor(np.asarray(2.0, dtype=np.float32))
+(loss_val, raw_energy), (tree_grad, weight_grad) = K.value_and_grad(
+    objective, argnums=(0, 1), has_aux=True
+)(params, weight)
+```
+
+### 5.2 Stopping Gradients (`K.stop_gradient`)
+
+`K.stop_gradient(x)` returns a detached tensor (`x.detach().stop_grad()`) and also clears any internal first-order-only guard (e.g., from rank-deficient QR), allowing safe reuse in subsequent objectives.
+
+### 5.3 `vjp`, `jvp`, Jacobians, and Hessians
+
+- `K.vjp(f, inputs, v)`: Reverse-mode vector-Jacobian product with `create_graph=True` retained for higher-order composition.
+- `K.jvp(f, inputs, v)`: Forward-mode Jacobian-vector product supporting real and complex tensors.
+- `K.jacfwd` / `K.hessian`: Inherited TensorCircuit implementations verified on real-parameter entangled-circuit Hessians and scoped linear-algebra HVPs (`inv`, `det`, `solve`, full-rank `qr`, non-degenerate `svd`/`eigh`).
+- **Known boundaries**: Rank-deficient `qr`/`rq` uses a first-order-only regularized VJP and explicitly raises `RuntimeError` if differentiated a second time rather than returning silent zeros. General complex/pytree Jacobians and degenerate-spectrum higher-order derivatives remain outside verified scope.
+
+### 5.4 Note on `K.jit`
+
+`K.jit(f)` is a pass-through in `JittorBackend` that returns `f` unchanged for eager execution; passing `jit_compile=True` raises `NotImplementedError`. Use [`K.capture_step`](#7-whole-graph-replay-and-cuda-graphs-capture_step) for whole-graph execution and CUDA Graphs.
+
+---
+
+## 6. Batching (`vmap` and `vvag`)
+
+`K.vmap` and `K.vvag` (alias for `K.vectorized_value_and_grad`) support two modes:
+
+| Mode | Call | Mechanism | Best For |
+| --- | --- | --- | --- |
+| Default loop mode | `K.vmap(f)` / `K.vvag(f)` | Pytree-aware Python loop per sample | General circuits, small batches, or ops without native batching rules |
+| Native batching mode | `K.vmap(f, native=True)` / `K.vvag(f, native=True)` | Single-graph Jittor native batching (`jittor.vmap`) | Deterministic circuits with medium/large batches (e.g., batch ≥ 16); step latency stays nearly flat with batch size |
+
+### 6.1 Mapped vs. Shared Parameter Gradients
+
+In `K.vvag`:
+- **Mapped arguments** (listed in `vectorized_argnums`) receive per-sample gradients with the batch axis at dimension 0.
+- **Shared arguments** (listed in `argnums` but not `vectorized_argnums`) receive gradients summed across the batch.
+
+```python
+import numpy as np
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jtc.enable()
+K = tc.set_backend("jittor")
+
+
+def sample_loss(sample_x, shared_theta):
+    c = tc.Circuit(2)
+    c.rx(0, theta=sample_x[0])
+    c.ry(1, theta=sample_x[1])
+    c.cnot(0, 1)
+    c.rz(0, theta=shared_theta[0])
+    c.rz(1, theta=shared_theta[1])
+    return K.real(c.expectation_ps(z=[0, 1]))
+
+
+batched_vag = K.vvag(
+    sample_loss,
+    argnums=(0, 1),          # Differentiate with respect to both arguments
+    vectorized_argnums=0,    # Batch along axis 0 of sample_x only
+    native=True,
+)
+
+batch_x = K.convert_to_tensor(np.random.randn(64, 2).astype(np.float32))
+theta = K.convert_to_tensor(np.array([0.3, -0.2], dtype=np.float32))
+
+values, (grad_x, grad_theta) = batched_vag(batch_x, theta)
+# values.shape == (64,)
+# grad_x.shape == (64, 2)
+# grad_theta.shape == (2,)  <- sum of gradients across all 64 samples
+```
+
+See [`examples/vqe_vvag_native.py`](../examples/vqe_vvag_native.py) for a runnable script.
+
+### 6.2 Caveats for `native=True`
+
+- **No silent fallback**: If the function calls an operation lacking a native `vmap` rule (such as stateful RNG, sparse ops, general complex power, or DLPack export), `native=True` **raises immediately without retrying the loop** (so user state is never advanced twice). Use `native=False` for those workloads.
+- **Composable with `capture_step`**: For deterministic batched training steps, wrapping `K.vvag(f, native=True)` with `K.capture_step(..., record=bool(jt.flags.use_cuda))` combines single-graph batching with CUDA Graph replay.
+
+---
+
+## 7. Whole-Graph Replay and CUDA Graphs (`capture_step`)
+
+`K.capture_step(f, *, record=True)` is the primary acceleration tool for the Jittor backend. It traces a deterministic step—including internal forward and backward passes—and replays the captured graph directly on subsequent calls, eliminating per-step Python circuit construction and tensor-network planning overhead. On CUDA, `record=True` additionally attempts CUDA Graph recording.
+
+### 7.1 Standard Training Loop Pattern
+
+```python
+import jittor as jt
+import numpy as np
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jt.flags.use_cuda = 1  # Set to 0 for CPU
+jtc.enable()
+K = tc.set_backend("jittor")
+
+
+def energy(params):
+    c = tc.Circuit(4)
+    for i in range(4):
+        c.rx(i, theta=params[0, i])
+    for i in range(3):
+        c.cnot(i, i + 1)
+    for i in range(4):
+        c.rz(i, theta=params[1, i])
+    return K.real(sum(c.expectation_ps(z=[i]) for i in range(4)))
+
+
+params = K.convert_to_tensor(np.full((2, 4), 0.2, dtype=np.float32))
+step = K.capture_step(
+    K.value_and_grad(energy),
+    record=bool(jt.flags.use_cuda),  # Use False on CPU, True on CUDA
+)
+
+try:
+    for i in range(100):
+        value, grad = step(params)
+        params = params - 0.05 * grad
+    print("stats:", step.stats)
+    print("refused:", step.refused)
+finally:
+    step.invalidate()  # Release retained graph and CUDA Graph resources
+```
+
+See [`examples/vqe_capture_step.py`](../examples/vqe_capture_step.py) for a complete runnable script.
+
+### 7.2 Input Rules, Limitations, and Diagnostics
+
+Follow these rules when using `K.capture_step`:
+
+1. **Complete autodiff inside the captured function**
+   Wrap `K.value_and_grad(energy)` (or a forward-only function), not `energy` followed by an external `jt.grad`. Differentiating externally through replayed outputs is explicitly rejected with `RuntimeError`.
+2. **Plain container inputs only**
+   Only inputs composed of `jt.Var`, `None`, immutable Python scalars (`bool`, `int`, `float`, `str`), and **plain `tuple`, `list`, or `dict`** containers can replay. Custom objects, `namedtuple`, `OrderedDict`, `defaultdict`, or NumPy arrays trigger a replay barrier and fall back safely to eager execution so tensor leaves are never silently frozen as constants.
+3. **Pass all changing numerical values as `jt.Var` arguments**
+   Do not rely on mutable Python closures for changing parameters, learning rates, batch data, or sampling `status` tensors. Changing tensor shapes, dtypes, or scalar arguments automatically triggers a fresh capture for the new signature.
+4. **Side effects and RNG**
+   - Python side effects (such as `print` or list mutations) execute only during tracing/eager runs, not during replay.
+   - Plugin RNG methods (`K.set_random_state`, `K.stateful_*`, `K.randn`, `K.random_uniform`) refuse capture and advance strictly in eager order.
+5. **Inspecting capture diagnostics**
+   - `step.stats`: Check `step.stats["captured"]`, `step.stats["replayed"]`, and `step.stats["graph"]` (`record=True` only requests CUDA Graph recording; verify `step.stats["graph"]` to confirm).
+   - `step.refused`: `True` if the step hit a non-replayable operation and fell back to eager execution.
+   - Always call `step.invalidate()` (e.g., in a `finally` block) when done to free retained graph memory.
+
+---
+
+## 8. Optimizer Adapter (`K.optimizer`)
+
+`K.optimizer` accepts a **Jittor optimizer factory** (such as `functools.partial(jt.optim.Adam, lr=...)` or `functools.partial(jt.optim.SGD, lr=..., momentum=...)`) and initializes it lazily on the first `update(grads, params)` call over arbitrary parameter pytrees.
+
+### 8.1 Training with Pytree Parameters
+
+```python
+from functools import partial
+import jittor as jt
+import numpy as np
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jtc.enable()
+K = tc.set_backend("jittor")
+
+params = {
+    "angles": K.convert_to_tensor(np.array([0.8, -0.6], dtype=np.float32)),
+    "bias": K.convert_to_tensor(np.asarray(-0.4, dtype=np.float32)),
+}
+
+
+def loss(tree):
+    c = tc.Circuit(2)
+    c.rx(0, theta=tree["angles"][0])
+    c.ry(1, theta=tree["angles"][1])
+    c.cnot(0, 1)
+    c.rz(1, theta=tree["bias"])
+    return K.real(0.7 * c.expectation_ps(z=[0, 1]) + 0.3 * c.expectation_ps(x=[1]))
+
+
+opt = K.optimizer(partial(jt.optim.Adam, lr=0.05))
+vag = K.value_and_grad(loss)
+
+for step_idx in range(50):
+    val, grads = vag(params)
+    params = opt.update(grads, params)
+    if step_idx % 10 == 0:
+        print(f"step {step_idx}: loss = {float(K.numpy(val)):.6f}")
+```
+
+### 8.2 Combining `K.optimizer` with `K.capture_step`
+
+Capture **only** the `value_and_grad` call and keep `opt.update(...)` outside the captured function:
+
+```python
+opt = K.optimizer(partial(jt.optim.Adam, lr=0.05))
+fast_vag = K.capture_step(K.value_and_grad(loss), record=bool(jt.flags.use_cuda))
+
+try:
+    for _ in range(100):
+        val, grads = fast_vag(params)
+        params = opt.update(grads, params)
+finally:
+    fast_vag.invalidate()
+```
+
+### 8.3 Optimizer Contract
+
+- `grads` and `params` must share the exact same pytree structure, leaf shapes, and dtypes. Parameter leaves must have gradients enabled (not `stop_grad`) and must not contain aliased leaves.
+- `opt.update` updates the underlying `jt.Var` leaves in place while preserving object identity; subsequent updates must pass the same parameter `Var` objects in the same order.
+- To resume from a checkpoint, construct the native optimizer inside your factory function and restore a copied `state_dict` via `load_state_dict(...)` before returning it.
+
+---
+
+## 9. Random Number Generation
+
+The plugin provides both a default NumPy-backed RNG stream and an opt-in device-native Jittor stream, alongside stateless helpers.
+
+### 9.1 Default NumPy Stream (`native=False`)
+
+```python
+# Attach default backend RNG K.g (numpy.random.Generator)
+g = K.set_random_state(42)
+x = K.implicit_randn((4,))          # Uses K.g
+
+# get_only=True creates an isolated generator without overwriting K.g
+g_local = K.set_random_state(123, get_only=True)
+u = K.stateful_randu(g_local, (4,), low=-1.0, high=1.0, dtype="float32")
+c = K.stateful_randc(g_local, a=5, shape=(8,), p=[1.0, 2.0, 0.0, 1.0, 4.0])
+```
+
+### 9.2 Native Device Stream (`native=True`)
+
+To sample directly on the current CPU or CUDA device without fetching sample arrays to the host, pass `native=True` to use `jt.core.Generator`:
+
+```python
+g = K.set_random_state(17, get_only=True, native=True)
+
+state = g.get_state()  # Same-device string checkpoint
+a = K.stateful_randn(g, (1024,), dtype="float32")
+b = K.stateful_randu(g, (1024,), dtype="float32")
+
+# Restore on the same device to replay identically
+g.set_state(state)
+a_replay = K.stateful_randn(g, (1024,), dtype="float32")
+```
+
+> [!NOTE]
+> - Native generators are bound to the device active at creation (`cpu` or `cuda:N`); states cannot be restored across devices and are not interchangeable with NumPy's `bit_generator.state`.
+> - `K.randn(shape, dtype=..., seed=...)` and `K.random_uniform(shape, boundaries=..., dtype=..., seed=...)` provide stateless draws (seeded calls and `float64`/`complex128` draws use NumPy for determinism).
+> - Stateful RNG methods are not supported inside `K.vmap(..., native=True)` and refuse capture inside `K.capture_step` so state advances strictly in eager order.
+
+---
+
+## 10. Device Management and DLPack Interoperability
+
+### 10.1 Checking Residency and Moving Tensors
+
+Because Jittor executes lazily, synchronize a tensor before checking its physical residency with `K.device(x)` or `x.location()`:
+
+```python
+x = K.ones((2, 2), dtype="complex64")
+x.sync()
+print("device:", K.device(x), "location:", x.location())  # e.g., "gpu:0" / "device" or "cpu" / "cpu"
+
+# Explicit differentiable device transfer (does not mutate the source tensor)
+x_cpu = K.device_move(x, "cpu")
+x_gpu = K.device_move(x_cpu, "gpu:0")  # Also accepts "cuda" or "cuda:0"
+```
+
+### 10.2 DLPack Zero-Copy Interoperability
+
+Exchange tensors with NumPy (CPU), CuPy (CUDA), or PyTorch via `K.to_dlpack` and `K.from_dlpack`:
+
+```python
+# Export to DLPack (requires contiguous storage; call .contiguous() on views first)
+t = K.ones((3, 4), dtype="float32")
+capsule = K.to_dlpack(t.contiguous())
+
+# Import from an external DLPack producer or capsule
+import numpy as np
+
+arr = np.arange(6, dtype=np.float32).reshape(2, 3)
+jt_var = K.from_dlpack(arr)
+```
+
+> [!WARNING]
+> `K.to_dlpack` enforces contiguous storage and raises `NotImplementedError` on non-contiguous views (such as transposes or strided slices)—call `.contiguous()` explicitly before exporting. DLPack export inside `K.vmap(..., native=True)` is not supported.
+
+---
+
+## 11. Performance Guidance and Troubleshooting
+
+### 11.1 Choosing an Execution Strategy
+
+| Workload | Recommendation |
+| --- | --- |
+| Rapid VQE / QML prototyping with frequent circuit changes | Use eager mode directly (1.6–2.1× faster than PyTorch on 4–20 qubit GPU VQE) |
+| Fixed-structure training loops (e.g., 50–1000 steps) | Wrap `K.value_and_grad(loss)` with `K.capture_step(..., record=bool(jt.flags.use_cuda))` and update parameters outside |
+| Larger-scale Hamiltonians (16–24 qubits) | Pre-build a sparse matrix with `PauliStringSum2COO` + `K.coo_sparse_matrix_from_numpy` and use `operator_expectation` |
+| Batched parameters or input data (batch ≥ 16) | Use `K.vvag(f, native=True)`; wrap with `K.capture_step` when the step is deterministic |
+| Very large forward-only simulation (26–28 qubits on 80 GB GPU) | Jittor has the lowest forward memory footprint, scaling up to 28 qubits |
+| Very large differentiation (≥ 26 qubits) or large `MPSCircuit` | Backward peak memory is higher / MPS is slower; prefer JAX, PyTorch, or TensorFlow for these cases |
+
+### 11.2 Common Issues and Solutions
+
+1. **First run on a new circuit takes ~1–1.5 minutes**
+   This is expected cold-cache CUDA kernel compilation. Compiled artifacts persist in `JITTOR_HOME`, bringing subsequent warm-cache first calls down to ~2–3 seconds. In containers or clusters, place `JITTOR_HOME` (or `JTTC_CACHE_BASE`) on persistent local storage rather than slow network filesystems.
+
+2. **`TypeError: grad requires a real scalar Jittor Var output` or `ValueError: grad requires a real scalar output`**
+   TensorCircuit expectations return complex tensors; convert them with `K.real(...)` and reduce non-scalar outputs explicitly with `K.sum(...)` or `K.mean(...)`.
+
+3. **`K.capture_step` is not replaying (`step.refused` is `True` or `step.stats["replayed"] == 0`)**
+   Check in order:
+   - Are any inputs non-plain containers (`namedtuple`, `OrderedDict`, NumPy arrays)? Convert them to plain `tuple`/`list`/`dict` and `jt.Var`.
+   - Does the captured function invoke RNG methods (`K.randn`, `K.stateful_*`, `K.set_random_state`)? Generate `status` outside and pass it in as a tensor.
+   - Is `optimizer.update(...)` inside `capture_step`? Move optimizer updates to the outer loop.
+   - For `DMCircuit`, verify that [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch) is applied to `tensornetwork-ng`.
+
+4. **`NotImplementedError: JittorBackend does not support function-level jit_compile=True`**
+   `JittorBackend` does not implement `K.jit(..., jit_compile=True)`; switch to `K.capture_step`.
+
+5. **CUDA `nvcc` not found or CuPy / cuSOLVER library mismatch**
+   Ensure `JTTC_CUDA_ROOT`, `JT_BUILD_NVCC_PATH`, `CUDA_PATH`, and `LD_LIBRARY_PATH` all point to the same local CUDA 12.x + cuDNN toolkit, and unset legacy `nvcc_path` (use `source scripts/activate_gpu_jtcuda.sh` and verify with `python scripts/gpu_smoke.py`).
+
+6. **Running the test suites**
+   ```bash
+   # Full CPU test suite
+   source scripts/activate_cpu.sh
+   python -m pytest -q --jittor-device=cpu
+
+   # CUDA test suite (requires JTTC_CUDA_ROOT)
+   source scripts/activate_gpu_jtcuda.sh
+   python -m pytest -q --jittor-device=cuda
+
+   # Targeted unit or tooling tests
+   python -m pytest -q tests/unit --jittor-device=cpu
+   python -m pytest -q tests/tools
+
+   # Optional cross-process PyTorch differential tests
+   scripts/setup_torch_reference.sh
+   python -m pytest -q -m reference --jittor-device=cpu
+   ```

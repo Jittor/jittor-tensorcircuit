@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -439,10 +440,9 @@ def compare_results(jittor, pytorch, directory, workload, forward_mode=None):
         return {"status": "incomparable", "reason": execution_error}
     rtol, atol = (2e-8, 2e-9) if precision == "complex128" else (2e-4, 2e-5)
     errors = {}
-    with (
-        np.load(directory / f"{workload}-jittor.npz") as actual,
-        np.load(directory / f"{workload}-pytorch.npz") as expected,
-    ):
+    with ExitStack() as stack:
+        actual = stack.enter_context(np.load(directory / f"{workload}-jittor.npz"))
+        expected = stack.enter_context(np.load(directory / f"{workload}-pytorch.npz"))
         keys = required_outputs(workload)
         if set(actual.files) != keys or set(expected.files) != keys:
             return {

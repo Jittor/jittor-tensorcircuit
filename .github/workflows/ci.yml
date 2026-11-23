@@ -20,22 +20,39 @@ jobs:
         with:
           python-version: "3.11.13"
           cache: pip
+          cache-dependency-path: pyproject.toml
 
       - name: Install style tools
-        run: python -m pip install black==24.8.0 mypy==1.11.2 ruff==0.17.6
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+
+          config = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          dev = config["project"]["optional-dependencies"]["dev"]
+          pins = {requirement.split("==", 1)[0]: requirement for requirement in dev}
+          tools = [pins[name] for name in ("black", "mypy", "ruff")]
+          subprocess.check_call([sys.executable, "-m", "pip", "install", *tools])
+          PY
 
       - name: Check lint
-        run: ruff check --isolated --select E9,F src tests example.py tools
+        run: ruff check src tests tools scripts examples
 
       - name: Check formatting
-        run: black --check src tests example.py tools
+        run: black --check src tests tools scripts examples
 
       - name: Check types
         run: mypy src
 
   tests:
-    name: CPU tests
+    name: CPU tests (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.11.13", "3.12"]
     env:
       JT_BUILD_NVCC_PATH: ""
       JT_BUILD_USE_MKL: "0"
@@ -46,22 +63,14 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11.13"
+          python-version: ${{ matrix.python }}
           cache: pip
-
-      - name: Check out pinned dependencies
-        run: |
-          git init ../jittor
-          git -C ../jittor fetch --depth=1 https://github.com/514flowey/jittor.git 4f48361fb316f1eed5d387afaa2b95d7dbc36bce
-          git -C ../jittor checkout --detach FETCH_HEAD
-          git init ../tensorcircuit-ng
-          git -C ../tensorcircuit-ng fetch --depth=1 https://github.com/tensorcircuit/tensorcircuit-ng.git 85b410631164907fa8be88f94720a5a4f677e97f
-          git -C ../tensorcircuit-ng checkout --detach FETCH_HEAD
+          cache-dependency-path: |
+            pyproject.toml
+            requirements/source.txt
 
       - name: Install project and test dependencies
-        run: |
-          python -m pip install --config-settings editable_mode=compat -e ../jittor 'numpy==1.26.4'
-          python -m pip install -e ../tensorcircuit-ng -e . 'tensornetwork-ng==0.5.4' 'cotengra==0.8.2' 'autoray==0.11.0' 'pytest==7.4.4'
+        run: python -m pip install -r requirements/source.txt -e '.[dev]'
 
       - name: Run unit tests
         run: python -m pytest -q --jittor-device=cpu

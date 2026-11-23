@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,26 +8,46 @@ version = "0.1.0"
 description = "Jittor backend plugin for TensorCircuit-NG"
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Jittor project contributors" }]
+keywords = ["jittor", "tensorcircuit", "quantum computing", "tensor networks"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+]
 dependencies = [
     "jittor==2.0.2",
     "tensorcircuit-ng>=1.10,<1.11",
     "tensornetwork-ng>=0.5.4,<0.6",
 ]
 
+[project.urls]
+Repository = "https://github.com/Jittor/jittor-tensorcircuit"
+Issues = "https://github.com/Jittor/jittor-tensorcircuit/issues"
+Documentation = "https://github.com/Jittor/jittor-tensorcircuit#readme"
+
 [project.optional-dependencies]
 dev = [
-    "black[jupyter]",
+    "autoray==0.8.2; python_version < '3.11'",
+    "autoray==0.11.0; python_version >= '3.11'",
+    "black==24.8.0",
+    "cotengra==0.7.5; python_version < '3.11'",
+    "cotengra==0.8.2; python_version >= '3.11'",
     "mypy==1.11.2",
-    "pylint==3.2.6",
     "pytest==7.4.4",
     "pytest-cov",
     "pytest-xdist",
+    "ruff==0.17.6",
+    "tomli>=2,<3; python_version < '3.11'",
 ]
 gpu = ["cupy-cuda12x"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+jittor_tensorcircuit = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -36,8 +56,15 @@ markers = [
 ]
 
 [tool.black]
-target-version = ["py311"]
+target-version = ["py39"]
+
+[tool.ruff]
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E9", "F"]
 
 [tool.mypy]
+python_version = "3.9"
 follow_imports = "skip"
 ignore_missing_imports = true

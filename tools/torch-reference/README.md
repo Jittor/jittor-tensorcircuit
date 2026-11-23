@@ -3,7 +3,7 @@
 This uv project pins the CPU-only PyTorch reference used by differential tests.
 It intentionally does not contain Jittor, the Jittor plugin, CuPy, or CUDA wheels.
 
-From the plugin repository root run:
+Install `uv`, then run from the plugin repository root:
 
 ```bash
 scripts/setup_torch_reference.sh
@@ -11,7 +11,7 @@ source scripts/activate_cpu.sh
 python -m pytest -q -m reference --jittor-device=cpu
 ```
 
-The setup script puts the environment below the local cache directory instead of
-the JuiceFS workspace because importing Python packages with many small files from
-JuiceFS is unnecessarily slow. Override the interpreter with
-`JTTC_TORCH_PYTHON=/absolute/path/to/python` when needed.
+The environment uses Python 3.11.13 and the same TensorCircuit-NG Git commit
+as [`requirements/source.txt`](../../requirements/source.txt). The setup script
+prints the interpreter path under `${XDG_CACHE_HOME:-$HOME/.cache}`. Set
+`JTTC_TORCH_PYTHON=/absolute/path/to/python` to use an existing environment.

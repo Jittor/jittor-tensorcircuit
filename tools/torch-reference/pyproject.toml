@@ -15,7 +15,7 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
-tensorcircuit-ng = { path = "../../../tensorcircuit-ng", editable = true }
+tensorcircuit-ng = { git = "https://github.com/tensorcircuit/tensorcircuit-ng.git", rev = "85b410631164907fa8be88f94720a5a4f677e97f" }
 torch = { index = "pytorch-cpu" }
 
 [[tool.uv.index]]

@@ -5,6 +5,9 @@ This initial harness measures eager execution, not function-level compilation,
 optimizer throughput, peak memory, or a complete performance acceptance suite.
 It never installs dependencies or modifies either backend.
 
+The [GPU performance report (Chinese)](../../docs/performance.md) documents
+the separate four-backend study, including whole-graph runs and measured CSVs.
+
 The TFIM Hamiltonian and RZZ/RX ansatz follow TensorCircuit-NG's
 `examples/benchmark_jax_vs_torch_vqe.py`. Here both backends use the same
 `expectation_ps` Pauli-term sum and `plain` fixed reverse-linear contractor.
@@ -137,8 +140,8 @@ terms alone is insufficient. This measures the state sampling path, not backend 
 tensor-network perfect sampling, or MPS sequential measurement. Different
 frameworks need not generate the same sequence for the same seed. Native RNG
 state/replay/distribution semantics and MPS measurement lifecycle remain separate
-correctness tests (`tests/test_random.py`, `tests/test_native_random.py`, and
-`tests/test_measure_sample.py`),
+correctness tests (`tests/unit/test_random.py`, `tests/unit/test_native_random.py`, and
+`tests/unit/test_measure_sample.py`),
 not performance wins inferred from deterministic status replay.
 
 Select `--dtype complex128` for matching float64 parameters and complex128
@@ -223,8 +226,9 @@ with measurements using the natural CPU default.
 
 ## Environment and invocation
 
-Follow the project's [installation guide](../../docs/installation.md) for Jittor and prepare a separate
-PyTorch interpreter. Install Jittor and TensorCircuit-NG from Git checkouts so
+Follow the project's [installation instructions](../../README_en.md#installation)
+for Jittor and prepare a separate PyTorch interpreter. Install Jittor and
+TensorCircuit-NG from Git checkouts so
 the harness can verify their source revisions. Both interpreters must use the
 same TensorCircuit-NG source and matching TensorNetwork-NG, NumPy, and SciPy
 versions.
@@ -342,7 +346,7 @@ general PyTorch parity or distinguish adapter cost from Jittor kernel cost.
 Run framework-free harness tests with:
 
 ```bash
-python -m pytest --noconftest tests/test_performance_harness.py -q
+python -m pytest -q tests/tools/test_performance_harness.py
 python tools/performance/run.py --help
 ```
 
@@ -445,6 +449,6 @@ be reported separately from native step-trace results.
 Run the additional framework-free tests with:
 
 ```bash
-python -m pytest --noconftest tests/test_performance_profile.py -q
+python -m pytest -q tests/tools/test_performance_profile.py
 python tools/performance/profile_workload.py --help
 ```

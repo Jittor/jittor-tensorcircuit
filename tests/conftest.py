@@ -7,13 +7,8 @@ from pathlib import Path
 import subprocess
 from typing import Any, Callable, Dict, Iterator, Tuple
 
-import jittor as jt
 import numpy as np
 import pytest
-import tensorcircuit as tc
-from tensorcircuit import cons
-
-import jittor_tensorcircuit as jtc
 
 ReferenceResult = Tuple[Dict[str, np.ndarray], Dict[str, Any]]
 _MISSING = object()
@@ -33,14 +28,23 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 def jittor_device(pytestconfig: pytest.Config) -> str:
     """Resolve and validate the process-wide Jittor device profile."""
     device = str(pytestconfig.getoption("--jittor-device"))
-    if device == "cuda" and not jt.compiler.has_cuda:
-        pytest.fail("CUDA was requested, but Jittor did not detect a CUDA compiler")
+    if device == "cuda":
+        import jittor as jt
+
+        if not jt.compiler.has_cuda:
+            pytest.fail("CUDA was requested, but Jittor did not detect a CUDA compiler")
     return device
 
 
 @pytest.fixture
 def jittorb(jittor_device: str) -> Iterator[Any]:
     """Install an isolated complex64 Jittor TensorCircuit runtime."""
+    import jittor as jt
+    import tensorcircuit as tc
+    from tensorcircuit import cons
+
+    import jittor_tensorcircuit as jtc
+
     old_backend = tc.backend.name
     old_dtype = cons.dtypestr
     old_contractor = cons.contractor

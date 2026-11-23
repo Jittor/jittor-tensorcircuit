@@ -5,22 +5,36 @@ from __future__ import annotations
 import argparse
 import ast
 import importlib.metadata
+import importlib.util
 import json
 from pathlib import Path
 import sys
-import tomllib
 from typing import Any, Dict, Iterable, List, Mapping, Tuple
 
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
+
 ROOT = Path(__file__).resolve().parents[1]
-TC_ROOT = ROOT.parent / "tensorcircuit-ng"
-TN_ROOT = Path(importlib.metadata.distribution("tensornetwork-ng").locate_file(""))
-SOURCES = {
-    "tensornetwork_abstract": TN_ROOT / "tensornetwork/backends/abstract_backend.py",
-    "tensornetwork_pytorch": TN_ROOT
-    / "tensornetwork/backends/pytorch/pytorch_backend.py",
-    "tensorcircuit_extended": TC_ROOT / "tensorcircuit/backends/abstract_backend.py",
-    "tensorcircuit_pytorch": TC_ROOT / "tensorcircuit/backends/pytorch_backend.py",
-    "jittor_backend": ROOT / "src/jittor_tensorcircuit/backend.py",
+BACKEND = ROOT / "src/jittor_tensorcircuit/backend.py"
+UPSTREAM_SOURCES = {
+    "tensornetwork_abstract": (
+        "tensornetwork-ng",
+        "tensornetwork/backends/abstract_backend.py",
+    ),
+    "tensornetwork_pytorch": (
+        "tensornetwork-ng",
+        "tensornetwork/backends/pytorch/pytorch_backend.py",
+    ),
+    "tensorcircuit_extended": (
+        "tensorcircuit-ng",
+        "tensorcircuit/backends/abstract_backend.py",
+    ),
+    "tensorcircuit_pytorch": (
+        "tensorcircuit-ng",
+        "tensorcircuit/backends/pytorch_backend.py",
+    ),
 }
 PROFILES = (
     "cpu-complex64-eager",
@@ -52,12 +66,54 @@ AD_METHODS = {
 }
 
 
-def _class_node(path: Path, class_name: str) -> ast.ClassDef:
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+def _package_source(distribution_name: str, relative: str) -> Path:
+    dist = importlib.metadata.distribution(distribution_name)
+    path = Path(dist.locate_file(relative))
+    if path.is_file():
+        return path
+
+    # Editable installs may only expose dist-info in site-packages. Look up the
+    # package through Python's import machinery without importing the backend.
+    package, rest = relative.split("/", 1)
+    spec = importlib.util.find_spec(package)
+    if spec is not None and spec.origin is not None:
+        path = Path(spec.origin).parent / rest
+        if path.is_file():
+            return path
+    raise FileNotFoundError(f"{distribution_name} does not provide {relative}")
+
+
+def _source_tree(path: Path) -> ast.Module:
+    return ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+
+
+def _find_class(tree: ast.Module, class_name: str) -> ast.ClassDef:
     for node in tree.body:
         if isinstance(node, ast.ClassDef) and node.name == class_name:
             return node
-    raise ValueError(f"{class_name} is absent from {path}")
+    raise ValueError(f"Missing class {class_name}")
+
+
+def _class_node(path: Path, class_name: str) -> ast.ClassDef:
+    return _find_class(_source_tree(path), class_name)
+
+
+def _jittor_classes() -> Dict[Path, ast.ClassDef]:
+    tree = _source_tree(BACKEND)
+    backend = _find_class(tree, "JittorBackend")
+    local_imports = {
+        alias.asname or alias.name: (node.module, alias.name)
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module
+        for alias in node.names
+    }
+    classes = {BACKEND: backend}
+    for base in backend.bases:
+        if isinstance(base, ast.Name) and base.id in local_imports:
+            module, name = local_imports[base.id]
+            path = BACKEND.parent.joinpath(*module.split(".")).with_suffix(".py")
+            classes[path] = _class_node(path, name)
+    return classes
 
 
 def _methods(node: ast.ClassDef) -> Dict[str, ast.FunctionDef | ast.AsyncFunctionDef]:
@@ -179,7 +235,7 @@ def _resolution(
 
 def _overrides() -> Dict[str, Dict[str, Any]]:
     data = tomllib.loads(
-        (ROOT / "backend-capabilities.overrides.toml").read_text(encoding="utf-8")
+        (ROOT / "tools/capabilities/overrides.toml").read_text(encoding="utf-8")
     )
     if data.get("schema_version") != 1:
         raise ValueError("unsupported override schema")
@@ -193,36 +249,32 @@ def _overrides() -> Dict[str, Dict[str, Any]]:
     return overrides
 
 
-def _relative(path: Path) -> str:
-    # Artifact identity must not depend on the checkout name, symlinks or venv.
-    for name, root in (
-        ("tensornetwork-ng", TN_ROOT),
-        ("tensorcircuit-ng", TC_ROOT),
-        ("jittor-tensorcircuit", ROOT),
-    ):
-        try:
-            relative = path.resolve().relative_to(root.resolve())
-        except ValueError:
-            continue
-        return f"{name}/{relative.as_posix()}"
-    raise ValueError(f"source is outside the known project roots: {path}")
-
-
 def build_matrix() -> Dict[str, Any]:
+    sources = {
+        name: _package_source(distribution_name, relative)
+        for name, (distribution_name, relative) in UPSTREAM_SOURCES.items()
+    }
     tn_base = _methods(
-        _class_node(SOURCES["tensornetwork_abstract"], "AbstractBackend")
+        _class_node(sources["tensornetwork_abstract"], "AbstractBackend")
     )
-    tn_torch = _methods(_class_node(SOURCES["tensornetwork_pytorch"], "PyTorchBackend"))
-    extended_node = _class_node(SOURCES["tensorcircuit_extended"], "ExtendedBackend")
+    tn_torch = _methods(_class_node(sources["tensornetwork_pytorch"], "PyTorchBackend"))
+    extended_node = _class_node(sources["tensorcircuit_extended"], "ExtendedBackend")
     extended = _methods(extended_node)
     extended_aliases = _aliases(extended_node)
-    torch_node = _class_node(SOURCES["tensorcircuit_pytorch"], "PyTorchBackend")
+    torch_node = _class_node(sources["tensorcircuit_pytorch"], "PyTorchBackend")
     torch_direct = _methods(torch_node)
     torch_aliases = _aliases(torch_node)
-    torch_patches = _patched_methods(SOURCES["tensorcircuit_pytorch"], "PyTorchBackend")
-    jittor_node = _class_node(SOURCES["jittor_backend"], "JittorBackend")
-    jittor_direct = _methods(jittor_node)
-    jittor_aliases = _aliases(jittor_node)
+    torch_patches = _patched_methods(sources["tensorcircuit_pytorch"], "PyTorchBackend")
+    jittor_classes = _jittor_classes()
+    jittor_direct: Dict[str, ast.FunctionDef | ast.AsyncFunctionDef] = {}
+    jittor_aliases: Dict[str, str] = {}
+    for node in jittor_classes.values():
+        for name, method in _methods(node).items():
+            if name not in jittor_aliases:
+                jittor_direct.setdefault(name, method)
+        for alias, target in _aliases(node).items():
+            if alias not in jittor_direct:
+                jittor_aliases.setdefault(alias, target)
     overrides = _overrides()
 
     # PyTorchBackend also exposes backend-specific public API (currently the
@@ -372,78 +424,39 @@ def build_matrix() -> Dict[str, Any]:
         "schema_version": 1,
         "backend": "jittor",
         "assessment_baseline": (
-            "2026-11-03 adds scoped cumsum/item/cast/control-flow/tree/Jacobian "
-            "assessments on plugin ef66b6cb plus the recorded closeout patch, "
-            "backend.py SHA256 "
-            "6d27bd994da7fec121683087d793184385e0dbe8150a09cfecf88dd99f2f8a2a, "
-            "with clean Jittor fix-flaw@d373fc34b4a1ad692d43ef104a4ebd9a501279f7. "
-            "See results/2026-11-03-plugin-closeout/README.md and candidate-source.json "
-            "for the exact measured runtime/test/tool snapshot; historical grades "
-            "are not automatically promoted. "
-            "063531e5 historical assessments and scoped 316e1fe79 revisions; "
-            "accepted fixed historical P3 combination is based on 6c0b4c26 "
-            "(backend.py SHA256 "
-            "86cef49700c6ec88e8ae0bb62c5261a2894e656f70390ebcc1bd5d1736a2b64d); "
-            "guarded equal-batch matmul and Jittor shape metadata fast paths; "
-            "CUDA-only bounded tensordot metadata planning; Jittor "
-            "2.0.0@8657475f510f28a3157d1316b8132b905a081037, "
-            "tree aac8abdcf21fb2ee02d769582a3218d980f7d3f0, "
-            "including a4d3d41a and f33ef6b83, with TensorCircuit-NG e606e50b; "
-            "current candidate scoped results and exact sources are recorded "
-            "separately in development-plan.md#当前验收; this historical hash "
-            "does not identify the current working tree"
+            "Historical P3 assessments and scoped updates through the November "
+            "2026 plugin closeout. Exact measured revisions and validation scope "
+            "are recorded in the P3 archive."
         ),
         "verification_notes": (
-            "The 2026-11-03 frozen-source CPU/CUDA suites and plugin guide examples "
-            "have separate receipts in results/2026-11-03-plugin-closeout/README.md. "
-            "Only newly tested bounded contracts receive revised grades; native "
-            "batching remains opt-in, capture is deterministic internal-AD only, "
-            "and CPU scan widening is an adapter protection, not a core fix. "
-            "Capability prose/generated artifacts were updated after measurements "
-            "without changing runtime, numerical tests or benchmark code. "
-            "Per-method grades preserve historical evidence and scoped revisions "
-            "from 316e1fe79 rather than automatically promoting whole profiles. "
-            "Current candidate scoped results are recorded separately in "
-            "development-plan.md#当前验收, not inferred from historical candidates "
-            "or framework-free checks. They do not automatically replace the "
-            "accepted fixed historical assessment with a new full baseline. "
-            "Historical acceptance and performance "
-            "reports retain their original source identities. In the accepted "
-            "historical combination, the sole allowed "
-            "CUDA xfail is CuPy 13.6.0 negative-stride production, not the Jittor "
-            "consumer; CUDA-only CPU skips require separate real-device coverage. "
-            "QR factor reuse was withdrawn after inconclusive A/B results; "
-            "rank synchronization, native full-rank QR, the previous regularized "
-            "backward and its first-order-only guard remain. "
-            "These are historical source regressions, not revalidation of a newly built "
-            "wheel. The published 0.1.0b1 wheel has separate 786-case acceptance "
-            "evidence and does not include the later matmul or AD-wrapper optimizations. "
-            "Jittor and TensorCircuit use pinned editable sources; neither "
-            "all-API support nor full complex128 acceptance nor PyPI-only "
-            "installation is certified. See development-plan.md#当前验收, "
-            "releases/0.1.0b1.md and jittor-core-gaps.md for scope and open gaps."
+            "Implementation and signatures are derived from the current sources. "
+            "Per-method assessments retain the scope of their original tests. "
+            "Historical acceptance and GPU measurements are documented in the "
+            "P3 archive and the performance report."
         ),
         "profiles": list(PROFILES),
         "profile_constraints": {
-            "cpu-complex128-eager": (
-                "Native complex128 is registered upstream; full profile acceptance "
-                "remains pending. The merged operand-cast fix is part of the baseline; "
-                "see development-plan.md for scoped CPU/CUDA evidence. New complex64 "
-                "linalg higher-order AD regressions do not certify complex128, "
-                "degenerate spectra or arbitrary callback differentiation. "
-                "Historical assessments do not establish full profile support."
-            ),
-            "cuda-complex128-eager": (
-                "Native complex128 is registered upstream; full profile acceptance "
-                "remains pending. The merged operand-cast fix is part of the baseline; "
-                "see development-plan.md for scoped CPU/CUDA evidence. New complex64 "
-                "linalg higher-order AD regressions do not certify complex128, "
-                "degenerate spectra or arbitrary callback differentiation. "
-                "Historical assessments do not establish full profile support."
-            ),
+            profile: (
+                "Scoped historical evidence only. Full complex128 acceptance, "
+                "degenerate spectra and arbitrary callback differentiation "
+                "remain outside the verified profile."
+            )
+            for profile in PROFILES
+            if "complex128" in profile
         },
         "status_definitions": STATUS_DEFINITIONS,
-        "sources": {name: _relative(path) for name, path in SOURCES.items()},
+        "sources": {
+            **{
+                name: f"{distribution_name}/{relative}"
+                for name, (distribution_name, relative) in UPSTREAM_SOURCES.items()
+            },
+            **{
+                f"jittor_{path.stem.lstrip('_')}": (
+                    f"jittor-tensorcircuit/{path.relative_to(ROOT).as_posix()}"
+                )
+                for path in jittor_classes
+            },
+        },
         "summary": summary,
         "capabilities": capabilities,
     }
@@ -493,7 +506,14 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=("generate", "check"))
     args = parser.parse_args()
-    matrix = build_matrix()
+    try:
+        matrix = build_matrix()
+    except (
+        importlib.metadata.PackageNotFoundError,
+        FileNotFoundError,
+        ValueError,
+    ) as exc:
+        parser.exit(1, f"{exc}\nSee the README for the pinned development install.\n")
     if args.command == "generate":
         for path, content in _artifacts(matrix):
             path.write_text(content, encoding="utf-8")

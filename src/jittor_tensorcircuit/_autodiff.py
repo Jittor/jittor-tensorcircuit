@@ -1,0 +1,287 @@
+"""Automatic differentiation, batching and graph replay."""
+
+from typing import Any, Callable, List, Optional, Sequence, Tuple, Union
+import warnings
+
+import jittor as jt
+from jittor.autograd import jvp as jittor_jvp
+from jittor.autograd import vjp as jittor_vjp
+from tensorcircuit.backends.abstract_backend import ExtendedBackend
+from tensornetwork.backends.abstract_backend import AbstractBackend
+
+from ._native_vmap import clone_batched_gradient_target, loop_vmap
+from ._types import JITTOR_TENSOR_TYPES, ArgNums, Tensor
+
+
+def _gradient_value(result: Any, has_aux: bool) -> Tensor:
+    if has_aux and (not isinstance(result, (tuple, list)) or len(result) < 2):
+        raise ValueError("has_aux=True requires a (value, aux) result")
+    value = result[0] if has_aux else result
+    if not isinstance(value, JITTOR_TENSOR_TYPES) or not str(value.dtype).startswith(
+        "float"
+    ):
+        raise TypeError("grad requires a real scalar Jittor Var output")
+    if tuple(value.shape) != ():
+        raise ValueError("grad requires a real scalar output; reduce it explicitly")
+    return value
+
+
+class _Autodiff(AbstractBackend, ExtendedBackend):
+    def stop_gradient(self, a: Tensor) -> Tensor:
+        # Clear a first-order-only guard on the new detached Var as well;
+        # reusing a detached gradient in a new objective is not gradgrad.
+        return a.detach().stop_grad()
+
+    def _prepare_gradient_args(
+        self, args: Sequence[Any], argnums: ArgNums
+    ) -> Tuple[Tuple[Any, ...], Tuple[int, ...]]:
+        indices: Tuple[int, ...]
+        if isinstance(argnums, int):
+            indices = (argnums,)
+        elif isinstance(argnums, (tuple, list)):
+            indices = tuple(argnums)
+        else:
+            raise TypeError("argnums must be an integer or sequence of integers")
+        if not indices or any(not isinstance(index, int) for index in indices):
+            raise ValueError("argnums must contain at least one integer")
+        if any(index < -len(args) or index >= len(args) for index in indices):
+            raise ValueError("argnums index is out of range for positional arguments")
+        indices = tuple(index % len(args) for index in indices)
+        if len(set(indices)) != len(indices):
+            raise ValueError("argnums must not contain duplicate positions")
+
+        prepared = list(args)
+        for index in indices:
+            leaves, spec = self.tree_flatten(args[index])
+            if not leaves or not all(self.is_tensor(leaf) for leaf in leaves):
+                raise TypeError("differentiated pytree leaves must be Jittor Vars")
+            if any(
+                not str(leaf.dtype).startswith(("float", "complex")) for leaf in leaves
+            ):
+                raise TypeError(
+                    "differentiated leaves must have floating or complex dtype"
+                )
+            # Each position is an independent differentiation target, including
+            # repeated leaves and aliases captured by the function's closure.
+            prepared[index] = self.tree_unflatten(
+                spec,
+                [
+                    (
+                        (
+                            leaf.clone().start_grad()
+                            if leaf.is_stop_grad()
+                            else leaf.clone()
+                        )
+                        if isinstance(leaf, jt.Var)
+                        else clone_batched_gradient_target(leaf)
+                    )
+                    for leaf in leaves
+                ],
+            )
+        return tuple(prepared), indices
+
+    def _gradients_for_args(
+        self, value: Tensor, args: Sequence[Any], argnums: ArgNums
+    ) -> Any:
+        indices = (argnums,) if isinstance(argnums, int) else tuple(argnums)
+        flat_targets: List[Tensor] = []
+        target_specs = []
+        target_sizes = []
+        for index in indices:
+            leaves, spec = self.tree_flatten(args[index])
+            if not leaves or not all(self.is_tensor(leaf) for leaf in leaves):
+                raise TypeError("differentiated pytree leaves must be Jittor Vars")
+            flat_targets.extend(leaves)
+            target_specs.append(spec)
+            target_sizes.append(len(leaves))
+
+        # Unused and stopped leaves are part of the gradient contract and get
+        # zeros, as in the other TensorCircuit backends. Jittor 2.0 warns for
+        # each such target; keep that warning out of user code.
+        with warnings.catch_warnings():
+            warnings.filterwarnings(
+                "ignore",
+                message=r"jt\.grad: target .* does not depend on the loss",
+                category=UserWarning,
+            )
+            flat_gradients = list(jt.grad(value, flat_targets))
+        gradients = []
+        offset = 0
+        for spec, size in zip(target_specs, target_sizes):
+            gradients.append(
+                self.tree_unflatten(spec, flat_gradients[offset : offset + size])
+            )
+            offset += size
+        return gradients[0] if isinstance(argnums, int) else tuple(gradients)
+
+    def grad(
+        self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
+    ) -> Callable[..., Any]:
+        value_and_grad = self.value_and_grad(f, argnums, has_aux)
+
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
+            value, gradients = value_and_grad(*args, **kwargs)
+            if has_aux:
+                return gradients, value[1:]
+            return gradients
+
+        return wrapper
+
+    def value_and_grad(
+        self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
+    ) -> Callable[..., Tuple[Any, Any]]:
+        def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
+            prepared, indices = self._prepare_gradient_args(args, argnums)
+            result = f(*prepared, **kwargs)
+            value = _gradient_value(result, has_aux)
+            gradients = self._gradients_for_args(value, prepared, indices)
+            if isinstance(argnums, int):
+                gradients = gradients[0]
+            return result, gradients
+
+        return wrapper
+
+    def vjp(
+        self,
+        f: Callable[..., Any],
+        inputs: Union[Tensor, Sequence[Tensor]],
+        v: Union[Tensor, Sequence[Tensor]],
+    ) -> Tuple[Union[Tensor, Sequence[Tensor]], Union[Tensor, Sequence[Tensor]]]:
+        normalized_inputs = tuple(inputs) if isinstance(inputs, list) else inputs
+        normalized_v = tuple(v) if isinstance(v, list) else v
+        return jittor_vjp(f, normalized_inputs, normalized_v, create_graph=True)
+
+    def jvp(
+        self,
+        f: Callable[..., Any],
+        inputs: Union[Tensor, Sequence[Tensor]],
+        v: Union[Tensor, Sequence[Tensor]],
+    ) -> Tuple[Union[Tensor, Sequence[Tensor]], Union[Tensor, Sequence[Tensor]]]:
+        normalized_inputs = tuple(inputs) if isinstance(inputs, list) else inputs
+        normalized_v = tuple(v) if isinstance(v, list) else v
+        return jittor_jvp(f, normalized_inputs, normalized_v)
+
+    def jit(
+        self,
+        f: Callable[..., Any],
+        static_argnums: Optional[ArgNums] = None,
+        jit_compile: Optional[bool] = None,
+        **kwargs: Any,
+    ) -> Callable[..., Any]:
+        del static_argnums, kwargs
+        if jit_compile:
+            raise NotImplementedError(
+                "JittorBackend does not support function-level `jit_compile=True`."
+            )
+        return f
+
+    def capture_step(
+        self, f: Callable[..., Any], *, record: bool = True
+    ) -> Callable[..., Any]:
+        """Explicitly replay a deterministic step that completes AD internally.
+
+        This is not ``jit`` or an externally differentiable transform. Python
+        side effects are trace-time effects; pass changing numerical values as
+        tensor arguments. Adapter RNG operations refuse capture and retain
+        eager stream advancement. Only plain tuple/list/dict inputs of Vars
+        and immutable Python scalars can replay; other containers run eagerly.
+        The core exposes replay diagnostics through ``stats``/``refused`` and
+        releases its retained graph with ``invalidate``.
+        """
+
+        def supported(value: Any) -> bool:
+            if isinstance(value, jt.Var) or value is None:
+                return True
+            if type(value) in (bool, int, float, str):
+                return True
+            if type(value) in (tuple, list):
+                return all(supported(child) for child in value)
+            if type(value) is dict:
+                return all(
+                    type(key) in (bool, int, float, str) and supported(child)
+                    for key, child in value.items()
+                )
+            return False
+
+        def checked(*args: Any, **kwargs: Any) -> Any:
+            # The core treats non-plain containers/objects as constants by id.
+            # Refuse replay before tracing their tensor leaves into an opaque
+            # holder, otherwise replacing a leaf could replay the old value.
+            if not supported(args) or not supported(kwargs):
+                jt.graph_replay_barrier(
+                    "TensorCircuit capture inputs require plain containers"
+                )
+            return f(*args, **kwargs)
+
+        return jt.capture_step(checked, record=record)
+
+    def vmap(
+        self,
+        f: Callable[..., Any],
+        vectorized_argnums: ArgNums = 0,
+        *,
+        native: bool = False,
+    ) -> Callable[..., Any]:
+        """Map leading axes, optionally using Jittor's limited native rules.
+
+        The default remains the pytree-aware Python loop. ``native=True``
+        builds one batched graph and calls ``f`` once; unsupported operations
+        raise without retrying the function through the loop. Native mode is
+        intended for the verified deterministic subset, not full vmap parity.
+        """
+        if native:
+            from ._native_vmap import native_vmap
+
+            return native_vmap(self, f, vectorized_argnums)
+
+        return loop_vmap(self, f, vectorized_argnums)
+
+    def vectorized_value_and_grad(
+        self,
+        f: Callable[..., Any],
+        argnums: ArgNums = 0,
+        vectorized_argnums: ArgNums = 0,
+        has_aux: bool = False,
+        *,
+        native: bool = False,
+    ) -> Callable[..., Tuple[Any, Any]]:
+        """Differentiate mapped values; shared-argument gradients are summed.
+
+        ``native`` selects the same opt-in batching rules as :meth:`vmap`.
+        Targets are prepared outside the transform so positional aliases
+        remain independent, including shared parameters.
+        """
+        differentiated = (argnums,) if isinstance(argnums, int) else tuple(argnums)
+        vectorized = (
+            (vectorized_argnums,)
+            if isinstance(vectorized_argnums, int)
+            else tuple(vectorized_argnums)
+        )
+
+        def checked_f(*args: Any, **kwargs: Any) -> Any:
+            result = f(*args, **kwargs)
+            _gradient_value(result, has_aux)
+            return result
+
+        mapped: Optional[Callable[..., Any]] = None
+
+        def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
+            nonlocal mapped
+            prepared, indices = self._prepare_gradient_args(args, differentiated)
+            # Preserve call-time validation after gradient targets are checked.
+            # The transform is reusable; its targets, pytrees and keyword values
+            # remain local to each invocation, including after a failed call.
+            if mapped is None:
+                mapped = self.vmap(
+                    checked_f, vectorized_argnums=vectorized, native=native
+                )
+            result = mapped(*prepared, **kwargs)
+            values = result[0] if has_aux else result
+            gradients = self._gradients_for_args(self.sum(values), prepared, indices)
+            if isinstance(argnums, int):
+                gradients = gradients[0]
+            return result, gradients
+
+        return wrapper
+
+    vvag = vectorized_value_and_grad

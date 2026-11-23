@@ -1,5 +1,6 @@
 """QR rank dispatch, numerical gradients, and higher-order boundaries."""
 
+from contextlib import ExitStack
 from unittest.mock import patch
 
 import jittor as jt
@@ -67,15 +68,18 @@ def test_qr_no_grad_bypasses_regularized_path(jittorb, jittor_device, decomposit
     data = np.zeros((2, 3), dtype=np.complex128)
     data[0, 0] = 1.0 + 0.2j
     matrix = jittorb.convert_to_tensor(data)
-    with (
-        patch.object(jt.linalg, "qr", wraps=jt.linalg.qr) as factorization,
-        patch.object(
-            module._RegularizedQR,
-            "apply",
-            side_effect=AssertionError("no_grad must bypass regularized AD"),
-        ),
-        jt.no_grad(),
-    ):
+    with ExitStack() as stack:
+        factorization = stack.enter_context(
+            patch.object(jt.linalg, "qr", wraps=jt.linalg.qr)
+        )
+        stack.enter_context(
+            patch.object(
+                module._RegularizedQR,
+                "apply",
+                side_effect=AssertionError("no_grad must bypass regularized AD"),
+            )
+        )
+        stack.enter_context(jt.no_grad())
         left, right = getattr(jittorb, decomposition)(matrix)
         reconstructed = jittorb.matmul(left, right)
     assert factorization.call_count == 1

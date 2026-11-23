@@ -1,28 +1,21 @@
 """TensorCircuit backend implemented with Jittor tensors."""
 
-from functools import lru_cache, reduce
+from functools import reduce
 import io
 from operator import index as integer_index, mul
-from typing import Any, Callable, List, Optional, Sequence, Tuple, Type, Union
-import warnings
+from typing import Any, Callable, Optional, Sequence, Tuple, Union
 
 import jittor as jt
 import numpy as np
-
-_JITTOR_TENSOR_TYPES: Tuple[Any, ...]
-try:
-    from jittor.vmap import BatchedVar
-except ImportError:
-    _JITTOR_TENSOR_TYPES = (jt.Var,)
-else:
-    _JITTOR_TENSOR_TYPES = (jt.Var, BatchedVar)
-from jittor.autograd import jvp as jittor_jvp
-from jittor.autograd import vjp as jittor_vjp
-from jittor.sparse import SparseCSR, SparseVar, sparse_array, spmm
+from jittor.sparse import SparseCSR, SparseVar
 from scipy.sparse import coo_matrix
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from ._autodiff import _Autodiff
+from ._contraction import _Contraction, _tensordot_plan as _tensordot_plan
+from ._device import _Device
+from ._linalg import _LinearAlgebra, _RegularizedQR as _RegularizedQR
 from ._native_random import (
     is_native_generator,
     make_native_generator,
@@ -30,47 +23,15 @@ from ._native_random import (
     native_randn,
     native_randu,
 )
-from ._native_vmap import clone_batched_gradient_target, loop_vmap
-
-Tensor = Any
-ArgNums = Union[int, Sequence[int]]
+from ._optimizer import jittor_optimizer
+from ._sparse import _Sparse
+from ._types import JITTOR_TENSOR_TYPES, ArgNums as ArgNums, Tensor
 
 
 def _shape(shape: Union[int, Sequence[int]]) -> Tuple[int, ...]:
     if isinstance(shape, int):
         return (shape,)
     return tuple(int(i) for i in shape)
-
-
-@lru_cache(maxsize=256)
-def _tensordot_plan(
-    shape1: Tuple[int, ...],
-    shape2: Tuple[int, ...],
-    axes1: Tuple[int, ...],
-    axes2: Tuple[int, ...],
-) -> Optional[Tuple[Tuple[int, ...], ...]]:
-    """Reuse immutable contraction metadata, never tensors or graph results."""
-    # Keep native reductions, empty products and validation on their own paths.
-    if len(axes1) != len(axes2) or 0 in shape1 or 0 in shape2:
-        return None
-    contracted = 1
-    for axis1, axis2 in zip(axes1, axes2):
-        size = shape1[axis1]
-        if size <= 1 or size != shape2[axis2]:
-            return None
-        contracted *= size
-    free1 = tuple(i for i in range(len(shape1)) if i not in axes1)
-    free2 = tuple(i for i in range(len(shape2)) if i not in axes2)
-    left = tuple(shape1[i] for i in free1)
-    right = tuple(shape2[i] for i in free2)
-    perm1, perm2 = free1 + axes1, axes2 + free2
-    return (
-        () if perm1 == tuple(range(len(shape1))) else perm1,
-        () if perm2 == tuple(range(len(shape2))) else perm2,
-        (reduce(mul, left, 1), contracted),
-        (contracted, reduce(mul, right, 1)),
-        left + right,
-    )
 
 
 def _dtype_name(dtype: Any, default: str) -> str:
@@ -120,7 +81,7 @@ def _tensor_input_dtype(value: Any) -> Optional[str]:
 
 
 def _is_complex_operand(value: Any) -> bool:
-    if isinstance(value, _JITTOR_TENSOR_TYPES):
+    if isinstance(value, JITTOR_TENSOR_TYPES):
         return "complex" in str(value.dtype)
     return bool(np.iscomplexobj(value))
 
@@ -171,92 +132,6 @@ def _reduction_axes(tensor: Tensor, axis: Any) -> Tuple[int, ...]:
     return tuple(normalized) if ndim else ()
 
 
-def _unit_phase(values: Tensor) -> Tensor:
-    """Return z / |z|, using one as the phase of an exact zero."""
-    magnitude = jt.abs(values)
-    nonzero = magnitude != 0
-    safe_magnitude = jt.where(nonzero, magnitude, jt.ones_like(magnitude))
-    phases = values / safe_magnitude
-    return jt.where(nonzero, phases, jt.ones_like(values))
-
-
-# TensorCircuit's PyTorch backend (pytorch_ops.torchqr_grad) clamps tiny R
-# diagonals to this value in the QR backward pass.
-_QR_EPSILON = 1e-8
-
-
-def _adjoint(matrix: Tensor) -> Tensor:
-    return jt.conj(matrix).transpose((1, 0))
-
-
-def _right_triangular_solve(x: Tensor, r: Tensor) -> Tensor:
-    """Return ``x @ inverse(r).H`` for a nonsingular square ``r``."""
-    return _adjoint(jt.linalg.solve(r, _adjoint(x)))
-
-
-def _qr_grad_square_and_deep(q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
-    size = r.shape[0]
-    eye = jt.init.eye((size, size), str(r.dtype))
-    diagonal = jt.diagonal(r)
-    clamped = jt.where(
-        jt.abs(diagonal) < _QR_EPSILON,
-        jt.ones_like(diagonal) * _QR_EPSILON,
-        diagonal,
-    )
-    r = r * (1 - eye) + eye * clamped.reshape((1, size))
-    qdq = jt.matmul(_adjoint(q), dq)
-    rdr = jt.matmul(r, _adjoint(dr))
-    tril = jt.tril(qdq - _adjoint(qdq) + rdr - _adjoint(rdr))
-    result = jt.matmul(q, dr + _right_triangular_solve(tril, r))
-    result = result + _right_triangular_solve(dq - jt.matmul(q, qdq), r)
-    if "complex" in str(q.dtype):
-        diagonal_m = eye * (rdr - _adjoint(qdq))
-        correction = diagonal_m - diagonal_m.real.cast(str(q.dtype))
-        result = result + _right_triangular_solve(jt.matmul(q, _adjoint(correction)), r)
-    return result
-
-
-def _qr_grad(a: Tensor, q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
-    """Port of TensorCircuit's ``torchqr_grad`` for reduced QR."""
-    rows, columns = q.shape[0], r.shape[1]
-    if rows >= columns:
-        return _qr_grad_square_and_deep(q, r, dq, dr)
-    y, u = a[:, rows:], r[:, :rows]
-    dv, du = dr[:, rows:], dr[:, :rows]
-    dx = _qr_grad_square_and_deep(q, u, dq + jt.matmul(y, _adjoint(dv)), du)
-    return jt.concat([dx, jt.matmul(q, dv)], dim=1)
-
-
-class _RegularizedQR(jt.Function):  # type: ignore[misc]
-    """Reduced QR with TensorCircuit's regularized first-order backward."""
-
-    def execute(self, a: Tensor) -> Tuple[Tensor, Tensor]:
-        q, r = jt.linalg.qr(a)
-        self.saved = (a.detach(), q.detach(), r.detach())
-        return q, r
-
-    def grad(self, dq: Optional[Tensor], dr: Optional[Tensor]) -> Tensor:
-        a, q, r = self.saved
-        dq = jt.zeros_like(q) if dq is None else dq
-        dr = jt.zeros_like(r) if dr is None else dr
-        # Saved factors are detached: this regularized branch is first-order
-        # only. Propagate the core's guard instead of silently returning a
-        # disconnected zero on a second backward.
-        return _qr_grad(a, q, r, dq, dr)._set_first_order_only()
-
-
-def _qr_matrix(matrix: Tensor) -> Tuple[Tensor, Tensor]:
-    q, r = jt.linalg.qr(matrix)
-    if not isinstance(matrix, jt.Var) or jt.flags.no_grad or matrix.is_stop_grad():
-        return q, r
-    # The native backward solves with R and fails on rank-deficient input;
-    # the PyTorch backend clamps tiny diagonals instead. Both agree otherwise,
-    # so only rank-deficient inputs leave the native higher-order path.
-    if not bool((jt.abs(jt.diagonal(r)) < _QR_EPSILON).any().item()):
-        return q, r
-    return _RegularizedQR.apply(matrix)
-
-
 def _check_integer_divisor(divisor: Tensor, output_dtype: str) -> None:
     """Enforce PyTorch's exception contract before native integer division.
 
@@ -285,97 +160,15 @@ def _division_output_dtype(x: Tensor, y: Tensor) -> str:
     return f"{prefix}{max(widths)}"
 
 
-def _gradient_value(result: Any, has_aux: bool) -> Tensor:
-    if has_aux and (not isinstance(result, (tuple, list)) or len(result) < 2):
-        raise ValueError("has_aux=True requires a (value, aux) result")
-    value = result[0] if has_aux else result
-    if not isinstance(value, _JITTOR_TENSOR_TYPES) or not str(value.dtype).startswith(
-        "float"
-    ):
-        raise TypeError("grad requires a real scalar Jittor Var output")
-    if tuple(value.shape) != ():
-        raise ValueError("grad requires a real scalar output; reduce it explicitly")
-    return value
-
-
-class jittor_optimizer:
-    """Adapt a factory to explicit gradients over stable parameter identities.
-
-    The factory may restore a native optimizer state before returning it. Native
-    optimizer hyperparameter semantics are retained; this is not a cross-backend
-    checkpoint format or a differentiable optimizer transform.
-    """
-
-    def __init__(self, optimizer: Any) -> None:
-        self.optimizer = optimizer
-        self.is_init = False
-
-    def update(self, grads: Any, params: Any) -> Any:
-        try:
-            ExtendedBackend.tree_map(None, lambda _p, _g: None, params, grads)
-        except (TypeError, ValueError) as error:
-            raise ValueError(
-                "optimizer gradients and parameters must share a pytree"
-            ) from error
-        flat_params, treedef = ExtendedBackend.tree_flatten(None, params)
-        flat_grads, _ = ExtendedBackend.tree_flatten(None, grads)
-        if not flat_params:
-            raise ValueError("optimizer parameters must not be empty")
-        for parameter, gradient in zip(flat_params, flat_grads):
-            if not isinstance(parameter, jt.Var) or not isinstance(gradient, jt.Var):
-                raise TypeError("optimizer leaves must be Jittor Vars")
-            if tuple(parameter.shape) != tuple(gradient.shape):
-                raise ValueError("optimizer gradient and parameter shapes differ")
-            if parameter.dtype != gradient.dtype:
-                raise ValueError("optimizer gradient and parameter dtypes differ")
-            if parameter.is_stop_grad():
-                raise ValueError("optimizer parameters must have gradients enabled")
-        if len({id(parameter) for parameter in flat_params}) != len(flat_params):
-            raise ValueError("optimizer parameters must not contain aliased leaves")
-
-        optimizer = self.optimizer if self.is_init else self.optimizer(flat_params)
-        if not hasattr(optimizer, "param_groups") or not hasattr(optimizer, "step"):
-            raise TypeError("optimizer must be a Jittor optimizer factory")
-        managed_params = [
-            parameter
-            for group in optimizer.param_groups
-            for parameter in group["params"]
-        ]
-        if len(managed_params) != len(flat_params) or any(
-            managed is not supplied
-            for managed, supplied in zip(managed_params, flat_params)
-        ):
-            raise ValueError(
-                "optimizer updates must use the same parameter Vars in the same order"
-            )
-
-        # Validate the entire update before initializing the adapter or replacing
-        # any group gradients. Detach a new view, not the caller's gradient Var.
-        self.optimizer = optimizer
-        self.is_init = True
-        offset = 0
-        for group in self.optimizer.param_groups:
-            count = len(group["params"])
-            group["grads"] = [
-                gradient.detach().stop_grad()
-                for gradient in flat_grads[offset : offset + count]
-            ]
-            offset += count
-
-        # Jittor normally advances n_step in Optimizer.backward(loss). The
-        # TensorCircuit contract supplies external gradients and calls step(None),
-        # so the adapter must advance it explicitly (Adam's bias correction uses it).
-        if hasattr(self.optimizer, "n_step"):
-            self.optimizer.n_step += 1
-            # Newer Jittor installs torch-style step wrappers, which also advance
-            # n_step. Use their native-backward marker to avoid a second advance.
-            if getattr(self.optimizer, "_torch_backward_step_marker", False):
-                self.optimizer._torch_backward_advanced_n_step = True
-        self.optimizer.step()
-        return ExtendedBackend.tree_unflatten(None, treedef, flat_params)
-
-
-class JittorBackend(AbstractBackend, ExtendedBackend):
+class JittorBackend(
+    _Contraction,
+    _LinearAlgebra,
+    _Sparse,
+    _Autodiff,
+    _Device,
+    AbstractBackend,
+    ExtendedBackend,
+):
     """Jittor implementation of the TensorNetwork and TensorCircuit backend APIs."""
 
     def __init__(self) -> None:
@@ -383,62 +176,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         self.name = "jittor"
 
     # TensorNetwork primitives
-    def tensordot(
-        self,
-        a: Tensor,
-        b: Tensor,
-        axes: Union[int, Sequence[Sequence[int]]],
-    ) -> Tensor:
-        if isinstance(axes, (tuple, list)):
-            if len(axes) != 2:
-                raise ValueError("tensordot axes must contain two dimension lists")
-            normalized = []
-            for tensor, dimensions in zip((a, b), axes):
-                ndim = len(tensor.shape)
-                current = []
-                for dimension in dimensions:
-                    dimension = integer_index(dimension)
-                    if not -ndim <= dimension < ndim:
-                        raise ValueError("tensordot axis is out of range")
-                    dimension %= ndim
-                    if dimension in current:
-                        raise ValueError("tensordot axes must not contain duplicates")
-                    current.append(dimension)
-                normalized.append(current)
-            # Jittor's native tensordot forwards these axes to TransposeOp,
-            # which accepts positive permutation axes only.
-            axes = normalized
-            if (
-                jt.flags.use_cuda
-                and isinstance(a, jt.Var)
-                and isinstance(b, jt.Var)
-                and a.dtype == b.dtype
-                and str(a.dtype) in ("float32", "float64", "complex64", "complex128")
-                # Respect explicit CPU placement even inside a CUDA profile.
-                # This query reads placement metadata without materialization.
-                and jt.core.dispatch_context([a, b])[0] == "cuda"
-            ):
-                plan = _tensordot_plan(
-                    tuple(a.shape), tuple(b.shape), tuple(axes[0]), tuple(axes[1])
-                )
-                if plan is not None:
-                    perm1, perm2, matrix1, matrix2, output = plan
-                    # Keep the native planner's exact operation order, including
-                    # reshape nodes for strided/transpose operands and their AD.
-                    left = a.permute(perm1) if perm1 else a
-                    right = b.permute(perm2) if perm2 else b
-                    return jt.matmul(
-                        left.reshape(matrix1), right.reshape(matrix2)
-                    ).reshape(output)
-        # The top-level torch-compat alias omits contracted-axis broadcasting
-        # and integer-dims validation; nn.tensordot implements both natively.
-        result = jt.nn.tensordot(a, b, dims=axes)
-        if 0 in a.shape or 0 in b.shape:
-            # Preserve native shape/dtype validation without executing a GEMM
-            # with zero leading dimensions. An empty product is identically zero.
-            return jt.zeros(result.shape, dtype=result.dtype)
-        return result
-
     def reshape(self, tensor: Tensor, shape: Sequence[Tensor]) -> Tensor:
         return tensor.reshape(_shape(shape))
 
@@ -461,75 +198,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         )
         return tensor[slices]
 
-    def svd(
-        self,
-        tensor: Tensor,
-        pivot_axis: int = -1,
-        max_singular_values: Optional[int] = None,
-        max_truncation_error: Optional[float] = None,
-        relative: Optional[bool] = False,
-    ) -> Tuple[Tensor, Tensor, Tensor, Tensor]:
-        left_dims = tuple(tensor.shape[:pivot_axis])
-        right_dims = tuple(tensor.shape[pivot_axis:])
-        matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        u, s, vh = jt.linalg.svd(matrix, full_matrices=False)
-        singular_value_limit = (
-            len(s) if max_singular_values is None else min(max_singular_values, len(s))
-        )
-        if max_truncation_error is None:
-            error_limit = singular_value_limit
-        else:
-            magnitudes = jt.abs(s)
-            truncation_errors = jt.sqrt(
-                jt.cumsum((magnitudes * magnitudes)[::-1], dim=0)
-            )
-            threshold: Any = max_truncation_error
-            if relative:
-                threshold = threshold * magnitudes[0]
-            error_limit = int(jt.sum(truncation_errors > threshold).item())
-        keep = min(singular_value_limit, error_limit)
-        s_rest = s[keep:]
-        u = u[:, :keep].reshape(left_dims + (keep,))
-        s = s[:keep]
-        vh = vh[:keep, :].reshape((keep,) + right_dims)
-        return u, s, vh, s_rest
-
-    def qr(
-        self,
-        tensor: Tensor,
-        pivot_axis: int = -1,
-        non_negative_diagonal: bool = False,
-    ) -> Tuple[Tensor, Tensor]:
-        left_dims = tuple(tensor.shape[:pivot_axis])
-        right_dims = tuple(tensor.shape[pivot_axis:])
-        matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        q, r = _qr_matrix(matrix)
-        if non_negative_diagonal:
-            phases = _unit_phase(jt.diagonal(r))
-            q = q * phases
-            r = jt.conj(phases).reshape((-1, 1)) * r
-        center = q.shape[1]
-        return q.reshape(left_dims + (center,)), r.reshape((center,) + right_dims)
-
-    def rq(
-        self,
-        tensor: Tensor,
-        pivot_axis: int = -1,
-        non_negative_diagonal: bool = False,
-    ) -> Tuple[Tensor, Tensor]:
-        left_dims = tuple(tensor.shape[:pivot_axis])
-        right_dims = tuple(tensor.shape[pivot_axis:])
-        matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        qh, rh = _qr_matrix(_adjoint(matrix))
-        if non_negative_diagonal:
-            phases = _unit_phase(jt.diagonal(rh))
-            qh = qh * phases
-            rh = jt.conj(phases).reshape((-1, 1)) * rh
-        r = jt.conj(rh).transpose((1, 0))
-        q = jt.conj(qh).transpose((1, 0))
-        center = r.shape[1]
-        return r.reshape(left_dims + (center,)), q.reshape((center,) + right_dims)
-
     def shape_concat(self, values: Sequence[Tensor], axis: int) -> Tensor:
         if not any(self.is_tensor(v) for v in values):
             # Host shape pieces stay on the host: TensorNetwork feeds the
@@ -546,15 +214,12 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return np.asarray(self.shape_tuple(tensor), dtype=np.int32)
 
     def shape_tuple(self, tensor: Tensor) -> Tuple[Optional[int], ...]:
-        if isinstance(tensor, _JITTOR_TENSOR_TYPES):
+        if isinstance(tensor, JITTOR_TENSOR_TYPES):
             # Var and BatchedVar already expose Python integer dimensions.
             # TensorNetwork queries these metadata repeatedly while building
             # edges; avoid a Python generator/int conversion for every axis.
             return tuple(tensor.shape)
         return tuple(int(i) for i in tensor.shape)
-
-    def sparse_shape(self, tensor: Tensor) -> Tuple[Optional[int], ...]:
-        return self.shape_tuple(tensor)
 
     def shape_prod(self, values: Tensor) -> Tensor:
         if isinstance(values, jt.Var):
@@ -573,26 +238,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         if dtype is None:
             dtype = _tensor_input_dtype(tensor)
         return jt.array(tensor, dtype=None if dtype is None else _dtype_name(dtype, ""))
-
-    def outer_product(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
-        return jt.tensordot(tensor1, tensor2, dims=0)
-
-    def einsum(
-        self, expression: str, *tensors: Tensor, optimize: bool = True
-    ) -> Tensor:
-        del optimize
-        if len(tensors) == 1 and isinstance(tensors[0], (list, tuple)):
-            tensors = tuple(tensors[0])
-        result = jt.einsum(expression, *tensors)
-        if any(0 in tensor.shape for tensor in tensors):
-            # The lazy native graph supplies validation and output metadata;
-            # do not materialize its unsupported zero-K cuBLAS contraction.
-            return jt.zeros(result.shape, dtype=result.dtype)
-        return result
-
-    def norm(self, tensor: Tensor) -> Tensor:
-        # torch.norm flattens every axis; jt.norm reduces only dim=-1.
-        return jt.norm(tensor.reshape((-1,)))
 
     def eye(
         self, N: int, dtype: Optional[Any] = None, M: Optional[int] = None
@@ -697,118 +342,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def conj(self, tensor: Tensor) -> Tensor:
         return jt.conj(tensor)
 
-    def eigh(self, matrix: Tensor) -> Tuple[Tensor, Tensor]:
-        # Jittor folds the backward into the lower triangle. Projecting onto
-        # the promised Hermitian input space preserves the forward value and
-        # maps that cotangent to PyTorch's full Hermitian gradient convention.
-        matrix = (matrix + jt.conj(matrix).transpose(-1, -2)) * 0.5
-        eigenvalues, eigenvectors = jt.linalg.eigh(matrix)
-        if "complex" in self.dtype(matrix):
-            eigenvalues = self.real(eigenvalues)
-        return eigenvalues, eigenvectors
-
-    def eigsh_lanczos(
-        self,
-        A: Callable[..., Tensor],
-        args: Optional[List[Tensor]] = None,
-        initial_state: Optional[Tensor] = None,
-        shape: Optional[Tuple[int, ...]] = None,
-        dtype: Optional[Type[np.number]] = None,
-        num_krylov_vecs: int = 20,
-        numeig: int = 1,
-        tol: float = 1e-8,
-        delta: float = 1e-8,
-        ndiag: int = 20,
-        reorthogonalize: bool = False,
-    ) -> Tuple[Tensor, List[Tensor]]:
-        operator_args = [] if args is None else args
-        if num_krylov_vecs < numeig:
-            raise ValueError("`num_krylov_vecs` must be at least `numeig`")
-        if numeig > 1 and not reorthogonalize:
-            raise ValueError(
-                "`reorthogonalize=True` is required when `numeig` is greater than 1"
-            )
-        if initial_state is None:
-            if shape is None or dtype is None:
-                raise ValueError(
-                    "`shape` and `dtype` are required when `initial_state` is absent"
-                )
-            initial_state = self.randn(shape, dtype)
-        if not isinstance(initial_state, jt.Var):
-            raise TypeError(
-                f"Expected a Jittor Var initial state, got {type(initial_state)!r}"
-            )
-
-        vector = self.convert_to_tensor(initial_state)
-        initial_norm = self.norm(vector)
-        if float(np.asarray(self.numpy(initial_norm)).item()) < delta:
-            raise ValueError("`initial_state` must have non-zero norm")
-        vector = vector / initial_norm
-
-        krylov_vectors: List[Tensor] = []
-        diagonal: List[Tensor] = []
-        off_diagonal: List[Tensor] = []
-        old_eigenvalues: Optional[Tensor] = None
-
-        def tridiagonal() -> Tensor:
-            diagonal_tensor = self.stack(diagonal)
-            result = self.diagflat(diagonal_tensor)
-            if len(off_diagonal) > 1:
-                off_tensor = self.stack(off_diagonal[1:])
-                result = result + self.diagflat(off_tensor, 1)
-                result = result + self.diagflat(self.conj(off_tensor), -1)
-            return result
-
-        for iteration in range(num_krylov_vecs):
-            vector_norm = self.norm(vector)
-            if float(np.asarray(self.numpy(vector_norm)).item()) < delta:
-                break
-            vector = vector / vector_norm
-
-            if reorthogonalize:
-                for previous in krylov_vectors:
-                    overlap = self.sum(
-                        self.conj(previous).reshape((-1,)) * vector.reshape((-1,))
-                    )
-                    vector = vector - overlap * previous
-                corrected_norm = self.norm(vector)
-                if float(np.asarray(self.numpy(corrected_norm)).item()) < delta:
-                    break
-                vector = vector / corrected_norm
-
-            off_diagonal.append(vector_norm)
-            krylov_vectors.append(vector)
-            operated = A(vector, *operator_args)
-            if tuple(operated.shape) != tuple(vector.shape):
-                raise ValueError("Lanczos operator output shape must match its input")
-            diagonal.append(
-                self.sum(self.conj(vector).reshape((-1,)) * operated.reshape((-1,)))
-            )
-
-            if iteration > 0 and iteration % ndiag == 0 and len(diagonal) >= numeig:
-                eigenvalues, _ = self.eigh(tridiagonal())
-                if old_eigenvalues is not None:
-                    change = self.norm(eigenvalues[:numeig] - old_eigenvalues[:numeig])
-                    if float(np.asarray(self.numpy(change)).item()) < tol:
-                        break
-                old_eigenvalues = eigenvalues[:numeig]
-
-            residual = operated - vector * diagonal[-1]
-            if len(krylov_vectors) > 1:
-                residual = residual - krylov_vectors[-2] * off_diagonal[-1]
-            vector = residual
-
-        if not diagonal:
-            raise ValueError("Lanczos iteration did not produce a Krylov basis")
-        eigenvalues, coefficients = self.eigh(tridiagonal())
-        eigenvectors = []
-        for eigenvector_index in range(min(numeig, len(diagonal))):
-            state = self.zeros(initial_state.shape, dtype=self.dtype(initial_state))
-            for basis_index, basis in enumerate(krylov_vectors):
-                state = state + basis * coefficients[basis_index, eigenvector_index]
-            eigenvectors.append(state / self.norm(state))
-        return eigenvalues[:numeig], eigenvectors
-
     def addition(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
         return tensor1 + tensor2
 
@@ -823,9 +356,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
 
     def index_update(self, tensor: Tensor, mask: Tensor, assignee: Tensor) -> Tensor:
         return jt.where(mask, assignee, tensor)
-
-    def inv(self, matrix: Tensor) -> Tensor:
-        return jt.linalg.inv(matrix)
 
     def broadcast_right_multiplication(
         self, tensor1: Tensor, tensor2: Tensor
@@ -925,59 +455,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         # Native bindings distinguish int ``dim`` from sequence ``dims``;
         # the positional overload also works with BatchedVar reductions.
         return tensor.sum(axes, keepdims=keepdims)
-
-    def matmul(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
-        shape1, shape2 = tensor1.shape, tensor2.shape
-        if len(shape1) < 2 or len(shape2) < 2:
-            raise ValueError("inputs to matmul must have rank >= 2")
-        # Skip generic einsum parsing/reshape planning for ordinary dense
-        # matrices and exactly matching batches. Layout checks inspect metadata
-        # without materializing Vars; broadcasting keeps the general path.
-        # BatchedVar is not a jt.Var: keep native vmap on its einsum rule,
-        # including mixed logical ranks and nested transforms.
-        if (
-            isinstance(tensor1, jt.Var)
-            and isinstance(tensor2, jt.Var)
-            and shape1[:-2] == shape2[:-2]
-            and shape1[-1] == shape2[-2]
-            and 0 not in shape1
-            and 0 not in shape2
-            and tensor1.dtype == tensor2.dtype
-            and str(tensor1.dtype) in ("float32", "float64", "complex64", "complex128")
-            and tensor1._storage_is_contiguous()
-            and tensor2._storage_is_contiguous()
-            # Native GEMM can bypass a transpose's graph node, losing AD
-            # with respect to that intermediate even when storage is dense.
-            and not tensor1._is_last2_transpose_view()
-            and not tensor2._is_last2_transpose_view()
-        ):
-            return jt.matmul(tensor1, tensor2)
-        # TensorNetwork's contract is matrix-matrix multiplication, and its
-        # PyTorch implementation uses einsum (including singleton contraction
-        # broadcasting), not torch.matmul's vector promotion rules. Keep all
-        # empty/mixed-dtype/broadcast/strided/transpose cases on that path.
-        return self.einsum("...ab,...bc->...ac", tensor1, tensor2)
-
-    def diagflat(self, tensor: Tensor, k: int = 0) -> Tensor:
-        return jt.diag(tensor.reshape((-1,)), diagonal=k)
-
-    def diagonal(
-        self,
-        tensor: Tensor,
-        offset: int = 0,
-        axis1: int = -2,
-        axis2: int = -1,
-    ) -> Tensor:
-        return jt.diagonal(tensor, offset=offset, dim1=axis1, dim2=axis2)
-
-    def trace(
-        self,
-        tensor: Tensor,
-        offset: int = 0,
-        axis1: int = -2,
-        axis2: int = -1,
-    ) -> Tensor:
-        return self.diagonal(tensor, offset, axis1, axis2).sum(dim=-1)
 
     def abs(self, tensor: Tensor) -> Tensor:
         return jt.abs(tensor)
@@ -1108,70 +585,8 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             return coo_matrix((values, (indices[0], indices[1])), shape=tuple(a.shape))
         return a.numpy()
 
-    def expm(self, a: Tensor) -> Tensor:
-        if len(a.shape) < 2 or a.shape[-1] != a.shape[-2]:
-            raise ValueError("`expm` requires square matrices in the last two axes")
-
-        row_norms = self.sum(self.abs(a), axis=(-1,))
-        norm_value = float(np.asarray(self.numpy(self.max(row_norms))).item())
-        if not np.isfinite(norm_value):
-            raise ValueError("`expm` requires finite matrix entries")
-        scale = (
-            max(0, int(np.ceil(np.log2(norm_value / 0.5)))) if norm_value > 0.5 else 0
-        )
-        scaled = a / float(2**scale)
-        size = int(a.shape[-1])
-        identity = self.eye(size, dtype=self.dtype(a))
-        if len(a.shape) > 2:
-            identity = identity.broadcast(tuple(a.shape))
-
-        result = identity
-        term = identity
-        for order in range(1, 25):
-            term = self.matmul(term, scaled) / float(order)
-            result = result + term
-        for _ in range(scale):
-            result = self.matmul(result, result)
-        return result
-
-    def lobpcg_standard(
-        self,
-        a: Union[Tensor, Callable[[Tensor], Tensor]],
-        x0: Tensor,
-        m: int = 100,
-        tol: Optional[Union[Tensor, float]] = None,
-    ) -> Tuple[Tensor, Tensor, int]:
-        del m, tol
-        if callable(a):
-            raise NotImplementedError(
-                "JittorBackend dense LOBPCG fallback does not support callable "
-                "linear operators."
-            )
-        matrix = self.to_dense(a) if self.is_sparse(a) else a
-        if len(matrix.shape) != 2 or matrix.shape[0] != matrix.shape[1]:
-            raise ValueError("`lobpcg_standard` requires a square matrix")
-        if len(x0.shape) != 2 or x0.shape[0] != matrix.shape[0]:
-            raise ValueError("`x0` must have shape (matrix_size, eigenpair_count)")
-        count = int(x0.shape[1])
-        eigenvalues, eigenvectors = self.eigh(matrix)
-        return (
-            jt.flip(eigenvalues[-count:], dim=0),
-            jt.flip(eigenvectors[:, -count:], dim=1),
-            1,
-        )
-
     def i(self, dtype: Any = None) -> Tensor:
         return jt.array(1j, dtype=_dtype_name(dtype, _global_dtype()))
-
-    def det(self, a: Tensor) -> Tensor:
-        return jt.linalg.det(a)
-
-    def eigvalsh(self, a: Tensor) -> Tensor:
-        eigenvalues, _ = self.eigh(a)
-        return eigenvalues
-
-    def kron(self, a: Tensor, b: Tensor) -> Tensor:
-        return jt.nn.kron(a, b)
 
     def stack(self, a: Sequence[Tensor], axis: int = 0) -> Tensor:
         return jt.stack(a, dim=axis)
@@ -1458,7 +873,7 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         return reduce(mul, a.shape, 1)
 
     def is_tensor(self, a: Any) -> bool:
-        return isinstance(a, _JITTOR_TENSOR_TYPES)
+        return isinstance(a, JITTOR_TENSOR_TYPES)
 
     def cast(self, a: Tensor, dtype: Union[str, Any]) -> Tensor:
         dtype_name = _dtype_name(dtype, _global_dtype())
@@ -1536,10 +951,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
             return jt.all(a)
         return jt.all(a, tuple(axis))
 
-    def solve(self, A: Tensor, b: Tensor, **kws: Any) -> Tensor:
-        del kws
-        return jt.linalg.solve(A, b)
-
     def searchsorted(self, a: Tensor, v: Tensor, side: str = "left") -> Tensor:
         return jt.searchsorted(
             self.convert_to_tensor(a), self.convert_to_tensor(v), side=side
@@ -1610,93 +1021,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         if mode == "sub":
             flat_updates = -flat_updates
         return operand.clone().setitem(index_tuple, flat_updates, "add")
-
-    def coo_sparse_matrix(
-        self, indices: Tensor, values: Tensor, shape: Tensor
-    ) -> SparseVar:
-        indices = self.convert_to_tensor(indices, dtype="int32")
-        values = self.convert_to_tensor(values)
-        if isinstance(shape, jt.Var):
-            sparse_dims = tuple(int(i) for i in self.numpy(shape).tolist())
-        else:
-            sparse_dims = tuple(int(i) for i in shape)
-        if len(sparse_dims) != 2:
-            raise NotImplementedError(
-                "JittorBackend currently exposes rank-2 COO matrices only."
-            )
-        if len(indices.shape) != 2 or indices.shape[1] != 2:
-            raise ValueError("COO indices must have shape (nonzero_count, 2)")
-        return sparse_array(
-            indices.transpose((1, 0)), values, jt.NanoVector(sparse_dims)
-        )
-
-    def csr_sparse_matrix(
-        self, indptr: Tensor, indices: Tensor, values: Tensor, shape: Tensor
-    ) -> SparseCSR:
-        """Construct native CSR storage, retaining the values' gradient graph."""
-        indptr = self.convert_to_tensor(indptr)
-        indices = self.convert_to_tensor(indices)
-        values = self.convert_to_tensor(values)
-        if isinstance(shape, jt.Var):
-            sparse_dims = tuple(int(i) for i in self.numpy(shape).tolist())
-        else:
-            sparse_dims = tuple(int(i) for i in shape)
-        if len(sparse_dims) != 2:
-            raise NotImplementedError(
-                "JittorBackend currently exposes rank-2 CSR matrices only."
-            )
-        if any(size < 0 for size in sparse_dims):
-            raise ValueError("CSR dimensions must be nonnegative")
-        if any(len(array.shape) != 1 for array in (indptr, indices, values)):
-            raise ValueError("CSR indptr, indices and values must be rank-1 tensors")
-        if any(
-            self.dtype(array) not in ("int32", "int64") for array in (indptr, indices)
-        ):
-            raise TypeError("CSR indptr and indices must have int32 or int64 dtype")
-        return SparseCSR(indptr, indices, values, jt.NanoVector(sparse_dims))
-
-    def csr_sparse_matrix_from_numpy(self, a: Tensor) -> SparseCSR:
-        """Import a SciPy CSR matrix through its row pointers and stored values."""
-        return self.csr_sparse_matrix(a.indptr, a.indices, a.data, a.shape)
-
-    def sparse_dense_matmul(self, sp_a: Tensor, b: Tensor) -> Tensor:
-        if not self.is_sparse(sp_a):
-            raise TypeError("`sp_a` must be a Jittor SparseVar")
-        if len(b.shape) == 1:
-            return spmm(sp_a, b.reshape((-1, 1))).reshape((-1,))
-        return spmm(sp_a, b)
-
-    def sparse_csr_from_coo(self, coo: Tensor, strict: bool = False) -> Tensor:
-        del strict
-        if not isinstance(coo, SparseVar):
-            raise TypeError("`coo` must be a Jittor SparseVar")
-        return coo.to_csr()
-
-    def to_dense(self, sp_a: Tensor) -> Tensor:
-        if not self.is_sparse(sp_a):
-            raise TypeError("`sp_a` must be a Jittor SparseVar")
-        return sp_a.to_dense()
-
-    def is_sparse(self, a: Tensor) -> bool:
-        return isinstance(a, (SparseVar, SparseCSR))
-
-    def to_dlpack(self, a: Tensor) -> Any:
-        if isinstance(a, jt.Var):
-            # Keep the adapter's conservative contiguous-only beta contract,
-            # even when newer Jittor versions support strided DLPack export.
-            # Diagnose here without a host fetch or implicit copy.
-            a.sync()
-            if not a._storage_is_contiguous():
-                raise NotImplementedError(
-                    "This adapter's DLPack export requires contiguous storage; "
-                    "call .contiguous() explicitly before to_dlpack()."
-                )
-        elif self.is_tensor(a):
-            raise NotImplementedError("DLPack export inside native vmap is unsupported")
-        return jt.to_dlpack(a)
-
-    def from_dlpack(self, a: Any) -> Tensor:
-        return jt.from_dlpack(a)
 
     def meshgrid(self, *args: Any, **kwargs: Any) -> Any:
         return jt.meshgrid(*args, **kwargs)
@@ -1845,264 +1169,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
         indices = g.choice(values.shape[0], size=_shape(shape), p=probabilities)
         return values[jt.array(indices, dtype="int64")]
 
-    def stop_gradient(self, a: Tensor) -> Tensor:
-        # Clear a first-order-only guard on the new detached Var as well;
-        # reusing a detached gradient in a new objective is not gradgrad.
-        return a.detach().stop_grad()
-
-    def _prepare_gradient_args(
-        self, args: Sequence[Any], argnums: ArgNums
-    ) -> Tuple[Tuple[Any, ...], Tuple[int, ...]]:
-        indices: Tuple[int, ...]
-        if isinstance(argnums, int):
-            indices = (argnums,)
-        elif isinstance(argnums, (tuple, list)):
-            indices = tuple(argnums)
-        else:
-            raise TypeError("argnums must be an integer or sequence of integers")
-        if not indices or any(not isinstance(index, int) for index in indices):
-            raise ValueError("argnums must contain at least one integer")
-        if any(index < -len(args) or index >= len(args) for index in indices):
-            raise ValueError("argnums index is out of range for positional arguments")
-        indices = tuple(index % len(args) for index in indices)
-        if len(set(indices)) != len(indices):
-            raise ValueError("argnums must not contain duplicate positions")
-
-        prepared = list(args)
-        for index in indices:
-            leaves, spec = self.tree_flatten(args[index])
-            if not leaves or not all(self.is_tensor(leaf) for leaf in leaves):
-                raise TypeError("differentiated pytree leaves must be Jittor Vars")
-            if any(
-                not str(leaf.dtype).startswith(("float", "complex")) for leaf in leaves
-            ):
-                raise TypeError(
-                    "differentiated leaves must have floating or complex dtype"
-                )
-            # Each position is an independent differentiation target, including
-            # repeated leaves and aliases captured by the function's closure.
-            prepared[index] = self.tree_unflatten(
-                spec,
-                [
-                    (
-                        (
-                            leaf.clone().start_grad()
-                            if leaf.is_stop_grad()
-                            else leaf.clone()
-                        )
-                        if isinstance(leaf, jt.Var)
-                        else clone_batched_gradient_target(leaf)
-                    )
-                    for leaf in leaves
-                ],
-            )
-        return tuple(prepared), indices
-
-    def _gradients_for_args(
-        self, value: Tensor, args: Sequence[Any], argnums: ArgNums
-    ) -> Any:
-        indices = (argnums,) if isinstance(argnums, int) else tuple(argnums)
-        flat_targets: List[Tensor] = []
-        target_specs = []
-        target_sizes = []
-        for index in indices:
-            leaves, spec = self.tree_flatten(args[index])
-            if not leaves or not all(self.is_tensor(leaf) for leaf in leaves):
-                raise TypeError("differentiated pytree leaves must be Jittor Vars")
-            flat_targets.extend(leaves)
-            target_specs.append(spec)
-            target_sizes.append(len(leaves))
-
-        # Unused and stopped leaves are part of the gradient contract and get
-        # zeros, as in the other TensorCircuit backends. Jittor 2.0 warns for
-        # each such target; keep that warning out of user code.
-        with warnings.catch_warnings():
-            warnings.filterwarnings(
-                "ignore",
-                message=r"jt\.grad: target .* does not depend on the loss",
-                category=UserWarning,
-            )
-            flat_gradients = list(jt.grad(value, flat_targets))
-        gradients = []
-        offset = 0
-        for spec, size in zip(target_specs, target_sizes):
-            gradients.append(
-                self.tree_unflatten(spec, flat_gradients[offset : offset + size])
-            )
-            offset += size
-        return gradients[0] if isinstance(argnums, int) else tuple(gradients)
-
-    def grad(
-        self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
-    ) -> Callable[..., Any]:
-        value_and_grad = self.value_and_grad(f, argnums, has_aux)
-
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
-            value, gradients = value_and_grad(*args, **kwargs)
-            if has_aux:
-                return gradients, value[1:]
-            return gradients
-
-        return wrapper
-
-    def value_and_grad(
-        self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
-    ) -> Callable[..., Tuple[Any, Any]]:
-        def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
-            prepared, indices = self._prepare_gradient_args(args, argnums)
-            result = f(*prepared, **kwargs)
-            value = _gradient_value(result, has_aux)
-            gradients = self._gradients_for_args(value, prepared, indices)
-            if isinstance(argnums, int):
-                gradients = gradients[0]
-            return result, gradients
-
-        return wrapper
-
-    def vjp(
-        self,
-        f: Callable[..., Any],
-        inputs: Union[Tensor, Sequence[Tensor]],
-        v: Union[Tensor, Sequence[Tensor]],
-    ) -> Tuple[Union[Tensor, Sequence[Tensor]], Union[Tensor, Sequence[Tensor]]]:
-        normalized_inputs = tuple(inputs) if isinstance(inputs, list) else inputs
-        normalized_v = tuple(v) if isinstance(v, list) else v
-        return jittor_vjp(f, normalized_inputs, normalized_v, create_graph=True)
-
-    def jvp(
-        self,
-        f: Callable[..., Any],
-        inputs: Union[Tensor, Sequence[Tensor]],
-        v: Union[Tensor, Sequence[Tensor]],
-    ) -> Tuple[Union[Tensor, Sequence[Tensor]], Union[Tensor, Sequence[Tensor]]]:
-        normalized_inputs = tuple(inputs) if isinstance(inputs, list) else inputs
-        normalized_v = tuple(v) if isinstance(v, list) else v
-        return jittor_jvp(f, normalized_inputs, normalized_v)
-
-    def jit(
-        self,
-        f: Callable[..., Any],
-        static_argnums: Optional[ArgNums] = None,
-        jit_compile: Optional[bool] = None,
-        **kwargs: Any,
-    ) -> Callable[..., Any]:
-        del static_argnums, kwargs
-        if jit_compile:
-            raise NotImplementedError(
-                "JittorBackend does not support function-level `jit_compile=True`."
-            )
-        return f
-
-    def capture_step(
-        self, f: Callable[..., Any], *, record: bool = True
-    ) -> Callable[..., Any]:
-        """Explicitly replay a deterministic step that completes AD internally.
-
-        This is not ``jit`` or an externally differentiable transform. Python
-        side effects are trace-time effects; pass changing numerical values as
-        tensor arguments. Adapter RNG operations refuse capture and retain
-        eager stream advancement. Only plain tuple/list/dict inputs of Vars
-        and immutable Python scalars can replay; other containers run eagerly.
-        The core exposes replay diagnostics through ``stats``/``refused`` and
-        releases its retained graph with ``invalidate``.
-        """
-
-        def supported(value: Any) -> bool:
-            if isinstance(value, jt.Var) or value is None:
-                return True
-            if type(value) in (bool, int, float, str):
-                return True
-            if type(value) in (tuple, list):
-                return all(supported(child) for child in value)
-            if type(value) is dict:
-                return all(
-                    type(key) in (bool, int, float, str) and supported(child)
-                    for key, child in value.items()
-                )
-            return False
-
-        def checked(*args: Any, **kwargs: Any) -> Any:
-            # The core treats non-plain containers/objects as constants by id.
-            # Refuse replay before tracing their tensor leaves into an opaque
-            # holder, otherwise replacing a leaf could replay the old value.
-            if not supported(args) or not supported(kwargs):
-                jt.graph_replay_barrier(
-                    "TensorCircuit capture inputs require plain containers"
-                )
-            return f(*args, **kwargs)
-
-        return jt.capture_step(checked, record=record)
-
-    def vmap(
-        self,
-        f: Callable[..., Any],
-        vectorized_argnums: ArgNums = 0,
-        *,
-        native: bool = False,
-    ) -> Callable[..., Any]:
-        """Map leading axes, optionally using Jittor's limited native rules.
-
-        The default remains the pytree-aware Python loop. ``native=True``
-        builds one batched graph and calls ``f`` once; unsupported operations
-        raise without retrying the function through the loop. Native mode is
-        intended for the verified deterministic subset, not full vmap parity.
-        """
-        if native:
-            from ._native_vmap import native_vmap
-
-            return native_vmap(self, f, vectorized_argnums)
-
-        return loop_vmap(self, f, vectorized_argnums)
-
-    def vectorized_value_and_grad(
-        self,
-        f: Callable[..., Any],
-        argnums: ArgNums = 0,
-        vectorized_argnums: ArgNums = 0,
-        has_aux: bool = False,
-        *,
-        native: bool = False,
-    ) -> Callable[..., Tuple[Any, Any]]:
-        """Differentiate mapped values; shared-argument gradients are summed.
-
-        ``native`` selects the same opt-in batching rules as :meth:`vmap`.
-        Targets are prepared outside the transform so positional aliases
-        remain independent, including shared parameters.
-        """
-        differentiated = (argnums,) if isinstance(argnums, int) else tuple(argnums)
-        vectorized = (
-            (vectorized_argnums,)
-            if isinstance(vectorized_argnums, int)
-            else tuple(vectorized_argnums)
-        )
-
-        def checked_f(*args: Any, **kwargs: Any) -> Any:
-            result = f(*args, **kwargs)
-            _gradient_value(result, has_aux)
-            return result
-
-        mapped: Optional[Callable[..., Any]] = None
-
-        def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
-            nonlocal mapped
-            prepared, indices = self._prepare_gradient_args(args, differentiated)
-            # Preserve call-time validation after gradient targets are checked.
-            # The transform is reusable; its targets, pytrees and keyword values
-            # remain local to each invocation, including after a failed call.
-            if mapped is None:
-                mapped = self.vmap(
-                    checked_f, vectorized_argnums=vectorized, native=native
-                )
-            result = mapped(*prepared, **kwargs)
-            values = result[0] if has_aux else result
-            gradients = self._gradients_for_args(self.sum(values), prepared, indices)
-            if isinstance(argnums, int):
-                gradients = gradients[0]
-            return result, gradients
-
-        return wrapper
-
-    vvag = vectorized_value_and_grad
     optimizer = jittor_optimizer
 
     def expand_dims(self, a: Tensor, axis: int) -> Tensor:
@@ -2123,72 +1189,6 @@ class JittorBackend(AbstractBackend, ExtendedBackend):
     def switch(self, index: Tensor, branches: Sequence[Callable[[], Tensor]]) -> Tensor:
         # Do not silently truncate a floating-point branch index.
         return branches[integer_index(index.item())]()
-
-    def device(self, a: Tensor) -> str:
-        location = a.location()
-        if location == "device":
-            return f"gpu:{int(a.device_id)}"
-        if location == "cpu":
-            # Explicit CPU copies and legacy/allocator-specific host reads can
-            # reside here. A logical GPU label would skip a necessary copy.
-            return "cpu"
-        if location == "none":
-            # A host staging copy keeps its execution placement, but its
-            # pending allocation destination is CPU. Other explicitly placed
-            # tensors must use that placement: native Var.device currently
-            # falls back to the ambient flag before materialization.
-            if getattr(a, "_pending_host_copy", False):
-                return "cpu"
-            if int(getattr(a, "placement_backend", -1)) >= 0:
-                backend, index = jt.core.dispatch_context([a])
-                return self._dev2str(
-                    "cpu" if backend == "cpu" else f"{backend}:{index}"
-                )
-            # Preserve the native legacy tensor's own CUDA index.
-            return self._dev2str(a.device)
-        if location == "disk":
-            raise NotImplementedError(
-                "JittorBackend cannot determine the execution device of a "
-                "tensor swapped to disk."
-            )
-        raise ValueError(f"Unsupported Jittor tensor location: {location!r}")
-
-    def device_move(self, a: Tensor, dev: Any) -> Tensor:
-        target = self._dev2str(dev)
-        device_id = -1 if target == "cpu" else int(target.split(":", 1)[1])
-        if target != "cpu":
-            if device_id < 0:
-                raise IndexError("GPU index must be non-negative")
-            if not jt.compiler.has_cuda:
-                raise RuntimeError(
-                    "Cannot move a tensor to GPU in a CPU-only Jittor build"
-                )
-            if device_id >= int(jt.get_device_count()):
-                raise IndexError(f"GPU index {device_id} is not visible to Jittor")
-        if target == self.device(a) and a.location() != "none":
-            return a
-        # Both native paths create differentiable device_copy nodes without
-        # moving the source Var. Public to_device accepts CUDA indices only;
-        # cpu() owns the internal -1 target and its pending-host marker.
-        # Even a same-device lazy Var needs the copy to pin its placement:
-        # otherwise pending scalar-derived constants can follow another GPU.
-        if target != "cpu":
-            return a.to_device(device_id)
-        return a.cpu()
-
-    def _dev2str(self, dev: Any) -> str:
-        if isinstance(dev, str):
-            if dev in ("cpu", "cpu:0"):
-                return "cpu"
-            if dev == "cuda":
-                return "gpu:0"
-            if dev.startswith("cuda:") or dev.startswith("gpu:"):
-                index = dev.split(":", 1)[1]
-                return f"gpu:{int(index)}"
-        raise ValueError(f"Unsupported Jittor device: {dev!r}")
-
-    def _str2dev(self, str_: str) -> str:
-        return self._dev2str(str_)
 
 
 __all__ = ["JittorBackend"]

@@ -550,7 +550,17 @@ CASES: Dict[str, Callable[[Dict[str, np.ndarray]], Dict[str, np.ndarray]]] = {
 }
 
 
-def _git_revision(path: Path) -> str:
+def _tensorcircuit_revision() -> str:
+    distribution = importlib.metadata.distribution("tensorcircuit-ng")
+    direct_url = distribution.read_text("direct_url.json")
+    if direct_url:
+        commit = json.loads(direct_url).get("vcs_info", {}).get("commit_id")
+        if commit:
+            return commit
+
+    path = Path(tc.__file__).resolve().parents[1]
+    if not (path / ".git").exists():
+        return "unknown"
     result = subprocess.run(
         ["git", "-C", str(path), "rev-parse", "HEAD"],
         check=False,
@@ -584,7 +594,6 @@ def main() -> None:
     args.output.mkdir(parents=True, exist_ok=True)
     result_file = args.output / "result.npz"
     np.savez(result_file, **outputs)
-    tc_root = Path(tc.__file__).resolve().parents[1]
     metadata = {
         "schema_version": SCHEMA_VERSION,
         "case_id": case_id,
@@ -598,7 +607,7 @@ def main() -> None:
             "torch": torch.__version__,
             "torch_cuda": torch.version.cuda,
         },
-        "tensorcircuit_revision": _git_revision(tc_root),
+        "tensorcircuit_revision": _tensorcircuit_revision(),
         "jittor_available": importlib.util.find_spec("jittor") is not None,
         "outputs": {
             name: {"dtype": str(value.dtype), "shape": list(value.shape)}

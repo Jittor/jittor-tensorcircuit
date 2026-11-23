@@ -13,7 +13,7 @@ import weakref
 import numpy as np
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "tools/performance/profile_workload.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "tools/performance/profile_workload.py"
 
 
 def load_profile():

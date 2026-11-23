@@ -1,5 +1,5 @@
 version = 1
-revision = 2
+revision = 3
 requires-python = "==3.11.13"
 resolution-markers = [
     "(platform_machine != 'aarch64' and sys_platform == 'linux') or (sys_platform != 'darwin' and sys_platform != 'linux')",
@@ -64,7 +64,7 @@ requires-dist = [
     { name = "networkx", specifier = "==3.6.1" },
     { name = "numpy", specifier = "==1.26.4" },
     { name = "scipy", specifier = "==1.17.1" },
-    { name = "tensorcircuit-ng", editable = "../../../tensorcircuit-ng" },
+    { name = "tensorcircuit-ng", git = "https://github.com/tensorcircuit/tensorcircuit-ng.git?rev=85b410631164907fa8be88f94720a5a4f677e97f" },
     { name = "tensornetwork-ng", specifier = "==0.5.4" },
     { name = "torch", specifier = "==2.5.1", index = "https://download.pytorch.org/whl/cpu" },
 ]
@@ -166,7 +166,8 @@ wheels = [
 
 [[package]]
 name = "tensorcircuit-ng"
-source = { editable = "../../../tensorcircuit-ng" }
+version = "1.10.0"
+source = { git = "https://github.com/tensorcircuit/tensorcircuit-ng.git?rev=85b410631164907fa8be88f94720a5a4f677e97f#85b410631164907fa8be88f94720a5a4f677e97f" }
 dependencies = [
     { name = "networkx" },
     { name = "numpy" },
@@ -174,24 +175,6 @@ dependencies = [
     { name = "sympy" },
     { name = "tensornetwork-ng" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "jax", marker = "extra == 'jax'" },
-    { name = "jaxlib", marker = "extra == 'jax'" },
-    { name = "mthree", marker = "extra == 'cloud'", specifier = "<2.8" },
-    { name = "networkx" },
-    { name = "numpy" },
-    { name = "qiskit", marker = "extra == 'cloud'" },
-    { name = "qiskit", marker = "extra == 'qiskit'" },
-    { name = "scipy" },
-    { name = "symengine", marker = "extra == 'qiskit'" },
-    { name = "sympy" },
-    { name = "tensorflow", marker = "extra == 'tensorflow'" },
-    { name = "tensornetwork-ng" },
-    { name = "torch", marker = "extra == 'torch'" },
-]
-provides-extras = ["tensorflow", "jax", "torch", "qiskit", "cloud"]
 
 [[package]]
 name = "tensornetwork-ng"

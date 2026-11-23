@@ -1,5 +1,7 @@
 # GPU 性能评测
 
+本报告记录 Jittor、PyTorch、JAX 和 TensorFlow 的 GPU 评测。仓库内的 [性能对照工具](../tools/performance/README.md) 用于复现独立的 Jittor/PyTorch eager 对照流程。完整图表和 CSV 一并发布在 [Git 仓库的性能数据目录](https://github.com/Jittor/jittor-tensorcircuit/tree/main/docs/performance)。
+
 ## 评测方法
 
 | 项目 | 设置 |

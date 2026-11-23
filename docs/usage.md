@@ -1,47 +1,708 @@
 # 使用指南
 
-先配置 [CPU 或 CUDA 环境](installation.md)，再按 [README](../README.md) 注册后端并运行示例。以下代码沿用示例中的 `K`、`np` 和 `energy`。
+中文 | [English](usage_en.md)
 
-## 自动微分
+本文面向希望在 CPU 或 NVIDIA GPU 上使用 **jittor-tensorcircuit** 开发、训练与调优量子线路的开发者，涵盖环境配置、线路工作流、自动微分、原生批处理、整图回放（CUDA Graph）、优化器、随机数、设备迁移、DLPack 互操作以及常见问题排查。
 
-`K.grad` 和 `K.value_and_grad` 接收返回实标量的函数。量子线路的实期望值可以用 `K.real` 取得。插件支持多参数和 pytree 的一阶求导。
+> 如果想先了解整体性能与安装概览，见 [项目 README](../README.md)；查看 186 个后端合同方法的逐项支持状态，见 [后端能力矩阵](backend-capabilities.md)；查看四后端 GPU 评测细节，见 [GPU 性能报告](performance.md)。
 
-`K.jit` 默认使用 eager 执行。常用算子的支持情况见[后端能力矩阵](backend-capabilities.md)。
+## 目录
 
-## 批处理
+- [1. 环境配置与设备初始化](#1-环境配置与设备初始化)
+- [2. 后端注册、数值精度与缩并器](#2-后端注册数值精度与缩并器)
+- [3. 量子线路工作流](#3-量子线路工作流)
+- [4. 测量与采样](#4-测量与采样)
+- [5. 自动微分与高阶导数](#5-自动微分与高阶导数)
+- [6. 批处理（`vmap` 与 `vvag`）](#6-批处理vmap-与-vvag)
+- [7. 整图回放与 CUDA Graph（`capture_step`）](#7-整图回放与-cuda-graphcapture_step)
+- [8. 优化器适配（`K.optimizer`）](#8-优化器适配koptimizer)
+- [9. 随机数管理](#9-随机数管理)
+- [10. 设备管理与 DLPack 互操作](#10-设备管理与-dlpack-互操作)
+- [11. 性能选型与常见问题排查](#11-性能选型与常见问题排查)
 
-`K.vmap` 和 `K.vvag` 默认逐样本执行。对已有批处理规则的确定性算子，可以设置 `native=True`，让 Jittor 执行原生批处理。
+---
 
-```python
-def loss(row):
-    return K.sum(row * row)
+## 1. 环境配置与设备初始化
 
-batch = K.ones((4, 3), dtype="float32")
-values = K.vmap(loss, native=True)(batch)
-values, gradients = K.vvag(loss, native=True)(batch)
+### 1.1 安装方式
+
+`jittor==2.0.2` 尚未发布到 PyPI，请配合仓库内固定提交的 [`requirements/source.txt`](../requirements/source.txt) 安装：
+
+```bash
+git clone https://github.com/Jittor/jittor-tensorcircuit.git
+cd jittor-tensorcircuit
+python -m venv .venv
+source .venv/bin/activate
+
+# 基础安装
+python -m pip install -r requirements/source.txt .
+
+# 安装 GPU 可选依赖（CuPy，用于 CUDA DLPack 互操作等）
+python -m pip install -r requirements/source.txt ".[gpu]"
+
+# 开发与测试环境（可编辑安装）
+python -m pip install -r requirements/source.txt -e ".[dev]"
 ```
 
-`K.vvag` 返回逐样本的函数值和映射参数的梯度，并累加共享参数在各样本上的梯度。原生批处理遇到缺少规则的算子会报错，此时可以用默认模式处理这些算子。
+### 1.2 CPU 与 CUDA 环境变量
 
-## 训练步回放
+Jittor 2.0 导入时不会自动下载 CUDA 工具链，请按目标设备激活环境。仓库内脚本优先复用当前已激活的虚拟环境，否则自动激活仓库根目录下的 `.venv`。
 
-`K.capture_step` 适用于在函数内部完成求导的确定性训练步。每步变化的数值由张量参数传入。回放输入可使用 Jittor 张量、不可变的 Python 标量及包含这些值的普通列表、元组和字典。
+- **CPU 模式**：
+  ```bash
+  source scripts/activate_cpu.sh
+  ```
+  等价手动配置：
+  ```bash
+  export JT_BUILD_NVCC_PATH=""
+  unset nvcc_path
+  export JITTOR_HOME="${XDG_CACHE_HOME:-$HOME/.cache}/jittor-tensorcircuit/cpu"
+  ```
+
+- **CUDA 模式**（评测使用 CUDA 12.2 + cuDNN 8）：
+  ```bash
+  export JTTC_CUDA_ROOT=/path/to/cuda12.2_cudnn8_linux
+  source scripts/activate_gpu_jtcuda.sh
+  python scripts/gpu_smoke.py  # 快速验证 CUDA 分配与线路求导
+  ```
+  `activate_gpu_jtcuda.sh` 会将 `JT_BUILD_NVCC_PATH`、`CUDA_PATH` 和 `LD_LIBRARY_PATH` 统一指向 `$JTTC_CUDA_ROOT`，确保 Jittor 与可选的 CuPy 加载同一套 cuBLAS/cuSOLVER/cuDNN 库。
+
+- **自定义编译缓存目录**：默认按设备分别缓存在 `${XDG_CACHE_HOME:-$HOME/.cache}/jittor-tensorcircuit/{cpu,cuda}`，可通过 `JTTC_CACHE_BASE`（或直接设置 `JITTOR_HOME`）修改。
+
+### 1.3 在 Python 中启用 CUDA
+
+启用 GPU 时，应在创建张量或构造线路之前设置 `jt.flags.use_cuda = 1`（或在启动命令前传入环境变量 `use_cuda=1`）：
 
 ```python
-step = K.capture_step(K.value_and_grad(energy), record=False)
+import jittor as jt
+
+jt.flags.use_cuda = 1  # CPU 模式设为 0
+```
+
+> [!TIP]
+> 在新机器或清空缓存后首次运行某种线路结构时，Jittor 会按需编译对应的 CUDA kernel（典型 VQE 线路约需 1–1.5 分钟）。编译产物会持久保存在 `JITTOR_HOME` 中，后续再次运行无需重新编译。
+
+---
+
+## 2. 后端注册、数值精度与缩并器
+
+### 2.1 注册与切换后端
+
+调用 `jtc.enable()` 会同时向 `tensorcircuit`、`tensornetwork`、`tc.interfaces` 以及可选的 `autoray`（供 `cotengra` 缩并路径使用）注册 `"jittor"` 后端。`enable()` 是幂等的，重复调用安全：
+
+```python
+import jittor as jt
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jt.flags.use_cuda = 0  # 已配置 CUDA 时可设为 1
+jtc.enable()
+K = tc.set_backend("jittor")
+```
+
+之后所有 TensorCircuit 原生线路与接口均会自动使用 `JittorBackend`。
+
+### 2.2 数值精度与张量创建
+
+- **推荐精度**：`complex64`（对应实数 `float32`）是 CPU/CUDA 全量回归的主验收精度：
+  ```python
+  tc.set_dtype("complex64")
+  ```
+- **双精度（`complex128`）**：部分算子与高阶导数回归已验证可用，但尚未完成全量 profile 验收，生产场景建议优先使用 `complex64`。
+- **张量转换语义**：`K.convert_to_tensor(x, dtype=None)` 会尽量保留 NumPy 数组的原始 dtype；对 Python 原生标量/序列遵循与 PyTorch 对齐的默认推导（`float → float32`、`complex → complex64`、`int → int64`、`bool → bool`）。建议对线路参数显式指定 `np.float32`（`complex64` 线路下），避免意外引入 `float64` 隐式提升。
+
+### 2.3 缩并器选择
+
+可直接沿用 TensorCircuit 的缩并器配置：
+
+```python
+tc.set_contractor("greedy")  # 默认推荐，适合大多数中大规模线路
+# tc.set_contractor("plain") # 固定线性缩并，小规模或对比基准时可用
+```
+
+若安装了 `cotengra`（开发依赖已包含）或 `omeco`，也可按 TensorCircuit 原生方式传入自定义优化器，例如：
+
+```python
+import cotengra as ctg
+
+opt = ctg.ReusableHyperOptimizer(
+    methods=["greedy"],
+    reconf_opts={},
+    max_repeats=32,
+    progbar=False,
+)
+tc.set_contractor("custom", optimizer=opt, preprocessing=True)
+```
+
+---
+
+## 3. 量子线路工作流
+
+本插件完全复用 TensorCircuit-NG 原生线路类，无需编写 Jittor 专用线路代码。
+
+### 3.1 标准态矢量线路（`Circuit`）
+
+```python
+import numpy as np
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jtc.enable()
+K = tc.set_backend("jittor")
+tc.set_dtype("complex64")
+
+
+def energy(params):
+    n = params.shape[1]
+    c = tc.Circuit(n)
+    for i in range(n):
+        c.h(i)
+    for layer in range(params.shape[0]):
+        for i in range(n - 1):
+            c.rzz(i, i + 1, theta=params[layer, i])
+        for i in range(n):
+            c.rx(i, theta=params[layer, i])
+    # 既可使用 expectation((gate, [q]))，也可使用更简洁的 expectation_ps
+    e = sum(c.expectation_ps(z=[i, i + 1]) for i in range(n - 1))
+    e = e - sum(c.expectation_ps(x=[i]) for i in range(n))
+    return K.real(e)
+
+
+params = K.convert_to_tensor(np.full((2, 4), 0.2, dtype=np.float32))
+val, grad = K.value_and_grad(energy)(params)
+print("energy:", K.numpy(val), "grad shape:", grad.shape)
+```
+
+更多最小可运行示例见 [`examples/vqe_eager.py`](../examples/vqe_eager.py)。
+
+### 3.2 稀疏哈密顿量期望值（大规模 VQE 推荐）
+
+当哈密顿量包含大量 Pauli 项且比特数较多（如 16–24 比特）时，预先构造稀疏矩阵并用 `operator_expectation` 求期望，往往远快于逐项调用 `expectation_ps`：
+
+```python
+import numpy as np
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jtc.enable()
+K = tc.set_backend("jittor")
+tc.set_dtype("complex64")
+
+n = 8
+structures, weights = [], []
+for i in range(n - 1):
+    term = [0] * n
+    term[i] = 3      # Z
+    term[i + 1] = 3  # Z
+    structures.append(term)
+    weights.append(1.0)
+for i in range(n):
+    term = [0] * n
+    term[i] = 1      # X
+    structures.append(term)
+    weights.append(-1.0)
+
+# 在主机构建 SciPy COO，再转为 Jittor 稀疏矩阵（支持 COO 与 CSR）
+coo_np = tc.quantum.PauliStringSum2COO(structures, weights, numpy=True)
+H_coo = K.coo_sparse_matrix_from_numpy(coo_np)
+# 如需 CSR 存储，也可转换：H_csr = K.sparse_csr_from_coo(H_coo)
+
+
+def sparse_energy(params):
+    c = tc.Circuit(n)
+    for i in range(n):
+        c.rx(i, theta=params[0, i])
+    for i in range(n - 1):
+        c.cnot(i, i + 1)
+    for i in range(n):
+        c.rz(i, theta=params[1, i])
+    return K.real(tc.templates.measurements.operator_expectation(c, H_coo))
+
+
+params = K.convert_to_tensor(np.random.randn(2, n).astype(np.float32))
+val, grad = K.value_and_grad(sparse_energy)(params)
+```
+
+### 3.3 含噪声密度矩阵线路（`DMCircuit`）
+
+支持内置噪声信道（如 `depolarizing`）及自定义 Kraus 算符（`general_kraus`），支持对噪声参数与门参数联合求导：
+
+```python
+def noisy_loss(p):
+    c = tc.DMCircuit(2)
+    c.x(1)
+    c.ry(0, theta=0.2)
+    c.depolarizing(1, px=p, py=0.5 * p, pz=0.25 * p)
+    return K.real(c.expectation_ps(z=[1]))
+
+
+p = K.convert_to_tensor(np.asarray(0.12, dtype=np.float32))
+val, grad = K.value_and_grad(noisy_loss)(p)
+```
+
+> [!IMPORTANT]
+> 在 GPU 上对 `DMCircuit` 求导或使用 `K.capture_step` 时，需要为 `tensornetwork-ng` 应用边顺序确定化补丁 [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch)（等待上游合入），否则原版 `tensornetwork-ng` 边序不确定会导致每步触发重复构图/重编译。
+
+### 3.4 矩阵乘积态线路（`MPSCircuit`）
+
+支持按奇异值个数、绝对/相对截断误差或组合条件进行 SVD 截断，并支持对截断后量子态及期望值求导：
+
+```python
+split_cfg = {
+    "max_singular_values": 16,
+    # 也可按误差截断：
+    # "max_truncation_err": 1e-3,
+    # "relative": True,
+}
+
+
+def mps_energy(params):
+    c = tc.MPSCircuit(6, split=split_cfg)
+    for i in range(6):
+        c.ry(i, theta=params[i])
+    for i in range(5):
+        c.cnot(i, i + 1)
+    return K.real(c.expectation_ps(z=[0, 5]))
+```
+
+> [!NOTE]
+> 当前 `MPSCircuit` 在 Jittor 后端上的性能与长尾稳定性明显落后于 JAX / TensorFlow 编译后端（见 [GPU 性能报告](performance.md#采样噪声线路与-mps)）。如以大规模 MPS 性能为主，建议暂用 JAX 或 TensorFlow 后端。
+
+### 3.5 粒子数守恒线路（`U1Circuit`）
+
+```python
+def u1_energy(theta):
+    c = tc.U1Circuit(4, k=2, filled=[0, 1])
+    c.swap(1, 2)
+    c.rzz(0, 2, theta=theta)
+    return K.real(c.expectation_ps(z=[0, 2]))
+
+
+theta = K.convert_to_tensor(np.asarray(0.37, dtype=np.float32))
+val, grad = K.value_and_grad(u1_energy)(theta)
+```
+
+---
+
+## 4. 测量与采样
+
+### 4.1 投影测量（`measure`）
+
+```python
+c = tc.Circuit(2)
+c.h(0)
+c.cnot(0, 1)
+
+# 传入 status 可做确定性测量，便于复现与调试
+status = K.convert_to_tensor(np.asarray([0.25, 0.25], dtype=np.float32))
+outcome, prob = c.measure(0, 1, with_prob=True, status=status)
+```
+
+### 4.2 批量采样（`sample`）
+
+TensorCircuit 提供两种采样路径：
+
+- **整态逆 CDF 采样（`allow_state=True`）**：先计算完整态矢量，再做并行逆 CDF 采样。在比特数可放入内存/显存时（如 ≤ 24 比特）GPU 吞吐很高，并且当外部传入 `status` 时可配合 `K.capture_step` 加速。
+- **张量网络逐比特采样（`allow_state=False`）**：避免构造完整 $2^n$ 态矢量。
+
+```python
+c = tc.Circuit(4)
+for i in range(4):
+    c.h(i)
+
+# 1. 指定随机生成器采样（可复现）
+g = K.get_random_state(42)
+samples_int = c.sample(
+    batch=1024,
+    allow_state=True,
+    format="sample_int",
+    random_generator=g,
+)
+
+# 2. 传入外部均匀随机数 status（便于与 capture_step 结合）
+u = K.convert_to_tensor(np.random.rand(1024).astype(np.float32))
+samples_bin = c.sample(
+    batch=1024,
+    allow_state=True,
+    format="sample_bin",
+    status=u,
+)
+
+# 3. 统计频数字典
+counts = c.sample(batch=1024, allow_state=True, format="count_dict_bin")
+```
+
+---
+
+## 5. 自动微分与高阶导数
+
+### 5.1 `K.grad` 与 `K.value_and_grad`
+
+- **实标量输出要求**：被微分函数必须返回**实数标量 `jt.Var`**（`shape == ()` 且为浮点 dtype）。量子期望值常为复数张量，务必用 `K.real(...)` 转换后再返回，否则会抛出 `TypeError` / `ValueError`。
+- **支持的特性**：
+  - 单参数、多参数（`argnums=(0, 1)`，支持负索引如 `argnums=-1`）
+  - 嵌套 pytree 参数（`dict`、`list`、`tuple`、`namedtuple`、`OrderedDict` 等）
+  - 辅助输出（`has_aux=True`）：`value_and_grad` 返回 `(result, grads)`，其中 `result = (loss, aux...)`；`grad` 返回 `(grads, aux_tuple)`
+  - 位置别名隔离与未参与计算叶节点返回零梯度（已静默 Jittor 对无关叶节点的告警）
+
+```python
+params = {
+    "rx": K.convert_to_tensor(np.array([0.2, -0.4], dtype=np.float32)),
+    "rz": [K.convert_to_tensor(np.array([0.1, 0.3], dtype=np.float32))],
+}
+
+
+def objective(tree, weight):
+    c = tc.Circuit(2)
+    c.rx(0, theta=tree["rx"][0])
+    c.rx(1, theta=tree["rx"][1])
+    c.cnot(0, 1)
+    c.rz(0, theta=tree["rz"][0][0])
+    c.rz(1, theta=tree["rz"][0][1])
+    energy = K.real(c.expectation_ps(z=[0, 1]))
+    return weight * energy, energy  # (loss, aux)
+
+
+weight = K.convert_to_tensor(np.asarray(2.0, dtype=np.float32))
+(loss_val, raw_energy), (tree_grad, weight_grad) = K.value_and_grad(
+    objective, argnums=(0, 1), has_aux=True
+)(params, weight)
+```
+
+### 5.2 停止梯度（`K.stop_gradient`）
+
+`K.stop_gradient(x)` 返回断开计算图的新张量（`x.detach().stop_grad()`），同时会清除正则化 QR 等算子附加的一阶求导守卫，使其可安全用于后续新的目标函数。
+
+### 5.3 `vjp`、`jvp`、Jacobian 与 Hessian
+
+- `K.vjp(f, inputs, v)`：反向模式向量-雅可比积，默认保留计算图（`create_graph=True`），支持组合高阶导数。
+- `K.jvp(f, inputs, v)`：前向模式雅可比-向量积，支持实数与复数。
+- `K.jacfwd` / `K.hessian`：继承自 TensorCircuit 通用实现，已验证实参数纠缠线路 Hessian 与部分线性代数算子（`inv`、`det`、`solve`、满秩 `qr`、非简并 `svd`/`eigh`）的 HVP。
+- **已知边界**：秩亏矩阵的 `qr` / `rq` 使用一阶正则化反传，对其结果执行二阶求导会显式抛出 `RuntimeError`（不会静默返回零梯度）；复杂 pytree / 任意复数 Jacobian 与简并谱高阶导数尚未完整覆盖。
+
+### 5.4 关于 `K.jit`
+
+`K.jit(f)` 在 Jittor 后端中仅做兼容透传，直接返回原函数 `f` 按 eager 执行；显式传入 `jit_compile=True` 会抛出 `NotImplementedError`。需要整图加速与 CUDA Graph 请使用下一节之后的 [`K.capture_step`](#7-整图回放与-cuda-graphcapture_step)。
+
+---
+
+## 6. 批处理（`vmap` 与 `vvag`）
+
+`K.vmap` 与 `K.vvag`（`K.vectorized_value_and_grad` 的别名）提供两种执行模式：
+
+| 模式 | 调用方式 | 原理 | 适用场景 |
+| --- | --- | --- | --- |
+| 默认循环模式 | `K.vmap(f)` / `K.vvag(f)` | pytree 感知的 Python 逐样本循环 | 通用场景、小 batch、含复杂控制流或暂不支持原生批处理的算子 |
+| 原生批处理模式 | `K.vmap(f, native=True)` / `K.vvag(f, native=True)` | Jittor 单图原生批处理（`jittor.vmap`） | 确定性线路、大 batch 参数/数据并行（如 batch ≥ 16），单次耗时几乎不随 batch 增长 |
+
+### 6.1 基本用法与共享参数梯度语义
+
+在 `K.vvag` 中：
+- 对**被映射参数**（位于 `vectorized_argnums`），返回逐样本梯度，第 0 维为 batch 维；
+- 对**共享参数**（位于 `argnums` 但不在 `vectorized_argnums`），梯度会在 batch 维上求和。
+
+```python
+import numpy as np
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jtc.enable()
+K = tc.set_backend("jittor")
+
+
+def sample_loss(sample_x, shared_theta):
+    c = tc.Circuit(2)
+    c.rx(0, theta=sample_x[0])
+    c.ry(1, theta=sample_x[1])
+    c.cnot(0, 1)
+    c.rz(0, theta=shared_theta[0])
+    c.rz(1, theta=shared_theta[1])
+    return K.real(c.expectation_ps(z=[0, 1]))
+
+
+batched_vag = K.vvag(
+    sample_loss,
+    argnums=(0, 1),          # 对 sample_x 和 shared_theta 都求导
+    vectorized_argnums=0,    # 仅沿第 0 个参数（sample_x）的第 0 维批处理
+    native=True,
+)
+
+batch_x = K.convert_to_tensor(np.random.randn(64, 2).astype(np.float32))
+theta = K.convert_to_tensor(np.array([0.3, -0.2], dtype=np.float32))
+
+values, (grad_x, grad_theta) = batched_vag(batch_x, theta)
+# values.shape == (64,)
+# grad_x.shape == (64, 2)
+# grad_theta.shape == (2,)  <- 64 个样本梯度之和
+```
+
+可运行示例见 [`examples/vqe_vvag_native.py`](../examples/vqe_vvag_native.py)。
+
+### 6.2 `native=True` 的使用注意
+
+- **不静默回退**：若函数体内包含 Jittor 原生 `vmap` 暂不支持的操作（例如有状态随机采样、稀疏矩阵算子、非整数复数幂、DLPack 导出），`native=True` 会**直接抛出异常，不会自动重跑循环模式**（避免重复推进外部状态）。遇到此类算子时请改用默认模式 `native=False`。
+- **可与 `capture_step` 叠加**：对确定性批量训练步，可先做 `K.vvag(f, native=True)`，再套一层 `K.capture_step(..., record=bool(jt.flags.use_cuda))`，获得接近编译后端的批量吞吐。
+
+---
+
+## 7. 整图回放与 CUDA Graph（`capture_step`）
+
+`K.capture_step(f, *, record=True)` 是 Jittor 后端的核心加速接口。它会把确定性函数第一次执行时构出的整张计算图（包含前向和内部反向传播）录制下来，后续调用直接回放，彻底消除 Python 逐门构图与张量网络调度开销；在 CUDA 上 `record=True` 会进一步尝试录制为 CUDA Graph。
+
+### 7.1 标准训练循环模板
+
+```python
+import jittor as jt
+import numpy as np
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jt.flags.use_cuda = 1  # CPU 运行设为 0
+jtc.enable()
+K = tc.set_backend("jittor")
+
+
+def energy(params):
+    c = tc.Circuit(4)
+    for i in range(4):
+        c.rx(i, theta=params[0, i])
+    for i in range(3):
+        c.cnot(i, i + 1)
+    for i in range(4):
+        c.rz(i, theta=params[1, i])
+    return K.real(sum(c.expectation_ps(z=[i]) for i in range(4)))
+
+
+params = K.convert_to_tensor(np.full((2, 4), 0.2, dtype=np.float32))
+step = K.capture_step(
+    K.value_and_grad(energy),
+    record=bool(jt.flags.use_cuda),  # CPU 上应设为 False，CUDA 上设为 True
+)
+
 try:
-    for angle in (0.2, 0.3, 0.4):
-        theta = K.convert_to_tensor(np.asarray(angle, dtype=np.float32))
-        value, gradient = step(theta)
-        print(K.numpy(value), K.numpy(gradient))
+    for i in range(100):
+        value, grad = step(params)
+        params = params - 0.05 * grad
+    print("stats:", step.stats)
+    print("refused:", step.refused)
 finally:
-    step.invalidate()
+    step.invalidate()  # 释放持有的录制图与 CUDA Graph 资源
 ```
 
-在 CUDA 上设置 `record=True` 可尝试录制 CUDA Graph。执行后检查 `step.stats["graph"]` 确认录制状态，`step.refused` 表示该训练步回到了 eager 执行。随机状态更新使用 eager，Python 副作用只在实际执行 Python 函数时发生。回放输出用于直接读取或更新参数，外部求导不受支持。
+完整可运行示例见 [`examples/vqe_capture_step.py`](../examples/vqe_capture_step.py)。
 
-## 随机状态与设备
+### 7.2 输入规则、边界条件与诊断
 
-`K.set_random_state(seed)` 默认使用 NumPy 的 `Generator`。传入 `get_only=True` 可以创建独立状态。设置 `native=True` 可使用绑定到当前设备的 Jittor 随机状态，并通过 `get_state()` 和 `set_state()` 在原设备上保存与恢复。
+使用 `K.capture_step` 时请务必遵守以下合同：
 
-用 `K.device_move` 显式迁移张量。检查实际驻留设备时，先同步张量，再调用 `K.device`。DLPack 导出要求输入连续，非连续张量可先调用 `.contiguous()`。
+1. **在内部完成求导，不要对回放输出做外部求导**
+   `capture_step` 应包裹 `K.value_and_grad(energy)`（或纯前向函数），而不是只包裹 `energy` 后在外部调 `jt.grad`——对回放输出发起外部求导会被显式拒绝并抛出 `RuntimeError`。
+2. **输入容器限制**
+   只有由 `jt.Var`、`None`、不可变 Python 标量（`bool`/`int`/`float`/`str`）以及**普通 `tuple`/`list`/`dict`** 组成的输入允许进入回放；如果传入自定义对象、`namedtuple`、`OrderedDict`、`defaultdict` 或 NumPy 数组，插件会主动触发 replay barrier 并安全退回 eager 执行（防止将可变容器内的张量静默固化为常量）。
+3. **动态数值必须以 `jt.Var` 传入**
+   每步变化的参数、学习率、批量数据或外部采样 `status` 必须作为张量参数传入，不要依赖可变闭包变量。若传入的张量形状、dtype 或标量参数发生变化，会按新签名重新执行与捕获，不会错误复用旧图。
+4. **副作用与随机流**
+   - Python 副作用（如 `print`、列表 `append`）仅在实际执行 Python 函数（首次 trace 或退回 eager）时发生，回放期间不会重复触发。
+   - 任何插件随机接口（`K.set_random_state`、`K.stateful_*`、`K.randn`、`K.random_uniform`）都会拒绝捕获并保持 eager 顺序推进，避免随机流被错误冻结或重复推进。
+5. **检查录制状态**
+   - `step.stats`：字典，重点关注 `step.stats["captured"]`（捕获次数）、`step.stats["replayed"]`（回放次数）以及 `step.stats["graph"]`（CUDA Graph 录制/执行状态；`record=True` 只是请求录制，应以 `step.stats["graph"]` 为准）。
+   - `step.refused`：若为真，表示该步骤命中了不可回放操作并退回到了 eager 模式。
+   - 训练结束后建议在 `finally` 中调用 `step.invalidate()` 及时释放显存中的图缓存。
+
+---
+
+## 8. 优化器适配（`K.optimizer`）
+
+`K.optimizer` 接收一个**优化器工厂函数**（如 `functools.partial(jt.optim.Adam, lr=...)` 或 `functools.partial(jt.optim.SGD, lr=..., momentum=...)`），并在首次 `update(grads, params)` 时自动对任意 pytree 参数展平并初始化原生 Jittor 优化器。
+
+### 8.1 搭配 pytree 参数训练
+
+```python
+from functools import partial
+import jittor as jt
+import numpy as np
+import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
+
+jtc.enable()
+K = tc.set_backend("jittor")
+
+params = {
+    "angles": K.convert_to_tensor(np.array([0.8, -0.6], dtype=np.float32)),
+    "bias": K.convert_to_tensor(np.asarray(-0.4, dtype=np.float32)),
+}
+
+
+def loss(tree):
+    c = tc.Circuit(2)
+    c.rx(0, theta=tree["angles"][0])
+    c.ry(1, theta=tree["angles"][1])
+    c.cnot(0, 1)
+    c.rz(1, theta=tree["bias"])
+    return K.real(0.7 * c.expectation_ps(z=[0, 1]) + 0.3 * c.expectation_ps(x=[1]))
+
+
+opt = K.optimizer(partial(jt.optim.Adam, lr=0.05))
+vag = K.value_and_grad(loss)
+
+for step_idx in range(50):
+    val, grads = vag(params)
+    params = opt.update(grads, params)
+    if step_idx % 10 == 0:
+        print(f"step {step_idx}: loss = {float(K.numpy(val)):.6f}")
+```
+
+### 8.2 与 `K.capture_step` 联用
+
+建议**只对 `value_and_grad` 开启 `capture_step`，优化器更新保留在外部执行**：
+
+```python
+opt = K.optimizer(partial(jt.optim.Adam, lr=0.05))
+fast_vag = K.capture_step(K.value_and_grad(loss), record=bool(jt.flags.use_cuda))
+
+try:
+    for _ in range(100):
+        val, grads = fast_vag(params)
+        params = opt.update(grads, params)
+finally:
+    fast_vag.invalidate()
+```
+
+### 8.3 优化器使用约束
+
+- `grads` 和 `params` 必须具有相同的 pytree 结构、叶节点形状和 dtype，且参数叶节点必须开启梯度（不可 `stop_grad`）、不能有重复引用的别名叶节点。
+- `opt.update` 会原地更新底层参数 `jt.Var` 并保持对象身份一致；后续每次调用都必须传入同一组参数 `Var`（顺序不可改变）。
+- 如需断点续训，可在传入 `K.optimizer(...)` 的自定义工厂函数内部创建原生优化器后调用 `native_opt.load_state_dict(...)` 恢复状态（优化器状态快照应先做独立拷贝，避免与正在更新的缓冲共享存储）。
+
+---
+
+## 9. 随机数管理
+
+插件提供两种有状态随机流，以及无状态采样接口：
+
+### 9.1 默认 NumPy 随机流（`native=False`）
+
+```python
+# 设置后端默认随机状态 K.g（返回 numpy.random.Generator）
+g = K.set_random_state(42)
+x = K.implicit_randn((4,))          # 使用 K.g
+
+# get_only=True 创建独立生成器，不影响 K.g
+g_local = K.set_random_state(123, get_only=True)
+u = K.stateful_randu(g_local, (4,), low=-1.0, high=1.0, dtype="float32")
+c = K.stateful_randc(g_local, a=5, shape=(8,), p=[1.0, 2.0, 0.0, 1.0, 4.0])
+```
+
+### 9.2 原生设备随机流（`native=True`）
+
+希望在 GPU/CPU 上直接生成随机数且不将采样数组拷回主机时，可启用设备原生 `jt.core.Generator`：
+
+```python
+g = K.set_random_state(17, get_only=True, native=True)
+
+state = g.get_state()  # 保存同设备字符串状态快照
+a = K.stateful_randn(g, (1024,), dtype="float32")
+b = K.stateful_randu(g, (1024,), dtype="float32")
+
+# 恢复到快照后可在同一设备上精确复现
+g.set_state(state)
+a_replay = K.stateful_randn(g, (1024,), dtype="float32")
+```
+
+> [!NOTE]
+> - 原生生成器绑定创建时的设备（`cpu` 或 `cuda:N`），不支持跨设备恢复状态，也不能与 NumPy 的 `bit_generator.state` 互换。
+> - `K.randn(shape, dtype=..., seed=...)` 和 `K.random_uniform(shape, boundaries=..., dtype=..., seed=...)` 支持快速无状态采样（传入 `seed` 或请求 `float64`/`complex128` 时走 NumPy 确定性路径）。
+> - 有状态随机接口不支持在 `K.vmap(..., native=True)` 中调用，在 `K.capture_step` 中会主动退回 eager 以保证状态严格按调用次序推进。
+
+---
+
+## 10. 设备管理与 DLPack 互操作
+
+### 10.1 查询与迁移设备
+
+Jittor 采用惰性执行，查询张量的真实物理驻留位置时，请先调用 `sync()` 再检查 `K.device(x)` 或 `x.location()`：
+
+```python
+x = K.ones((2, 2), dtype="complex64")
+x.sync()
+print("device:", K.device(x), "location:", x.location())  # 如 "gpu:0" / "device" 或 "cpu" / "cpu"
+
+# 显式迁移设备（创建可微的 device_copy，不会就地修改源张量）
+x_cpu = K.device_move(x, "cpu")
+x_gpu = K.device_move(x_cpu, "gpu:0")  # 也接受 "cuda" 或 "cuda:0"
+```
+
+### 10.2 DLPack 零拷贝互操作
+
+可通过 `K.to_dlpack` 与 `K.from_dlpack` 与 NumPy（CPU）、CuPy（CUDA）或 PyTorch 等支持 DLPack 的框架交换张量：
+
+```python
+# 导出为 DLPack（要求连续存储，非连续视图如转置/切片须先调用 .contiguous()）
+t = K.ones((3, 4), dtype="float32")
+capsule = K.to_dlpack(t.contiguous())
+
+# 从外部框架的 DLPack 胶囊导入为 Jittor Var
+# 例如与 NumPy / CuPy 互操作：
+import numpy as np
+
+arr = np.arange(6, dtype=np.float32).reshape(2, 3)
+jt_var = K.from_dlpack(arr)  # 接受实现了 __dlpack__ 的对象或 capsule
+```
+
+> [!WARNING]
+> 本插件的 `K.to_dlpack` 显式要求输入为**连续存储**，对转置、步长切片等非连续视图直接导出会抛出 `NotImplementedError`，请先显式调用 `.contiguous()`。此外，不支持在 `K.vmap(..., native=True)` 内部导出 DLPack。
+
+---
+
+## 11. 性能选型与常见问题排查
+
+### 11.1 按场景选择执行策略
+
+| 使用场景 | 推荐做法 |
+| --- | --- |
+| 日常探索、结构频繁改动的 VQE / QML | 直接使用 eager 模式（4–20 比特 GPU 上比 PyTorch 快 1.6–2.1×） |
+| 固定线路的多步优化（如 50–1000 步） | 用 `K.capture_step(K.value_and_grad(loss), record=bool(jt.flags.use_cuda))` 包裹求导步，在循环外更新参数 |
+| 大规模哈密顿量期望（16–24 比特） | 预先用 `PauliStringSum2COO` + `K.coo_sparse_matrix_from_numpy` 构造稀疏矩阵并配合 `operator_expectation` |
+| 批量参数 / 批量输入数据（batch ≥ 16） | 使用 `K.vvag(f, native=True)`；若步结构固定，再外包 `K.capture_step` |
+| 超大规模仅前向推理（26–28 比特，80 GB 单卡） | Jittor 前向显存占用最低，可支持至 28 比特 |
+| 超大规模求导（≥ 26 比特）或大规模 `MPSCircuit` | 当前 Jittor 后端求导显存偏高 / MPS 较慢，建议暂用 JAX 或 PyTorch / TensorFlow 后端 |
+
+### 11.2 常见问题排查
+
+1. **首次运行新线路耗时 1–1.5 分钟**
+   这是冷缓存下 Jittor 为新算子编译 CUDA kernel 的正常耗时，产物会保存在 `JITTOR_HOME` 下；后续运行同一线路结构的首调耗时约 2–3 秒。如在多进程/容器环境中反复冷启动，请将 `JITTOR_HOME`（或 `JTTC_CACHE_BASE`）挂载到持久本地盘（避免放在小文件 I/O 很慢的网络文件系统上）。
+
+2. **`TypeError: grad requires a real scalar Jittor Var output` 或 `ValueError: grad requires a real scalar output`**
+   TensorCircuit 的 `expectation` / `expectation_ps` 返回复数标量，请用 `K.real(...)` 转为实数标量；若返回非零维张量，请先显式 `K.sum(...)` 或 `K.mean(...)` 归约为标量。
+
+3. **`K.capture_step` 实际没有走回放（`step.refused` 为 `True` 或 `step.stats["replayed"] == 0`）**
+   按顺序排查：
+   - 输入是否包含非普通容器（如 `namedtuple`、`OrderedDict`、NumPy 数组）？请转为普通 `tuple`/`list`/`dict` 与 `jt.Var`。
+   - 被捕获函数内部是否调用了随机接口（`K.randn`、`K.stateful_*`、`K.set_random_state`）？采样场景请改在外部生成 `status` 张量传入。
+   - 是否把 `optimizer.update(...)` 放进了 `capture_step`？请将优化器更新移到外层循环。
+   - 若使用 `DMCircuit`，确认已为 `tensornetwork-ng` 应用 [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch)。
+
+4. **`NotImplementedError: JittorBackend does not support function-level jit_compile=True`**
+   Jittor 后端不提供 `K.jit(..., jit_compile=True)`；请改用 `K.capture_step`。
+
+5. **CUDA 环境下提示未检测到 `nvcc` 或 CuPy / cuSOLVER 报错**
+   确保 `JTTC_CUDA_ROOT`、`JT_BUILD_NVCC_PATH`、`CUDA_PATH` 与 `LD_LIBRARY_PATH` 全部指向同一套本地 CUDA 12.x + cuDNN 工具链，并清空废弃的旧变量 `nvcc_path`（推荐直接执行 `source scripts/activate_gpu_jtcuda.sh` 并用 `python scripts/gpu_smoke.py` 验证）。
+
+6. **运行测试套件与开发验证**
+   ```bash
+   # CPU 全量测试
+   source scripts/activate_cpu.sh
+   python -m pytest -q --jittor-device=cpu
+
+   # CUDA 测试（需配置好 JTTC_CUDA_ROOT）
+   source scripts/activate_gpu_jtcuda.sh
+   python -m pytest -q --jittor-device=cuda
+
+   # 仅运行纯单元测试或工具测试
+   python -m pytest -q tests/unit --jittor-device=cpu
+   python -m pytest -q tests/tools
+
+   # 可选：运行与 PyTorch 的跨进程差分对比测试
+   scripts/setup_torch_reference.sh
+   python -m pytest -q -m reference --jittor-device=cpu
+   ```

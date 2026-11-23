@@ -1,0 +1,149 @@
+"""Tensor contraction and CUDA tensordot planning."""
+
+from functools import lru_cache, reduce
+from operator import index as integer_index, mul
+from typing import Optional, Sequence, Tuple, Union
+
+import jittor as jt
+
+from ._types import Tensor
+
+
+@lru_cache(maxsize=256)
+def _tensordot_plan(
+    shape1: Tuple[int, ...],
+    shape2: Tuple[int, ...],
+    axes1: Tuple[int, ...],
+    axes2: Tuple[int, ...],
+) -> Optional[Tuple[Tuple[int, ...], ...]]:
+    """Reuse immutable contraction metadata, never tensors or graph results."""
+    # Keep native reductions, empty products and validation on their own paths.
+    if len(axes1) != len(axes2) or 0 in shape1 or 0 in shape2:
+        return None
+    contracted = 1
+    for axis1, axis2 in zip(axes1, axes2):
+        size = shape1[axis1]
+        if size <= 1 or size != shape2[axis2]:
+            return None
+        contracted *= size
+    free1 = tuple(i for i in range(len(shape1)) if i not in axes1)
+    free2 = tuple(i for i in range(len(shape2)) if i not in axes2)
+    left = tuple(shape1[i] for i in free1)
+    right = tuple(shape2[i] for i in free2)
+    perm1, perm2 = free1 + axes1, axes2 + free2
+    return (
+        () if perm1 == tuple(range(len(shape1))) else perm1,
+        () if perm2 == tuple(range(len(shape2))) else perm2,
+        (reduce(mul, left, 1), contracted),
+        (contracted, reduce(mul, right, 1)),
+        left + right,
+    )
+
+
+class _Contraction:
+    def tensordot(
+        self,
+        a: Tensor,
+        b: Tensor,
+        axes: Union[int, Sequence[Sequence[int]]],
+    ) -> Tensor:
+        if isinstance(axes, (tuple, list)):
+            if len(axes) != 2:
+                raise ValueError("tensordot axes must contain two dimension lists")
+            normalized = []
+            for tensor, dimensions in zip((a, b), axes):
+                ndim = len(tensor.shape)
+                current = []
+                for dimension in dimensions:
+                    dimension = integer_index(dimension)
+                    if not -ndim <= dimension < ndim:
+                        raise ValueError("tensordot axis is out of range")
+                    dimension %= ndim
+                    if dimension in current:
+                        raise ValueError("tensordot axes must not contain duplicates")
+                    current.append(dimension)
+                normalized.append(current)
+            # Jittor's native tensordot forwards these axes to TransposeOp,
+            # which accepts positive permutation axes only.
+            axes = normalized
+            if (
+                jt.flags.use_cuda
+                and isinstance(a, jt.Var)
+                and isinstance(b, jt.Var)
+                and a.dtype == b.dtype
+                and str(a.dtype) in ("float32", "float64", "complex64", "complex128")
+                # Respect explicit CPU placement even inside a CUDA profile.
+                # This query reads placement metadata without materialization.
+                and jt.core.dispatch_context([a, b])[0] == "cuda"
+            ):
+                plan = _tensordot_plan(
+                    tuple(a.shape), tuple(b.shape), tuple(axes[0]), tuple(axes[1])
+                )
+                if plan is not None:
+                    perm1, perm2, matrix1, matrix2, output = plan
+                    # Keep the native planner's exact operation order, including
+                    # reshape nodes for strided/transpose operands and their AD.
+                    left = a.permute(perm1) if perm1 else a
+                    right = b.permute(perm2) if perm2 else b
+                    return jt.matmul(
+                        left.reshape(matrix1), right.reshape(matrix2)
+                    ).reshape(output)
+        # The top-level torch-compat alias omits contracted-axis broadcasting
+        # and integer-dims validation; nn.tensordot implements both natively.
+        result = jt.nn.tensordot(a, b, dims=axes)
+        if 0 in a.shape or 0 in b.shape:
+            # Preserve native shape/dtype validation without executing a GEMM
+            # with zero leading dimensions. An empty product is identically zero.
+            return jt.zeros(result.shape, dtype=result.dtype)
+        return result
+
+    def outer_product(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
+        return jt.tensordot(tensor1, tensor2, dims=0)
+
+    def einsum(
+        self, expression: str, *tensors: Tensor, optimize: bool = True
+    ) -> Tensor:
+        del optimize
+        if len(tensors) == 1 and isinstance(tensors[0], (list, tuple)):
+            tensors = tuple(tensors[0])
+        result = jt.einsum(expression, *tensors)
+        if any(0 in tensor.shape for tensor in tensors):
+            # The lazy native graph supplies validation and output metadata;
+            # do not materialize its unsupported zero-K cuBLAS contraction.
+            return jt.zeros(result.shape, dtype=result.dtype)
+        return result
+
+    def matmul(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
+        shape1, shape2 = tensor1.shape, tensor2.shape
+        if len(shape1) < 2 or len(shape2) < 2:
+            raise ValueError("inputs to matmul must have rank >= 2")
+        # Skip generic einsum parsing/reshape planning for ordinary dense
+        # matrices and exactly matching batches. Layout checks inspect metadata
+        # without materializing Vars; broadcasting keeps the general path.
+        # BatchedVar is not a jt.Var: keep native vmap on its einsum rule,
+        # including mixed logical ranks and nested transforms.
+        if (
+            isinstance(tensor1, jt.Var)
+            and isinstance(tensor2, jt.Var)
+            and shape1[:-2] == shape2[:-2]
+            and shape1[-1] == shape2[-2]
+            and 0 not in shape1
+            and 0 not in shape2
+            and tensor1.dtype == tensor2.dtype
+            and str(tensor1.dtype) in ("float32", "float64", "complex64", "complex128")
+            and tensor1._storage_is_contiguous()
+            and tensor2._storage_is_contiguous()
+            # Native GEMM can bypass a transpose's graph node, losing AD
+            # with respect to that intermediate even when storage is dense.
+            and not tensor1._is_last2_transpose_view()
+            and not tensor2._is_last2_transpose_view()
+        ):
+            return jt.matmul(tensor1, tensor2)
+        # TensorNetwork's contract is matrix-matrix multiplication, and its
+        # PyTorch implementation uses einsum (including singleton contraction
+        # broadcasting), not torch.matmul's vector promotion rules. Keep all
+        # empty/mixed-dtype/broadcast/strided/transpose cases on that path.
+        return self.einsum("...ab,...bc->...ac", tensor1, tensor2)
+
+    def kron(self, a: Tensor, b: Tensor) -> Tensor:
+        return jt.nn.kron(a, b)

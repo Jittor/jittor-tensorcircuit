@@ -1,5 +1,6 @@
 """Tensor contraction values, differentiation and transform contracts."""
 
+from contextlib import ExitStack
 import json
 from unittest.mock import patch
 
@@ -156,12 +157,19 @@ def test_tensordot_uses_current_shapes_and_axes(jittorb, jittor_device):
 def test_tensordot_does_not_fetch_data(jittorb):
     a = jittorb.ones((2, 3, 4), dtype="complex64") * 0.2
     b = jittorb.ones((4, 5, 3), dtype="complex64") * 0.3
-    with (
-        patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")),
-        patch.object(jt.Var, "item", side_effect=AssertionError("scalar fetch")),
-        patch.object(jt.Var, "sync", side_effect=AssertionError("tensor sync")),
-        patch.object(jt, "sync_all", side_effect=AssertionError("global sync")),
-    ):
+    with ExitStack() as stack:
+        stack.enter_context(
+            patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch"))
+        )
+        stack.enter_context(
+            patch.object(jt.Var, "item", side_effect=AssertionError("scalar fetch"))
+        )
+        stack.enter_context(
+            patch.object(jt.Var, "sync", side_effect=AssertionError("tensor sync"))
+        )
+        stack.enter_context(
+            patch.object(jt, "sync_all", side_effect=AssertionError("global sync"))
+        )
         result = jittorb.tensordot(a, b, [[2, 1], [0, 2]])
         assert tuple(result.shape) == (2, 5)
     assert result.location() == "none"

@@ -1,9 +1,11 @@
 include LICENSE
 include README.md
-include example.py
-include backend-capabilities.overrides.toml
+include README_en.md
+recursive-include requirements *.txt
+recursive-include examples *.py
 recursive-include docs *.md *.json
-recursive-include docs/performance *.csv *.patch *.png
+# Performance figures and raw CSVs are published in the Git repository.
+recursive-include docs/performance *.patch
 recursive-include scripts *.sh *.py
 recursive-include tests *.py
 recursive-include tools *.py *.toml *.lock *.md

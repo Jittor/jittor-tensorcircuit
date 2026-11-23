@@ -1,5 +1,6 @@
 """Device-resident lexsort uses NumPy's axis and total-order contract."""
 
+from contextlib import ExitStack
 from unittest.mock import patch
 
 import jittor as jt
@@ -10,12 +11,19 @@ import pytest
 def _check(backend, device, keys, axis):
     expected = np.lexsort(keys, axis=axis)
     tensors = tuple(backend.convert_to_tensor(key) for key in keys)
-    with (
-        patch.object(backend, "numpy", side_effect=AssertionError("host fallback")),
-        patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")),
-        patch.object(jt.Var, "item", side_effect=AssertionError("host scalar")),
-        patch.object(jt.Var, "sync", side_effect=AssertionError("forced sync")),
-    ):
+    with ExitStack() as stack:
+        stack.enter_context(
+            patch.object(backend, "numpy", side_effect=AssertionError("host fallback"))
+        )
+        stack.enter_context(
+            patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch"))
+        )
+        stack.enter_context(
+            patch.object(jt.Var, "item", side_effect=AssertionError("host scalar"))
+        )
+        stack.enter_context(
+            patch.object(jt.Var, "sync", side_effect=AssertionError("forced sync"))
+        )
         actual = backend.lexsort(tensors, axis=axis)
     assert tuple(actual.shape) == expected.shape
     assert backend.dtype(actual) == "int64"
