@@ -54,6 +54,7 @@ jobs:
       matrix:
         python: ["3.9", "3.11.13", "3.12"]
     env:
+      JITTOR_HOME: ${{ runner.temp }}/jittor-cache
       JT_BUILD_NVCC_PATH: ""
       JT_BUILD_USE_MKL: "0"
     steps:
@@ -61,6 +62,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Python
+        id: setup-python
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
@@ -68,6 +70,12 @@ jobs:
           cache-dependency-path: |
             pyproject.toml
             requirements/source.txt
+
+      - name: Cache Jittor JIT artifacts
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/jittor-cache
+          key: jittor-jit-v1-ubuntu-24.04-py${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('requirements/source.txt') }}
 
       - name: Install project and test dependencies
         run: python -m pip install -r requirements/source.txt -e '.[dev]'
