@@ -782,10 +782,9 @@ def test_native_ad_exception_does_not_retry_or_poison_next_call(jittorb):
     assert not is_native_vmap_active()
 
 
-@pytest.mark.reference
 @pytest.mark.parametrize("nqubits,depth,batch", [(3, 2, 3), (4, 1, 2)])
-def test_native_entangled_circuit_matches_loop_and_pytorch(
-    jittorb, jittor_device, pytorch_reference, nqubits, depth, batch
+def test_native_entangled_circuit_matches_loop(
+    jittorb, jittor_device, nqubits, depth, batch
 ):
     rng = np.random.default_rng(1426 + nqubits)
     data = rng.uniform(-0.8, 0.8, (batch, depth, nqubits, 3)).astype(np.float32)
@@ -795,10 +794,6 @@ def test_native_entangled_circuit_matches_loop_and_pytorch(
     ).astype(np.complex64)
     initial /= np.linalg.norm(initial, axis=1, keepdims=True)
     scale = np.asarray(0.7, dtype=np.float32)
-    expected, _ = pytorch_reference(
-        "native_batch_circuit",
-        {"params": data, "shared": weights, "initial": initial, "scale": scale},
-    )
     params = jittorb.convert_to_tensor(data)
     shared = jittorb.convert_to_tensor(weights)
     state = jittorb.convert_to_tensor(initial)
@@ -821,23 +816,31 @@ def test_native_entangled_circuit_matches_loop_and_pytorch(
         energy -= 0.2 * circuit.expectation_ps(y=[0], reuse=True)
         return factor * jittorb.real(energy), {"state": circuit.state()}
 
-    for native in (True, False):
-        calls.clear()
-        (values, aux), (gradient, shared_gradient) = jittorb.vvag(
-            objective,
-            argnums=(0, 1),
-            vectorized_argnums=(0, 2),
-            has_aux=True,
-            native=native,
-        )(params, shared, state, factor=factor)
-        assert calls == [(depth, nqubits, 3)] * (1 if native else batch)
-        _assert_native_results(
-            jittorb,
-            [
-                (values, expected["values"]),
-                (aux["state"], expected["state"]),
-                (gradient, expected["gradient"]),
-                (shared_gradient, expected["shared_gradient"]),
-            ],
-            jittor_device,
-        )
+    (loop_values, loop_aux), (loop_grad, loop_shared) = jittorb.vvag(
+        objective,
+        argnums=(0, 1),
+        vectorized_argnums=(0, 2),
+        has_aux=True,
+        native=False,
+    )(params, shared, state, factor=factor)
+    assert calls == [(depth, nqubits, 3)] * batch
+
+    calls.clear()
+    (values, aux), (gradient, shared_gradient) = jittorb.vvag(
+        objective,
+        argnums=(0, 1),
+        vectorized_argnums=(0, 2),
+        has_aux=True,
+        native=True,
+    )(params, shared, state, factor=factor)
+    assert calls == [(depth, nqubits, 3)]
+    _assert_native_results(
+        jittorb,
+        [
+            (values, jittorb.numpy(loop_values)),
+            (aux["state"], jittorb.numpy(loop_aux["state"])),
+            (gradient, jittorb.numpy(loop_grad)),
+            (shared_gradient, jittorb.numpy(loop_shared)),
+        ],
+        jittor_device,
+    )

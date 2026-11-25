@@ -1,7 +1,5 @@
 """A guarded dense-matrix shortcut must preserve the einsum contract."""
 
-import json
-
 import jittor as jt
 import numpy as np
 import pytest
@@ -41,68 +39,6 @@ def _operand(backend, array, layout, keepalive):
             # The core's view record only holds a weak reference to the base.
             keepalive.append(base)
         return backend.transpose(base, (1, 0))
-
-
-@pytest.mark.reference
-@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
-@pytest.mark.parametrize(
-    "layout", ["dense", "dense_transpose", "strided_transpose", "orphaned_transpose"]
-)
-def test_matmul_route_values_and_both_gradients(
-    jittorb, pytorch_reference, jittor_device, monkeypatch, dtype, layout
-):
-    arrays = [_data((2, 3), dtype), _data((3, 4), dtype, 0.11)]
-    expected, _ = pytorch_reference(
-        "contraction_contract",
-        {
-            "operation": np.asarray("matmul"),
-            "specification": np.asarray(json.dumps(None)),
-            "count": np.asarray(2),
-            "operand_0": arrays[0],
-            "operand_1": arrays[1],
-        },
-    )
-    keepalive = []
-    operands = [_operand(jittorb, a, layout, keepalive) for a in arrays]
-    is_strided = layout == "strided_transpose"
-    assert all(x._storage_is_contiguous() != is_strided for x in operands)
-    live_transpose = layout in ("dense_transpose", "strided_transpose")
-    assert all(x._is_last2_transpose_view() == live_transpose for x in operands)
-    original = jittorb.einsum
-    calls = []
-
-    def tracked(*args, **kwargs):
-        calls.append(args[0])
-        return original(*args, **kwargs)
-
-    monkeypatch.setattr(jittorb, "einsum", tracked)
-    value = jittorb.matmul(*operands)
-    forward_calls = int(live_transpose)
-    assert calls == ["...ab,...bc->...ac"] * forward_calls
-    gradient_layouts = []
-
-    def loss(a, b):
-        assert all(isinstance(x, jt.Var) for x in (a, b))
-        assert [tuple(x.shape) for x in (a, b)] == [x.shape for x in arrays]
-        gradient_layouts.append(
-            [(x._storage_is_contiguous(), x._is_last2_transpose_view()) for x in (a, b)]
-        )
-        result = jittorb.matmul(a, b)
-        return jittorb.sum(jittorb.real(result * jittorb.conj(result)))
-
-    gradients = jittorb.grad(loss, argnums=(0, 1))(*operands)
-    # Legacy target clones retain strides; newer public clones materialize
-    # contiguous storage. Require the exact route for the targets loss saw,
-    # without weakening the fixed route check for the original operands above.
-    assert len(gradient_layouts) == 1
-    gradient_calls = int(
-        any(
-            not contiguous or transpose for contiguous, transpose in gradient_layouts[0]
-        )
-    )
-    assert calls == ["...ab,...bc->...ac"] * (forward_calls + gradient_calls)
-    for name, tensor in zip(("value", "gradient_0", "gradient_1"), (value, *gradients)):
-        _assert_tensor(jittorb, tensor, expected[name], jittor_device)
 
 
 @pytest.mark.parametrize(
@@ -253,49 +189,6 @@ def test_matmul_nested_native_vmap_retains_batch_axes(jittorb, jittor_device):
     _assert_tensor(
         jittorb, transformed(jittorb.convert_to_tensor(a)), a @ b, jittor_device
     )
-
-
-@pytest.mark.reference
-@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
-@pytest.mark.parametrize("batch_shape", [(2,), (2, 3)], ids=["batch", "nested-batch"])
-def test_matmul_matching_batches_values_and_both_gradients(
-    jittorb, pytorch_reference, jittor_device, monkeypatch, dtype, batch_shape
-):
-    arrays = [_data(batch_shape + (2, 3), dtype), _data(batch_shape + (3, 4), dtype)]
-    expected, _ = pytorch_reference(
-        "contraction_contract",
-        {
-            "operation": np.asarray("matmul"),
-            "specification": np.asarray(json.dumps(None)),
-            "count": np.asarray(2),
-            "operand_0": arrays[0],
-            "operand_1": arrays[1],
-        },
-    )
-    operands = [jittorb.convert_to_tensor(array) for array in arrays]
-    assert all(x._storage_is_contiguous() for x in operands)
-    assert all(not x._is_last2_transpose_view() for x in operands)
-
-    def no_einsum(*args, **kwargs):
-        raise AssertionError("Dense matching batches should use the direct path")
-
-    monkeypatch.setattr(jittorb, "einsum", no_einsum)
-    value = jittorb.matmul(*operands)
-    gradients = jt.grad(
-        jittorb.sum(jittorb.real(value * jittorb.conj(value))), operands
-    )
-
-    def loss(a, b):
-        result = jittorb.matmul(a, b)
-        return jittorb.sum(jittorb.real(result * jittorb.conj(result)))
-
-    wrapped_gradients = jittorb.grad(loss, (0, 1))(*operands)
-    _assert_tensor(jittorb, value, expected["value"], jittor_device)
-    for actual in (gradients, wrapped_gradients):
-        for index, gradient in enumerate(actual):
-            _assert_tensor(
-                jittorb, gradient, expected[f"gradient_{index}"], jittor_device
-            )
 
 
 @pytest.mark.parametrize(

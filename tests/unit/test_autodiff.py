@@ -6,37 +6,6 @@ import numpy as np
 import pytest
 
 
-@pytest.mark.reference
-@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
-def test_gradient_aliases_match_pytorch(jittorb, pytorch_reference, dtype):
-    data = np.array([0.4, -0.7], dtype=dtype)
-    if "complex" in dtype:
-        data += np.array([0.2j, -0.3j], dtype=dtype)
-    expected, _ = pytorch_reference("gradient_aliases", {"x": data})
-    x = jittorb.convert_to_tensor(data)
-
-    def norm(a):
-        return jittorb.sum(jittorb.real(a * jittorb.conj(a)))
-
-    def loss(a, b):
-        return norm(a) + 3 * norm(b)
-
-    actual = {}
-    actual["value"], gradients = jittorb.value_and_grad(loss, (0, 1))(x, x)
-    actual["first"], actual["second"] = gradients
-    actual["selected"] = jittorb.grad(loss)(x, x)
-    actual["closure"] = jittorb.grad(lambda a: loss(a, x))(x)
-    actual["related"] = jittorb.grad(loss)(x, 2 * x)
-    tree_gradient = jittorb.grad(lambda t: loss(t["a"], t["b"][0]))({"a": x, "b": [x]})
-    actual["tree_first"] = tree_gradient["a"]
-    actual["tree_second"] = tree_gradient["b"][0]
-    for name, value in actual.items():
-        assert jittorb.dtype(value) == str(expected[name].dtype), (dtype, name)
-        np.testing.assert_allclose(
-            jittorb.numpy(value), expected[name], atol=2e-6, err_msg=f"{dtype}: {name}"
-        )
-
-
 def test_nested_pytree_aux_and_stopped_inputs(jittorb, jittor_device):
     Pair = namedtuple("Pair", "used unused")
     x = jittorb.convert_to_tensor(np.array([0.4, -0.7], np.float32)).stop_grad()

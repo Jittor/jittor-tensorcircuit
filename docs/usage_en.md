@@ -4,7 +4,7 @@
 
 This guide covers practical workflows for developing, training, and tuning quantum circuits on CPU and NVIDIA GPU with **jittor-tensorcircuit**, including environment setup, circuit classes, automatic differentiation, native batching, whole-graph replay (CUDA Graphs), optimizers, RNG management, device placement, DLPack interoperability, and troubleshooting.
 
-> For a high-level overview and quick installation, see the [project README](../README_en.md). For per-method status across all 186 backend contract methods, see the [backend capability matrix (Chinese)](backend-capabilities.md). For the full four-backend GPU benchmark methodology and data, see the [GPU performance report (Chinese)](performance.md).
+> For quick installation and representative performance curves, see the [project README](../README_en.md). For the full benchmark environment, methodology, and per-workload numbers, see [GPU Benchmark Details](benchmarks_en.md).
 
 ## Contents
 
@@ -26,9 +26,18 @@ This guide covers practical workflows for developing, training, and tuning quant
 
 ### 1.1 Installation
 
-Because `jittor==2.0.2` is not yet published on PyPI, install from source using the pinned [`requirements/source.txt`](../requirements/source.txt):
+Because `jittor==2.0.2` is not yet published on PyPI, this release pins [Jittor](https://github.com/Jittor/jittor) `2.0-refactor` branch commit [`cb4804ae17084e3c49189c0235773f64ab6b170f`](https://github.com/Jittor/jittor/commit/cb4804ae17084e3c49189c0235773f64ab6b170f). You can install directly or from a local clone using [`requirements/source.txt`](../requirements/source.txt):
 
 ```bash
+# Option 1: Direct install (no clone required; you can also replace step 2 with a release .whl file)
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install "jittor @ git+https://github.com/Jittor/jittor.git@cb4804ae17084e3c49189c0235773f64ab6b170f"
+python -m pip install "git+https://github.com/Jittor/jittor-tensorcircuit.git"
+```
+
+```bash
+# Option 2: Install from a local clone
 git clone https://github.com/Jittor/jittor-tensorcircuit.git
 cd jittor-tensorcircuit
 python -m venv .venv
@@ -39,9 +48,6 @@ python -m pip install -r requirements/source.txt .
 
 # Optional GPU extra (CuPy, e.g., for CUDA DLPack interoperability)
 python -m pip install -r requirements/source.txt ".[gpu]"
-
-# Editable install with development and test tools
-python -m pip install -r requirements/source.txt -e ".[dev]"
 ```
 
 ### 1.2 CPU and CUDA Environment Variables
@@ -104,11 +110,11 @@ All native TensorCircuit classes and APIs will then run on `JittorBackend`.
 
 ### 2.2 Precision and Tensor Conversion
 
-- **Recommended precision**: `complex64` (with `float32` parameters) is the primary validated precision across CPU and CUDA regressions:
+- **Recommended precision**: `complex64` (with `float32` parameters) is the primary supported precision on CPU and CUDA:
   ```python
   tc.set_dtype("complex64")
   ```
-- **Double precision (`complex128`)**: Scoped operators and higher-order derivatives are tested, but full `complex128` profile acceptance is still pending. Prefer `complex64` for standard workloads.
+- **Double precision (`complex128`)**: Scoped operators and higher-order derivatives are verified, but full `complex128` coverage is not yet complete. Prefer `complex64` for standard workloads.
 - **Conversion semantics**: `K.convert_to_tensor(x, dtype=None)` preserves NumPy array dtypes and follows PyTorch-like defaults for Python scalars and sequences (`float → float32`, `complex → complex64`, `int → int64`, `bool → bool`). Pass `np.float32` explicitly for circuit parameters under `complex64` to avoid unintended `float64` promotion.
 
 ### 2.3 Selecting a Tensor-Network Contractor
@@ -120,7 +126,7 @@ tc.set_contractor("greedy")  # Recommended default for most circuits
 # tc.set_contractor("plain") # Fixed linear contraction for small circuits or baselines
 ```
 
-If `cotengra` (included in `[dev]`) or `omeco` is installed, you can also attach a custom contractor optimizer:
+If `cotengra` or `omeco` is installed, you can also attach a custom contractor optimizer:
 
 ```python
 import cotengra as ctg
@@ -266,7 +272,7 @@ def mps_energy(params):
 ```
 
 > [!NOTE]
-> `MPSCircuit` currently lags compiled JAX and TensorFlow backends in throughput and tail stability (see the [GPU performance report (Chinese)](performance.md#采样噪声线路与-mps)). For performance-critical MPS workloads, use JAX or TensorFlow for now.
+> `MPSCircuit` currently lags compiled JAX and TensorFlow backends in throughput and tail stability (see [Recommendations & Known Limitations](../README_en.md#recommendations--known-limitations)). For performance-critical MPS workloads, use JAX or TensorFlow for now.
 
 ### 3.5 Particle-Number-Conserving Circuits (`U1Circuit`)
 
@@ -686,22 +692,3 @@ jt_var = K.from_dlpack(arr)
 
 5. **CUDA `nvcc` not found or CuPy / cuSOLVER library mismatch**
    Ensure `JTTC_CUDA_ROOT`, `JT_BUILD_NVCC_PATH`, `CUDA_PATH`, and `LD_LIBRARY_PATH` all point to the same local CUDA 12.x + cuDNN toolkit, and unset legacy `nvcc_path` (use `source scripts/activate_gpu_jtcuda.sh` and verify with `python scripts/gpu_smoke.py`).
-
-6. **Running the test suites**
-   ```bash
-   # Full CPU test suite
-   source scripts/activate_cpu.sh
-   python -m pytest -q --jittor-device=cpu
-
-   # CUDA test suite (requires JTTC_CUDA_ROOT)
-   source scripts/activate_gpu_jtcuda.sh
-   python -m pytest -q --jittor-device=cuda
-
-   # Targeted unit or tooling tests
-   python -m pytest -q tests/unit --jittor-device=cpu
-   python -m pytest -q tests/tools
-
-   # Optional cross-process PyTorch differential tests
-   scripts/setup_torch_reference.sh
-   python -m pytest -q -m reference --jittor-device=cpu
-   ```

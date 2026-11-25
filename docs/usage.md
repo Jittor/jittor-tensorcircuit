@@ -2,9 +2,9 @@
 
 中文 | [English](usage_en.md)
 
-本文面向希望在 CPU 或 NVIDIA GPU 上使用 **jittor-tensorcircuit** 开发、训练与调优量子线路的开发者，涵盖环境配置、线路工作流、自动微分、原生批处理、整图回放（CUDA Graph）、优化器、随机数、设备迁移、DLPack 互操作以及常见问题排查。
+本文面向希望在 CPU 或 NVIDIA GPU 上使用 **jittor-tensorcircuit** 构建、训练与调优量子线路的用户，涵盖环境配置、线路工作流、自动微分、原生批处理、整图回放（CUDA Graph）、优化器、随机数、设备迁移、DLPack 互操作以及常见问题排查。
 
-> 如果想先了解整体性能与安装概览，见 [项目 README](../README.md)；查看 186 个后端合同方法的逐项支持状态，见 [后端能力矩阵](backend-capabilities.md)；查看四后端 GPU 评测细节，见 [GPU 性能报告](performance.md)。
+> 如果想先了解快速安装与性能曲线，见 [项目 README](../README.md)；查看完整测试环境、评测口径与分场景实测数据，见 [GPU 性能测试详情](benchmarks.md)。
 
 ## 目录
 
@@ -26,9 +26,18 @@
 
 ### 1.1 安装方式
 
-`jittor==2.0.2` 尚未发布到 PyPI，请配合仓库内固定提交的 [`requirements/source.txt`](../requirements/source.txt) 安装：
+`jittor==2.0.2` 尚未发布到 PyPI，当前发布锚定 [Jittor](https://github.com/Jittor/jittor) `2.0-refactor` 分支提交 [`cb4804ae17084e3c49189c0235773f64ab6b170f`](https://github.com/Jittor/jittor/commit/cb4804ae17084e3c49189c0235773f64ab6b170f)。可直接安装或配合仓库内的 [`requirements/source.txt`](../requirements/source.txt) 从源码安装：
 
 ```bash
+# 方式一：直接安装（无需先克隆，也可将第二步替换为本地发布的 .whl 文件）
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install "jittor @ git+https://github.com/Jittor/jittor.git@cb4804ae17084e3c49189c0235773f64ab6b170f"
+python -m pip install "git+https://github.com/Jittor/jittor-tensorcircuit.git"
+```
+
+```bash
+# 方式二：从源码克隆安装
 git clone https://github.com/Jittor/jittor-tensorcircuit.git
 cd jittor-tensorcircuit
 python -m venv .venv
@@ -39,9 +48,6 @@ python -m pip install -r requirements/source.txt .
 
 # 安装 GPU 可选依赖（CuPy，用于 CUDA DLPack 互操作等）
 python -m pip install -r requirements/source.txt ".[gpu]"
-
-# 开发与测试环境（可编辑安装）
-python -m pip install -r requirements/source.txt -e ".[dev]"
 ```
 
 ### 1.2 CPU 与 CUDA 环境变量
@@ -104,11 +110,11 @@ K = tc.set_backend("jittor")
 
 ### 2.2 数值精度与张量创建
 
-- **推荐精度**：`complex64`（对应实数 `float32`）是 CPU/CUDA 全量回归的主验收精度：
+- **推荐精度**：`complex64`（对应实数 `float32`）是 CPU/CUDA 的主要支持精度：
   ```python
   tc.set_dtype("complex64")
   ```
-- **双精度（`complex128`）**：部分算子与高阶导数回归已验证可用，但尚未完成全量 profile 验收，生产场景建议优先使用 `complex64`。
+- **双精度（`complex128`）**：部分算子与高阶导数已验证可用，但尚未完成全面验证，生产场景建议优先使用 `complex64`。
 - **张量转换语义**：`K.convert_to_tensor(x, dtype=None)` 会尽量保留 NumPy 数组的原始 dtype；对 Python 原生标量/序列遵循与 PyTorch 对齐的默认推导（`float → float32`、`complex → complex64`、`int → int64`、`bool → bool`）。建议对线路参数显式指定 `np.float32`（`complex64` 线路下），避免意外引入 `float64` 隐式提升。
 
 ### 2.3 缩并器选择
@@ -120,7 +126,7 @@ tc.set_contractor("greedy")  # 默认推荐，适合大多数中大规模线路
 # tc.set_contractor("plain") # 固定线性缩并，小规模或对比基准时可用
 ```
 
-若安装了 `cotengra`（开发依赖已包含）或 `omeco`，也可按 TensorCircuit 原生方式传入自定义优化器，例如：
+若安装了 `cotengra` 或 `omeco`，也可按 TensorCircuit 原生方式传入自定义优化器，例如：
 
 ```python
 import cotengra as ctg
@@ -266,7 +272,7 @@ def mps_energy(params):
 ```
 
 > [!NOTE]
-> 当前 `MPSCircuit` 在 Jittor 后端上的性能与长尾稳定性明显落后于 JAX / TensorFlow 编译后端（见 [GPU 性能报告](performance.md#采样噪声线路与-mps)）。如以大规模 MPS 性能为主，建议暂用 JAX 或 TensorFlow 后端。
+> 当前 `MPSCircuit` 在 Jittor 后端上的性能与长尾稳定性明显落后于 JAX / TensorFlow 编译后端（见 [README 使用建议](../README.md#使用建议与已知限制)）。如以大规模 MPS 性能为主，建议暂用 JAX 或 TensorFlow 后端。
 
 ### 3.5 粒子数守恒线路（`U1Circuit`）
 
@@ -687,22 +693,3 @@ jt_var = K.from_dlpack(arr)  # 接受实现了 __dlpack__ 的对象或 capsule
 
 5. **CUDA 环境下提示未检测到 `nvcc` 或 CuPy / cuSOLVER 报错**
    确保 `JTTC_CUDA_ROOT`、`JT_BUILD_NVCC_PATH`、`CUDA_PATH` 与 `LD_LIBRARY_PATH` 全部指向同一套本地 CUDA 12.x + cuDNN 工具链，并清空废弃的旧变量 `nvcc_path`（推荐直接执行 `source scripts/activate_gpu_jtcuda.sh` 并用 `python scripts/gpu_smoke.py` 验证）。
-
-6. **运行测试套件与开发验证**
-   ```bash
-   # CPU 全量测试
-   source scripts/activate_cpu.sh
-   python -m pytest -q --jittor-device=cpu
-
-   # CUDA 测试（需配置好 JTTC_CUDA_ROOT）
-   source scripts/activate_gpu_jtcuda.sh
-   python -m pytest -q --jittor-device=cuda
-
-   # 仅运行纯单元测试或工具测试
-   python -m pytest -q tests/unit --jittor-device=cpu
-   python -m pytest -q tests/tools
-
-   # 可选：运行与 PyTorch 的跨进程差分对比测试
-   scripts/setup_torch_reference.sh
-   python -m pytest -q -m reference --jittor-device=cpu
-   ```

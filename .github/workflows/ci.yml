@@ -38,10 +38,10 @@ jobs:
           PY
 
       - name: Check lint
-        run: ruff check src tests tools scripts examples
+        run: ruff check src tests scripts examples
 
       - name: Check formatting
-        run: black --check src tests tools scripts examples
+        run: black --check src tests scripts examples
 
       - name: Check types
         run: mypy src

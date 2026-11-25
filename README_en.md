@@ -14,7 +14,7 @@ It preserves an eager, write-and-run workflow without modifying your existing qu
 - **Faster GPU Eager Execution**: In GPU eager mode, 4–20 qubit TFIM VQE runs **1.6–2.1×** faster than PyTorch, and 24-qubit sparse-Hamiltonian VQE takes **0.136 s** (vs. 0.624 s on PyTorch).
 - **One-Line Graph Replay (CUDA Graphs)**: `K.capture_step` eliminates per-step Python graph construction overhead—20-qubit 10-layer VQE runs in **14.3 ms** per step (comparable to JAX `jit` at 11.5 ms), and 24-qubit sparse-Hamiltonian VQE runs in **47.3 ms** (**2.7×** faster than JAX `jit`).
 - **Low First-Call Overhead & Fast End-to-End Training**: Capture first-call time stays nearly flat with circuit depth (**2.9 s** at 12 qubits / 32 layers vs. 74 s for JAX `jit` and 226 s for TF XLA). End-to-end 100-step gradient descent at 18 qubits finishes in **4.7 s**, the fastest among all tested backends.
-- **High API Coverage & Numerical Parity**: Implements 148 concrete methods plus 30 generic fallbacks out of 186 TensorCircuit / TensorNetwork backend contract methods (within 1 method of PyTorch). Across ~600 GPU benchmark points, energies, gradients, and samples match the reference backend element-wise.
+- **Native Batching & Numerical Parity**: `K.vvag(..., native=True)` builds a single batched graph (1.6× faster than PyTorch `torch.vmap` at batch 256), and energies, gradients, and samples match the reference backend across all GPU benchmarks.
 
 ---
 
@@ -23,12 +23,26 @@ It preserves an eager, write-and-run workflow without modifying your existing qu
 ### Requirements
 
 - Python ≥ 3.9 (Linux with Python 3.11 recommended; Git and a C++ compiler toolchain required)
-- `jittor == 2.0.2`
+- [Jittor](https://github.com/Jittor/jittor) `2.0-refactor` branch commit [`cb4804ae17084e3c49189c0235773f64ab6b170f`](https://github.com/Jittor/jittor/commit/cb4804ae17084e3c49189c0235773f64ab6b170f)
 - `tensorcircuit-ng >= 1.10, < 1.11`
 - `tensornetwork-ng >= 0.5.4, < 0.6`
 
-> [!NOTE]
-> `jittor==2.0.2` is not yet available on PyPI. [`requirements/source.txt`](requirements/source.txt) pins the Jittor and TensorCircuit-NG commits used in CI. A single clone is enough to install the plugin and run the development tests.
+### Quick Install 
+
+Install the given Jittor 2.0-refactor commit first, then install `jittor-tensorcircuit` (from Git or a downloaded release `.whl` file):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+
+# 1. Install the pinned Jittor 2.0-refactor commit
+python -m pip install "jittor @ git+https://github.com/Jittor/jittor.git@cb4804ae17084e3c49189c0235773f64ab6b170f"
+
+# 2. Install jittor-tensorcircuit (from Git, or replace with a release .whl file)
+python -m pip install "git+https://github.com/Jittor/jittor-tensorcircuit.git"
+# Optional GPU extra (CuPy):
+# python -m pip install "jittor-tensorcircuit[gpu] @ git+https://github.com/Jittor/jittor-tensorcircuit.git"
+```
 
 ### Install from Source
 
@@ -38,21 +52,18 @@ cd jittor-tensorcircuit
 python -m venv .venv
 source .venv/bin/activate
 
-# Base installation
+# Base installation (uses the pinned dependencies in requirements/source.txt)
 python -m pip install -r requirements/source.txt .
 
 # Optional GPU extra (CuPy)
 python -m pip install -r requirements/source.txt ".[gpu]"
-
-# Editable install with development and test tools
-python -m pip install -r requirements/source.txt -e ".[dev]"
 ```
 
 ### CPU / CUDA Toolchain Configuration
 
 Jittor 2.0 does not download a CUDA toolkit on import. From the repository root, run `source scripts/activate_cpu.sh` for CPU. For CUDA, set `JTTC_CUDA_ROOT` and run `source scripts/activate_gpu_jtcuda.sh`. The scripts use the active virtual environment or the repository's `.venv`.
 
-You can also configure the environment manually.
+You can also configure the environment manually:
 
 - **CPU mode**: Clear `JT_BUILD_NVCC_PATH` and keep `jt.flags.use_cuda = 0`.
   ```bash
@@ -136,30 +147,19 @@ The [native batching example](examples/vqe_vvag_native.py) prints the energies a
 
 ## GPU Performance
 
-Benchmarks were measured on a single **NVIDIA L20Z 80 GB** GPU in `complex64` (TF32 disabled across all backends), running the exact same TensorCircuit-NG 1.10.0 code on Jittor 2.0.2 (CUDA 12.2), PyTorch 2.14.1+cu126, JAX 0.10.2, and TensorFlow 2.21.0. Each measurement point runs in an isolated process with full output synchronization and reports steady-state median (p50) latency, verified against element-wise correctness gates.
-
-### Summary Table
-
-| Workload | Jittor | Baselines | Takeaway |
-| --- | --- | --- | --- |
-| VQE energy + grad, 20 qubits (eager) | **0.158 s** | PyTorch eager 0.258 s | 1.6× faster; 1.6–2.1× faster across 4–20 qubits |
-| Sparse-Hamiltonian VQE, 24 qubits (eager) | **0.136 s** | PyTorch eager 0.624 s | 4.6× faster; 1.9–4.6× faster across 8–24 qubits |
-| Sparse-Hamiltonian VQE, 24 qubits (graph) | **0.0473 s** | JAX jit 0.127 s; TF graph 0.0587 s | Fastest tested backend (2.7× JAX jit) |
-| Batched grad `vvag`, batch 256 (eager native) | **0.081 s** | PyTorch `torch.vmap` 0.132 s | 1.6× faster; nearly flat across batch sizes |
-| Upstream benchmark setup (20 qubits, 10 layers) | **0.168 s / 0.0143 s** (eager / capture+graph) | PyTorch 0.401 s; JAX jit 0.0115 s | 2.4× faster eager; graph replay matches JAX tier |
-| 100-step GD end-to-end, 18 qubits (incl. first call) | **4.7 s** (capture+graph) | JAX jit 13.0 s; PyTorch 25.9 s; TF XLA 74.8 s | Fastest end-to-end among all backends |
-| First-call latency (graph mode), 12 qubits / 32 layers | **2.9 s** | JAX jit 74 s; TF XLA 226 s | Does not grow with circuit depth |
-| Max qubits, forward-only (80 GB GPU) | **28 qubits** | PyTorch / JAX 26 qubits | +2 qubits on a single GPU |
-
-### Performance Curves
+Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB** GPU in `complex64` running the same TensorCircuit-NG 1.10.0 code across backends; see [GPU Benchmark Details](docs/benchmarks_en.md) for the test environment, circuit specification, timing protocol, and full tables.
 
 ![VQE energy and gradient scaling with qubit count](docs/performance/figures/fig1_vqe_vag_scaling.png)
-*Figure 1: Median (p50) per-call latency for 4-layer TFIM VQE energy + gradient across qubit counts—default eager mode (left) vs. whole-graph/compiled mode (right; PyTorch is omitted on the right because `torch.compile` falls back to eager here).*
+*Figure 1: Per-call latency for 4-layer TFIM VQE energy + gradient across qubit counts (left: eager mode; right: whole-graph / compiled mode).*
+
+![Sparse-Hamiltonian VQE energy and gradient scaling](docs/performance/figures/fig_sparse_vag.png)
+*Figure 2: Per-call latency for 4-layer TFIM sparse-Hamiltonian VQE energy + gradient (47.3 ms at 24 qubits in Jittor CUDA Graph mode, fastest overall).*
+
+![First-call latency vs. circuit depth](docs/performance/figures/fig6_first_call_depth.png)
+*Figure 3: First-call latency vs. circuit depth (1–32 layers at 12 qubits); Jittor capture stays nearly flat at 2.4–2.9 s.*
 
 ![End-to-end 100-step gradient descent time](docs/performance/figures/fig8_time_to_solution.png)
-*Figure 2: End-to-end time for 100 gradient-descent steps on 12- and 18-qubit 4-layer TFIM VQE, split into the first step including trace/compile (gray) and the remaining 99 steps (colored).*
-
-See the [GPU performance report (Chinese)](docs/performance.md) for the methodology and the [Git repository's performance data directory](https://github.com/Jittor/jittor-tensorcircuit/tree/main/docs/performance) for the full charts and CSVs.
+*Figure 4: End-to-end 100-step gradient descent time (including step 1) on 12- and 18-qubit 4-layer TFIM VQE; Jittor graph mode finishes in 3.7 s and 4.7 s.*
 
 ---
 
@@ -169,13 +169,12 @@ See the [GPU performance report (Chinese)](docs/performance.md) for the methodol
 | --- | --- |
 | Circuit classes | `Circuit`, `DMCircuit` (noise/channels), `MPSCircuit` (with SVD truncation), `U1Circuit` using native TC classes |
 | Devices | CPU and NVIDIA CUDA with real device residency and transfer checks |
-| Precision | `complex64` is the primary validated precision (full CPU/CUDA regression passing); `complex128` is partially supported |
+| Precision | `complex64` is the primary supported precision; `complex128` is partially supported |
 | Autodiff | First-order gradients, multi-arg & pytree support, `value_and_grad`, `vjp`/`jvp`; partial higher-order (HVP) verified |
 | Batching | `K.vmap` / `K.vvag`: pytree-complete loop by default; `native=True` for single-graph native batching |
 | Whole-graph execution | `K.capture_step` for deterministic step replay with CUDA Graph recording on CUDA |
 | Measurement & sampling | Expectation values, Pauli strings, sparse Hamiltonians (COO/CSR), state sampling, MPS measurement & sampling |
 | Optimizers & RNG | Compatible with SGD / Adam; reproducible RNG (NumPy generator and optional native device RNG) |
-| Backend contract | 186 methods total: 148 concrete Jittor implementations, 30 generic fallbacks, 8 unimplemented (see [capability matrix (Chinese)](docs/backend-capabilities.md)) |
 
 ---
 
@@ -193,25 +192,20 @@ See the [GPU performance report (Chinese)](docs/performance.md) for the methodol
 
 ---
 
-## Documentation & Development
+## Documentation & Examples
 
-- [Usage guide](docs/usage_en.md)
-- [GPU performance report (Chinese)](docs/performance.md)
-- [Jittor/PyTorch eager comparison tool](tools/performance/README.md)
-- [Backend capability matrix (Chinese)](docs/backend-capabilities.md) and [machine-readable JSON](docs/backend-capabilities.json)
-- [Runnable examples](examples/)
+- **Usage Guide**: [`docs/usage_en.md`](docs/usage_en.md)
+- **GPU Benchmark Details**: [`docs/benchmarks_en.md`](docs/benchmarks_en.md)
+- **Runnable Examples**: [`examples/`](examples/)
 
-After the development install, run the tests and examples on CPU.
+After installation, run the examples on CPU:
 
 ```bash
 source scripts/activate_cpu.sh
-python -m pytest -q --jittor-device=cpu
 python examples/vqe_eager.py
 python examples/vqe_capture_step.py
 python examples/vqe_vvag_native.py
 ```
-
-The optional PyTorch differential tests use a separate [CPU reference environment](tools/torch-reference/README.md).
 
 ## License
 

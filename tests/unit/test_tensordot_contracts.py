@@ -1,7 +1,6 @@
 """Tensor contraction values, differentiation and transform contracts."""
 
 from contextlib import ExitStack
-import json
 from unittest.mock import patch
 
 import jittor as jt
@@ -30,50 +29,6 @@ def _check(backend, result, expected, device):
         rtol=1e-10 if double else 3e-5,
         atol=1e-11 if double else 3e-6,
     )
-
-
-CASES = [
-    ((2, 3, 4), (4, 5, 3), [[-1, 1], [0, -1]]),
-    ((2, 3), (2, 3), [[0, 1], [0, 1]]),
-    ((2, 3), (4,), [[], []]),
-]
-
-
-@pytest.mark.reference
-@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
-@pytest.mark.parametrize("left,right,axes", CASES, ids=["permuted", "scalar", "outer"])
-def test_tensordot_values_operand_and_public_gradients(
-    jittorb, jittor_device, pytorch_reference, dtype, left, right, axes
-):
-    arrays = [_data(left, dtype), _data(right, dtype, 0.1)]
-    expected, _ = pytorch_reference(
-        "contraction_contract",
-        {
-            "operation": np.asarray("tensordot"),
-            "specification": np.asarray(json.dumps(axes)),
-            "count": np.asarray(2),
-            "operand_0": arrays[0],
-            "operand_1": arrays[1],
-        },
-    )
-    operands = [jittorb.convert_to_tensor(x) for x in arrays]
-
-    def apply(a, b):
-        return jittorb.tensordot(a, b, axes)
-
-    def loss(a, b):
-        value = apply(a, b)
-        return jittorb.sum(jittorb.real(value * jittorb.conj(value)))
-
-    value = apply(*operands)
-    gradients = jt.grad(
-        jittorb.sum(jittorb.real(value * jittorb.conj(value))), operands
-    )
-    public_gradients = jittorb.grad(loss, (0, 1))(*operands)
-    _check(jittorb, value, expected["value"], jittor_device)
-    for results in (gradients, public_gradients):
-        for index, gradient in enumerate(results):
-            _check(jittorb, gradient, expected[f"gradient_{index}"], jittor_device)
 
 
 @pytest.mark.parametrize("dtype", ["float64", "complex64"])

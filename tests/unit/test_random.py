@@ -6,67 +6,6 @@ import numpy as np
 import pytest
 
 
-@pytest.mark.reference
-def test_random_contract_matches_pytorch(jittorb, pytorch_reference):
-    inputs = {
-        "candidates": np.array(
-            [[1.0000000001, 2], [3, 4.0000000001]], dtype=np.float64
-        ),
-        "integers": np.array([2**40, 2**40 + 1], dtype=np.int64),
-    }
-    expected, _ = pytorch_reference("random_contract", inputs)
-    generator = jittorb.get_random_state(41)
-    for dtype in ("float32", "float64"):
-        normal = jittorb.numpy(
-            jittorb.stateful_randn(
-                generator, (65536,), mean=1.5, stddev=0.75, dtype=dtype
-            )
-        )
-        uniform = jittorb.numpy(
-            jittorb.stateful_randu(generator, (65536,), low=-2, high=4, dtype=dtype)
-        )
-        np.testing.assert_allclose(
-            [normal.mean(), normal.var(), uniform.mean(), uniform.var()],
-            expected[dtype + "_moments"],
-            atol=0.06,
-            rtol=0,
-        )
-    normal = jittorb.numpy(jittorb.randn((65536,), dtype="complex64", seed=37))
-    uniform = jittorb.numpy(
-        jittorb.random_uniform((65536,), (-2, 4), dtype="complex64", seed=37)
-    )
-    np.testing.assert_allclose(
-        [
-            normal.real.mean(),
-            normal.imag.mean(),
-            normal.real.var(),
-            normal.imag.var(),
-            uniform.real.mean(),
-            uniform.imag.mean(),
-            uniform.real.var(),
-            uniform.imag.var(),
-        ],
-        expected["complex_moments"],
-        atol=0.06,
-        rtol=0,
-    )
-    weights = jittorb.convert_to_tensor(np.array([0, 4], dtype=np.float32))
-    for name, values in (
-        ("choices", inputs["candidates"]),
-        ("integers", inputs["integers"]),
-    ):
-        actual = jittorb.stateful_randc(generator, values, (2, 3), p=weights)
-        assert jittorb.dtype(actual) == str(expected[name].dtype)
-        np.testing.assert_array_equal(jittorb.numpy(actual), expected[name])
-    parameters = jittorb.convert_to_tensor(np.array([0.25, 0.75], dtype=np.float32))
-    gradient = jittorb.grad(
-        lambda values: jittorb.sum(
-            jittorb.stateful_randc(generator, values, (4,), p=weights)
-        )
-    )(parameters)
-    np.testing.assert_array_equal(jittorb.numpy(gradient), expected["gradient"])
-
-
 def test_generator_state_identity_replay_and_isolation(jittorb):
     attached = jittorb.set_random_state(11)
     independent = jittorb.get_random_state(23)

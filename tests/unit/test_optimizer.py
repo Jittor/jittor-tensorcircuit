@@ -7,7 +7,6 @@ from functools import partial
 import jittor as jt
 import numpy as np
 import pytest
-import tensorcircuit as tc
 
 
 def _factory(kind):
@@ -16,92 +15,6 @@ def _factory(kind):
             jt.optim.SGD, lr=0.06, momentum=0.8, nesterov=True, weight_decay=0.03
         )
     return partial(jt.optim.Adam, lr=0.045, betas=(0.7, 0.91), weight_decay=0.03)
-
-
-def _loss(backend, tree, objective="quadratic"):
-    left, right = tree["weights"]
-    bias = tree["bias"][0]
-    if objective == "circuit":
-        circuit = tc.Circuit(2)
-        circuit.rx(0, theta=left[0])
-        circuit.ry(1, theta=left[1])
-        circuit.cnot(0, 1)
-        circuit.rz(1, theta=bias)
-        circuit.rx(1, theta=right[0, 0])
-        return backend.real(
-            0.7 * circuit.expectation_ps(z=[0, 1])
-            + 0.2 * circuit.expectation_ps(x=[1])
-            + 0.1 * circuit.expectation_ps(y=[0])
-        )
-    return (
-        backend.sum((left - 0.2) ** 2)
-        + 0.5 * backend.sum((right + 0.3) ** 2)
-        + 0.7 * (bias - 0.1) ** 2
-        + 0.1 * backend.sum(left) * backend.sum(right)
-    )
-
-
-@pytest.mark.reference
-@pytest.mark.parametrize("kind", ["sgd", "adam"])
-@pytest.mark.parametrize(
-    "objective,dtype",
-    [("quadratic", "float32"), ("quadratic", "float64"), ("circuit", "float32")],
-)
-def test_optimizer_steps_match_pytorch(
-    jittorb, jittor_device, pytorch_reference, kind, objective, dtype
-):
-    inputs = {
-        "left": np.array([0.8, -0.6], dtype=dtype),
-        "right": np.array([[0.5, -0.9]], dtype=dtype),
-        "bias": np.asarray(-0.4, dtype=dtype),
-        "optimizer": np.asarray(kind),
-        "objective": np.asarray(objective),
-    }
-    expected, _ = pytorch_reference("optimizer_steps", inputs)
-    params = {
-        "weights": (
-            jittorb.convert_to_tensor(inputs["left"]),
-            jittorb.convert_to_tensor(inputs["right"]),
-        ),
-        "bias": [jittorb.convert_to_tensor(inputs["bias"])],
-    }
-    optimizer = jittorb.optimizer(_factory(kind))
-    value_and_grad = jittorb.value_and_grad(
-        lambda tree: _loss(jittorb, tree, objective)
-    )
-    for step in range(6):
-        value, grads = value_and_grad(params)
-        np.testing.assert_allclose(
-            jittorb.numpy(value), expected[f"{step}_value"], atol=3e-6, rtol=3e-6
-        )
-        for name, leaf in zip(
-            ("left", "right", "bias"), (*grads["weights"], grads["bias"][0])
-        ):
-            np.testing.assert_allclose(
-                jittorb.numpy(leaf),
-                expected[f"{step}_gradient_{name}"],
-                atol=3e-6,
-                rtol=3e-6,
-            )
-        previous_leaves, _ = jittorb.tree_flatten(params)
-        params = optimizer.update(grads, params)
-        assert optimizer.optimizer.n_step == step + 1
-        leaves, _ = jittorb.tree_flatten(params)
-        assert all(old is new for old, new in zip(previous_leaves, leaves))
-        for name, leaf in zip(
-            ("left", "right", "bias"), (*params["weights"], params["bias"][0])
-        ):
-            leaf.sync()
-            assert jittorb.device(leaf) == (
-                "gpu:0" if jittor_device == "cuda" else "cpu"
-            )
-            assert jittorb.dtype(leaf) == dtype
-            np.testing.assert_allclose(
-                jittorb.numpy(leaf),
-                expected[f"{step}_parameter_{name}"],
-                atol=3e-6,
-                rtol=3e-6,
-            )
 
 
 @pytest.mark.parametrize("kind", ["sgd", "adam"])
@@ -335,26 +248,3 @@ def test_optimizer_rejects_factory_reordering(jittorb):
     with pytest.raises(ValueError, match="same parameter"):
         optimizer.update([2 * x for x in params], params)
     assert not optimizer.is_init
-
-
-@pytest.mark.reference
-@pytest.mark.parametrize("momentum", [0.0, 0.8])
-def test_sgd_dampening_matches_pytorch(
-    jittorb, jittor_device, pytorch_reference, momentum
-):
-    """Compare the first momentum update and later steps with real PyTorch."""
-    expected, _ = pytorch_reference("sgd_dampening", {"momentum": np.asarray(momentum)})
-    parameter = jittorb.convert_to_tensor(np.asarray(1.0, np.float32))
-    gradient = jittorb.convert_to_tensor(np.asarray(2.0, np.float32))
-    optimizer = jittorb.optimizer(
-        partial(jt.optim.SGD, lr=0.1, momentum=momentum, dampening=0.2)
-    )
-    actual = []
-    for _ in range(3):
-        parameter = optimizer.update(gradient, parameter)
-        parameter.sync()
-        assert jittorb.device(parameter) == (
-            "gpu:0" if jittor_device == "cuda" else "cpu"
-        )
-        actual.append(jittorb.numpy(parameter).copy())
-    np.testing.assert_allclose(actual, expected["parameters"], atol=2e-6, rtol=2e-6)

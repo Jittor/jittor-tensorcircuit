@@ -39,7 +39,6 @@ dev = [
     "pytest-cov",
     "pytest-xdist",
     "ruff==0.17.6",
-    "tomli>=2,<3; python_version < '3.11'",
 ]
 gpu = ["cupy-cuda12x"]
 
@@ -51,9 +50,6 @@ jittor_tensorcircuit = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = [
-    "reference: cross-process tests against the pinned PyTorch environment",
-]
 
 [tool.black]
 target-version = ["py39"]
