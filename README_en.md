@@ -61,7 +61,7 @@ python -m pip install -r requirements/source.txt ".[gpu]"
 
 ### CPU / CUDA Toolchain Configuration
 
-Jittor 2.0 does not download a CUDA toolkit on import. From the repository root, run `source scripts/activate_cpu.sh` for CPU. For CUDA, set `JTTC_CUDA_ROOT` and run `source scripts/activate_gpu_jtcuda.sh`. The scripts use the active virtual environment or the repository's `.venv`.
+Jittor 2.0 does not download a CUDA toolkit on import. From the repository root, run `source scripts/activate_cpu.sh` for CPU. For CUDA, set `JTTC_CUDA_ROOT` and run `source scripts/activate_gpu.sh`. The scripts use the active virtual environment or the repository's `.venv`.
 
 You can also configure the environment manually:
 
@@ -149,16 +149,16 @@ The [native batching example](examples/vqe_vvag_native.py) prints the energies a
 
 Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB** GPU in `complex64` running the same TensorCircuit-NG 1.10.0 code across backends; see [GPU Benchmark Details](docs/benchmark_en.md) for the test environment, circuit specification, timing protocol, and full tables.
 
-![VQE energy and gradient scaling with qubit count](docs/performance/figures/fig1_vqe_vag_scaling.png)
+![VQE energy and gradient scaling with qubit count](docs/figures/fig1_vqe_vag_scaling.png)
 *Figure 1: Per-call latency for 4-layer TFIM VQE energy + gradient across qubit counts (left: eager mode; right: whole-graph / compiled mode).*
 
-![Sparse-Hamiltonian VQE energy and gradient scaling](docs/performance/figures/fig_sparse_vag.png)
+![Sparse-Hamiltonian VQE energy and gradient scaling](docs/figures/fig_sparse_vag.png)
 *Figure 2: Per-call latency for 4-layer TFIM sparse-Hamiltonian VQE energy + gradient (47.3 ms at 24 qubits in Jittor CUDA Graph mode, fastest overall).*
 
-![First-call latency vs. circuit depth](docs/performance/figures/fig6_first_call_depth.png)
+![First-call latency vs. circuit depth](docs/figures/fig6_first_call_depth.png)
 *Figure 3: First-call latency vs. circuit depth (1–32 layers at 12 qubits); Jittor capture stays nearly flat at 2.4–2.9 s.*
 
-![End-to-end 100-step gradient descent time](docs/performance/figures/fig8_time_to_solution.png)
+![End-to-end 100-step gradient descent time](docs/figures/fig8_time_to_solution.png)
 *Figure 4: End-to-end 100-step gradient descent time (including step 1) on 12- and 18-qubit 4-layer TFIM VQE; Jittor graph mode finishes in 3.7 s and 4.7 s.*
 
 ---

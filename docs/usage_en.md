@@ -68,10 +68,10 @@ Jittor 2.0 does not automatically download a CUDA toolkit on import. Configure t
 - **CUDA mode** (benchmarks use CUDA 12.2 + cuDNN 8):
   ```bash
   export JTTC_CUDA_ROOT=/path/to/cuda12.2_cudnn8_linux
-  source scripts/activate_gpu_jtcuda.sh
+  source scripts/activate_gpu.sh
   python scripts/gpu_smoke.py  # Quick check for CUDA allocation and circuit gradients
   ```
-  `activate_gpu_jtcuda.sh` points `JT_BUILD_NVCC_PATH`, `CUDA_PATH`, and `LD_LIBRARY_PATH` to `$JTTC_CUDA_ROOT` so that Jittor and optional CuPy resolve cuBLAS, cuSOLVER, and cuDNN from the same toolkit.
+  `activate_gpu.sh` points `JT_BUILD_NVCC_PATH`, `CUDA_PATH`, and `LD_LIBRARY_PATH` to `$JTTC_CUDA_ROOT` so that Jittor and optional CuPy resolve cuBLAS, cuSOLVER, and cuDNN from the same toolkit.
 
 - **Custom JIT cache directory**: By default, compiled artifacts are separated by device under `${XDG_CACHE_HOME:-$HOME/.cache}/jittor-tensorcircuit/{cpu,cuda}`. Override the parent directory via `JTTC_CACHE_BASE` (or set `JITTOR_HOME` directly).
 
@@ -687,4 +687,4 @@ jt_var = K.from_dlpack(arr)
    `JittorBackend` does not implement `K.jit(..., jit_compile=True)`; switch to `K.capture_step`.
 
 5. **CUDA `nvcc` not found or CuPy / cuSOLVER library mismatch**
-   Ensure `JTTC_CUDA_ROOT`, `JT_BUILD_NVCC_PATH`, `CUDA_PATH`, and `LD_LIBRARY_PATH` all point to the same local CUDA 12.x + cuDNN toolkit, and unset legacy `nvcc_path` (use `source scripts/activate_gpu_jtcuda.sh` and verify with `python scripts/gpu_smoke.py`).
+   Ensure `JTTC_CUDA_ROOT`, `JT_BUILD_NVCC_PATH`, `CUDA_PATH`, and `LD_LIBRARY_PATH` all point to the same local CUDA 12.x + cuDNN toolkit, and unset legacy `nvcc_path` (use `source scripts/activate_gpu.sh` and verify with `python scripts/gpu_smoke.py`).

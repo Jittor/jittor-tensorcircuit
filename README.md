@@ -61,7 +61,7 @@ python -m pip install -r requirements/source.txt ".[gpu]"
 
 ### CPU / CUDA 工具链配置
 
-Jittor 2.0 导入时不会自动下载 CUDA 工具链。从仓库根目录可用 `source scripts/activate_cpu.sh` 配置 CPU，或设置 `JTTC_CUDA_ROOT` 后用 `source scripts/activate_gpu_jtcuda.sh` 配置 CUDA。脚本优先使用已激活的虚拟环境，也支持仓库内的 `.venv`。
+Jittor 2.0 导入时不会自动下载 CUDA 工具链。从仓库根目录可用 `source scripts/activate_cpu.sh` 配置 CPU，或设置 `JTTC_CUDA_ROOT` 后用 `source scripts/activate_gpu.sh` 配置 CUDA。脚本优先使用已激活的虚拟环境，也支持仓库内的 `.venv`。
 
 也可手动配置环境变量：
 
@@ -149,16 +149,16 @@ values, grads = batched_vag(batch_params)
 
 以下为单卡 **NVIDIA L20Z 80 GB**、`complex64` 下运行相同 TensorCircuit-NG 1.10.0 代码的代表性性能对比图；完整的测试环境、线路定义、评测口径与分场景数据表见 [GPU 性能测试详情](docs/benchmark.md)。
 
-![VQE 能量与梯度耗时随比特数变化](docs/performance/figures/fig1_vqe_vag_scaling.png)
+![VQE 能量与梯度耗时随比特数变化](docs/figures/fig1_vqe_vag_scaling.png)
 *图 1：4 层 TFIM VQE 单次能量+梯度耗时随比特数变化（左：eager 模式，右：整图/编译模式）。*
 
-![稀疏哈密顿量 VQE 能量与梯度耗时](docs/performance/figures/fig_sparse_vag.png)
+![稀疏哈密顿量 VQE 能量与梯度耗时](docs/figures/fig_sparse_vag.png)
 *图 2：4 层 TFIM 稀疏哈密顿量 VQE 单次能量+梯度耗时（24 比特整图模式仅 47.3 ms，为所测后端最快）。*
 
-![首次调用耗时随线路深度变化](docs/performance/figures/fig6_first_call_depth.png)
+![首次调用耗时随线路深度变化](docs/figures/fig6_first_call_depth.png)
 *图 3：12 比特 TFIM VQE 首次调用耗时随线路深度（1–32 层）变化，Jittor 整图首调保持在 2.4–2.9 s。*
 
-![100 步梯度下降端到端耗时](docs/performance/figures/fig8_time_to_solution.png)
+![100 步梯度下降端到端耗时](docs/figures/fig8_time_to_solution.png)
 *图 4：12 与 18 比特 4 层 TFIM VQE 100 步梯度下降端到端总耗时（含首步），Jittor 整图模式分别仅需 3.7 s 与 4.7 s。*
 
 ---

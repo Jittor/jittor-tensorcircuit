@@ -68,10 +68,10 @@ Jittor 2.0 导入时不会自动下载 CUDA 工具链，请按目标设备激活
 - **CUDA 模式**（评测使用 CUDA 12.2 + cuDNN 8）：
   ```bash
   export JTTC_CUDA_ROOT=/path/to/cuda12.2_cudnn8_linux
-  source scripts/activate_gpu_jtcuda.sh
+  source scripts/activate_gpu.sh
   python scripts/gpu_smoke.py  # 快速验证 CUDA 分配与线路求导
   ```
-  `activate_gpu_jtcuda.sh` 会将 `JT_BUILD_NVCC_PATH`、`CUDA_PATH` 和 `LD_LIBRARY_PATH` 统一指向 `$JTTC_CUDA_ROOT`，确保 Jittor 与可选的 CuPy 加载同一套 cuBLAS/cuSOLVER/cuDNN 库。
+  `activate_gpu.sh` 会将 `JT_BUILD_NVCC_PATH`、`CUDA_PATH` 和 `LD_LIBRARY_PATH` 统一指向 `$JTTC_CUDA_ROOT`，确保 Jittor 与可选的 CuPy 加载同一套 cuBLAS/cuSOLVER/cuDNN 库。
 
 - **自定义编译缓存目录**：默认按设备分别缓存在 `${XDG_CACHE_HOME:-$HOME/.cache}/jittor-tensorcircuit/{cpu,cuda}`，可通过 `JTTC_CACHE_BASE`（或直接设置 `JITTOR_HOME`）修改。
 
@@ -688,4 +688,4 @@ jt_var = K.from_dlpack(arr)  # 接受实现了 __dlpack__ 的对象或 capsule
    Jittor 后端不提供 `K.jit(..., jit_compile=True)`；请改用 `K.capture_step`。
 
 5. **CUDA 环境下提示未检测到 `nvcc` 或 CuPy / cuSOLVER 报错**
-   确保 `JTTC_CUDA_ROOT`、`JT_BUILD_NVCC_PATH`、`CUDA_PATH` 与 `LD_LIBRARY_PATH` 全部指向同一套本地 CUDA 12.x + cuDNN 工具链，并清空废弃的旧变量 `nvcc_path`（推荐直接执行 `source scripts/activate_gpu_jtcuda.sh` 并用 `python scripts/gpu_smoke.py` 验证）。
+   确保 `JTTC_CUDA_ROOT`、`JT_BUILD_NVCC_PATH`、`CUDA_PATH` 与 `LD_LIBRARY_PATH` 全部指向同一套本地 CUDA 12.x + cuDNN 工具链，并清空废弃的旧变量 `nvcc_path`（推荐直接执行 `source scripts/activate_gpu.sh` 并用 `python scripts/gpu_smoke.py` 验证）。
