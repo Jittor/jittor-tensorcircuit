@@ -4,7 +4,7 @@
 
 本文面向希望在 CPU 或 NVIDIA GPU 上使用 **jittor-tensorcircuit** 构建、训练与调优量子线路的用户，涵盖环境配置、线路工作流、自动微分、原生批处理、整图回放（CUDA Graph）、优化器、随机数、设备迁移、DLPack 互操作以及常见问题排查。
 
-> 如果想先了解快速安装与性能曲线，见 [项目 README](../README.md)；查看完整测试环境、评测口径与分场景实测数据，见 [GPU 性能测试详情](benchmarks.md)。
+> 如果想先了解快速安装与性能曲线，见 [项目 README](../README.md)；查看完整测试环境、评测口径与分场景实测数据，见 [GPU 性能测试详情](benchmark.md)。
 
 ## 目录
 

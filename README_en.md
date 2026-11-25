@@ -147,7 +147,7 @@ The [native batching example](examples/vqe_vvag_native.py) prints the energies a
 
 ## GPU Performance
 
-Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB** GPU in `complex64` running the same TensorCircuit-NG 1.10.0 code across backends; see [GPU Benchmark Details](docs/benchmarks_en.md) for the test environment, circuit specification, timing protocol, and full tables.
+Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB** GPU in `complex64` running the same TensorCircuit-NG 1.10.0 code across backends; see [GPU Benchmark Details](docs/benchmark_en.md) for the test environment, circuit specification, timing protocol, and full tables.
 
 ![VQE energy and gradient scaling with qubit count](docs/performance/figures/fig1_vqe_vag_scaling.png)
 *Figure 1: Per-call latency for 4-layer TFIM VQE energy + gradient across qubit counts (left: eager mode; right: whole-graph / compiled mode).*
@@ -195,7 +195,7 @@ Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB*
 ## Documentation & Examples
 
 - **Usage Guide**: [`docs/usage_en.md`](docs/usage_en.md)
-- **GPU Benchmark Details**: [`docs/benchmarks_en.md`](docs/benchmarks_en.md)
+- **GPU Benchmark Details**: [`docs/benchmark_en.md`](docs/benchmark_en.md)
 - **Runnable Examples**: [`examples/`](examples/)
 
 After installation, run the examples on CPU:

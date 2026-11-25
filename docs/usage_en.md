@@ -4,7 +4,7 @@
 
 This guide covers practical workflows for developing, training, and tuning quantum circuits on CPU and NVIDIA GPU with **jittor-tensorcircuit**, including environment setup, circuit classes, automatic differentiation, native batching, whole-graph replay (CUDA Graphs), optimizers, RNG management, device placement, DLPack interoperability, and troubleshooting.
 
-> For quick installation and representative performance curves, see the [project README](../README_en.md). For the full benchmark environment, methodology, and per-workload numbers, see [GPU Benchmark Details](benchmarks_en.md).
+> For quick installation and representative performance curves, see the [project README](../README_en.md). For the full benchmark environment, methodology, and per-workload tables, see [GPU Benchmark Details](benchmark_en.md).
 
 ## Contents
 

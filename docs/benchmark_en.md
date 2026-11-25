@@ -1,0 +1,125 @@
+# GPU Benchmark Details
+
+[中文](benchmark.md) | English
+
+This document details the test environment, circuit setup, measurement protocol, and per-workload benchmark tables behind the performance figures in the [README](../README_en.md#gpu-performance).
+
+## 1. Test Environment
+
+All comparisons run the **exact same TensorCircuit-NG 1.10.0 code** on a single GPU, varying only the backend and execution mode:
+
+| Item | Configuration |
+| --- | --- |
+| GPU | Single NVIDIA L20Z 80 GB (driver 550.127.08) |
+| Precision | `complex64` (`float32` parameters), TF32 disabled across all backends |
+| Quantum stack | `tensorcircuit-ng 1.10.0`, `tensornetwork-ng 0.5.4` |
+| Backends | `jittor 2.0.2` (CUDA 12.2 + cuDNN 8), `torch 2.14.1+cu126`, `jax 0.10.2`, `tensorflow 2.21.0` |
+
+## 2. Workload and Protocol
+
+- **Workload (TFIM VQE)**: Follows TensorCircuit-NG's upstream 1D transverse-field Ising benchmark $H = -\sum_{i=0}^{n-2} Z_i Z_{i+1} - \sum_{i=0}^{n-1} X_i$, using $H^{\otimes n}$ followed by layered nearest-neighbor `rzz` + single-qubit `rx` gates, random `float32` parameters in `[-0.6, 0.6]`, and the `greedy` contractor unless noted otherwise.
+- **Timing & isolation**: Each point runs in a fresh subprocess with inputs pre-staged on GPU. First call is recorded separately; after 3 warmup calls, up to 20–30 steady-state samples are collected with full GPU synchronization inside the timing window, reporting the median (p50).
+- **Correctness & repeatability**: Every point passes element-wise numerical checks (`rtol = 2e-4`, `atol = 2e-5`; statevector sampling within `6e-7` of exact `float64` inverse CDF). Re-running 109 points in reversed order yielded a median latency ratio of `1.000` (p10–p90: `0.970–1.042`).
+- **Execution modes**:
+  - **Eager**: Default eager execution on each backend.
+  - **Whole-graph / compiled**: Jittor `K.capture_step(..., record=True)` (CUDA Graph), JAX `jax.jit`, and TensorFlow XLA (falling back to `tf.function` on sparse matmul and `MPSCircuit` where XLA lacks support). PyTorch is omitted from compiled curves because `torch.compile` falls back to eager on TensorCircuit complex circuits.
+
+## 3. Summary Results
+
+| Workload | Jittor | Baselines | Takeaway |
+| --- | --- | --- | --- |
+| VQE energy + grad, 20q 4L (eager) | **0.158 s** | PyTorch eager 0.258 s | 1.6× faster; 1.6–2.1× faster across 4–20q |
+| VQE energy + grad, 20q 4L (graph) | **25.8 ms** | JAX jit 16.2 ms; TF XLA 22.7 ms | Same order of magnitude as compiled backends |
+| Sparse-Hamiltonian VQE, 24q 4L (eager) | **0.136 s** | PyTorch eager 0.624 s | 4.6× faster; 1.9–4.6× faster across 8–24q |
+| Sparse-Hamiltonian VQE, 24q 4L (graph) | **47.3 ms** | JAX jit 127 ms; TF graph 58.7 ms | Fastest overall (2.7× JAX jit) |
+| Upstream benchmark (20q 10L, Sparse+OMECO) | **0.168 s / 14.3 ms** (eager / graph) | PyTorch 0.401 s; JAX jit 11.5 ms | 2.4× faster eager; graph matches JAX tier |
+| Batched grad `vvag`, 10q batch 256 (eager native) | **81 ms** (graph **2.9–6.6 ms**) | PyTorch `torch.vmap` 132 ms | 1.6× faster; nearly flat across batch sizes |
+| First-call latency (graph), 12q 32L (warm cache) | **2.9 s** | JAX jit 74 s; TF XLA 226 s | Nearly flat with circuit depth |
+| 100-step GD end-to-end, 18q 4L (incl. step 1) | **4.7 s** (graph) | JAX jit 13.0 s; PyTorch 25.9 s; TF XLA 74.8 s | Fastest end-to-end among all backends |
+
+## 4. Per-Workload Results
+
+### 4.1 4-Layer TFIM VQE Energy + Gradient Scaling (p50 per Call)
+
+Corresponds to [README Figure 1](../README_en.md#gpu-performance):
+
+| Qubits | Jittor eager | PyTorch eager | Jittor capture | Jittor CUDA Graph | JAX jit | TF XLA |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 19.0 ms | 39.8 ms | 5.98 ms | **0.95 ms** | 0.52 ms | 0.54 ms |
+| 8 | 45.7 ms | 85.6 ms | 13.7 ms | **2.13 ms** | 1.01 ms | 1.03 ms |
+| 12 | 75.1 ms | 140.8 ms | 21.3 ms | **3.60 ms** | 1.83 ms | 1.79 ms |
+| 16 | 107.1 ms | 188.0 ms | 28.9 ms | **6.88 ms** | 3.73 ms | 4.82 ms |
+| 20 | 158.5 ms | 257.5 ms | 43.1 ms | **25.8 ms** | 16.2 ms | 22.7 ms |
+| 22 | 234.1 ms | 289.3 ms | 109.1 ms | **85.2 ms** | 65.4 ms | 59.7 ms |
+| 24 | 487.1 ms | 453.9 ms | 356.3 ms | **323.7 ms** | 272.2 ms | 228.9 ms |
+| 26 | OOM | 1087.5 ms | OOM | OOM | 972.6 ms | 864.7 ms |
+
+### 4.2 Sparse-Hamiltonian VQE Energy + Gradient (4 Layers, p50 per Call)
+
+Corresponds to [README Figure 2](../README_en.md#gpu-performance):
+
+| Qubits | Jittor eager | PyTorch eager | Jittor CUDA Graph | JAX jit | TF `tf.function` |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 33.1 ms | 63.0 ms | **1.63 ms** | 0.86 ms | 10.3 ms |
+| 12 | 49.7 ms | 102.0 ms | **2.53 ms** | 1.33 ms | 16.0 ms |
+| 16 | 67.0 ms | 129.6 ms | **3.64 ms** | 2.09 ms | 21.6 ms |
+| 20 | 85.7 ms | 177.1 ms | **7.18 ms** | 8.14 ms | 28.1 ms |
+| 22 | 97.6 ms | 276.7 ms | **15.0 ms** | 29.9 ms | 32.8 ms |
+| 24 | **135.7 ms** | 623.8 ms | **47.3 ms** | 127.4 ms | 58.7 ms |
+
+### 4.3 Upstream TensorCircuit Benchmark Setup (20 Qubits, 10 Layers, p50)
+
+| Setup | Jittor eager | PyTorch eager | Jittor CUDA Graph | JAX jit | TF graph / XLA |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sparse + OMECO | 168.3 ms | 401.1 ms | **14.3 ms** | 11.5 ms | 65.6 ms (`tf.function`) |
+| Sparse + greedy | 233.9 ms | 443.4 ms | **20.1 ms** | 15.7 ms | 72.8 ms (`tf.function`) |
+| Pauli sum (greedy) | 293.4 ms | 511.1 ms | **38.5 ms** | 24.5 ms | 36.3 ms (XLA) |
+
+### 4.4 Batched Gradients `K.vvag` (10 Qubits, 4 Layers, p50)
+
+| Batch | Jittor default loop | Jittor `native=True` | Jittor `native` + CUDA Graph | PyTorch `torch.vmap` | JAX jit | TF XLA |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 60.5 ms | 78.9 ms | **2.93 ms** | 138.2 ms | 1.30 ms | 0.27 ms |
+| 16 | 1093 ms | 79.8 ms | **3.74 ms** | 133.2 ms | 1.83 ms | 1.70 ms |
+| 64 | 16533 ms | 81.7 ms | **4.49 ms** | 127.7 ms | 2.15 ms | 2.01 ms |
+| 256 | 23191 ms | **81.5 ms** | **6.64 ms** | 132.2 ms | 3.20 ms | 3.14 ms |
+
+### 4.5 First-Call Latency vs. Circuit Depth (12 Qubits, Warm Cache)
+
+Corresponds to [README Figure 3](../README_en.md#gpu-performance), with steady-state per-step latency (p50) in parentheses:
+
+| Depth | Jittor CUDA Graph | JAX jit | TF XLA | PyTorch eager |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 layer | **2.44 s** (1.78 ms) | 3.34 s (0.86 ms) | 25.3 s (1.03 ms) | 2.46 s (72.1 ms) |
+| 4 layers | **2.44 s** (3.60 ms) | 9.24 s (1.83 ms) | 47.2 s (1.79 ms) | 2.54 s (140.8 ms) |
+| 16 layers | **2.74 s** (11.9 ms) | 33.3 s (6.12 ms) | 129.0 s (6.24 ms) | 2.84 s (435.3 ms) |
+| 32 layers | **2.93 s** (24.4 ms) | 74.1 s (11.8 ms) | 225.9 s (12.4 ms) | 3.36 s (841.0 ms) |
+
+### 4.6 End-to-End 100-Step Gradient Descent (4 Layers, Including Step 1)
+
+Corresponds to [README Figure 4](../README_en.md#gpu-performance), total wall-clock time (step 1 in parentheses):
+
+| Scale | Jittor CUDA Graph | JAX jit | PyTorch eager | Jittor eager | TF XLA |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 12 qubits | **3.66 s** (2.53 s) | 9.83 s (9.61 s) | 16.22 s (2.46 s) | 23.13 s | 47.63 s (47.38 s) |
+| 18 qubits | **4.71 s** (2.85 s) | 13.01 s (12.29 s) | 25.87 s (2.66 s) | 40.50 s | 74.82 s (73.72 s) |
+
+## 5. Caching, Memory Limits, and Known Boundaries
+
+### 5.1 Max Qubits on a Single 80 GB GPU (4-Layer TFIM)
+
+| Backend | Max qubits, forward-only (step time / peak memory at max) | Max qubits, energy + grad (peak memory at max) |
+| --- | --- | --- |
+| **Jittor** | **28 qubits** (CUDA Graph 2.13 s / 8.0 GiB; eager 2.24 s / 52.0 GiB) | 24 qubits (CUDA Graph 12.1 GiB; eager 49.0 GiB) |
+| **PyTorch** | 26 qubits (eager 0.48 s / 19.5 GiB) | 26 qubits (eager 70.1 GiB) |
+| **JAX** | 26 qubits (jit 0.47 s / 14.0 GiB) | 26 qubits (jit 51.5 GiB) |
+| **TensorFlow** | **28 qubits** (XLA 1.27 s / 60.0 GiB) | 26 qubits (XLA 52.0 GiB) |
+
+### 5.2 Cold Cache & Other Circuit Types
+
+- **Cold-cache first run**: Compiling CUDA kernels for an unseen circuit on a fresh machine or empty `JITTOR_HOME` takes a one-time ~62 s (12q 4L) to ~87 s (20q 10L); artifacts persist locally, keeping subsequent warm-cache first calls at 2–3 s.
+- **Statevector batched sampling (8192 shots)**: At 12 / 20 / 24 qubits, Jittor CUDA Graph takes **1.07 ms / 2.53 ms / 10.3 ms** (vs. JAX `jit` 0.62 / 1.03 / 1.77 ms; PyTorch eager 46.3 / 76.7 / 93.3 ms).
+- **`DMCircuit` (2-layer depolarizing)**: GPU autodiff & graph replay require [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch); at 8 / 12 qubits, Jittor CUDA Graph takes **2.97 ms / 62.0 ms** (vs. JAX `jit` 1.19 / 22.5 ms; TF XLA 1.50 / 22.4 ms; PyTorch eager 101.4 / 147.3 ms).
+- **`MPSCircuit` (4 layers, bond dimension χ = 16)**: At 8 / 16 / 32 qubits, Jittor eager takes **354.7 ms / 957.6 ms / 13.6 s**, trailing JAX `jit` (26.9 / 64.6 / 145.9 ms) and TF `tf.function` (83.5 / 184.3 / 384.7 ms).
+
+For execution-mode guidance and troubleshooting, see the [Usage Guide](usage_en.md#11-performance-guidance-and-troubleshooting).

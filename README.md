@@ -147,7 +147,7 @@ values, grads = batched_vag(batch_params)
 
 ## GPU 性能
 
-以下为单卡 **NVIDIA L20Z 80 GB**、`complex64` 下运行相同 TensorCircuit-NG 1.10.0 代码的代表性性能对比图；完整的测试环境、线路定义、评测口径与分场景数据表见 [GPU 性能测试详情](docs/benchmarks.md)。
+以下为单卡 **NVIDIA L20Z 80 GB**、`complex64` 下运行相同 TensorCircuit-NG 1.10.0 代码的代表性性能对比图；完整的测试环境、线路定义、评测口径与分场景数据表见 [GPU 性能测试详情](docs/benchmark.md)。
 
 ![VQE 能量与梯度耗时随比特数变化](docs/performance/figures/fig1_vqe_vag_scaling.png)
 *图 1：4 层 TFIM VQE 单次能量+梯度耗时随比特数变化（左：eager 模式，右：整图/编译模式）。*
@@ -195,7 +195,7 @@ values, grads = batched_vag(batch_params)
 ## 文档与示例
 
 - **详细使用指南**：[`docs/usage.md`](docs/usage.md)
-- **GPU 性能测试详情**：[`docs/benchmarks.md`](docs/benchmarks.md)
+- **GPU 性能测试详情**：[`docs/benchmark.md`](docs/benchmark.md)
 - **可运行示例**：[`examples/`](examples/)
 
 完成安装后，可在 CPU 上直接运行示例脚本：
