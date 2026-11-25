@@ -22,7 +22,7 @@ All comparisons run the **exact same TensorCircuit-NG 1.10.0 code** on a single 
 - **Correctness & repeatability**: Every point passes element-wise numerical checks (`rtol = 2e-4`, `atol = 2e-5`; statevector sampling within `6e-7` of exact `float64` inverse CDF). Re-running 109 points in reversed order yielded a median latency ratio of `1.000` (p10–p90: `0.970–1.042`).
 - **Execution modes**:
   - **Eager**: Default eager execution on each backend.
-  - **Whole-graph / compiled**: Jittor `K.capture_step(..., record=True)` (CUDA Graph), JAX `jax.jit`, and TensorFlow XLA (falling back to `tf.function` on sparse matmul and `MPSCircuit` where XLA lacks support). PyTorch is omitted from compiled curves because `torch.compile` falls back to eager on TensorCircuit complex circuits.
+  - **Whole-graph / compiled**: Jittor `K.capture_step(..., record=True)` (`capture+graph`, with CUDA Graph enabled), JAX `jax.jit`, and TensorFlow XLA (falling back to `tf.function` on sparse matmul and `MPSCircuit` where XLA lacks support). PyTorch is omitted from compiled curves because `torch.compile` falls back to eager on TensorCircuit complex circuits.
 
 ## 3. Summary Results
 
@@ -43,7 +43,7 @@ All comparisons run the **exact same TensorCircuit-NG 1.10.0 code** on a single 
 
 Corresponds to [README Figure 1](../README_en.md#gpu-performance):
 
-| Qubits | Jittor eager | PyTorch eager | Jittor capture | Jittor CUDA Graph | JAX jit | TF XLA |
+| Qubits | Jittor eager | PyTorch eager | Jittor capture | Jittor capture+graph | JAX jit | TF XLA |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 4 | 19.0 ms | 39.8 ms | 5.98 ms | **0.95 ms** | 0.52 ms | 0.54 ms |
 | 8 | 45.7 ms | 85.6 ms | 13.7 ms | **2.13 ms** | 1.01 ms | 1.03 ms |
@@ -58,7 +58,7 @@ Corresponds to [README Figure 1](../README_en.md#gpu-performance):
 
 Corresponds to [README Figure 2](../README_en.md#gpu-performance):
 
-| Qubits | Jittor eager | PyTorch eager | Jittor CUDA Graph | JAX jit | TF `tf.function` |
+| Qubits | Jittor eager | PyTorch eager | Jittor capture+graph | JAX jit | TF `tf.function` |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 8 | 33.1 ms | 63.0 ms | **1.63 ms** | 0.86 ms | 10.3 ms |
 | 12 | 49.7 ms | 102.0 ms | **2.53 ms** | 1.33 ms | 16.0 ms |
@@ -69,7 +69,7 @@ Corresponds to [README Figure 2](../README_en.md#gpu-performance):
 
 ### 4.3 Upstream TensorCircuit Benchmark Setup (20 Qubits, 10 Layers, p50)
 
-| Setup | Jittor eager | PyTorch eager | Jittor CUDA Graph | JAX jit | TF graph / XLA |
+| Setup | Jittor eager | PyTorch eager | Jittor capture+graph | JAX jit | TF graph / XLA |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Sparse + OMECO | 168.3 ms | 401.1 ms | **14.3 ms** | 11.5 ms | 65.6 ms (`tf.function`) |
 | Sparse + greedy | 233.9 ms | 443.4 ms | **20.1 ms** | 15.7 ms | 72.8 ms (`tf.function`) |
@@ -77,7 +77,7 @@ Corresponds to [README Figure 2](../README_en.md#gpu-performance):
 
 ### 4.4 Batched Gradients `K.vvag` (10 Qubits, 4 Layers, p50)
 
-| Batch | Jittor default loop | Jittor `native=True` | Jittor `native` + CUDA Graph | PyTorch `torch.vmap` | JAX jit | TF XLA |
+| Batch | Jittor default loop | Jittor `native=True` | Jittor `native` + capture+graph | PyTorch `torch.vmap` | JAX jit | TF XLA |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 60.5 ms | 78.9 ms | **2.93 ms** | 138.2 ms | 1.30 ms | 0.27 ms |
 | 16 | 1093 ms | 79.8 ms | **3.74 ms** | 133.2 ms | 1.83 ms | 1.70 ms |
@@ -88,7 +88,7 @@ Corresponds to [README Figure 2](../README_en.md#gpu-performance):
 
 Corresponds to [README Figure 3](../README_en.md#gpu-performance), with steady-state per-step latency (p50) in parentheses:
 
-| Depth | Jittor CUDA Graph | JAX jit | TF XLA | PyTorch eager |
+| Depth | Jittor capture+graph | JAX jit | TF XLA | PyTorch eager |
 | ---: | ---: | ---: | ---: | ---: |
 | 1 layer | **2.44 s** (1.78 ms) | 3.34 s (0.86 ms) | 25.3 s (1.03 ms) | 2.46 s (72.1 ms) |
 | 4 layers | **2.44 s** (3.60 ms) | 9.24 s (1.83 ms) | 47.2 s (1.79 ms) | 2.54 s (140.8 ms) |
@@ -99,7 +99,7 @@ Corresponds to [README Figure 3](../README_en.md#gpu-performance), with steady-s
 
 Corresponds to [README Figure 4](../README_en.md#gpu-performance), total wall-clock time (step 1 in parentheses):
 
-| Scale | Jittor CUDA Graph | JAX jit | PyTorch eager | Jittor eager | TF XLA |
+| Scale | Jittor capture+graph | JAX jit | PyTorch eager | Jittor eager | TF XLA |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 12 qubits | **3.66 s** (2.53 s) | 9.83 s (9.61 s) | 16.22 s (2.46 s) | 23.13 s | 47.63 s (47.38 s) |
 | 18 qubits | **4.71 s** (2.85 s) | 13.01 s (12.29 s) | 25.87 s (2.66 s) | 40.50 s | 74.82 s (73.72 s) |
@@ -110,7 +110,7 @@ Corresponds to [README Figure 4](../README_en.md#gpu-performance), total wall-cl
 
 | Backend | Max qubits, forward-only (step time / peak memory at max) | Max qubits, energy + grad (peak memory at max) |
 | --- | --- | --- |
-| **Jittor** | **28 qubits** (CUDA Graph 2.13 s / 8.0 GiB; eager 2.24 s / 52.0 GiB) | 24 qubits (CUDA Graph 12.1 GiB; eager 49.0 GiB) |
+| **Jittor** | **28 qubits** (eager 2.24 s / 52.0 GiB) | 24 qubits (eager 49.0 GiB) |
 | **PyTorch** | 26 qubits (eager 0.48 s / 19.5 GiB) | 26 qubits (eager 70.1 GiB) |
 | **JAX** | 26 qubits (jit 0.47 s / 14.0 GiB) | 26 qubits (jit 51.5 GiB) |
 | **TensorFlow** | **28 qubits** (XLA 1.27 s / 60.0 GiB) | 26 qubits (XLA 52.0 GiB) |
@@ -118,8 +118,8 @@ Corresponds to [README Figure 4](../README_en.md#gpu-performance), total wall-cl
 ### 5.2 Cold Cache & Other Circuit Types
 
 - **Cold-cache first run**: Compiling CUDA kernels for an unseen circuit on a fresh machine or empty `JITTOR_HOME` takes a one-time ~62 s (12q 4L) to ~87 s (20q 10L); artifacts persist locally, keeping subsequent warm-cache first calls at 2–3 s.
-- **Statevector batched sampling (8192 shots)**: At 12 / 20 / 24 qubits, Jittor CUDA Graph takes **1.07 ms / 2.53 ms / 10.3 ms** (vs. JAX `jit` 0.62 / 1.03 / 1.77 ms; PyTorch eager 46.3 / 76.7 / 93.3 ms).
-- **`DMCircuit` (2-layer depolarizing)**: At 8 / 12 qubits, Jittor CUDA Graph takes **2.97 ms / 62.0 ms** (vs. JAX `jit` 1.19 / 22.5 ms; TF XLA 1.50 / 22.4 ms; PyTorch eager 101.4 / 147.3 ms).
+- **Statevector batched sampling (8192 shots)**: At 12 / 20 / 24 qubits, Jittor capture+graph takes **1.07 ms / 2.53 ms / 10.3 ms** (vs. JAX `jit` 0.62 / 1.03 / 1.77 ms; PyTorch eager 46.3 / 76.7 / 93.3 ms).
+- **`DMCircuit` (2-layer depolarizing)**: At 8 / 12 qubits, Jittor capture+graph takes **2.97 ms / 62.0 ms** (vs. JAX `jit` 1.19 / 22.5 ms; TF XLA 1.50 / 22.4 ms; PyTorch eager 101.4 / 147.3 ms).
 - **`MPSCircuit` (4 layers, bond dimension χ = 16)**: At 8 / 16 / 32 qubits, Jittor eager takes **354.7 ms / 957.6 ms / 13.6 s**, trailing JAX `jit` (26.9 / 64.6 / 145.9 ms) and TF `tf.function` (83.5 / 184.3 / 384.7 ms).
 
 For execution-mode guidance and troubleshooting, see the [Usage Guide](usage_en.md#11-performance-guidance-and-troubleshooting).

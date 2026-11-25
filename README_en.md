@@ -153,7 +153,7 @@ Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB*
 *Figure 1: Per-call latency for 4-layer TFIM VQE energy + gradient across qubit counts (left: eager mode; right: whole-graph / compiled mode).*
 
 ![Sparse-Hamiltonian VQE energy and gradient scaling](docs/figures/fig_sparse_vag.png)
-*Figure 2: Per-call latency for 4-layer TFIM sparse-Hamiltonian VQE energy + gradient (47.3 ms at 24 qubits in Jittor CUDA Graph mode, fastest overall).*
+*Figure 2: Per-call latency for 4-layer TFIM sparse-Hamiltonian VQE energy + gradient (47.3 ms at 24 qubits in Jittor capture+graph mode, fastest overall).*
 
 ![First-call latency vs. circuit depth](docs/figures/fig6_first_call_depth.png)
 *Figure 3: First-call latency vs. circuit depth (1–32 layers at 12 qubits); Jittor capture stays nearly flat at 2.4–2.9 s.*

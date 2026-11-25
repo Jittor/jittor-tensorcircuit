@@ -22,7 +22,7 @@
 - **正确性与可重复性**：全部测点的能量与梯度均通过逐元素数值门禁（`rtol = 2e-4`、`atol = 2e-5`；态矢量采样对照 `float64` 精确逆 CDF 误差 ≤ `6e-7`）；109 个测点反转顺序复测的中位比值为 `1.000`（p10–p90：`0.970–1.042`）。
 - **执行模式**：
   - **eager**：各后端默认动态图模式。
-  - **整图 / 编译模式**：Jittor 为 `K.capture_step(..., record=True)`（CUDA Graph），JAX 为 `jax.jit`，TensorFlow 为 XLA（稀疏矩阵乘与 `MPSCircuit` 等 XLA 不支持的场景回退为 `tf.function`）。PyTorch 因 `torch.compile` 在 TensorCircuit 复数线路上会回退到 eager，未列入整图对照曲线。
+  - **整图 / 编译模式**：Jittor 为 `K.capture_step(..., record=True)`（下称 `capture+graph`，开启 CUDA Graph），JAX 为 `jax.jit`，TensorFlow 为 XLA（稀疏矩阵乘与 `MPSCircuit` 等 XLA 不支持的场景回退为 `tf.function`）。PyTorch 因 `torch.compile` 在 TensorCircuit 复数线路上会回退到 eager，未列入整图对照曲线。
 
 ## 3. 核心结果汇总
 
@@ -43,7 +43,7 @@
 
 对应 [README 图 1](../README.md#gpu-性能)：
 
-| 比特数 | Jittor eager | PyTorch eager | Jittor capture | Jittor CUDA Graph | JAX jit | TF XLA |
+| 比特数 | Jittor eager | PyTorch eager | Jittor capture | Jittor capture+graph | JAX jit | TF XLA |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 4 | 19.0 ms | 39.8 ms | 5.98 ms | **0.95 ms** | 0.52 ms | 0.54 ms |
 | 8 | 45.7 ms | 85.6 ms | 13.7 ms | **2.13 ms** | 1.01 ms | 1.03 ms |
@@ -58,7 +58,7 @@
 
 对应 [README 图 2](../README.md#gpu-性能)：
 
-| 比特数 | Jittor eager | PyTorch eager | Jittor CUDA Graph | JAX jit | TF `tf.function` |
+| 比特数 | Jittor eager | PyTorch eager | Jittor capture+graph | JAX jit | TF `tf.function` |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 8 | 33.1 ms | 63.0 ms | **1.63 ms** | 0.86 ms | 10.3 ms |
 | 12 | 49.7 ms | 102.0 ms | **2.53 ms** | 1.33 ms | 16.0 ms |
@@ -69,7 +69,7 @@
 
 ### 4.3 上游 TensorCircuit 基准同设置（20 比特 10 层，单次 p50）
 
-| 配置 | Jittor eager | PyTorch eager | Jittor CUDA Graph | JAX jit | TF 图模式 / XLA |
+| 配置 | Jittor eager | PyTorch eager | Jittor capture+graph | JAX jit | TF 图模式 / XLA |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Sparse + OMECO | 168.3 ms | 401.1 ms | **14.3 ms** | 11.5 ms | 65.6 ms（`tf.function`） |
 | Sparse + greedy | 233.9 ms | 443.4 ms | **20.1 ms** | 15.7 ms | 72.8 ms（`tf.function`） |
@@ -77,7 +77,7 @@
 
 ### 4.4 批量梯度 `K.vvag`（10 比特 4 层，单次 p50）
 
-| Batch | Jittor 默认循环 | Jittor `native=True` | Jittor `native` + CUDA Graph | PyTorch `torch.vmap` | JAX jit | TF XLA |
+| Batch | Jittor 默认循环 | Jittor `native=True` | Jittor `native` + capture+graph | PyTorch `torch.vmap` | JAX jit | TF XLA |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 60.5 ms | 78.9 ms | **2.93 ms** | 138.2 ms | 1.30 ms | 0.27 ms |
 | 16 | 1093 ms | 79.8 ms | **3.74 ms** | 133.2 ms | 1.83 ms | 1.70 ms |
@@ -88,7 +88,7 @@
 
 对应 [README 图 3](../README.md#gpu-性能)，括号内为对应稳态单步耗时（p50）：
 
-| 深度 | Jittor CUDA Graph | JAX jit | TF XLA | PyTorch eager |
+| 深度 | Jittor capture+graph | JAX jit | TF XLA | PyTorch eager |
 | ---: | ---: | ---: | ---: | ---: |
 | 1 层 | **2.44 s**（1.78 ms） | 3.34 s（0.86 ms） | 25.3 s（1.03 ms） | 2.46 s（72.1 ms） |
 | 4 层 | **2.44 s**（3.60 ms） | 9.24 s（1.83 ms） | 47.2 s（1.79 ms） | 2.54 s（140.8 ms） |
@@ -99,7 +99,7 @@
 
 对应 [README 图 4](../README.md#gpu-性能)，总壁钟时间（括号内为第 1 步耗时）：
 
-| 规模 | Jittor CUDA Graph | JAX jit | PyTorch eager | Jittor eager | TF XLA |
+| 规模 | Jittor capture+graph | JAX jit | PyTorch eager | Jittor eager | TF XLA |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 12 比特 | **3.66 s**（2.53 s） | 9.83 s（9.61 s） | 16.22 s（2.46 s） | 23.13 s | 47.63 s（47.38 s） |
 | 18 比特 | **4.71 s**（2.85 s） | 13.01 s（12.29 s） | 25.87 s（2.66 s） | 40.50 s | 74.82 s（73.72 s） |
@@ -110,7 +110,7 @@
 
 | 后端 | 仅前向最大比特数（最大规模单步 / 峰值显存） | 能量+梯度最大比特数（最大规模峰值显存） |
 | --- | --- | --- |
-| **Jittor** | **28 比特**（CUDA Graph 2.13 s / 8.0 GiB；eager 2.24 s / 52.0 GiB） | 24 比特（CUDA Graph 12.1 GiB；eager 49.0 GiB） |
+| **Jittor** | **28 比特**（eager 2.24 s / 52.0 GiB） | 24 比特（eager 49.0 GiB） |
 | **PyTorch** | 26 比特（eager 0.48 s / 19.5 GiB） | 26 比特（eager 70.1 GiB） |
 | **JAX** | 26 比特（jit 0.47 s / 14.0 GiB） | 26 比特（jit 51.5 GiB） |
 | **TensorFlow** | **28 比特**（XLA 1.27 s / 60.0 GiB） | 26 比特（XLA 52.0 GiB） |
@@ -118,8 +118,8 @@
 ### 5.2 冷缓存与其他线路说明
 
 - **冷缓存首调**：新机器或清空 `JITTOR_HOME` 后首次运行新线路结构需编译 CUDA kernel（12 比特 4 层约 62 s，20 比特 10 层约 87 s），编译产物持久缓存在本地，后续首调为 2–3 s。
-- **态矢量批量采样（8192 shots）**：12 / 20 / 24 比特下，Jittor CUDA Graph 分别为 **1.07 ms / 2.53 ms / 10.3 ms**（JAX `jit` 0.62 / 1.03 / 1.77 ms；PyTorch eager 46.3 / 76.7 / 93.3 ms）。
-- **`DMCircuit`（2 层退极化噪声）**：8 / 12 比特下，Jittor CUDA Graph 为 **2.97 ms / 62.0 ms**（JAX `jit` 1.19 / 22.5 ms；TF XLA 1.50 / 22.4 ms；PyTorch eager 101.4 / 147.3 ms）。
+- **态矢量批量采样（8192 shots）**：12 / 20 / 24 比特下，Jittor capture+graph 分别为 **1.07 ms / 2.53 ms / 10.3 ms**（JAX `jit` 0.62 / 1.03 / 1.77 ms；PyTorch eager 46.3 / 76.7 / 93.3 ms）。
+- **`DMCircuit`（2 层退极化噪声）**：8 / 12 比特下，Jittor capture+graph 为 **2.97 ms / 62.0 ms**（JAX `jit` 1.19 / 22.5 ms；TF XLA 1.50 / 22.4 ms；PyTorch eager 101.4 / 147.3 ms）。
 - **`MPSCircuit`（4 层，键维 χ = 16）**：8 / 16 / 32 比特下，Jittor eager 为 **354.7 ms / 957.6 ms / 13.6 s**，慢于 JAX `jit`（26.9 / 64.6 / 145.9 ms）与 TF `tf.function`（83.5 / 184.3 / 384.7 ms）。
 
 更多执行模式选型与使用建议见 [使用指南](usage.md#11-性能选型与常见问题排查)。
