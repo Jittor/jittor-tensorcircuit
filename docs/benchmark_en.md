@@ -119,7 +119,7 @@ Corresponds to [README Figure 4](../README_en.md#gpu-performance), total wall-cl
 
 - **Cold-cache first run**: Compiling CUDA kernels for an unseen circuit on a fresh machine or empty `JITTOR_HOME` takes a one-time ~62 s (12q 4L) to ~87 s (20q 10L); artifacts persist locally, keeping subsequent warm-cache first calls at 2–3 s.
 - **Statevector batched sampling (8192 shots)**: At 12 / 20 / 24 qubits, Jittor CUDA Graph takes **1.07 ms / 2.53 ms / 10.3 ms** (vs. JAX `jit` 0.62 / 1.03 / 1.77 ms; PyTorch eager 46.3 / 76.7 / 93.3 ms).
-- **`DMCircuit` (2-layer depolarizing)**: GPU autodiff & graph replay require [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch); at 8 / 12 qubits, Jittor CUDA Graph takes **2.97 ms / 62.0 ms** (vs. JAX `jit` 1.19 / 22.5 ms; TF XLA 1.50 / 22.4 ms; PyTorch eager 101.4 / 147.3 ms).
+- **`DMCircuit` (2-layer depolarizing)**: At 8 / 12 qubits, Jittor CUDA Graph takes **2.97 ms / 62.0 ms** (vs. JAX `jit` 1.19 / 22.5 ms; TF XLA 1.50 / 22.4 ms; PyTorch eager 101.4 / 147.3 ms).
 - **`MPSCircuit` (4 layers, bond dimension χ = 16)**: At 8 / 16 / 32 qubits, Jittor eager takes **354.7 ms / 957.6 ms / 13.6 s**, trailing JAX `jit` (26.9 / 64.6 / 145.9 ms) and TF `tf.function` (83.5 / 184.3 / 384.7 ms).
 
 For execution-mode guidance and troubleshooting, see the [Usage Guide](usage_en.md#11-performance-guidance-and-troubleshooting).

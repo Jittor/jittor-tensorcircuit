@@ -246,9 +246,6 @@ p = K.convert_to_tensor(np.asarray(0.12, dtype=np.float32))
 val, grad = K.value_and_grad(noisy_loss)(p)
 ```
 
-> [!IMPORTANT]
-> 在 GPU 上对 `DMCircuit` 求导或使用 `K.capture_step` 时，需要为 `tensornetwork-ng` 应用边顺序确定化补丁 [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch)（等待上游合入），否则原版 `tensornetwork-ng` 边序不确定会导致每步触发重复构图/重编译。
-
 ### 3.4 矩阵乘积态线路（`MPSCircuit`）
 
 支持按奇异值个数、绝对/相对截断误差或组合条件进行 SVD 截断，并支持对截断后量子态及期望值求导：
@@ -686,7 +683,6 @@ jt_var = K.from_dlpack(arr)  # 接受实现了 __dlpack__ 的对象或 capsule
    - 输入是否包含非普通容器（如 `namedtuple`、`OrderedDict`、NumPy 数组）？请转为普通 `tuple`/`list`/`dict` 与 `jt.Var`。
    - 被捕获函数内部是否调用了随机接口（`K.randn`、`K.stateful_*`、`K.set_random_state`）？采样场景请改在外部生成 `status` 张量传入。
    - 是否把 `optimizer.update(...)` 放进了 `capture_step`？请将优化器更新移到外层循环。
-   - 若使用 `DMCircuit`，确认已为 `tensornetwork-ng` 应用 [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch)。
 
 4. **`NotImplementedError: JittorBackend does not support function-level jit_compile=True`**
    Jittor 后端不提供 `K.jit(..., jit_compile=True)`；请改用 `K.capture_step`。

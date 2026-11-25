@@ -119,7 +119,7 @@
 
 - **冷缓存首调**：新机器或清空 `JITTOR_HOME` 后首次运行新线路结构需编译 CUDA kernel（12 比特 4 层约 62 s，20 比特 10 层约 87 s），编译产物持久缓存在本地，后续首调为 2–3 s。
 - **态矢量批量采样（8192 shots）**：12 / 20 / 24 比特下，Jittor CUDA Graph 分别为 **1.07 ms / 2.53 ms / 10.3 ms**（JAX `jit` 0.62 / 1.03 / 1.77 ms；PyTorch eager 46.3 / 76.7 / 93.3 ms）。
-- **`DMCircuit`（2 层退极化噪声）**：GPU 求导与整图回放需应用 [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch)；8 / 12 比特下，Jittor CUDA Graph 为 **2.97 ms / 62.0 ms**（JAX `jit` 1.19 / 22.5 ms；TF XLA 1.50 / 22.4 ms；PyTorch eager 101.4 / 147.3 ms）。
+- **`DMCircuit`（2 层退极化噪声）**：8 / 12 比特下，Jittor CUDA Graph 为 **2.97 ms / 62.0 ms**（JAX `jit` 1.19 / 22.5 ms；TF XLA 1.50 / 22.4 ms；PyTorch eager 101.4 / 147.3 ms）。
 - **`MPSCircuit`（4 层，键维 χ = 16）**：8 / 16 / 32 比特下，Jittor eager 为 **354.7 ms / 957.6 ms / 13.6 s**，慢于 JAX `jit`（26.9 / 64.6 / 145.9 ms）与 TF `tf.function`（83.5 / 184.3 / 384.7 ms）。
 
 更多执行模式选型与使用建议见 [使用指南](usage.md#11-性能选型与常见问题排查)。

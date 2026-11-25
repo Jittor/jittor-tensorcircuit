@@ -187,7 +187,6 @@ Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB*
 | Large-scale forward-only simulation (26–28 qubits) | Jittor has the lowest forward memory footprint, reaching 28 qubits on an 80 GB GPU |
 | Large-scale differentiation (≥ 26 qubits) | Backward peak memory is currently higher (max 24 qubits on 80 GB); use JAX or PyTorch for ≥ 26-qubit gradients |
 | `MPSCircuit` | Currently lags compiled backends in speed and tail latency; use JAX or TensorFlow for MPS workloads |
-| `DMCircuit` GPU autodiff & graph replay | Requires deterministic tensor-network edge ordering from [`docs/performance/tensornetwork-ng-fixes.patch`](docs/performance/tensornetwork-ng-fixes.patch) (pending upstream merge) |
 | Cold-cache first run on a new machine | Compiling new CUDA kernels takes ~1–1.5 min on the very first run and is cached locally; subsequent runs take ~2–3 s |
 
 ---

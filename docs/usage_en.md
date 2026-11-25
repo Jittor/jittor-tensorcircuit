@@ -246,9 +246,6 @@ p = K.convert_to_tensor(np.asarray(0.12, dtype=np.float32))
 val, grad = K.value_and_grad(noisy_loss)(p)
 ```
 
-> [!IMPORTANT]
-> GPU differentiation and `K.capture_step` replay for `DMCircuit` currently require the deterministic edge-ordering patch [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch) applied to `tensornetwork-ng` (pending upstream merge). Without it, non-deterministic edge ordering triggers recompilation on every call.
-
 ### 3.4 Matrix Product State Circuits (`MPSCircuit`)
 
 Supports SVD truncation by maximum bond dimension, absolute or relative truncation error, or both, with differentiation through truncated states and expectations:
@@ -685,7 +682,6 @@ jt_var = K.from_dlpack(arr)
    - Are any inputs non-plain containers (`namedtuple`, `OrderedDict`, NumPy arrays)? Convert them to plain `tuple`/`list`/`dict` and `jt.Var`.
    - Does the captured function invoke RNG methods (`K.randn`, `K.stateful_*`, `K.set_random_state`)? Generate `status` outside and pass it in as a tensor.
    - Is `optimizer.update(...)` inside `capture_step`? Move optimizer updates to the outer loop.
-   - For `DMCircuit`, verify that [`docs/performance/tensornetwork-ng-fixes.patch`](performance/tensornetwork-ng-fixes.patch) is applied to `tensornetwork-ng`.
 
 4. **`NotImplementedError: JittorBackend does not support function-level jit_compile=True`**
    `JittorBackend` does not implement `K.jit(..., jit_compile=True)`; switch to `K.capture_step`.

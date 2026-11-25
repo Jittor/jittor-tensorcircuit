@@ -187,7 +187,6 @@ values, grads = batched_vag(batch_params)
 | 大规模仅前向推理（26–28 比特） | Jittor 前向显存占用最低，单卡 80 GB 可运行至 28 比特 |
 | 大规模求导（≥ 26 比特） | 当前求导显存偏高（单卡 80 GB 最高 24 比特），大规模求导建议暂用 JAX 或 PyTorch 后端 |
 | `MPSCircuit` | 当前性能与长尾稳定性落后于编译后端，建议暂用 JAX 或 TensorFlow 后端 |
-| `DMCircuit` GPU 求导与整图回放 | 依赖张量网络边顺序确定化补丁 [`docs/performance/tensornetwork-ng-fixes.patch`](docs/performance/tensornetwork-ng-fixes.patch)（待合入上游） |
 | 新机器首次运行（冷缓存） | 首次运行新线路结构需编译 CUDA kernel（约 1–1.5 分钟），产物持久缓存在本地，后续运行首调约 2–3 秒 |
 
 ---
