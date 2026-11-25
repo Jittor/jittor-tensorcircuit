@@ -666,7 +666,7 @@ jt_var = K.from_dlpack(arr)
 | Fixed-structure training loops (e.g., 50–1000 steps) | Wrap `K.value_and_grad(loss)` with `K.capture_step(..., record=bool(jt.flags.use_cuda))` and update parameters outside |
 | Larger-scale Hamiltonians (16–24 qubits) | Pre-build a sparse matrix with `PauliStringSum2COO` + `K.coo_sparse_matrix_from_numpy` and use `operator_expectation` |
 | Batched parameters or input data (batch ≥ 16) | Use `K.vvag(f, native=True)`; wrap with `K.capture_step` when the step is deterministic |
-| Very large forward-only simulation (26–28 qubits on 80 GB GPU) | Jittor has the lowest forward memory footprint, scaling up to 28 qubits |
+| Very large forward-only simulation (26–28 qubits on 80 GB GPU) | Forward-only simulation scales up to 28 qubits (tied with TF XLA, vs. 26 qubits for PyTorch / JAX) |
 | Very large differentiation (≥ 26 qubits) or large `MPSCircuit` | Backward peak memory is higher / MPS is slower; prefer JAX, PyTorch, or TensorFlow for these cases |
 
 ### 11.2 Common Issues and Solutions

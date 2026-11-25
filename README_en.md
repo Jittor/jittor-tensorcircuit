@@ -4,16 +4,16 @@
 
 **jittor-tensorcircuit** is the [Jittor](https://github.com/Jittor/jittor) backend plugin for [TensorCircuit-NG](https://github.com/tensorcircuit/tensorcircuit-ng).
 
-It preserves an eager, write-and-run workflow without modifying your existing quantum circuit code, while running significantly faster than TensorCircuit's PyTorch backend on GPU. When you need higher throughput, wrapping your training step with a single line of `K.capture_step` enables whole-graph replay with CUDA Graphs—reaching the same order of magnitude as JAX `jit` while keeping first-call overhead to just a few seconds.
+It preserves an eager, write-and-run workflow without modifying your existing quantum circuit code, while running significantly faster than TensorCircuit's PyTorch backend on GPU. When you need higher throughput, wrapping your training step with a single line of `K.capture_step` enables whole-graph replay with CUDA Graphs—reaching the same order of magnitude as JAX `jit` while keeping warm-cache first-call overhead to just a few seconds.
 
 ---
 
 ## Key Highlights
 
-- **Drop-in Backend Switch**: Register and switch to Jittor in three lines of code, keeping native TensorCircuit-NG classes (`Circuit`, `DMCircuit`, `MPSCircuit`, `U1Circuit`) unchanged.
+- **Zero Circuit-Code Changes**: Register and switch to Jittor in three lines of code, keeping native TensorCircuit-NG classes (`Circuit`, `DMCircuit`, `MPSCircuit`, `U1Circuit`) unchanged.
 - **Faster GPU Eager Execution**: In GPU eager mode, 4–20 qubit TFIM VQE runs **1.6–2.1×** faster than PyTorch, and 24-qubit sparse-Hamiltonian VQE takes **0.136 s** (vs. 0.624 s on PyTorch).
 - **One-Line Graph Replay (CUDA Graphs)**: `K.capture_step` eliminates per-step Python graph construction overhead—20-qubit 10-layer VQE runs in **14.3 ms** per step (comparable to JAX `jit` at 11.5 ms), and 24-qubit sparse-Hamiltonian VQE runs in **47.3 ms** (**2.7×** faster than JAX `jit`).
-- **Low First-Call Overhead & Fast End-to-End Training**: Capture first-call time stays nearly flat with circuit depth (**2.9 s** at 12 qubits / 32 layers vs. 74 s for JAX `jit` and 226 s for TF XLA). End-to-end 100-step gradient descent at 18 qubits finishes in **4.7 s**, the fastest among all tested backends.
+- **Low First-Call Overhead & Fast End-to-End Training**: With a warm kernel cache, capture first-call time stays nearly flat with circuit depth (**2.9 s** at 12 qubits / 32 layers vs. 74 s for JAX `jit` and 226 s for TF XLA). End-to-end 100-step gradient descent at 18 qubits finishes in **4.7 s**, the fastest among all tested backends.
 - **Native Batching & Numerical Parity**: `K.vvag(..., native=True)` builds a single batched graph (1.6× faster than PyTorch `torch.vmap` at batch 256), and energies, gradients, and samples match the reference backend across all GPU benchmarks.
 
 ---
@@ -156,10 +156,10 @@ Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB*
 *Figure 2: Per-call latency for 4-layer TFIM sparse-Hamiltonian VQE energy + gradient (47.3 ms at 24 qubits in Jittor capture+graph mode, fastest overall).*
 
 ![First-call latency vs. circuit depth](docs/figures/fig6_first_call_depth.png)
-*Figure 3: First-call latency vs. circuit depth (1–32 layers at 12 qubits); Jittor capture stays nearly flat at 2.4–2.9 s.*
+*Figure 3: First-call latency vs. circuit depth (1–32 layers at 12 qubits, warm cache); Jittor capture stays nearly flat at 2.4–2.9 s.*
 
 ![End-to-end 100-step gradient descent time](docs/figures/fig8_time_to_solution.png)
-*Figure 4: End-to-end 100-step gradient descent time (including step 1) on 12- and 18-qubit 4-layer TFIM VQE; Jittor graph mode finishes in 3.7 s and 4.7 s.*
+*Figure 4: End-to-end 100-step gradient descent time (including step 1, warm cache) on 12- and 18-qubit 4-layer TFIM VQE; Jittor graph mode finishes in 3.7 s and 4.7 s.*
 
 ---
 
@@ -184,7 +184,7 @@ Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB*
 | --- | --- |
 | Everyday VQE / QML research & rapid iteration | Use eager mode directly; wrap training steps with `K.capture_step` when you want higher throughput |
 | Batched parameters / data | Use `K.vvag(f, native=True)`; the default loop mode slows down significantly at batch ≥ 64 |
-| Large-scale forward-only simulation (26–28 qubits) | Jittor has the lowest forward memory footprint, reaching 28 qubits on an 80 GB GPU |
+| Large-scale forward-only simulation (26–28 qubits) | Forward-only simulation scales up to 28 qubits on an 80 GB GPU (tied with TF XLA, vs. 26 qubits for PyTorch / JAX) |
 | Large-scale differentiation (≥ 26 qubits) | Backward peak memory is currently higher (max 24 qubits on 80 GB); use JAX or PyTorch for ≥ 26-qubit gradients |
 | `MPSCircuit` | Currently lags compiled backends in speed and tail latency; use JAX or TensorFlow for MPS workloads |
 | Cold-cache first run on a new machine | Compiling new CUDA kernels takes ~1–1.5 min on the very first run and is cached locally; subsequent runs take ~2–3 s |

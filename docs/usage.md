@@ -667,7 +667,7 @@ jt_var = K.from_dlpack(arr)  # 接受实现了 __dlpack__ 的对象或 capsule
 | 固定线路的多步优化（如 50–1000 步） | 用 `K.capture_step(K.value_and_grad(loss), record=bool(jt.flags.use_cuda))` 包裹求导步，在循环外更新参数 |
 | 大规模哈密顿量期望（16–24 比特） | 预先用 `PauliStringSum2COO` + `K.coo_sparse_matrix_from_numpy` 构造稀疏矩阵并配合 `operator_expectation` |
 | 批量参数 / 批量输入数据（batch ≥ 16） | 使用 `K.vvag(f, native=True)`；若步结构固定，再外包 `K.capture_step` |
-| 超大规模仅前向推理（26–28 比特，80 GB 单卡） | Jittor 前向显存占用最低，可支持至 28 比特 |
+| 超大规模仅前向推理（26–28 比特，80 GB 单卡） | 仅前向推理可支持至 28 比特（与 TF XLA 并列单卡最高，高于 PyTorch / JAX 的 26 比特） |
 | 超大规模求导（≥ 26 比特）或大规模 `MPSCircuit` | 当前 Jittor 后端求导显存偏高 / MPS 较慢，建议暂用 JAX 或 PyTorch / TensorFlow 后端 |
 
 ### 11.2 常见问题排查

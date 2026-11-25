@@ -4,16 +4,16 @@
 
 **jittor-tensorcircuit** 是 [TensorCircuit-NG](https://github.com/tensorcircuit/tensorcircuit-ng) 的 [Jittor（计图）](https://github.com/Jittor/jittor) 后端插件。
 
-它保持了即写即跑的动态图开发体验，无需修改现有的量子线路代码，在 GPU 上显著快于 TensorCircuit 的 PyTorch 后端；需要更高吞吐时，只需一行 `K.capture_step` 即可开启整图回放与 CUDA Graph，达到与 JAX 编译模式同量级的运行速度，同时将首次调用编译时间控制在数秒内。
+它保持了即写即跑的动态图开发体验，无需修改现有的量子线路代码，在 GPU 上显著快于 TensorCircuit 的 PyTorch 后端；需要更高吞吐时，只需一行 `K.capture_step` 即可开启整图回放与 CUDA Graph，达到与 JAX 编译模式同量级的运行速度，同时在温缓存下将首次调用编译时间控制在数秒内。
 
 ---
 
 ## 核心特性
 
-- **零代码迁移**：三行代码注册并切换后端，直接复用 `Circuit`、`DMCircuit`、`MPSCircuit`、`U1Circuit` 等 TensorCircuit-NG 原生接口。
+- **线路代码零改动**：三行代码注册并切换后端，直接复用 `Circuit`、`DMCircuit`、`MPSCircuit`、`U1Circuit` 等 TensorCircuit-NG 原生接口。
 - **动态图加速**：GPU eager 模式下，4–20 比特 TFIM VQE 比 PyTorch 快 **1.6–2.1×**，24 比特稀疏哈密顿量 VQE 耗时 **0.136 s**（PyTorch 为 0.624 s）。
-- **一行开启整图回放（CUDA Graph）**：通过 `K.capture_step` 消除 Python 构图开销，20 比特 10 层 VQE 单步耗时 **14.3 ms**（与 JAX `jit` 的 11.5 ms 同量级）；24 比特稀疏哈密顿量单步 **47.3 ms**，为 JAX `jit` 的 **2.7×**。
-- **极速首调与端到端训练**：整图模式首调几乎不随线路深度增长（12 比特 32 层仅 **2.9 s**，对比 JAX `jit` 74 s、TF XLA 226 s）；18 比特 100 步 VQE 梯度下降端到端耗时 **4.7 s**，在所测后端中最快。
+- **一行开启整图回放（CUDA Graph）**：通过 `K.capture_step` 消除 Python 构图开销，20 比特 10 层 VQE 单步耗时 **14.3 ms**（与 JAX `jit` 的 11.5 ms 同量级）；24 比特稀疏哈密顿量单步 **47.3 ms**，比 JAX `jit`（127.4 ms）快 **2.7×**。
+- **极速首调与端到端训练**：温缓存下整图模式首调几乎不随线路深度增长（12 比特 32 层仅 **2.9 s**，对比 JAX `jit` 74 s、TF XLA 226 s）；18 比特 100 步 VQE 梯度下降端到端耗时 **4.7 s**，在所测后端中最快。
 - **原生批处理与数值一致**：支持 `K.vvag(..., native=True)` 单图原生批处理（batch 256 下比 PyTorch `torch.vmap` 快 1.6×），全量 GPU 基准测试的能量、梯度与采样结果均与参考后端一致。
 
 ---
@@ -133,7 +133,7 @@ for _ in range(100):
 
 ### 3. 原生批量梯度（`vvag`）
 
-处理批量参数或批量输入数据时，传入 `native=True` 可启用 Jittor 单图原生批处理，吞吐量几乎不随 batch 线性退化：
+处理批量参数或批量输入数据时，传入 `native=True` 可启用 Jittor 单图原生批处理，单步耗时几乎不随 batch 线性增长：
 
 ```python
 batched_vag = K.vvag(energy, native=True)
@@ -156,10 +156,10 @@ values, grads = batched_vag(batch_params)
 *图 2：4 层 TFIM 稀疏哈密顿量 VQE 单次能量+梯度耗时（24 比特整图模式仅 47.3 ms，为所测后端最快）。*
 
 ![首次调用耗时随线路深度变化](docs/figures/fig6_first_call_depth.png)
-*图 3：12 比特 TFIM VQE 首次调用耗时随线路深度（1–32 层）变化，Jittor 整图首调保持在 2.4–2.9 s。*
+*图 3：温缓存下 12 比特 TFIM VQE 首次调用耗时随线路深度（1–32 层）变化，Jittor 整图首调保持在 2.4–2.9 s。*
 
 ![100 步梯度下降端到端耗时](docs/figures/fig8_time_to_solution.png)
-*图 4：12 与 18 比特 4 层 TFIM VQE 100 步梯度下降端到端总耗时（含首步），Jittor 整图模式分别仅需 3.7 s 与 4.7 s。*
+*图 4：温缓存下 12 与 18 比特 4 层 TFIM VQE 100 步梯度下降端到端总耗时（含首步），Jittor 整图模式分别仅需 3.7 s 与 4.7 s。*
 
 ---
 
@@ -184,7 +184,7 @@ values, grads = batched_vag(batch_params)
 | --- | --- |
 | 日常 VQE / QML 研究与短任务迭代 | 直接使用 eager 模式；需要更高吞吐时对训练步套一层 `K.capture_step` |
 | 批量参数 / 批量数据 | 推荐使用 `K.vvag(f, native=True)`；默认循环模式在 batch ≥ 64 时开销显著增大 |
-| 大规模仅前向推理（26–28 比特） | Jittor 前向显存占用最低，单卡 80 GB 可运行至 28 比特 |
+| 大规模仅前向推理（26–28 比特） | 仅前向推理可支持到 28 比特（与 TF XLA 并列 80 GB 单卡最高，高于 PyTorch / JAX 的 26 比特） |
 | 大规模求导（≥ 26 比特） | 当前求导显存偏高（单卡 80 GB 最高 24 比特），大规模求导建议暂用 JAX 或 PyTorch 后端 |
 | `MPSCircuit` | 当前性能与长尾稳定性落后于编译后端，建议暂用 JAX 或 TensorFlow 后端 |
 | 新机器首次运行（冷缓存） | 首次运行新线路结构需编译 CUDA kernel（约 1–1.5 分钟），产物持久缓存在本地，后续运行首调约 2–3 秒 |
