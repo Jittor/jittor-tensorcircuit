@@ -33,8 +33,8 @@ def test_enable_preserves_existing_legacy_pauli_table(jittorb, monkeypatch):
 def test_enable_prefers_public_register_backend(jittorb, monkeypatch):
     calls = []
 
-    def fake_register(name, backend_cls, *, tensor_modules=None, overwrite=False):
-        calls.append((name, backend_cls, tuple(tensor_modules or ()), overwrite))
+    def fake_register(name, backend_cls, *, tensor_modules=None):
+        calls.append((name, backend_cls, tuple(tensor_modules or ())))
         return backend_cls
 
     def fail_legacy(*_args, **_kwargs):
@@ -45,7 +45,7 @@ def test_enable_prefers_public_register_backend(jittorb, monkeypatch):
     monkeypatch.setattr(jtc, "_register_interfaces", fail_legacy)
 
     assert jtc.enable() is type(jittorb)
-    assert calls == [("jittor", type(jittorb), ("jittor", "jittor_core"), False)]
+    assert calls == [("jittor", type(jittorb), ("jittor", "jittor_core"))]
     assert tc.backend is jittorb
 
 

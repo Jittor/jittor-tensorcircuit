@@ -104,7 +104,7 @@ jobs:
           # Use the public API PR commit until an upstream release includes it.
           grep -v '^tensorcircuit-ng @ ' requirements/source.txt > "$RUNNER_TEMP/registration-deps.txt"
           python -m pip install -r "$RUNNER_TEMP/registration-deps.txt" ".[dev]" \
-            "tensorcircuit-ng @ git+https://github.com/3edc2wsx1qaz/tensorcircuit-ng.git@3a8a156feabf24cc0a845a21acee7e4a2a71f5b1"
+            "tensorcircuit-ng @ git+https://github.com/3edc2wsx1qaz/tensorcircuit-ng.git@a95ce3ec18b0e9d9865ab381bd27c66db2db893e"
           python -m pip check
       - name: Test first registration using the installed API
         run: |
