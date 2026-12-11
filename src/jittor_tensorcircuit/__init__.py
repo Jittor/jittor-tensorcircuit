@@ -9,22 +9,39 @@ except PackageNotFoundError:
     __version__ = "0.1.0"
 
 
+_TENSOR_MODULES = ("jittor", "jittor_core")
+
+
 def enable() -> Any:
     """Register the Jittor backend with TensorCircuit and TensorNetwork."""
-    from tensornetwork.backends import backend_factory as tn_backend_factory
-    from tensorcircuit.backends import backend_factory as tc_backend_factory
+    from tensorcircuit import backends as tc_backends
 
     from .backend import JittorBackend
 
-    registries = (tc_backend_factory, tn_backend_factory)
-    for registry in registries:
-        if registry._BACKENDS.get("jittor") is not JittorBackend:
-            registry._BACKENDS["jittor"] = JittorBackend
-            registry._INSTANTIATED_BACKENDS.pop("jittor", None)
-    _register_interfaces()
+    register_backend = getattr(tc_backends, "register_backend", None)
+    if register_backend is not None:
+        register_backend(
+            "jittor",
+            JittorBackend,
+            tensor_modules=_TENSOR_MODULES,
+        )
+    else:
+        _register_legacy_backends(JittorBackend)
+        _register_interfaces()
     _register_autoray()
     _register_quantum()
     return JittorBackend
+
+
+def _register_legacy_backends(backend_cls: Any) -> None:
+    """Fallback registration for TensorCircuit releases without ``register_backend``."""
+    from tensornetwork.backends import backend_factory as tn_backend_factory
+    from tensorcircuit.backends import backend_factory as tc_backend_factory
+
+    for registry in (tc_backend_factory, tn_backend_factory):
+        if registry._BACKENDS.get("jittor") is not backend_cls:
+            registry._BACKENDS["jittor"] = backend_cls
+            registry._INSTANTIATED_BACKENDS.pop("jittor", None)
 
 
 def _register_interfaces() -> None:
@@ -33,7 +50,7 @@ def _register_interfaces() -> None:
 
     # Var reports module "jittor" (older cores: "jittor_core"); BatchedVar
     # lives in jittor.vmap. which_backend keys on the top-level module name.
-    for module in ("jittor", "jittor_core"):
+    for module in _TENSOR_MODULES:
         tensortrans.module2backend[module] = "jittor"
 
 

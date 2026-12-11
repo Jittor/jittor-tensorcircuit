@@ -82,3 +82,31 @@ jobs:
 
       - name: Run unit tests
         run: python -m pytest -q --jittor-device=cpu
+
+  public-registration:
+    name: Install with TensorCircuit-NG 1.11 public registration
+    runs-on: ubuntu-24.04
+    env:
+      JITTOR_HOME: ${{ runner.temp }}/jittor-public-registration
+      JT_BUILD_NVCC_PATH: ""
+      JT_BUILD_USE_MKL: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.13"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements/source.txt
+      - name: Install the plugin and public registration API together
+        run: |
+          # Use the public API PR commit until an upstream release includes it.
+          grep -v '^tensorcircuit-ng @ ' requirements/source.txt > "$RUNNER_TEMP/registration-deps.txt"
+          python -m pip install -r "$RUNNER_TEMP/registration-deps.txt" ".[dev]" \
+            "tensorcircuit-ng @ git+https://github.com/3edc2wsx1qaz/tensorcircuit-ng.git@3a8a156feabf24cc0a845a21acee7e4a2a71f5b1"
+          python -m pip check
+      - name: Test first registration using the installed API
+        run: |
+          python -c 'import tensorcircuit as tc; assert callable(tc.backends.register_backend)'
+          python -m pytest -q --jittor-device=cpu tests/integration/test_registration_compat.py

@@ -24,7 +24,7 @@ It preserves an eager, write-and-run workflow without modifying your existing qu
 
 - Python ≥ 3.9 (Linux with Python 3.11 recommended; Git and a C++ compiler toolchain required)
 - [Jittor](https://github.com/Jittor/jittor) `2.0-refactor` branch commit [`cb4804ae17084e3c49189c0235773f64ab6b170f`](https://github.com/Jittor/jittor/commit/cb4804ae17084e3c49189c0235773f64ab6b170f)
-- `tensorcircuit-ng >= 1.10, < 1.11`
+- `tensorcircuit-ng >= 1.10, < 1.12`
 - `tensornetwork-ng >= 0.5.4, < 0.6`
 
 ### Quick Install 

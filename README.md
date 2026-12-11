@@ -24,7 +24,7 @@
 
 - Python ≥ 3.9（推荐 Linux + Python 3.11，需具备 Git 与 C++ 编译工具链）
 - [Jittor](https://github.com/Jittor/jittor) `2.0-refactor` 分支 commit [`cb4804ae17084e3c49189c0235773f64ab6b170f`](https://github.com/Jittor/jittor/commit/cb4804ae17084e3c49189c0235773f64ab6b170f)
-- `tensorcircuit-ng >= 1.10, < 1.11`
+- `tensorcircuit-ng >= 1.10, < 1.12`
 - `tensornetwork-ng >= 0.5.4, < 0.6`
 
 ### 快速安装
