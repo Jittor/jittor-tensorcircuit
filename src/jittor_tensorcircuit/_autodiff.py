@@ -1,5 +1,6 @@
 """Automatic differentiation, batching and graph replay."""
 
+from operator import add, index as integer_index
 from typing import Any, Callable, List, Optional, Sequence, Tuple, Union
 import warnings
 
@@ -9,7 +10,13 @@ from jittor.autograd import vjp as jittor_vjp
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
-from ._native_vmap import clone_batched_gradient_target, loop_vmap
+from ._native_vmap import (
+    _mapped_batch,
+    _selected_argnums,
+    clone_batched_gradient_target,
+    is_native_vmap_active,
+    loop_vmap,
+)
 from ._types import JITTOR_TENSOR_TYPES, ArgNums, Tensor
 
 
@@ -244,13 +251,29 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         has_aux: bool = False,
         *,
         native: bool = False,
+        chunk_size: Optional[int] = None,
     ) -> Callable[..., Tuple[Any, Any]]:
         """Differentiate mapped values; shared-argument gradients are summed.
 
         ``native`` selects the same opt-in batching rules as :meth:`vmap`.
         Targets are prepared outside the transform so positional aliases
         remain independent, including shared parameters.
+
+        A positive ``chunk_size`` opts into first-order eager execution. Each
+        chunk is differentiated and materialized before starting the next.
+        Native mode traces once per chunk. All outputs reject external AD,
+        and capture falls back to eager execution. Use ``stop_gradient`` on
+        gradients before manual updates, or use the optimizer adapter.
         """
+        if chunk_size is not None:
+            if isinstance(chunk_size, bool):
+                raise TypeError("chunk_size must be a positive integer")
+            try:
+                chunk_size = integer_index(chunk_size)
+            except TypeError:
+                raise TypeError("chunk_size must be a positive integer") from None
+            if chunk_size <= 0:
+                raise ValueError("chunk_size must be a positive integer")
         differentiated = (argnums,) if isinstance(argnums, int) else tuple(argnums)
         vectorized = (
             (vectorized_argnums,)
@@ -275,9 +298,16 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
                 mapped = self.vmap(
                     checked_f, vectorized_argnums=vectorized, native=native
                 )
-            result = mapped(*prepared, **kwargs)
-            values = result[0] if has_aux else result
-            gradients = self._gradients_for_args(self.sum(values), prepared, indices)
+            if chunk_size is None:
+                result = mapped(*prepared, **kwargs)
+                values = result[0] if has_aux else result
+                gradients = self._gradients_for_args(
+                    self.sum(values), prepared, indices
+                )
+            else:
+                result, gradients = self._chunked_vvag(
+                    mapped, prepared, kwargs, indices, vectorized, has_aux, chunk_size
+                )
             if isinstance(argnums, int):
                 gradients = gradients[0]
             return result, gradients
@@ -285,3 +315,59 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         return wrapper
 
     vvag = vectorized_value_and_grad
+
+    def _chunked_vvag(
+        self,
+        mapped: Callable[..., Any],
+        prepared: Tuple[Any, ...],
+        kwargs: Any,
+        indices: Tuple[int, ...],
+        vectorized: Tuple[int, ...],
+        has_aux: bool,
+        chunk_size: int,
+    ) -> Tuple[Any, Any]:
+        if is_native_vmap_active():
+            raise NotImplementedError("chunked vvag inside native vmap is unsupported")
+        selected, size = _mapped_batch(
+            self, prepared, _selected_argnums(vectorized), "chunked vvag"
+        )
+        jt.graph_replay_barrier("chunked vvag materializes each chunk eagerly")
+        outputs = []
+        parts: List[List[Any]] = [[] for _ in indices]
+        for start in range(0, size, chunk_size):
+            window = slice(start, min(size, start + chunk_size))
+            args = tuple(
+                self.tree_map(lambda leaf: leaf[window], arg) if i in selected else arg
+                for i, arg in enumerate(prepared)
+            )
+            result = mapped(*args, **kwargs)
+            values = result[0] if has_aux else result
+            gradients = self._gradients_for_args(self.sum(values), args, indices)
+            # Fold shared gradients as we go, so one large shared parameter
+            # only needs a single accumulator across all chunks.
+            gradients = tuple(
+                (
+                    self.tree_map(add, part.pop(), grad)
+                    if i not in selected and part
+                    else grad
+                )
+                for i, part, grad in zip(indices, parts, gradients)
+            )
+            leaves, spec = self.tree_flatten((result, gradients))
+            jt.sync(leaves, weak_sync=False)
+            output, saved = self.tree_unflatten(
+                spec, [self.stop_gradient(leaf) for leaf in leaves]
+            )
+            outputs.append(output)
+            for part, gradient in zip(parts, saved):
+                part.append(gradient)
+            # Release graph references before building the next chunk.
+            del result, values, gradients, leaves
+
+        def combine(*leaves: Tensor) -> Tensor:
+            value = leaves[0] if len(leaves) == 1 else self.concat(leaves)
+            return value._set_first_order_only()
+
+        return self.tree_map(combine, *outputs), tuple(
+            self.tree_map(combine, *part) for part in parts
+        )
