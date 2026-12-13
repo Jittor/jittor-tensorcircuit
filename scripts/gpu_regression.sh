@@ -8,7 +8,14 @@ export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 python scripts/gpu_smoke.py
 python -m pytest -q --jittor-device=cuda \
     tests/unit/test_capture_step.py \
+    tests/unit/test_memory_efficient_grad.py \
     tests/unit/test_qr_fastpath.py \
     tests/integration/test_mps_qr_regression.py \
     tests/unit/test_chunked_vvag.py \
     tests/unit/test_pauli_cache.py
+
+# Large state vectors require a dedicated device. Keep the default suite small.
+if [[ "${JTTC_LARGE_VQE:-0}" == "1" ]]; then
+    python scripts/gpu_benchmark.py memory --qubits 24 --max-peak-gib 20
+    python scripts/gpu_benchmark.py memory --qubits 26 --reference-group-size 6
+fi

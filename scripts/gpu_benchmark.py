@@ -13,10 +13,12 @@ import tensorcircuit as tc
 import jittor_tensorcircuit as jtc
 
 
-def measure(name, fn, repeats, reference=None):
+def measure(name, fn, repeats, reference=None, max_peak_gib=None):
     times = []
+    jittor_core.reset_device_memory_peak(0)
     for i in range(repeats + 1):
         if i == 1:
+            first_peak = jittor_core.device_memory_peak(0)
             jittor_core.reset_device_memory_peak(0)
         start = time.perf_counter()
         result = fn()
@@ -40,6 +42,7 @@ def measure(name, fn, repeats, reference=None):
             dict(
                 name=name,
                 first_ms=times[0],
+                first_peak_mib=first_peak / 2**20,
                 median_ms=float(np.median(times[1:])),
                 samples_ms=times[1:],
                 peak_mib=peak / 2**20,
@@ -47,10 +50,15 @@ def measure(name, fn, repeats, reference=None):
         ),
         flush=True,
     )
+    if max_peak_gib is not None and max(first_peak, peak) > max_peak_gib * 2**30:
+        raise AssertionError(f"{name} exceeded {max_peak_gib} GiB")
     return actual
 
 
-def tfim(k, n, mps=False):
+def tfim(k, n, mps=False, term_indices=None):
+    if term_indices is None:
+        term_indices = range(2 * n - 1)
+
     def energy(p):
         c = (
             tc.MPSCircuit(n, split={"max_singular_values": 16})
@@ -64,11 +72,53 @@ def tfim(k, n, mps=False):
                 c.rzz(i, i + 1, theta=p[layer, 0, i])
             for i in range(n):
                 c.rx(i, theta=p[layer, 1, i])
-        terms = [c.expectation_ps(z=[i, i + 1]) for i in range(n - 1)]
-        terms += [c.expectation_ps(x=[i]) for i in range(n)]
+        terms = [
+            (
+                c.expectation_ps(z=[i, i + 1])
+                if i < n - 1
+                else c.expectation_ps(x=[i - n + 1])
+            )
+            for i in term_indices
+        ]
         return -k.real(sum(terms[1:], terms[0]))
 
     return energy
+
+
+def memory_benchmark(k, args):
+    n = args.qubits
+    data = np.random.default_rng(1234).uniform(-0.6, 0.6, (4, 2, n))
+    params = k.convert_to_tensor(data.astype(np.float32))
+    params.sync()
+    energy = tfim(k, n)
+    step = k.value_and_grad(energy, memory_efficient=True)
+    actual = measure(
+        "memory_efficient",
+        lambda: step(params),
+        args.repeats,
+        max_peak_gib=args.max_peak_gib,
+    )
+    group = args.reference_group_size
+    if group:
+        # A full default backward may OOM. Only the independent reference
+        # splits the sum. Finish each group before building the next graph.
+        parts = []
+        for start in range(0, 2 * n - 1, group):
+            indices = range(start, min(start + group, 2 * n - 1))
+            outputs = k.value_and_grad(tfim(k, n, term_indices=indices))(params)
+            parts.append([x.numpy().copy() for x in outputs])
+            del outputs
+        reference = [np.sum(xs, axis=0) for xs in zip(*parts)]
+    else:
+        default = k.value_and_grad(energy)
+        reference = measure("default", lambda: default(params), args.repeats)
+    errors = []
+    for x, y in zip(actual, reference):
+        assert x.shape == y.shape and x.dtype == y.dtype
+        assert np.isfinite(x).all() and np.isfinite(y).all()
+        np.testing.assert_allclose(x, y, rtol=2e-4, atol=2e-5)
+        errors.append(float(np.max(np.abs(x - y))))
+    print(json.dumps(dict(energy_error=errors[0], max_grad_error=errors[1])))
 
 
 def batch_benchmark(k, args):
@@ -145,14 +195,22 @@ def sparse_benchmark(k, args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("workload", choices=["batch", "sparse", "mps"])
+    parser.add_argument("workload", choices=["batch", "sparse", "mps", "memory"])
     parser.add_argument("--qubits", type=int, default=10)
     parser.add_argument("--batch", type=int, default=64)
     parser.add_argument("--chunk-size", type=int, default=8)
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--reference-group-size", type=int, default=0)
+    parser.add_argument("--max-peak-gib", type=float)
     args = parser.parse_args()
     if min(args.qubits, args.batch, args.chunk_size, args.repeats) < 1:
         parser.error("sizes and repeats must be positive")
+    if args.reference_group_size < 0:
+        parser.error("reference group size must be nonnegative")
+    if args.max_peak_gib is not None and not 0 < args.max_peak_gib < np.inf:
+        parser.error("peak memory limit must be finite and positive")
+    if args.workload != "memory" and (args.reference_group_size or args.max_peak_gib):
+        parser.error("reference groups and peak limits apply to memory only")
     jt.flags.use_cuda = 1
     jtc.enable()
     backend = tc.set_backend("jittor")
@@ -160,6 +218,8 @@ if __name__ == "__main__":
     print(json.dumps(vars(args)), flush=True)
     if args.workload == "batch":
         batch_benchmark(backend, args)
+    elif args.workload == "memory":
+        memory_benchmark(backend, args)
     elif args.workload == "mps":
         mps_benchmark(backend, args)
     else:

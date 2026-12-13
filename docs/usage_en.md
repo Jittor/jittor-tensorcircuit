@@ -386,6 +386,18 @@ weight = K.convert_to_tensor(np.asarray(2.0, dtype=np.float32))
 )(params, weight)
 ```
 
+#### Reducing memory use for first-order gradients
+
+When GPU memory is limited, set `memory_efficient=True` on `K.grad` or `K.value_and_grad`. This delays forward execution and frees the graph during the backward pass. Using the example above, detach the gradient with `K.stop_gradient` before updating the weight manually.
+
+```python
+step = K.value_and_grad(objective, argnums=1, has_aux=True, memory_efficient=True)
+(loss_val, raw_energy), dw = step(params, weight)
+weight = weight - 0.05 * K.stop_gradient(dw)
+```
+
+The returned loss, auxiliary tensors, and gradients cannot be differentiated again. Keep the default `False` for higher derivatives or differentiation inside native `vmap`. Memory savings and runtime depend on the circuit. See the [benchmark results](benchmark_en.md#53-first-order-gradient-memory).
+
 ### 5.2 Stopping Gradients (`K.stop_gradient`)
 
 `K.stop_gradient(x)` returns a detached tensor (`x.detach().stop_grad()`) and also clears any internal first-order-only guard (e.g., from rank-deficient QR), allowing safe reuse in subsequent objectives.
@@ -704,7 +716,8 @@ jt_var = K.from_dlpack(arr)
 | Larger-scale Hamiltonians (16–24 qubits) | Pre-build a sparse matrix with `PauliStringSum2COO` + `K.coo_sparse_matrix_from_numpy` and use `operator_expectation` |
 | Batched parameters or input data (batch ≥ 16) | Use `K.vvag(f, native=True)`; wrap with `K.capture_step` when the step is deterministic |
 | Very large forward-only simulation (26–28 qubits on 80 GB GPU) | Forward-only simulation scales up to 28 qubits (tied with TF XLA, vs. 26 qubits for PyTorch / JAX) |
-| Very large differentiation (≥ 26 qubits) or large `MPSCircuit` | Backward peak memory is higher / MPS is slower; prefer JAX, PyTorch, or TensorFlow for these cases |
+| Large first-order gradients | Try `memory_efficient=True`, tested on a 26-qubit, 4-layer TFIM on a single RTX 6000D |
+| Large `MPSCircuit` | MPS is slower here. Prefer JAX or TensorFlow for this workload |
 
 ### 11.2 Common Issues and Solutions
 

@@ -267,11 +267,16 @@ def test_plain_pytree_capture_observes_replaced_leaves_and_aliases(jittorb):
 
 
 @pytest.mark.parametrize("record", [False, True])
-def test_capture_gradient_descent_matches_eager(jittorb, jittor_device, record):
+@pytest.mark.parametrize("memory_efficient", [False, True])
+def test_capture_gradient_descent_matches_eager(
+    jittorb, jittor_device, record, memory_efficient
+):
     """Each input is the lazy update built from the previous replay's gradient."""
     if record and jittor_device != "cuda":
         pytest.skip("CUDA graph recording requires the CUDA profile")
-    value_and_grad = jittorb.value_and_grad(lambda x: _energy(jittorb, x))
+    value_and_grad = jittorb.value_and_grad(
+        lambda x: _energy(jittorb, x), memory_efficient=memory_efficient
+    )
     start = np.asarray([[0.4, -0.3, 0.2], [0.1, 0.5, -0.6]], np.float32)
 
     def descend(call):
@@ -279,6 +284,8 @@ def test_capture_gradient_descent_matches_eager(jittorb, jittor_device, record):
         losses = []
         for _ in range(8):
             loss, gradient = call(parameters)
+            if memory_efficient:
+                gradient = jittorb.stop_gradient(gradient)
             parameters = parameters - 0.2 * gradient
             losses.append(float(jittorb.numpy(loss)))
         return np.asarray(losses), jittorb.numpy(parameters)

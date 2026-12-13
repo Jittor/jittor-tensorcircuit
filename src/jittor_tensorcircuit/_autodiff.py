@@ -88,7 +88,12 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         return tuple(prepared), indices
 
     def _gradients_for_args(
-        self, value: Tensor, args: Sequence[Any], argnums: ArgNums
+        self,
+        value: Tensor,
+        args: Sequence[Any],
+        argnums: ArgNums,
+        *,
+        retain_graph: bool = True,
     ) -> Any:
         indices = (argnums,) if isinstance(argnums, int) else tuple(argnums)
         flat_targets: List[Tensor] = []
@@ -111,7 +116,9 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
                 message=r"jt\.grad: target .* does not depend on the loss",
                 category=UserWarning,
             )
-            flat_gradients = list(jt.grad(value, flat_targets))
+            flat_gradients = list(
+                jt.grad(value, flat_targets, retain_graph=retain_graph)
+            )
         gradients = []
         offset = 0
         for spec, size in zip(target_specs, target_sizes):
@@ -122,9 +129,16 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         return gradients[0] if isinstance(argnums, int) else tuple(gradients)
 
     def grad(
-        self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
+        self,
+        f: Callable[..., Any],
+        argnums: ArgNums = 0,
+        has_aux: bool = False,
+        *,
+        memory_efficient: bool = False,
     ) -> Callable[..., Any]:
-        value_and_grad = self.value_and_grad(f, argnums, has_aux)
+        value_and_grad = self.value_and_grad(
+            f, argnums, has_aux, memory_efficient=memory_efficient
+        )
 
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             value, gradients = value_and_grad(*args, **kwargs)
@@ -135,18 +149,53 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         return wrapper
 
     def value_and_grad(
-        self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
+        self,
+        f: Callable[..., Any],
+        argnums: ArgNums = 0,
+        has_aux: bool = False,
+        *,
+        memory_efficient: bool = False,
     ) -> Callable[..., Tuple[Any, Any]]:
+        """Optionally release the backward graph for first-order training.
+
+        With memory_efficient=True all tensor results, including auxiliary
+        values, reject external AD. Detach gradients before manual updates.
+        """
+        if not isinstance(memory_efficient, bool):
+            raise TypeError("memory_efficient must be a bool")
+
         def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
             prepared, indices = self._prepare_gradient_args(args, argnums)
             result = f(*prepared, **kwargs)
             value = _gradient_value(result, has_aux)
-            gradients = self._gradients_for_args(value, prepared, indices)
+            gradients = self._gradients_for_args(
+                value, prepared, indices, retain_graph=not memory_efficient
+            )
             if isinstance(argnums, int):
                 gradients = gradients[0]
             return result, gradients
 
-        return wrapper
+        if not memory_efficient:
+            return wrapper
+
+        def first_order(leaf: Any) -> Any:
+            # Never mark an input returned by identity or through aux in place.
+            if isinstance(leaf, jt.Var):
+                return self.stop_gradient(leaf)._set_first_order_only()
+            return leaf
+
+        def low_memory(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
+            if is_native_vmap_active():
+                raise NotImplementedError(
+                    "memory_efficient gradients inside native vmap are unsupported"
+                )
+            # Keep the forward lazy until backward has determined the last
+            # use of each intermediate. Early CUDA flushes retain activations
+            # across otherwise independent expectation terms.
+            with jt.flag_scope(auto_flush_ops=0):
+                return self.tree_map(first_order, wrapper(*args, **kwargs))
+
+        return low_memory
 
     def vjp(
         self,

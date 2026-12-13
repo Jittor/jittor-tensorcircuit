@@ -185,7 +185,7 @@ Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB*
 | Everyday VQE / QML research & rapid iteration | Use eager mode directly; wrap training steps with `K.capture_step` when you want higher throughput |
 | Batched parameters / data | Use `K.vvag(f, native=True)`; the default loop mode slows down significantly at batch ≥ 64 |
 | Large-scale forward-only simulation (26–28 qubits) | Forward-only simulation scales up to 28 qubits on an 80 GB GPU (tied with TF XLA, vs. 26 qubits for PyTorch / JAX) |
-| Large-scale differentiation (≥ 26 qubits) | Backward peak memory is currently higher (max 24 qubits on 80 GB); use JAX or PyTorch for ≥ 26-qubit gradients |
+| Large first-order gradients | Use `K.value_and_grad(f, memory_efficient=True)` to reduce peak memory. A [single RTX 6000D ran a 26-qubit, 4-layer TFIM](docs/benchmark_en.md#53-first-order-gradient-memory) |
 | `MPSCircuit` | Currently lags compiled backends in speed and tail latency; use JAX or TensorFlow for MPS workloads |
 | Cold-cache first run on a new machine | Compiling new CUDA kernels takes ~1–1.5 min on the very first run and is cached locally; subsequent runs take ~2–3 s |
 

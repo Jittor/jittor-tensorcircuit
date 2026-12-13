@@ -6,7 +6,7 @@ This document details the test environment, circuit setup, measurement protocol,
 
 ## 1. Test Environment
 
-All comparisons run the **exact same TensorCircuit-NG 1.10.0 code** on a single GPU, varying only the backend and execution mode:
+Comparisons in Sections 1 through 5.2 run the **same TensorCircuit-NG 1.10.0 code** on a single GPU, varying only the backend and execution mode.
 
 | Item | Configuration |
 | --- | --- |
@@ -121,5 +121,26 @@ Corresponds to [README Figure 4](../README_en.md#gpu-performance), total wall-cl
 - **Statevector batched sampling (8192 shots)**: At 12 / 20 / 24 qubits, Jittor capture+graph takes **1.07 ms / 2.53 ms / 10.2 ms** (vs. JAX `jit` 0.62 / 1.03 / 1.77 ms; PyTorch eager 46.3 / 76.7 / 93.3 ms).
 - **`DMCircuit` (2-layer depolarizing)**: At 8 / 12 qubits, Jittor capture+graph takes **2.97 ms / 62.0 ms** (vs. JAX `jit` 1.19 / 22.5 ms; TF XLA 1.50 / 22.4 ms; PyTorch eager 101.4 / 147.3 ms).
 - **`MPSCircuit` (4 layers, bond dimension χ = 16)**: At 8 / 16 / 32 qubits, Jittor eager takes **354.7 ms / 957.6 ms / 13.6 s**, trailing JAX `jit` (26.9 / 64.6 / 145.8 ms) and TF `tf.function` (83.5 / 184.3 / 384.7 ms).
+
+### 5.3 First-order gradient memory
+
+This separate experiment used a single **RTX 6000D**, CUDA 12.8, Jittor 2.0.2, and TensorCircuit-NG 1.10.0. The 4-layer TFIM used a `complex64` state vector and `float32` parameters with seed 1234. Each step synchronized both energy and gradients. Peaks measure device memory tracked by the Jittor allocator. Total process usage can be higher. Steady-state statistics cover five runs after the first call.
+
+| Qubits | Gradient mode | First peak | Steady-state peak | Median steady-state step |
+| --- | --- | ---: | ---: | ---: |
+| 24 | Default | 47.13 GiB | 48.13 GiB | 441.75 ms |
+| 24 | `memory_efficient=True` | 13.00 GiB | 14.00 GiB | 462.00 ms |
+| 26 | `memory_efficient=True` | 54.01 GiB | 59.51 GiB | 1424.21 ms |
+
+At 24 qubits, steady-state peak memory fell **70.9%** and median step time rose **4.6%**. Energy and gradients matched the default mode exactly. At 26 qubits, the low-memory mode differentiated all 51 Pauli terms in one call. To limit reference memory, we summed default-mode results in groups of up to six terms. The absolute energy error was 1.91×10⁻⁶ and the maximum absolute error across 208 gradient entries was 2.15×10⁻⁶.
+
+Run these commands from the repository root with the plugin installed. The 24-qubit limit of 20 GiB applies to both peaks in low-memory mode only. Allow enough GPU memory for the full default-mode comparison.
+
+```bash
+python scripts/gpu_benchmark.py memory --qubits 24 --max-peak-gib 20 --repeats 5
+python scripts/gpu_benchmark.py memory --qubits 26 --reference-group-size 6 --repeats 5
+```
+
+Run `JTTC_LARGE_VQE=1 bash scripts/gpu_regression.sh` to include both checks in the GPU regression suite with three steady-state runs each.
 
 For execution-mode guidance and troubleshooting, see the [Usage Guide](usage_en.md#11-performance-guidance-and-troubleshooting).

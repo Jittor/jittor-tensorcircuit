@@ -386,6 +386,18 @@ weight = K.convert_to_tensor(np.asarray(2.0, dtype=np.float32))
 )(params, weight)
 ```
 
+#### 降低一阶求导的显存占用
+
+显存紧张时，可在 `K.grad` 或 `K.value_and_grad` 中设置 `memory_efficient=True`。该模式延迟执行前向算子，并在反向求导时释放计算图。沿用上例，手动更新权重时先用 `K.stop_gradient` 分离梯度。
+
+```python
+step = K.value_and_grad(objective, argnums=1, has_aux=True, memory_efficient=True)
+(loss_val, raw_energy), dw = step(params, weight)
+weight = weight - 0.05 * K.stop_gradient(dw)
+```
+
+此模式返回的损失、辅助张量和梯度均不可再次求导。需要高阶导数或在原生 `vmap` 内求导时，请保留默认值 `False`。显存收益和耗时取决于线路，见[实测数据](benchmark.md#53-一阶求导显存实测)。
+
 ### 5.2 停止梯度（`K.stop_gradient`）
 
 `K.stop_gradient(x)` 返回断开计算图的新张量（`x.detach().stop_grad()`），同时会清除正则化 QR 等算子附加的一阶求导守卫，使其可安全用于后续新的目标函数。
@@ -705,7 +717,8 @@ jt_var = K.from_dlpack(arr)  # 接受实现了 __dlpack__ 的对象或 capsule
 | 大规模哈密顿量期望（16–24 比特） | 预先用 `PauliStringSum2COO` + `K.coo_sparse_matrix_from_numpy` 构造稀疏矩阵并配合 `operator_expectation` |
 | 批量参数 / 批量输入数据（batch ≥ 16） | 使用 `K.vvag(f, native=True)`；若步结构固定，再外包 `K.capture_step` |
 | 超大规模仅前向推理（26–28 比特，80 GB 单卡） | 仅前向推理可支持至 28 比特（与 TF XLA 并列单卡最高，高于 PyTorch / JAX 的 26 比特） |
-| 超大规模求导（≥ 26 比特）或大规模 `MPSCircuit` | 当前 Jittor 后端求导显存偏高 / MPS 较慢，建议暂用 JAX 或 PyTorch / TensorFlow 后端 |
+| 大规模一阶求导 | 可开启 `memory_efficient=True`，单张 RTX 6000D 已验证 26 比特、4 层 TFIM |
+| 大规模 `MPSCircuit` | 当前 MPS 较慢，建议使用 JAX 或 TensorFlow 后端 |
 
 ### 11.2 常见问题排查
 

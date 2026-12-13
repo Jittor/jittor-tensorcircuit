@@ -6,7 +6,7 @@
 
 ## 1. 测试环境
 
-所有对比均在单张 GPU 上运行**同一份 TensorCircuit-NG 1.10.0 代码**测得，仅切换后端与执行模式：
+第 1 至 5.2 节的对比均在单张 GPU 上运行**同一份 TensorCircuit-NG 1.10.0 代码**测得，仅切换后端与执行模式：
 
 | 项目 | 配置 |
 | --- | --- |
@@ -121,5 +121,26 @@
 - **态矢量批量采样（8192 shots）**：12 / 20 / 24 比特下，Jittor capture+graph 分别为 **1.07 ms / 2.53 ms / 10.2 ms**（JAX `jit` 0.62 / 1.03 / 1.77 ms；PyTorch eager 46.3 / 76.7 / 93.3 ms）。
 - **`DMCircuit`（2 层退极化噪声）**：8 / 12 比特下，Jittor capture+graph 为 **2.97 ms / 62.0 ms**（JAX `jit` 1.19 / 22.5 ms；TF XLA 1.50 / 22.4 ms；PyTorch eager 101.4 / 147.3 ms）。
 - **`MPSCircuit`（4 层，键维 χ = 16）**：8 / 16 / 32 比特下，Jittor eager 为 **354.7 ms / 957.6 ms / 13.6 s**，慢于 JAX `jit`（26.9 / 64.6 / 145.8 ms）与 TF `tf.function`（83.5 / 184.3 / 384.7 ms）。
+
+### 5.3 一阶求导显存实测
+
+这组补充实验使用单张 **RTX 6000D**、CUDA 12.8、Jittor 2.0.2 和 TensorCircuit-NG 1.10.0。4 层 TFIM 采用 `complex64` 态矢量和 `float32` 参数，随机种子为 1234。每步同步能量和梯度。峰值为 Jittor 分配器记录的设备显存，进程的实际总占用可能更高。稳态统计取首调后的 5 次运行。
+
+| 比特数 | 求导模式 | 首调峰值 | 稳态峰值 | 稳态单步中位数 |
+| --- | --- | ---: | ---: | ---: |
+| 24 | 默认 | 47.13 GiB | 48.13 GiB | 441.75 ms |
+| 24 | `memory_efficient=True` | 13.00 GiB | 14.00 GiB | 462.00 ms |
+| 26 | `memory_efficient=True` | 54.01 GiB | 59.51 GiB | 1424.21 ms |
+
+24 比特的稳态峰值降低 **70.9%**，单步中位数增加 **4.6%**，能量和梯度与默认模式完全一致。26 比特时，低显存模式一次求导覆盖全部 51 个泡利项。为控制参考计算的显存，用默认模式每组最多计算 6 项再求和。能量绝对误差为 1.91×10⁻⁶，208 个梯度分量的最大绝对误差为 2.15×10⁻⁶。
+
+在已安装插件的环境中，从仓库根目录运行以下命令。24 比特的 20 GiB 限制仅检查低显存模式的首调和稳态峰值，完整对照仍需要为默认模式预留显存。
+
+```bash
+python scripts/gpu_benchmark.py memory --qubits 24 --max-peak-gib 20 --repeats 5
+python scripts/gpu_benchmark.py memory --qubits 26 --reference-group-size 6 --repeats 5
+```
+
+执行 `JTTC_LARGE_VQE=1 bash scripts/gpu_regression.sh` 可将这两项检查加入 GPU 回归，每项默认测 3 次稳态运行。
 
 更多执行模式选型与使用建议见 [使用指南](usage.md#11-性能选型与常见问题排查)。
