@@ -1,8 +1,9 @@
 """Sparse tensor conversion and linear operations."""
 
-from typing import Optional, Tuple
+from typing import Any, Optional, Tuple
 
 import jittor as jt
+import numpy as np
 from jittor.sparse import SparseCSR, SparseVar, sparse_array, spmm
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
@@ -10,7 +11,79 @@ from tensornetwork.backends.abstract_backend import AbstractBackend
 from ._types import Tensor
 
 
+class PauliSumCache:
+    """One caller-owned, read-only Pauli sum. Build outside a recorded step."""
+
+    def __init__(self) -> None:
+        self.clear()
+
+    def clear(self) -> None:
+        """Release the cache's reference. Existing users keep their matrix."""
+        self._key: Any = None
+        self._matrix: Any = None
+
+    def get(self, strings: Any, weights: Any = None, *, format: str = "coo") -> Tensor:
+        """Reuse a fixed host specification on the current device and dtype."""
+        import tensorcircuit as tc
+
+        if tc.backend.name != "jittor":
+            raise RuntimeError("PauliSumCache requires the active Jittor backend")
+        if format not in ("coo", "csr"):
+            raise ValueError("format must be 'coo' or 'csr'")
+        jt.graph_replay_barrier("build cached Pauli sums outside capture_step")
+        for arg in (strings, weights):
+            if any(tc.backend.is_tensor(x) for x in tc.backend.tree_flatten(arg)[0]):
+                raise TypeError("cached Pauli sums require fixed host inputs")
+        codes = np.asarray(strings)
+        if (
+            codes.ndim != 2
+            or not codes.size
+            or codes.dtype.kind not in "iu"
+            or np.any((codes < 0) | (codes > 3))
+        ):
+            raise ValueError("expected a nonempty matrix of Pauli codes 0 through 3")
+        codes = codes.astype(np.uint8, copy=False)
+        dtype = tc.cons.dtypestr
+        if weights is None:
+            weights = np.ones(len(codes), dtype=dtype)
+        coefs = np.asarray(weights)
+        if coefs.shape != (len(codes),) or coefs.dtype.kind not in "iufc":
+            raise ValueError("expected one numeric weight per Pauli string")
+        coefs = coefs.astype(dtype, copy=False)
+        device = int(jt.flags.device_id) if jt.flags.use_cuda else None
+        key = (format, dtype, device, codes.shape, codes.tobytes(), coefs.tobytes())
+        if key != self._key:
+            # Drop a potentially large operator before constructing its replacement.
+            self.clear()
+            build = (
+                tc.quantum.PauliStringSum2COO
+                if format == "coo"
+                else tc.quantum.PauliStringSum2CSR
+            )
+            with jt.no_grad():
+                self._matrix = build(codes, coefs)
+            self._key = key
+        return self._matrix
+
+
 class _Sparse(AbstractBackend, ExtendedBackend):
+    def pauli_sum_cache(self) -> PauliSumCache:
+        """Create an independent single-entry cache for constant Hamiltonians."""
+        return PauliSumCache()
+
+    def sparse_with_values(self, pattern: Tensor, values: Tensor) -> Tensor:
+        """Reuse COO/CSR indices with differentiable values in stored entry order."""
+        if not self.is_sparse(pattern):
+            raise TypeError("expected a COO or CSR pattern")
+        values = self.convert_to_tensor(values)
+        if tuple(values.shape) != tuple(pattern.values.shape):
+            raise ValueError("new values must match the stored values shape")
+        if isinstance(pattern, SparseCSR):
+            return SparseCSR(
+                pattern.crow_indices, pattern.col_indices, values, pattern.shape
+            )
+        return sparse_array(pattern.indices, values, pattern.shape)
+
     def sparse_shape(self, tensor: Tensor) -> Tuple[Optional[int], ...]:
         return self.shape_tuple(tensor)
 
