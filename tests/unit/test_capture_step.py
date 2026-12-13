@@ -35,6 +35,11 @@ def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
             data = np.asarray([[0.4, -0.3, 0.2]], np.float32) + iteration * 0.037
             source = jittorb.convert_to_tensor(data)
             expected = eager(source)
+            # Allow one trace and three warm-ups, as in the GPU benchmark.
+            # Ordinary replay can keep working even if CUDA Graph falls back.
+            check_graph = record and iteration >= 4
+            if check_graph:
+                before = step.stats["graph"]
             actual = step(source)
             for value, reference in zip(actual, expected):
                 value.sync()
@@ -44,6 +49,8 @@ def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
                 np.testing.assert_allclose(
                     jittorb.numpy(value), jittorb.numpy(reference), rtol=2e-4, atol=2e-5
                 )
+            if check_graph:
+                assert step.stats["graph"] > before, (step.stats, step.refused)
             saved.append((actual, [jittorb.numpy(value).copy() for value in actual]))
         assert step.stats["captured"] >= 1 and step.stats["replayed"] >= 3
         for actual, expected in saved:

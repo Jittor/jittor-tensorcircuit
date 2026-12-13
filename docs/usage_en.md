@@ -70,6 +70,7 @@ Jittor 2.0 does not automatically download a CUDA toolkit on import. Configure t
   export JTTC_CUDA_ROOT=/path/to/cuda12.2_cudnn8_linux
   source scripts/activate_gpu.sh
   python scripts/gpu_smoke.py  # Quick check for CUDA allocation and circuit gradients
+  bash scripts/gpu_regression.sh  # Dev tests for CUDA Graph, QR, MPS, chunking and sparse matrices
   ```
   `activate_gpu.sh` points `JT_BUILD_NVCC_PATH`, `CUDA_PATH`, and `LD_LIBRARY_PATH` to `$JTTC_CUDA_ROOT` so that Jittor and optional CuPy resolve cuBLAS, cuSOLVER, and cuDNN from the same toolkit.
 
@@ -228,6 +229,19 @@ def sparse_energy(params):
 params = K.convert_to_tensor(np.random.randn(2, n).astype(np.float32))
 val, grad = K.value_and_grad(sparse_energy)(params)
 ```
+
+Reuse `H_coo` directly within one training run. If several experiments repeatedly construct the same Hamiltonian, they can share a cache.
+
+```python
+cache = K.pauli_sum_cache()
+H = cache.get(structures, weights, format="csr")  # Default format is coo
+assert cache.get(structures, weights, format="csr") is H
+cache.clear()  # Existing references to H remain valid
+```
+
+Each cache retains the most recent matrix, keyed by Pauli codes, coefficients, format, precision and device. Build it from fixed Python or NumPy inputs outside `capture_step`. Treat the returned matrix as read-only. The first build still pays the full cost. Record a new step if the matrix in its closure changes.
+
+For a fixed sparsity pattern, `H2 = K.sparse_with_values(H, values)` reuses COO or CSR indices and preserves gradients to the new entries. Supply the same shape and storage order as `H.values`. These entries represent matrix elements, distinct from the original Pauli coefficients. Rebuild if a previously cancelled entry becomes nonzero.
 
 ### 3.3 Noisy Density-Matrix Circuits (`DMCircuit`)
 
@@ -445,6 +459,29 @@ See [`examples/vqe_vvag_native.py`](../examples/vqe_vvag_native.py) for a runnab
 
 - **No silent fallback**: If the function calls an operation lacking a native `vmap` rule (such as stateful RNG, sparse ops, general complex power, or DLPack export), `native=True` **raises immediately without retrying the loop** (so user state is never advanced twice). Use `native=False` for those workloads.
 - **Composable with `capture_step`**: For deterministic batched training steps, wrapping `K.vvag(f, native=True)` with `K.capture_step(..., record=bool(jt.flags.use_cuda))` combines single-graph batching with CUDA Graph replay.
+
+### 6.3 Limit the number of samples per graph
+
+The default loop builds a graph across all samples. If native batching lacks a required operation or the whole batch uses too much memory, set a positive integer `chunk_size`.
+
+```python
+# Reuse the circuit and inputs from 6.1 and differentiate the shared parameter
+step = K.vvag(sample_loss, argnums=1, vectorized_argnums=0, chunk_size=8)
+values, grad_theta = step(batch_x, theta)
+theta = theta - 0.05 * K.stop_gradient(grad_theta)
+```
+
+Each chunk runs differentiation and synchronizes before releasing its intermediate graph. The last chunk can be smaller. Outputs preserve sample order and shared gradients sum across chunks. The loop calls the function once per sample, while `native=True` calls it once per chunk. Chunking supports first-order eager training only. External differentiation of outputs raises and `capture_step` refuses replay. Detach gradients for manual updates as shown above. The optimizer adapter handles this automatically. Omitting `chunk_size` preserves the existing behavior.
+
+Run these benchmarks from the repository root. They synchronize device outputs, check agreement and report first-call time, subsequent samples, median and allocator peak memory. The sparse benchmark measures matrix construction and reuse separately from training.
+
+```bash
+python scripts/gpu_benchmark.py batch --batch 64 --chunk-size 8 --qubits 10
+python scripts/gpu_benchmark.py sparse --qubits 16 --repeats 5
+python scripts/gpu_benchmark.py mps --qubits 8 --repeats 7
+```
+
+The MPS diagnostic compares regular QR against a temporary bypass of the rank check. It checks energies and gradients, then reports ordinary graph replay counts and refusal reasons. Only this controlled experiment bypasses the check. Rank-deficient matrices still need numerical protection.
 
 ---
 

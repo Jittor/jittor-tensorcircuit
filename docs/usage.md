@@ -70,6 +70,7 @@ Jittor 2.0 导入时不会自动下载 CUDA 工具链，请按目标设备激活
   export JTTC_CUDA_ROOT=/path/to/cuda12.2_cudnn8_linux
   source scripts/activate_gpu.sh
   python scripts/gpu_smoke.py  # 快速验证 CUDA 分配与线路求导
+  bash scripts/gpu_regression.sh  # 开发环境下验证 CUDA Graph、QR、MPS、分块和稀疏矩阵
   ```
   `activate_gpu.sh` 会将 `JT_BUILD_NVCC_PATH`、`CUDA_PATH` 和 `LD_LIBRARY_PATH` 统一指向 `$JTTC_CUDA_ROOT`，确保 Jittor 与可选的 CuPy 加载同一套 cuBLAS/cuSOLVER/cuDNN 库。
 
@@ -228,6 +229,19 @@ def sparse_energy(params):
 params = K.convert_to_tensor(np.random.randn(2, n).astype(np.float32))
 val, grad = K.value_and_grad(sparse_energy)(params)
 ```
+
+同一训练循环直接复用上面的 `H_coo` 即可。如果多次初始化实验时会重复构建相同的哈密顿量，可以让多个实验共享一个缓存。
+
+```python
+cache = K.pauli_sum_cache()
+H = cache.get(structures, weights, format="csr")  # 默认格式为 coo
+assert cache.get(structures, weights, format="csr") is H
+cache.clear()  # 释放缓存引用，现有 H 仍可使用
+```
+
+每个缓存仅保留最近一个矩阵，按 Pauli 编码、系数、格式、精度和设备匹配。请在 `capture_step` 外使用固定的 Python 或 NumPy 数据构建，并将返回矩阵视为只读。首次构建仍需付出完整成本。改变闭包中的矩阵后需重新录制。
+
+固定非零位置、仅更新矩阵元素时，可用 `H2 = K.sparse_with_values(H, values)` 共享 COO 或 CSR 索引。传入的张量与 `H.values` 形状和存储顺序一致，支持对新元素求导。这里的元素与原始 Pauli 项系数含义不同。若原来抵消为零的位置需要重新出现，请重建矩阵。
 
 ### 3.3 含噪声密度矩阵线路（`DMCircuit`）
 
@@ -445,6 +459,29 @@ values, (grad_x, grad_theta) = batched_vag(batch_x, theta)
 
 - **不静默回退**：若函数体内包含 Jittor 原生 `vmap` 暂不支持的操作（例如有状态随机采样、稀疏矩阵算子、非整数复数幂、DLPack 导出），`native=True` 会**直接抛出异常，不会自动重跑循环模式**（避免重复推进外部状态）。遇到此类算子时请改用默认模式 `native=False`。
 - **可与 `capture_step` 叠加**：对确定性批量训练步，可先做 `K.vvag(f, native=True)`，再套一层 `K.capture_step(..., record=bool(jt.flags.use_cuda))`，获得接近编译后端的批量吞吐。
+
+### 6.3 限制单次构图的批量大小
+
+默认循环在大 batch 下会累积多个样本的计算图。当原生批处理不支持所用算子，或单批显存不足时，可以指定正整数 `chunk_size`。
+
+```python
+# 沿用 6.1 的线路和输入，对共享参数求导
+step = K.vvag(sample_loss, argnums=1, vectorized_argnums=0, chunk_size=8)
+values, grad_theta = step(batch_x, theta)
+theta = theta - 0.05 * K.stop_gradient(grad_theta)
+```
+
+每块独立求导、同步并释放中间图，末块可以更小。输出按输入顺序拼接，共享参数梯度跨块求和。默认循环仍逐样本调用函数，搭配 `native=True` 时每块调用一次。分块仅支持 eager 一阶训练，不能在外部再对输出求导，在 `capture_step` 内会拒绝回放。手动更新时按上例分离梯度，插件优化器会自动分离。省略 `chunk_size` 保留原有行为。
+
+可在仓库根目录运行以下基准。脚本会同步设备、核对结果，分别报告首次耗时、后续样本、中位数和分配器峰值显存。稀疏测试测量矩阵构建及复用，不包含训练。
+
+```bash
+python scripts/gpu_benchmark.py batch --batch 64 --chunk-size 8 --qubits 10
+python scripts/gpu_benchmark.py sparse --qubits 16 --repeats 5
+python scripts/gpu_benchmark.py mps --qubits 8 --repeats 7
+```
+
+MPS 诊断会比较正常 QR 路径与临时跳过秩检查的路径，核对能量和梯度，并报告普通整图回放次数与拒绝原因。跳过检查仅用于这个受控实验，秩亏矩阵仍需要数值保护。
 
 ---
 

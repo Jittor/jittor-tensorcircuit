@@ -1,0 +1,166 @@
+"""Measure TFIM batching, sparse operator reuse and MPS graph replay on CUDA."""
+
+import argparse
+import json
+import time
+from unittest.mock import patch
+
+import jittor as jt
+import jittor_core
+import numpy as np
+import tensorcircuit as tc
+
+import jittor_tensorcircuit as jtc
+
+
+def measure(name, fn, repeats, reference=None):
+    times = []
+    for i in range(repeats + 1):
+        if i == 1:
+            jittor_core.reset_device_memory_peak(0)
+        start = time.perf_counter()
+        result = fn()
+        jt.sync(list(result), device_sync=True, weak_sync=False)
+        times.append((time.perf_counter() - start) * 1000)
+        if i == repeats:
+            peak = jittor_core.device_memory_peak(0)
+            assert all(x.location() == "device" for x in result)
+            actual = [x.numpy().copy() for x in result]
+        del result
+    if reference is not None:
+        assert len(reference) == len(actual)
+        for x, y in zip(actual, reference):
+            assert x.shape == y.shape and x.dtype == y.dtype
+            if np.issubdtype(x.dtype, np.integer):
+                np.testing.assert_array_equal(x, y)
+            else:
+                np.testing.assert_allclose(x, y, rtol=2e-4, atol=2e-5, equal_nan=False)
+    print(
+        json.dumps(
+            dict(
+                name=name,
+                first_ms=times[0],
+                median_ms=float(np.median(times[1:])),
+                samples_ms=times[1:],
+                peak_mib=peak / 2**20,
+            )
+        ),
+        flush=True,
+    )
+    return actual
+
+
+def tfim(k, n, mps=False):
+    def energy(p):
+        c = (
+            tc.MPSCircuit(n, split={"max_singular_values": 16})
+            if mps
+            else tc.Circuit(n)
+        )
+        for i in range(n):
+            c.h(i)
+        for layer in range(4):
+            for i in range(n - 1):
+                c.rzz(i, i + 1, theta=p[layer, 0, i])
+            for i in range(n):
+                c.rx(i, theta=p[layer, 1, i])
+        terms = [c.expectation_ps(z=[i, i + 1]) for i in range(n - 1)]
+        terms += [c.expectation_ps(x=[i]) for i in range(n)]
+        return -k.real(sum(terms[1:], terms[0]))
+
+    return energy
+
+
+def batch_benchmark(k, args):
+    n = args.qubits
+    data = np.random.default_rng(1234).uniform(-0.6, 0.6, (args.batch, 4, 2, n))
+    params = k.convert_to_tensor(data.astype(np.float32))
+    params.sync()
+    energy = tfim(k, n)
+    reference = None
+    for name, options in [
+        ("native", dict(native=True)),
+        ("chunked", dict(chunk_size=args.chunk_size)),
+        ("loop", {}),
+    ]:
+        vag = k.vvag(energy, **options)
+        result = measure(name, lambda: vag(params), args.repeats, reference)
+        if reference is None:
+            reference = result
+
+
+def mps_benchmark(k, args):
+    """Bypass the QR rank check only for this controlled diagnostic."""
+    from jittor_tensorcircuit import _linalg
+
+    data = np.random.default_rng(0).uniform(-0.6, 0.6, (4, 2, args.qubits))
+    params = k.convert_to_tensor(data.astype(np.float32))
+    params.sync()
+    vag = k.value_and_grad(tfim(k, args.qubits, mps=True))
+    reference = None
+    for name, qr in [("check", _linalg._qr_matrix), ("skip", jt.linalg.qr)]:
+        with patch.object(_linalg, "_qr_matrix", wraps=qr) as probe:
+            jt.sync(list(vag(params)), device_sync=True, weak_sync=False)
+            probe.assert_called()
+            probe.reset_mock()
+        with patch.object(_linalg, "_qr_matrix", qr):
+            current = measure(name, lambda: vag(params), args.repeats, reference)
+            if reference is None:
+                reference = current
+            step = k.capture_step(vag, record=False)
+            try:
+                measure(
+                    name + "_capture", lambda: step(params), args.repeats, reference
+                )
+                print(
+                    json.dumps(dict(mode=name, stats=step.stats, refused=step.refused))
+                )
+            finally:
+                step.invalidate()
+
+
+def sparse_benchmark(k, args):
+    n = args.qubits
+    x = np.eye(n, dtype=np.int32)
+    codes = np.vstack((3 * (x[1:] + x[:-1]), x))
+    weights = -np.ones(len(codes), np.float32)
+    for fmt in ("coo", "csr"):
+        cache = k.pauli_sum_cache()
+
+        def build():
+            h = cache.get(codes, weights, format=fmt)
+            if fmt == "csr":
+                return h.crow_indices, h.col_indices, h.values
+            return h.indices, h.values
+
+        def rebuild():
+            cache.clear()
+            return build()
+
+        reference = measure(fmt + "_rebuild", rebuild, args.repeats)
+        cache.clear()
+        measure(fmt + "_reuse", build, args.repeats, reference)
+        cache.clear()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("workload", choices=["batch", "sparse", "mps"])
+    parser.add_argument("--qubits", type=int, default=10)
+    parser.add_argument("--batch", type=int, default=64)
+    parser.add_argument("--chunk-size", type=int, default=8)
+    parser.add_argument("--repeats", type=int, default=3)
+    args = parser.parse_args()
+    if min(args.qubits, args.batch, args.chunk_size, args.repeats) < 1:
+        parser.error("sizes and repeats must be positive")
+    jt.flags.use_cuda = 1
+    jtc.enable()
+    backend = tc.set_backend("jittor")
+    tc.set_dtype("complex64")
+    print(json.dumps(vars(args)), flush=True)
+    if args.workload == "batch":
+        batch_benchmark(backend, args)
+    elif args.workload == "mps":
+        mps_benchmark(backend, args)
+    else:
+        sparse_benchmark(backend, args)
