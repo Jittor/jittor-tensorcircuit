@@ -182,7 +182,39 @@ print("energy:", K.numpy(val), "grad shape:", grad.shape)
 
 See [`examples/vqe_eager.py`](../examples/vqe_eager.py) for a minimal runnable script.
 
-### 3.2 Sparse-Hamiltonian Expectation (Recommended for Larger VQE)
+### 3.2 Hamiltonian Expectations
+
+#### Fused measurements
+
+For a Pauli Hamiltonian with fixed real coefficients, build the measurement once outside the training loop. It computes `Hψ` with bit flips and sign masks, avoiding both a matrix and a separate state vector per term. The default gradient settings retain the graph.
+
+```python
+import jittor as jt
+
+# H = -Z₀Z₁ - 0.5 X₀ - 0.5 X₁
+measure = K.pauli_expectation([[3, 3], [1, 0], [0, 1]], [-1.0, -0.5, -0.5])
+
+
+def energy(theta):
+    c = tc.Circuit(2)
+    c.ry(0, theta=theta)
+    c.ry(1, theta=theta)
+    return measure(c.state())
+
+
+theta = K.convert_to_tensor(np.float32(0.3))
+value, grad = K.value_and_grad(energy)(theta)
+curvature = K.grad(K.grad(energy))(theta)
+jt.sync([value, grad, curvature], device_sync=True, weak_sync=False)
+```
+
+Codes 0, 1, 2, 3 denote I, X, Y, Z in circuit order. Weights default to one. Supply fixed Python or NumPy inputs and rebuild when weights change. The input is one `complex64` or `complex128` pure state of shape `(2**n,)` or `(2,) * n`, up to 30 qubits. The real scalar result preserves the norm factor of an unnormalized state. Gradients flow to the state and circuit parameters only.
+
+On CUDA, synchronize concurrent derivative graphs together before reading individual results as shown above. See [fused measurement results](benchmark_en.md#54-fused-measurements-with-graph-retention).
+
+**Graph reuse** works with a measurement built before capture. Record the whole training step with `step = K.capture_step(K.value_and_grad(energy))`, then call `step(theta)` with new parameter values of the same shape and dtype. If the fixed Hamiltonian changes, call `step.invalidate()` and record with the new measurement. As usual, complete differentiation inside the replayed step. For repeated backward passes on one forward result, use `loss = energy(theta)` and `jt.grad(loss, theta, retain_graph=True)` directly.
+
+#### Sparse matrix measurements
 
 When a Hamiltonian has many Pauli terms at larger qubit counts (e.g., 16–24 qubits), pre-building a sparse matrix and calling `operator_expectation` is substantially faster than summing `expectation_ps` term by term:
 

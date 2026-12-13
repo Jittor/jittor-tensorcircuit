@@ -1,6 +1,6 @@
 """Sparse tensor conversion and linear operations."""
 
-from typing import Any, Optional, Tuple
+from typing import Any, Callable, Optional, Tuple
 
 import jittor as jt
 import numpy as np
@@ -8,7 +8,28 @@ from jittor.sparse import SparseCSR, SparseVar, sparse_array, spmm
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from ._quantum import build_pauli_expectation
 from ._types import Tensor
+
+
+def _fixed_pauli_inputs(strings: Any, weights: Any) -> Tuple[np.ndarray, np.ndarray]:
+    import tensorcircuit as tc
+
+    for arg in (strings, weights):
+        if any(tc.backend.is_tensor(x) for x in tc.backend.tree_flatten(arg)[0]):
+            raise TypeError("fixed Pauli sums require host inputs")
+    codes = np.asarray(strings)
+    if (
+        codes.ndim != 2
+        or not codes.size
+        or codes.dtype.kind not in "iu"
+        or np.any((codes < 0) | (codes > 3))
+    ):
+        raise ValueError("expected a nonempty matrix of Pauli codes 0 through 3")
+    coefs = np.ones(len(codes)) if weights is None else np.asarray(weights)
+    if coefs.shape != (len(codes),) or coefs.dtype.kind not in "iufc":
+        raise ValueError("expected one numeric weight per Pauli string")
+    return codes.astype(np.uint8, copy=False), coefs
 
 
 class PauliSumCache:
@@ -31,24 +52,8 @@ class PauliSumCache:
         if format not in ("coo", "csr"):
             raise ValueError("format must be 'coo' or 'csr'")
         jt.graph_replay_barrier("build cached Pauli sums outside capture_step")
-        for arg in (strings, weights):
-            if any(tc.backend.is_tensor(x) for x in tc.backend.tree_flatten(arg)[0]):
-                raise TypeError("cached Pauli sums require fixed host inputs")
-        codes = np.asarray(strings)
-        if (
-            codes.ndim != 2
-            or not codes.size
-            or codes.dtype.kind not in "iu"
-            or np.any((codes < 0) | (codes > 3))
-        ):
-            raise ValueError("expected a nonempty matrix of Pauli codes 0 through 3")
-        codes = codes.astype(np.uint8, copy=False)
+        codes, coefs = _fixed_pauli_inputs(strings, weights)
         dtype = tc.cons.dtypestr
-        if weights is None:
-            weights = np.ones(len(codes), dtype=dtype)
-        coefs = np.asarray(weights)
-        if coefs.shape != (len(codes),) or coefs.dtype.kind not in "iufc":
-            raise ValueError("expected one numeric weight per Pauli string")
         coefs = coefs.astype(dtype, copy=False)
         device = int(jt.flags.device_id) if jt.flags.use_cuda else None
         key = (format, dtype, device, codes.shape, codes.tobytes(), coefs.tobytes())
@@ -67,6 +72,17 @@ class PauliSumCache:
 
 
 class _Sparse(AbstractBackend, ExtendedBackend):
+    def pauli_expectation(
+        self, strings: Any, weights: Any = None
+    ) -> Callable[[Tensor], Tensor]:
+        """Build a state-vector measurement for fixed, real-weighted Pauli terms.
+
+        Codes are I=0, X=1, Y=2, Z=3 in circuit order. The callable returns
+        real(psi† H psi) without normalizing psi and supports higher-order AD.
+        """
+        jt.graph_replay_barrier("build Pauli measurements outside capture_step")
+        return build_pauli_expectation(*_fixed_pauli_inputs(strings, weights))
+
     def pauli_sum_cache(self) -> PauliSumCache:
         """Create an independent single-entry cache for constant Hamiltonians."""
         return PauliSumCache()

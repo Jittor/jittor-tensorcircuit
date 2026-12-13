@@ -8,7 +8,7 @@ import pytest
 import tensorcircuit as tc
 
 
-def _energy(backend, parameters):
+def _energy(backend, parameters, measurement=None):
     circuit = tc.Circuit(2)
     circuit.h(0)
     circuit.h(1)
@@ -16,19 +16,27 @@ def _energy(backend, parameters):
         circuit.rzz(0, 1, theta=parameters[layer, 0])
         circuit.rx(0, theta=parameters[layer, 1])
         circuit.rx(1, theta=parameters[layer, 2])
+    if measurement is not None:
+        return measurement(circuit.state())
     return backend.real(
         circuit.expectation_ps(z=[0, 1]) - 0.7 * circuit.expectation_ps(x=[0])
     )
 
 
 @pytest.mark.parametrize("record", [False, True])
+@pytest.mark.parametrize("fused", [False, True])
 def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
-    jittorb, jittor_device, record
+    jittorb, jittor_device, record, fused
 ):
     if record and jittor_device != "cuda":
         pytest.skip("CUDA graph recording requires the CUDA profile")
     eager = jittorb.value_and_grad(lambda x: _energy(jittorb, x))
-    step = jittorb.capture_step(eager, record=record)
+    if fused:
+        measure = jittorb.pauli_expectation([[3, 3], [1, 0]], [1.0, -0.7])
+        target = jittorb.value_and_grad(lambda x: _energy(jittorb, x, measure))
+    else:
+        target = eager
+    step = jittorb.capture_step(target, record=record)
     saved = []
     try:
         for iteration in range(7):
@@ -52,7 +60,10 @@ def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
             if check_graph:
                 assert step.stats["graph"] > before, (step.stats, step.refused)
             saved.append((actual, [jittorb.numpy(value).copy() for value in actual]))
-        assert step.stats["captured"] >= 1 and step.stats["replayed"] >= 3
+        assert step.stats["captured"] >= 1 and step.stats["replayed"] >= 3, (
+            step.stats,
+            step.refused,
+        )
         for actual, expected in saved:
             for value, reference in zip(actual, expected):
                 np.testing.assert_array_equal(jittorb.numpy(value), reference)

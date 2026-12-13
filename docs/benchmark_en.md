@@ -143,4 +143,28 @@ python scripts/gpu_benchmark.py memory --qubits 26 --reference-group-size 6 --re
 
 Run `JTTC_LARGE_VQE=1 bash scripts/gpu_regression.sh` to include both checks in the GPU regression suite with three steady-state runs each.
 
+### 5.4 Fused measurements with graph retention
+
+We reran the 4-layer TFIM from Section 5.3 on an RTX 6000D. Both paths use default `K.value_and_grad` and retain the graph. The baseline calls `c.expectation_ps` per term. [`K.pauli_expectation`](usage_en.md#fused-measurements) computes `Hψ` for all terms in one pass. Timings include circuit construction, measurement and backward execution. The fixed operator is prepared outside the loop. Five synchronized steps follow the first call. Peaks cover live tensors tracked by the Jittor allocator. The process also uses memory for caches and the CUDA context.
+
+| Qubits | Measurement | First peak | Steady-state peak | Median steady-state step |
+| --- | --- | ---: | ---: | ---: |
+| 24 | Per term | 47.26 GiB | 48.51 GiB | 442.85 ms |
+| 24 | Fused | 0.50 GiB | 1.01 GiB | 85.87 ms |
+| 26 | Fused | 2.01 GiB | 3.53 GiB | 103.12 ms |
+
+At 24 qubits, steady-state peak memory fell **97.9%** and steps ran **5.16× faster**. Absolute energy error was 3.81×10⁻⁶ and maximum absolute gradient error was 1.43×10⁻⁶. At 26 qubits we fused all 51 terms. Only the reference used groups of up to six terms. We did not measure the full per-term baseline at this size. Absolute energy error was 2.86×10⁻⁵ and maximum absolute error across 208 gradient entries was 1.91×10⁻⁶.
+
+The table covers energy and first gradients only. Contraction paths and memory requirements vary by circuit. We also checked two forms of graph reuse separately.
+
+- **Repeated backward passes** on one forward result produced identical gradients at both sizes. Add `--check-hvp` to repeat this check after timing and compare a Hessian-vector product against a central difference along a unit vector with step 0.005. The relative L2 error was below 0.1% at both sizes.
+- **Whole-step replay with changed parameters** matched eager fused energies and gradients at every step. Seven calls to a step wrapped with `K.capture_step` at each size yielded one capture and five replays, including three CUDA Graph replays.
+
+```bash
+python scripts/gpu_benchmark.py fusion --qubits 24 --max-peak-gib 20 --repeats 5
+python scripts/gpu_benchmark.py fusion --qubits 26 --max-peak-gib 80 --reference-group-size 6 --repeats 5
+```
+
+The memory limits apply only to the fused path. The 24-qubit comparison still requires room for the per-term baseline. Add `--reference-group-size 6` to run a grouped numerical check on a smaller GPU.
+
 For execution-mode guidance and troubleshooting, see the [Usage Guide](usage_en.md#11-performance-guidance-and-troubleshooting).

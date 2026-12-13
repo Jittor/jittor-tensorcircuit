@@ -185,7 +185,8 @@ values, grads = batched_vag(batch_params)
 | 日常 VQE / QML 研究与短任务迭代 | 直接使用 eager 模式；需要更高吞吐时对训练步套一层 `K.capture_step` |
 | 批量参数 / 批量数据 | 推荐使用 `K.vvag(f, native=True)`；默认循环模式在 batch ≥ 64 时开销显著增大 |
 | 大规模仅前向推理（26–28 比特） | 仅前向推理可支持到 28 比特（与 TF XLA 并列 80 GB 单卡最高，高于 PyTorch / JAX 的 26 比特） |
-| 大规模一阶求导 | 用 `K.value_and_grad(f, memory_efficient=True)` 降低峰值显存。单张 RTX 6000D 已验证 26 比特、4 层 TFIM，见[显存实测](docs/benchmark.md#53-一阶求导显存实测) |
+| 固定实系数的 Pauli 哈密顿量 | 用 [`K.pauli_expectation` 融合测量](docs/usage.md#融合测量)，保留计算图，支持重复反传和二阶求导。见 [24、26 比特实测](docs/benchmark.md#54-保留计算图的融合测量) |
+| 仅需一阶求导 | 也可用 `K.value_and_grad(f, memory_efficient=True)` 释放计算图，见[显存实测](docs/benchmark.md#53-一阶求导显存实测) |
 | `MPSCircuit` | 当前性能与长尾稳定性落后于编译后端，建议暂用 JAX 或 TensorFlow 后端 |
 | 新机器首次运行（冷缓存） | 首次运行新线路结构需编译 CUDA kernel（约 1–1.5 分钟），产物持久缓存在本地，后续运行首调约 2–3 秒 |
 

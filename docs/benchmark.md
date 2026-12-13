@@ -143,4 +143,28 @@ python scripts/gpu_benchmark.py memory --qubits 26 --reference-group-size 6 --re
 
 执行 `JTTC_LARGE_VQE=1 bash scripts/gpu_regression.sh` 可将这两项检查加入 GPU 回归，每项默认测 3 次稳态运行。
 
+### 5.4 保留计算图的融合测量
+
+在 RTX 6000D 上重新测量第 5.3 节的 4 层 TFIM。两种路径都使用默认的 `K.value_and_grad`，保留计算图。逐项路径调用 `c.expectation_ps`，融合路径用 [`K.pauli_expectation`](usage.md#融合测量) 一次计算全部项的 `Hψ`。计时包括构建线路、计算期望和反向求导，固定算符在循环外构建。首调后同步运行 5 次，显存按 Jittor 分配器记录的活跃张量统计，实际进程占用还包括缓存和 CUDA 上下文等。
+
+| 比特数 | 测量方式 | 首调峰值 | 稳态峰值 | 稳态单步中位数 |
+| --- | --- | ---: | ---: | ---: |
+| 24 | 逐项 | 47.26 GiB | 48.51 GiB | 442.85 ms |
+| 24 | 融合 | 0.50 GiB | 1.01 GiB | 85.87 ms |
+| 26 | 融合 | 2.01 GiB | 3.53 GiB | 103.12 ms |
+
+24 比特稳态峰值降低 **97.9%**，单步加速 **5.16 倍**。能量绝对误差为 3.81×10⁻⁶，梯度最大绝对误差为 1.43×10⁻⁶。26 比特融合全部 51 项，仅参考值按每组最多 6 项计算，未测完整逐项基线。能量绝对误差为 2.86×10⁻⁵，208 个梯度分量最大绝对误差为 1.91×10⁻⁶。
+
+表中只统计能量和一阶梯度。另做了两项复用验证，其他线路的收缩路径和显存需求会有所不同。
+
+- **同一前向结果重复反传**。两种规模的两次梯度完全一致。加上 `--check-hvp` 可在计时结束后复测，并用步长 0.005 的中心差分校验 Hessian 与单位方向向量的乘积。两种规模的相对二范数误差均小于 0.1%。
+- **更换参数后整步回放**。两种规模各调用 `K.capture_step` 包装的训练步 7 次，各录制 1 次、回放 5 次，其中 3 次使用 CUDA Graph。每步能量和梯度均与同参数下直接执行融合测量的结果一致。
+
+```bash
+python scripts/gpu_benchmark.py fusion --qubits 24 --max-peak-gib 20 --repeats 5
+python scripts/gpu_benchmark.py fusion --qubits 26 --max-peak-gib 80 --reference-group-size 6 --repeats 5
+```
+
+显存限制仅作用于融合路径。24 比特的完整对照仍需容纳逐项路径，显存有限时可加 `--reference-group-size 6` 仅做分组数值校验。
+
 更多执行模式选型与使用建议见 [使用指南](usage.md#11-性能选型与常见问题排查)。

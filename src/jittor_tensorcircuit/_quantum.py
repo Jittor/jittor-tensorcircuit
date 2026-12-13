@@ -1,11 +1,96 @@
-"""Jittor replacements for TensorCircuit quantum helpers that need complex pow."""
+"""Matrix-free Pauli measurements and TensorCircuit COO compatibility."""
 
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
+import jittor as jt
 import numpy as np
+
+from ._types import Tensor
 
 # (-1j) ** k for k = 0..3, the phase a Pauli string picks up from its Y factors.
 _Y_PHASES = np.array([1.0, -1.0j, -1.0, 1.0j])
+
+
+# Each output amplitude gathers one input per Pauli string. Only the final
+# H|psi> is materialized, regardless of the number of measurement terms.
+_PAULI_ROW = """
+    in0_type total(0);
+    for (int t = 0; t < in1_shape0; ++t) {
+        const unsigned bits = i & @in1(t, 1);
+        const auto term = @in2(t) * @in0(i ^ @in1(t, 0));
+        total = (POPCOUNT(bits) & 1) ? total - term : total + term;
+    }
+    @out(i) = total;
+"""
+_PAULI_CPU = (
+    "for (int i = 0; i < in0_shape0; ++i) {"
+    + _PAULI_ROW.replace("POPCOUNT", "__builtin_popcount")
+    + "}"
+)
+_PAULI_CUDA = """
+__global__ static void pauli_mvp(@ARGS_DEF) {
+    @PRECALC
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= in0_shape0) return;
+    ROW_BODY
+}
+pauli_mvp<<<(in0_shape0 + 255) / 256, 256>>>(@ARGS);
+""".replace(
+    "ROW_BODY", _PAULI_ROW.replace("POPCOUNT", "__popc")
+)
+
+
+class _PauliProduct(jt.Function):  # type: ignore[misc]
+    def __init__(self, masks: Tensor, coefficients: Tensor):
+        self.masks = masks
+        self.coefficients = coefficients
+
+    def execute(self, state: Tensor) -> Tensor:
+        return jt.code(
+            state.shape,
+            state.dtype,
+            [state, self.masks, self.coefficients.cast(state.dtype)],
+            cpu_src=_PAULI_CPU,
+            cuda_src=_PAULI_CUDA,
+        )
+
+    def grad(self, cotangent: Tensor) -> Tensor:
+        # Real Pauli weights imply H† = H. Reapply the differentiable
+        # operator so higher derivatives can follow the cotangent.
+        return self(cotangent)
+
+
+def build_pauli_expectation(
+    codes: np.ndarray, weights: np.ndarray
+) -> Callable[[Tensor], Tensor]:
+    n = codes.shape[1]
+    if n > 30:
+        raise ValueError("flat state length must fit signed int32 (at most 30 qubits)")
+    if np.any(weights.imag) or not np.isfinite(weights).all():
+        raise ValueError("Pauli expectation requires finite real weights")
+    bits = 1 << np.arange(n - 1, -1, -1, dtype=np.int32)
+    # For row i, X/Y select column i xor flip, Y/Z supply the parity sign.
+    flip = ((codes == 1) | (codes == 2)) @ bits
+    sign = (codes >= 2) @ bits
+    phases = _Y_PHASES[np.count_nonzero(codes == 2, axis=1) % 4]
+    with jt.no_grad():
+        product = _PauliProduct(
+            jt.array(np.stack((flip, sign), axis=1), dtype="int32"),
+            jt.array(weights.real * phases, dtype="complex128"),
+        )
+
+    def measure(psi: Tensor) -> Tensor:
+        if not isinstance(psi, jt.Var) or str(psi.dtype) not in (
+            "complex64",
+            "complex128",
+        ):
+            raise TypeError("expected a complex64 or complex128 Jittor state")
+        if tuple(psi.shape) not in ((1 << n,), (2,) * n):
+            raise ValueError(f"expected a flat or rank-{n} state for {n} qubits")
+        state = psi.reshape((-1,))
+        return (jt.conj(state) * product(state)).real.sum()
+
+    return measure
 
 
 def pauli_string_to_coo(codes: Any, weight: Optional[Any] = None) -> Any:

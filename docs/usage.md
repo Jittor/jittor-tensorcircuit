@@ -182,7 +182,39 @@ print("energy:", K.numpy(val), "grad shape:", grad.shape)
 
 更多最小可运行示例见 [`examples/vqe_eager.py`](../examples/vqe_eager.py)。
 
-### 3.2 稀疏哈密顿量期望值（大规模 VQE 推荐）
+### 3.2 哈密顿量期望值
+
+#### 融合测量
+
+对于固定实系数的 Pauli 哈密顿量，在训练循环外创建一次测量函数。它按位翻转和符号掩码计算 `Hψ`，无需构造矩阵或为每项保存一份态矢量。沿用默认求导设置即可保留计算图。
+
+```python
+import jittor as jt
+
+# H = -Z₀Z₁ - 0.5 X₀ - 0.5 X₁
+measure = K.pauli_expectation([[3, 3], [1, 0], [0, 1]], [-1.0, -0.5, -0.5])
+
+
+def energy(theta):
+    c = tc.Circuit(2)
+    c.ry(0, theta=theta)
+    c.ry(1, theta=theta)
+    return measure(c.state())
+
+
+theta = K.convert_to_tensor(np.float32(0.3))
+value, grad = K.value_and_grad(energy)(theta)
+curvature = K.grad(K.grad(energy))(theta)
+jt.sync([value, grad, curvature], device_sync=True, weak_sync=False)
+```
+
+编码按线路顺序排列，0、1、2、3 分别表示 I、X、Y、Z。系数默认为 1。用 Python 或 NumPy 数据指定算符和系数，系数变化时重新构建。输入为单个 `complex64` 或 `complex128` 纯态，形状为 `(2**n,)` 或 `(2,) * n`，最多 30 比特。返回实标量，未归一化的输入会保留其范数因子。仅需对量子态或线路参数求导时适用。
+
+在 CUDA 上同时构造多条求导路径时，建议如上例一起同步后再逐个读取结果。详见[融合测量实测](benchmark.md#54-保留计算图的融合测量)。
+
+**复用计算图**时，请在录制前构建 `measure`。用 `step = K.capture_step(K.value_and_grad(energy))` 录制整个训练步，然后用相同形状和精度的新参数调用 `step(theta)`。改变固定哈密顿量后，先调用 `step.invalidate()`，再用新的测量函数录制。与原有接口一致，回放需要的求导应放在训练步内部。若需对同一前向结果反复求导，直接使用 `loss = energy(theta)` 和 `jt.grad(loss, theta, retain_graph=True)`。
+
+#### 稀疏矩阵测量
 
 当哈密顿量包含大量 Pauli 项且比特数较多（如 16–24 比特）时，预先构造稀疏矩阵并用 `operator_expectation` 求期望，往往远快于逐项调用 `expectation_ps`：
 
