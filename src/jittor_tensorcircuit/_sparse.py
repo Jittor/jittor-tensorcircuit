@@ -8,16 +8,15 @@ from jittor.sparse import SparseCSR, SparseVar, sparse_array, spmm
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
-from ._quantum import build_pauli_mvp
-from ._types import Tensor
+from ._quantum import PauliSum
+from ._types import JITTOR_TENSOR_TYPES, Tensor
 
 
-def _fixed_pauli_inputs(strings: Any, weights: Any) -> Tuple[np.ndarray, np.ndarray]:
+def _pauli_codes(strings: Any) -> np.ndarray:
     import tensorcircuit as tc
 
-    for arg in (strings, weights):
-        if any(tc.backend.is_tensor(x) for x in tc.backend.tree_flatten(arg)[0]):
-            raise TypeError("fixed Pauli sums require host inputs")
+    if any(tc.backend.is_tensor(x) for x in tc.backend.tree_flatten(strings)[0]):
+        raise TypeError("Pauli strings require host inputs")
     codes = np.asarray(strings)
     if (
         codes.ndim != 2
@@ -26,10 +25,31 @@ def _fixed_pauli_inputs(strings: Any, weights: Any) -> Tuple[np.ndarray, np.ndar
         or np.any((codes < 0) | (codes > 3))
     ):
         raise ValueError("expected a nonempty matrix of Pauli codes 0 through 3")
+    return codes.astype(np.uint8, copy=False)
+
+
+def _fixed_pauli_inputs(strings: Any, weights: Any) -> Tuple[np.ndarray, np.ndarray]:
+    import tensorcircuit as tc
+
+    codes = _pauli_codes(strings)
+    if any(tc.backend.is_tensor(x) for x in tc.backend.tree_flatten(weights)[0]):
+        raise TypeError("fixed Pauli sums require host inputs")
     coefs = np.ones(len(codes)) if weights is None else np.asarray(weights)
     if coefs.shape != (len(codes),) or coefs.dtype.kind not in "iufc":
         raise ValueError("expected one numeric weight per Pauli string")
-    return codes.astype(np.uint8, copy=False), coefs
+    return codes, coefs
+
+
+def _pauli_plan(strings: Any, weights: Any) -> PauliSum:
+    import tensorcircuit as tc
+
+    jt.graph_replay_barrier("build Pauli measurements outside capture_step")
+    # Never let np.asarray silently detach tensors nested in Python containers.
+    if not isinstance(weights, JITTOR_TENSOR_TYPES) and any(
+        tc.backend.is_tensor(x) for x in tc.backend.tree_flatten(weights)[0]
+    ):
+        raise TypeError("use host weights or stack tensor weights into one Jittor Var")
+    return PauliSum(_pauli_codes(strings), weights)
 
 
 class PauliSumCache:
@@ -72,28 +92,20 @@ class PauliSumCache:
 
 
 class _Sparse(AbstractBackend, ExtendedBackend):
-    def pauli_mvp(
-        self, strings: Any, weights: Any = None
-    ) -> Callable[[Tensor], Tensor]:
-        """Build a differentiable, matrix-free H|psi> for fixed real weights."""
-        jt.graph_replay_barrier("build Pauli measurements outside capture_step")
-        return build_pauli_mvp(*_fixed_pauli_inputs(strings, weights))
+    def pauli_mvp(self, strings: Any, weights: Any = None) -> Callable[..., Tensor]:
+        """Build a matrix-free product apply(psi, weights=None) for fixed Pauli codes."""
+        return _pauli_plan(strings, weights).apply
 
     def pauli_expectation(
         self, strings: Any, weights: Any = None
-    ) -> Callable[[Tensor], Tensor]:
-        """Build a state-vector measurement for fixed, real-weighted Pauli terms.
+    ) -> Callable[..., Tensor]:
+        """Build measure(psi, weights=None) for I=0, X=1, Y=2, Z=3 in circuit order.
 
-        Codes are I=0, X=1, Y=2, Z=3 in circuit order. The callable returns
-        real(psi† H psi) without normalizing psi and supports higher-order AD.
+        Tensor weights override the defaults and can be differentiated. Leading
+        dimensions index independent sums. Complex weights yield complex results.
+        No normalization is applied.
         """
-        apply = self.pauli_mvp(strings, weights)
-
-        def measure(psi: Tensor) -> Tensor:
-            product = apply(psi)
-            return (jt.conj(psi) * product).real.sum()
-
-        return measure
+        return _pauli_plan(strings, weights).measure
 
     def pauli_sum_cache(self) -> PauliSumCache:
         """Create an independent single-entry cache for constant Hamiltonians."""

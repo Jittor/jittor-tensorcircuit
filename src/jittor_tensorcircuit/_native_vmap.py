@@ -12,7 +12,7 @@ def is_native_vmap_active() -> bool:
     return _active_native_vmap.get()
 
 
-def clone_batched_gradient_target(value: Any) -> Any:
+def clone_gradient_target(value: Any) -> Any:
     """Isolate an AD target without discarding its native batch levels.
 
     ``BatchedVar`` has no generic ``clone`` rule on the supported core. Adapter AD
@@ -21,12 +21,19 @@ def clone_batched_gradient_target(value: Any) -> Any:
     repeated argument positions independent. Starting gradients on this clone
     never mutates the caller's stopped tensor.
     """
-    from jittor.vmap import BatchedVar
+    import jittor as jt
 
-    if isinstance(value, BatchedVar):
-        return BatchedVar(clone_batched_gradient_target(value.value), value.level)
+    if not isinstance(value, jt.Var):
+        from jittor.vmap import BatchedVar
+
+        return BatchedVar(clone_gradient_target(value.value), value.level)
     cloned = value.clone()
-    return cloned.start_grad() if value.is_stop_grad() else cloned
+    # A private copy of a detached step input can have both is_stop_grad()
+    # and requires_grad false. Start only disabled targets: start_grad()
+    # detaches live inputs and would break higher-order derivatives.
+    if value.is_stop_grad() or not value.requires_grad:
+        cloned.start_grad()
+    return cloned
 
 
 def _selected_argnums(vectorized_argnums: Union[int, Sequence[int]]) -> Tuple[int, ...]:

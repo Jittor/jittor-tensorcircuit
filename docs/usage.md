@@ -208,7 +208,32 @@ curvature = K.grad(K.grad(energy))(theta)
 jt.sync([value, grad, curvature], device_sync=True, weak_sync=False)
 ```
 
-编码按线路顺序排列，0、1、2、3 分别表示 I、X、Y、Z。系数默认为 1。用 Python 或 NumPy 数据指定算符和系数，系数变化时重新构建。输入为单个 `complex64` 或 `complex128` 纯态，形状为 `(2**n,)` 或 `(2,) * n`，最多 30 比特。返回实标量，未归一化的输入会保留其范数因子。仅需对量子态或线路参数求导时适用。
+编码按线路顺序排列，0、1、2、3 分别表示 I、X、Y、Z。用 Python 或 NumPy 指定固定的 Pauli 串，默认系数为 1。单个纯态的形状为 `(2**n,)` 或 `(2,) * n`，最多 30 比特。计算精度跟随态矢量的 `complex64` 或 `complex128`，不会自动归一化。构建时传入一维、虚部全为零的主机系数会保留原有实数快速路径。
+
+**可训练系数**可以作为第二个参数传给测量函数。每次调用都使用本次传入的张量，省略时仍使用构建时的默认值。以下示例同时对线路参数和系数求导。
+
+```python
+measure = K.pauli_expectation([[3, 3], [1, 0], [0, 1]])
+
+def loss(theta, weights):
+    c = tc.Circuit(2)
+    c.ry(0, theta=theta)
+    c.ry(1, theta=theta)
+    return measure(c.state(), weights)
+
+weights = K.convert_to_tensor(np.array([-1, -0.5, -0.5], np.float32))
+step = K.capture_step(K.value_and_grad(loss, argnums=(0, 1)))
+try:
+    for _ in range(7):
+        value, (dtheta, dw) = step(theta, weights)
+        weights = K.stop_gradient(weights - 0.01 * dw)
+finally:
+    step.invalidate()
+```
+
+- 动态系数用单个 Jittor 张量，类型为 `float32`、`float64`、`complex64` 或 `complex128`。多个标量张量先用 `K.stack` 合并。构建时也可直接传张量作为默认值。回放时将变化的系数显式传给 `step`，保持形状和类型一致。改变 Pauli 串才需要重建测量函数。
+- 对同一个态，形状为 `(..., T)` 的系数组合共享 T 项期望值，返回形状为 `(...,)` 的结果。复数张量保留完整复数期望。用 `K.real(y)`、`K.imag(y)` 或 `(jt.conj(y) * y).real` 选择训练目标，批量结果还需归约为实标量。实输入下可用 `K.linearize_grad(lambda p: loss(*p), (theta, weights))` 复用混合二阶求导图。
+- `apply = K.pauli_mvp(strings)` 后，`apply(psi, weights)` 返回 `Hψ`，输出形状为系数的前导维度加上态形状。批量乘积需要存储每个输出态。仅求能量时优先用 `pauli_expectation`。
 
 在 CUDA 上同时构造多条求导路径时，建议如上例一起同步后再逐个读取结果。详见[融合测量实测](benchmark.md#54-保留计算图的融合测量)。
 
@@ -554,7 +579,7 @@ python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --samples 8 --devices
 
 预热每个设备上的四层 TFIM 首步。新进程可从同一 `JITTOR_HOME` 读取编译产物，仍需独立录图。输出 JSON 将初始化与首步分开计时。`--devices` 使用当前可见 GPU 的逻辑编号，也可设为 `cpu`。每个设备独立处理连续样本，按样本编号生成参数并按原序输出能量和梯度。单个态矢量仍需放入一张卡。已核对单卡及两个 CPU 进程的结果，多张物理卡待验证。
 
-需要矩阵向量积时，`K.pauli_mvp(strings, weights)(psi)` 返回同形状的 `Hψ`，沿用融合测量的实系数与编码约定。[TenCirPauli 示例](../examples/tencirpauli_mvp.py)使用可选的 TenCirPauli 0.5，将非空 Hermitian Pauli 和转换一次，再对照原生计算结果。
+[TenCirPauli 示例](../examples/tencirpauli_mvp.py)使用可选的 TenCirPauli 0.5，将一组 Pauli 项转换为 `K.pauli_mvp`，再对照原生计算结果。
 
 ---
 

@@ -208,7 +208,32 @@ curvature = K.grad(K.grad(energy))(theta)
 jt.sync([value, grad, curvature], device_sync=True, weak_sync=False)
 ```
 
-Codes 0, 1, 2, 3 denote I, X, Y, Z in circuit order. Weights default to one. Supply fixed Python or NumPy inputs and rebuild when weights change. The input is one `complex64` or `complex128` pure state of shape `(2**n,)` or `(2,) * n`, up to 30 qubits. The real scalar result preserves the norm factor of an unnormalized state. Gradients flow to the state and circuit parameters only.
+Codes 0, 1, 2, 3 denote I, X, Y, Z in circuit order. Supply the fixed codes as Python or NumPy data. Weights default to one. The input is one pure state of shape `(2**n,)` or `(2,) * n`, up to 30 qubits. Computation follows the state's `complex64` or `complex128` precision and preserves its norm factor. A one-dimensional host array of real-valued coefficients at construction keeps the original fast path.
+
+**Trainable coefficients** can be passed as a second argument to the measurement. Omitting that argument uses the original defaults. This example differentiates both the circuit and coefficients.
+
+```python
+measure = K.pauli_expectation([[3, 3], [1, 0], [0, 1]])
+
+def loss(theta, weights):
+    c = tc.Circuit(2)
+    c.ry(0, theta=theta)
+    c.ry(1, theta=theta)
+    return measure(c.state(), weights)
+
+weights = K.convert_to_tensor(np.array([-1, -0.5, -0.5], np.float32))
+step = K.capture_step(K.value_and_grad(loss, argnums=(0, 1)))
+try:
+    for _ in range(7):
+        value, (dtheta, dw) = step(theta, weights)
+        weights = K.stop_gradient(weights - 0.01 * dw)
+finally:
+    step.invalidate()
+```
+
+- Supply dynamic weights as one Jittor tensor of type `float32`, `float64`, `complex64` or `complex128`. Combine scalar tensors with `K.stack`. A tensor can also be the default at construction. Pass changing weights explicitly to `step` with stable shape and dtype. Rebuild the measurement if the Pauli strings change.
+- Coefficients of shape `(..., T)` share the T Pauli expectations on one state and give results of shape `(...,)`. Complex tensor weights retain the complex result. Choose a real objective such as `K.real(y)`, `K.imag(y)` or `(jt.conj(y) * y).real` and reduce batches to a scalar. For the real example above, `K.linearize_grad(lambda p: loss(*p), (theta, weights))` reuses the graph for mixed Hessian-vector products.
+- With `apply = K.pauli_mvp(strings)`, `apply(psi, weights)` returns `Hψ` with the weight batch dimensions followed by the state shape. Batched products store one output state per weight vector. Prefer `pauli_expectation` when only energies are needed.
 
 On CUDA, synchronize concurrent derivative graphs together before reading individual results as shown above. See [fused measurement results](benchmark_en.md#54-fused-measurements-with-graph-retention).
 
@@ -554,7 +579,7 @@ python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --samples 8 --devices
 
 Warmup runs the first four-layer TFIM step on each selected device. New processes reuse compiled kernels in the same `JITTOR_HOME` and record their own graphs. JSON output separates setup and first-step times. Pass logical indices within the visible GPU set or `cpu`. Each process handles a contiguous sample range. The sample index determines the parameters and output order for energies and gradients. A single state must fit on one GPU. Results have been checked on one GPU and two CPU processes. Multiple physical GPUs remain unverified.
 
-For a matrix-vector product, `K.pauli_mvp(strings, weights)(psi)` returns `Hψ` in the input shape using the same real weights and codes as fused measurements. The [TenCirPauli example](../examples/tencirpauli_mvp.py) converts a nonempty Hermitian sum once and checks it against the optional TenCirPauli 0.5 runtime.
+The [TenCirPauli example](../examples/tencirpauli_mvp.py) converts a Pauli sum to `K.pauli_mvp` and checks the result against the optional TenCirPauli 0.5 runtime.
 
 ---
 

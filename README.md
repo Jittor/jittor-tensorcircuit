@@ -185,7 +185,7 @@ values, grads = batched_vag(batch_params)
 | 日常 VQE / QML 研究与短任务迭代 | 直接使用 eager 模式；需要更高吞吐时对训练步套一层 `K.capture_step` |
 | 批量参数 / 批量数据 | 推荐使用 `K.vvag(f, native=True)`；默认循环模式在 batch ≥ 64 时开销显著增大 |
 | 大规模仅前向推理（26–28 比特） | 仅前向推理可支持到 28 比特（与 TF XLA 并列 80 GB 单卡最高，高于 PyTorch / JAX 的 26 比特） |
-| 固定实系数的 Pauli 哈密顿量 | 用 [`K.pauli_expectation` 融合测量](docs/usage.md#融合测量)，保留计算图，支持重复反传和二阶求导。见 [24、26 比特实测](docs/benchmark.md#54-保留计算图的融合测量) |
+| Pauli 算子 | [融合测量](docs/usage.md#融合测量)支持动态、复数和批量系数，可对线路参数与系数联合求导。见[固定实系数路径的 24、26 比特实测](docs/benchmark.md#54-保留计算图的融合测量) |
 | 仅需一阶求导 | 也可用 `K.value_and_grad(f, memory_efficient=True)` 释放计算图，见[显存实测](docs/benchmark.md#53-一阶求导显存实测) |
 | 同一点求多个 Hessian 向量积 | `value, grad, hvp = K.linearize_grad(f, params)`，用 `hvp(v)` 复用一阶梯度图 |
 | `MPSCircuit` | 一阶训练可选 `regularize_qr=True`。固定 SVD 截断配合 `record=False`，未截断的小键维线路可尝试 CUDA Graph |

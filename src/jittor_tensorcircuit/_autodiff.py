@@ -14,7 +14,7 @@ from ._linalg import _replay_qr
 from ._native_vmap import (
     _mapped_batch,
     _selected_argnums,
-    clone_batched_gradient_target,
+    clone_gradient_target,
     is_native_vmap_active,
     loop_vmap,
 )
@@ -72,19 +72,7 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
             # Each position is an independent differentiation target, including
             # repeated leaves and aliases captured by the function's closure.
             prepared[index] = self.tree_unflatten(
-                spec,
-                [
-                    (
-                        (
-                            leaf.clone().start_grad()
-                            if leaf.is_stop_grad()
-                            else leaf.clone()
-                        )
-                        if isinstance(leaf, jt.Var)
-                        else clone_batched_gradient_target(leaf)
-                    )
-                    for leaf in leaves
-                ],
+                spec, [clone_gradient_target(leaf) for leaf in leaves]
             )
         return tuple(prepared), indices
 

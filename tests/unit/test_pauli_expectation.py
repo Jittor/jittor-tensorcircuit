@@ -90,12 +90,18 @@ def test_pauli_expectation_fixed_inputs_and_state_validation(jittorb):
     for strings in ([], [[4]], [[-1]], [[1.5]], [[0] * 31]):
         with pytest.raises(ValueError):
             jittorb.pauli_expectation(strings)
-    for weights in ([0.5, 0.25], [1j], [np.inf], [np.nan]):
+    for weights in ([0.5, 0.25], [np.inf], [np.nan]):
         with pytest.raises(ValueError, match="weight"):
             jittorb.pauli_expectation([[1]], weights)
-    for weights in (jt.ones((1,)), [jt.ones(())]):
-        with pytest.raises(TypeError, match="host"):
-            jittorb.pauli_expectation([[1]], weights)
+    with pytest.raises(TypeError, match="host"):
+        jittorb.pauli_expectation(jt.ones((1, 1)))
+    with pytest.raises(TypeError, match="stack"):
+        jittorb.pauli_expectation([[1]], [jt.ones(())])
+    measure = jittorb.pauli_expectation([[1]])
+    with pytest.raises(ValueError, match="weight"):
+        measure(jittorb.ones((2,)), jt.ones((2,)))
+    with pytest.raises(TypeError, match="weight"):
+        measure(jittorb.ones((2,)), jt.ones((1,), dtype="int32"))
     codes, coefs = np.array([[3]]), np.array([-0.5])
     measure = jittorb.pauli_expectation(codes, coefs)
     codes.fill(1)

@@ -8,7 +8,7 @@ import jittor_tensorcircuit as jtc
 
 
 def from_operator(backend, operator):
-    """Convert one fixed, nonempty Hermitian sum outside the training loop."""
+    """Convert one fixed, nonempty Pauli sum outside the training loop."""
     terms = operator.terms
     return backend.pauli_mvp(
         [term.word.to_codes() for term in terms], [term.coefficient for term in terms]
