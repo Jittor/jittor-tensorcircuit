@@ -315,7 +315,11 @@ def mps_energy(params):
 ```
 
 > [!NOTE]
-> 当前 `MPSCircuit` 在 Jittor 后端上的性能与长尾稳定性明显落后于 JAX / TensorFlow 编译后端（见 [README 使用建议](../README.md#使用建议与已知限制)）。如以大规模 MPS 性能为主，建议暂用 JAX 或 TensorFlow 后端。
+> 固定最大键维时，可用 `step = K.capture_step(K.value_and_grad(mps_energy), regularize_qr=True, record=False)`。Jittor 会复用整步计算图。当前 CuPy SVD 需要主机同步，按误差动态截断还可能改变张量形状。
+
+对未截断的 `split={}`，CUDA 上可尝试 `record=True`。查看 `step.stats["replayed"]` 和 `step.stats["graph"]` 区分整步回放与 CUDA Graph。小三角矩阵（阶数不超过 64）使用设备端回代，较大矩阵回退到原生求解，可能无法录制 CUDA Graph。
+
+`regularize_qr=True` 将 QR/RQ 的微小对角元保护放到设备上，每次回放重新计算。这个选项下 QR/RQ 仅支持一阶反传。需要满秩 QR 的高阶导数时保留默认值 `False`。
 
 ### 3.5 粒子数守恒线路（`U1Circuit`）
 
@@ -441,6 +445,17 @@ weight = weight - 0.05 * K.stop_gradient(dw)
 - `K.jacfwd` / `K.hessian`：继承自 TensorCircuit 通用实现，已验证实参数纠缠线路 Hessian 与部分线性代数算子（`inv`、`det`、`solve`、满秩 `qr`、非简并 `svd`/`eigh`）的 HVP。
 - **已知边界**：秩亏矩阵的 `qr` / `rq` 使用一阶正则化反传，对其结果执行二阶求导会显式抛出 `RuntimeError`（不会静默返回零梯度）；复杂 pytree / 任意复数 Jacobian 与简并谱高阶导数尚未完整覆盖。
 
+#### 复用一阶梯度图
+
+```python
+value, grad, hvp = K.linearize_grad(energy, theta)
+hv1, hv2 = hvp(v1), hvp(v2)
+```
+
+`energy` 接收单个张量或参数树，返回实标量。每个方向与参数的结构、形状和精度一致。方向作为常量，复数使用实内积。重复调用只构造各方向的二阶反传，保留对原参数继续求导的路径。参数变化后重新调用 `linearize_grad`。使用完毕后释放闭包和关联张量，避免长期占用显存。
+
+在 `capture_step` 内完成求导时，可以写成 `K.capture_step(lambda p, v: K.linearize_grad(energy, p)[2](v))`。请在启用梯度的环境下使用，避开原生 `vmap` 和仅支持一阶反传的路径。
+
 ### 5.4 关于 `K.jit`
 
 `K.jit(f)` 在 Jittor 后端中仅做兼容透传，直接返回原函数 `f` 按 eager 执行；显式传入 `jit_compile=True` 会抛出 `NotImplementedError`。需要整图加速与 CUDA Graph 请使用下一节之后的 [`K.capture_step`](#7-整图回放与-cuda-graphcapture_step)。
@@ -523,9 +538,23 @@ theta = theta - 0.05 * K.stop_gradient(grad_theta)
 python scripts/gpu_benchmark.py batch --batch 64 --chunk-size 8 --qubits 10
 python scripts/gpu_benchmark.py sparse --qubits 16 --repeats 5
 python scripts/gpu_benchmark.py mps --qubits 8 --repeats 7
+python scripts/gpu_benchmark.py mps_graph --qubits 5 --repeats 20
+python scripts/gpu_benchmark.py hvp --qubits 6 --repeats 10
 ```
 
-MPS 诊断会比较正常 QR 路径与临时跳过秩检查的路径，核对能量和梯度，并报告普通整图回放次数与拒绝原因。跳过检查仅用于这个受控实验，秩亏矩阵仍需要数值保护。
+两组 MPS 基准分别测试固定 SVD 截断与未截断线路，对照 eager 能量和梯度，记录每步耗时、存活算子数和回放次数。`hvp` 比较四个方向分别构图与复用一阶梯度图的结果。
+
+### 6.4 预热与独立样本分卡
+
+```bash
+python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --warmup-only
+python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --samples 8 --devices 0
+python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --samples 8 --devices 0,1
+```
+
+预热每个设备上的四层 TFIM 首步。新进程可从同一 `JITTOR_HOME` 读取编译产物，仍需独立录图。输出 JSON 将初始化与首步分开计时。`--devices` 使用当前可见 GPU 的逻辑编号，也可设为 `cpu`。每个设备独立处理连续样本，按样本编号生成参数并按原序输出能量和梯度。单个态矢量仍需放入一张卡。已核对单卡及两个 CPU 进程的结果，多张物理卡待验证。
+
+需要矩阵向量积时，`K.pauli_mvp(strings, weights)(psi)` 返回同形状的 `Hψ`，沿用融合测量的实系数与编码约定。[TenCirPauli 示例](../examples/tencirpauli_mvp.py)使用可选的 TenCirPauli 0.5，将非空 Hermitian Pauli 和转换一次，再对照原生计算结果。
 
 ---
 
@@ -750,7 +779,7 @@ jt_var = K.from_dlpack(arr)  # 接受实现了 __dlpack__ 的对象或 capsule
 | 批量参数 / 批量输入数据（batch ≥ 16） | 使用 `K.vvag(f, native=True)`；若步结构固定，再外包 `K.capture_step` |
 | 超大规模仅前向推理（26–28 比特，80 GB 单卡） | 仅前向推理可支持至 28 比特（与 TF XLA 并列单卡最高，高于 PyTorch / JAX 的 26 比特） |
 | 大规模一阶求导 | 可开启 `memory_efficient=True`，单张 RTX 6000D 已验证 26 比特、4 层 TFIM |
-| 大规模 `MPSCircuit` | 当前 MPS 较慢，建议使用 JAX 或 TensorFlow 后端 |
+| 固定键维 `MPSCircuit` | 一阶训练可试 `regularize_qr=True, record=False`，检查回放计数 |
 
 ### 11.2 常见问题排查
 

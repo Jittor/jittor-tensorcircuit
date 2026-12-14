@@ -187,7 +187,9 @@ values, grads = batched_vag(batch_params)
 | 大规模仅前向推理（26–28 比特） | 仅前向推理可支持到 28 比特（与 TF XLA 并列 80 GB 单卡最高，高于 PyTorch / JAX 的 26 比特） |
 | 固定实系数的 Pauli 哈密顿量 | 用 [`K.pauli_expectation` 融合测量](docs/usage.md#融合测量)，保留计算图，支持重复反传和二阶求导。见 [24、26 比特实测](docs/benchmark.md#54-保留计算图的融合测量) |
 | 仅需一阶求导 | 也可用 `K.value_and_grad(f, memory_efficient=True)` 释放计算图，见[显存实测](docs/benchmark.md#53-一阶求导显存实测) |
-| `MPSCircuit` | 当前性能与长尾稳定性落后于编译后端，建议暂用 JAX 或 TensorFlow 后端 |
+| 同一点求多个 Hessian 向量积 | `value, grad, hvp = K.linearize_grad(f, params)`，用 `hvp(v)` 复用一阶梯度图 |
+| `MPSCircuit` | 一阶训练可选 `regularize_qr=True`。固定 SVD 截断配合 `record=False`，未截断的小键维线路可尝试 CUDA Graph |
+| 独立 TFIM 样本 | [预热与分卡脚本](scripts/tfim_sweep.py)支持双精度，每个进程独立回放。多张物理 GPU 尚待验证 |
 | 新机器首次运行（冷缓存） | 首次运行新线路结构需编译 CUDA kernel（约 1–1.5 分钟），产物持久缓存在本地，后续运行首调约 2–3 秒 |
 
 ---

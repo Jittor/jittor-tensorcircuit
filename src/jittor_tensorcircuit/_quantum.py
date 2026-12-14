@@ -60,14 +60,14 @@ class _PauliProduct(jt.Function):  # type: ignore[misc]
         return self(cotangent)
 
 
-def build_pauli_expectation(
+def build_pauli_mvp(
     codes: np.ndarray, weights: np.ndarray
 ) -> Callable[[Tensor], Tensor]:
     n = codes.shape[1]
     if n > 30:
         raise ValueError("flat state length must fit signed int32 (at most 30 qubits)")
     if np.any(weights.imag) or not np.isfinite(weights).all():
-        raise ValueError("Pauli expectation requires finite real weights")
+        raise ValueError("Pauli sum requires finite real weights")
     bits = 1 << np.arange(n - 1, -1, -1, dtype=np.int32)
     # For row i, X/Y select column i xor flip, Y/Z supply the parity sign.
     flip = ((codes == 1) | (codes == 2)) @ bits
@@ -79,7 +79,7 @@ def build_pauli_expectation(
             jt.array(weights.real * phases, dtype="complex128"),
         )
 
-    def measure(psi: Tensor) -> Tensor:
+    def apply(psi: Tensor) -> Tensor:
         if not isinstance(psi, jt.Var) or str(psi.dtype) not in (
             "complex64",
             "complex128",
@@ -87,10 +87,9 @@ def build_pauli_expectation(
             raise TypeError("expected a complex64 or complex128 Jittor state")
         if tuple(psi.shape) not in ((1 << n,), (2,) * n):
             raise ValueError(f"expected a flat or rank-{n} state for {n} qubits")
-        state = psi.reshape((-1,))
-        return (jt.conj(state) * product(state)).real.sum()
+        return product(psi.reshape((-1,))).reshape(psi.shape)
 
-    return measure
+    return apply
 
 
 def pauli_string_to_coo(codes: Any, weight: Optional[Any] = None) -> Any:

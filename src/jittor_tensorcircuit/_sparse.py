@@ -8,7 +8,7 @@ from jittor.sparse import SparseCSR, SparseVar, sparse_array, spmm
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
-from ._quantum import build_pauli_expectation
+from ._quantum import build_pauli_mvp
 from ._types import Tensor
 
 
@@ -72,6 +72,13 @@ class PauliSumCache:
 
 
 class _Sparse(AbstractBackend, ExtendedBackend):
+    def pauli_mvp(
+        self, strings: Any, weights: Any = None
+    ) -> Callable[[Tensor], Tensor]:
+        """Build a differentiable, matrix-free H|psi> for fixed real weights."""
+        jt.graph_replay_barrier("build Pauli measurements outside capture_step")
+        return build_pauli_mvp(*_fixed_pauli_inputs(strings, weights))
+
     def pauli_expectation(
         self, strings: Any, weights: Any = None
     ) -> Callable[[Tensor], Tensor]:
@@ -80,8 +87,13 @@ class _Sparse(AbstractBackend, ExtendedBackend):
         Codes are I=0, X=1, Y=2, Z=3 in circuit order. The callable returns
         real(psi† H psi) without normalizing psi and supports higher-order AD.
         """
-        jt.graph_replay_barrier("build Pauli measurements outside capture_step")
-        return build_pauli_expectation(*_fixed_pauli_inputs(strings, weights))
+        apply = self.pauli_mvp(strings, weights)
+
+        def measure(psi: Tensor) -> Tensor:
+            product = apply(psi)
+            return (jt.conj(psi) * product).real.sum()
+
+        return measure
 
     def pauli_sum_cache(self) -> PauliSumCache:
         """Create an independent single-entry cache for constant Hamiltonians."""

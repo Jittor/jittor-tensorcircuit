@@ -10,6 +10,8 @@ python -m pytest -q --jittor-device=cuda \
     tests/unit/test_capture_step.py \
     tests/unit/test_memory_efficient_grad.py \
     tests/unit/test_qr_fastpath.py \
+    tests/unit/test_linearize_grad.py \
+    tests/unit/test_tfim_sweep.py \
     tests/integration/test_mps_qr_regression.py \
     tests/unit/test_chunked_vvag.py \
     tests/unit/test_pauli_cache.py \

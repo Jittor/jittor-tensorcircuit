@@ -187,7 +187,9 @@ Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB*
 | Large-scale forward-only simulation (26–28 qubits) | Forward-only simulation scales up to 28 qubits on an 80 GB GPU (tied with TF XLA, vs. 26 qubits for PyTorch / JAX) |
 | Pauli Hamiltonians with fixed real weights | [Fuse measurements with `K.pauli_expectation`](docs/usage_en.md#fused-measurements) to retain the graph for repeated backward passes and second derivatives. See [24- and 26-qubit results](docs/benchmark_en.md#54-fused-measurements-with-graph-retention) |
 | First-order gradients only | You can also free the graph with `K.value_and_grad(f, memory_efficient=True)`. See [memory results](docs/benchmark_en.md#53-first-order-gradient-memory) |
-| `MPSCircuit` | Currently lags compiled backends in speed and tail latency; use JAX or TensorFlow for MPS workloads |
+| Multiple Hessian-vector products at one point | Use `value, grad, hvp = K.linearize_grad(f, params)` and reuse the gradient graph with `hvp(v)` |
+| `MPSCircuit` | First-order steps can opt into `regularize_qr=True`. Use `record=False` for fixed SVD truncation. Small untruncated circuits can try CUDA Graphs |
+| Independent TFIM samples | The [warmup and sharding script](scripts/tfim_sweep.py) supports double precision and per-process replay. Multiple physical GPUs remain unverified |
 | Cold-cache first run on a new machine | Compiling new CUDA kernels takes ~1–1.5 min on the very first run and is cached locally; subsequent runs take ~2–3 s |
 
 ---

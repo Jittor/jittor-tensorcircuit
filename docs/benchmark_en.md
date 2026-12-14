@@ -167,4 +167,24 @@ python scripts/gpu_benchmark.py fusion --qubits 26 --max-peak-gib 80 --reference
 
 The memory limits apply only to the fused path. The 24-qubit comparison still requires room for the per-term baseline. Add `--reference-group-size 6` to run a grouped numerical check on a smaller GPU.
 
+### 5.5 MPS replay and higher derivatives
+
+These four-layer TFIM measurements ran on one RTX 6000D on 2026-12-14 with Jittor 2.0.2, TensorCircuit 1.10.0 and TensorNetwork-NG 0.5.4 plus local patch `0d8628f` on `perf/release-mps-closures`. The patch removes a reference cycle by capturing only the backend in decomposition functions. Replay also works with the released dependency. The improvement to eager MPS object lifetime requires the separate patch.
+
+Medians include device synchronization and any capture work after the excluded first call. Compiled kernels were cached. MPS baselines use default QR and replay uses `regularize_qr=True`.
+
+| Workload | Samples per mode | Baseline | Optimized |
+| --- | ---: | ---: | ---: |
+| 16-qubit MPS, bond limit 16 | 24 | Eager 838.10 ms | Jittor step replay 503.39 ms |
+| 5-qubit MPS, untruncated | 20 | Eager 100.19 ms | CUDA Graph enabled 9.62 ms |
+| 6 qubits, four Hessian-vector products | 10 | Rebuild 140.94 ms | Shared gradient 85.88 ms |
+
+The 16-qubit step replayed 23 times with a maximum of 517.72 ms, 51,255 live operators at every replay synchronization and zero CUDA Graph launches. The 5-qubit step used CUDA Graphs for 17 of 19 replays. The two circuits differ in size and truncation. These samples cannot rule out compilation stalls with other circuits or cold caches. The HVP benchmark checks all four directions. Retained graphs still consume device memory.
+
+```bash
+python scripts/gpu_benchmark.py mps --qubits 16 --repeats 24
+python scripts/gpu_benchmark.py mps_graph --qubits 5 --repeats 20
+python scripts/gpu_benchmark.py hvp --qubits 6 --repeats 10
+```
+
 For execution-mode guidance and troubleshooting, see the [Usage Guide](usage_en.md#11-performance-guidance-and-troubleshooting).

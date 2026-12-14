@@ -315,7 +315,11 @@ def mps_energy(params):
 ```
 
 > [!NOTE]
-> `MPSCircuit` currently lags compiled JAX and TensorFlow backends in throughput and tail stability (see [Recommendations & Known Limitations](../README_en.md#recommendations--known-limitations)). For performance-critical MPS workloads, use JAX or TensorFlow for now.
+> For a fixed bond limit, use `step = K.capture_step(K.value_and_grad(mps_energy), regularize_qr=True, record=False)` to replay the whole Jittor step. CuPy SVD currently synchronizes with the host. Error-based truncation can also change tensor shapes.
+
+With `split={}`, try `record=True` on CUDA. Check `step.stats["replayed"]` for Jittor replay and `step.stats["graph"]` for CUDA Graph launches. Triangular systems of order up to 64 use device-side back substitution. Larger systems use the native solver and may prevent CUDA recording.
+
+`regularize_qr=True` protects small QR/RQ diagonals on device on each replay. This option limits QR/RQ to first-order differentiation. Keep the default `False` for higher derivatives of full-rank QR.
 
 ### 3.5 Particle-Number-Conserving Circuits (`U1Circuit`)
 
@@ -441,6 +445,17 @@ The returned loss, auxiliary tensors, and gradients cannot be differentiated aga
 - `K.jacfwd` / `K.hessian`: Inherited TensorCircuit implementations verified on real-parameter entangled-circuit Hessians and scoped linear-algebra HVPs (`inv`, `det`, `solve`, full-rank `qr`, non-degenerate `svd`/`eigh`).
 - **Known boundaries**: Rank-deficient `qr`/`rq` uses a first-order-only regularized VJP and explicitly raises `RuntimeError` if differentiated a second time rather than returning silent zeros. General complex/pytree Jacobians and degenerate-spectrum higher-order derivatives remain outside verified scope.
 
+#### Reusing the first gradient
+
+```python
+value, grad, hvp = K.linearize_grad(energy, theta)
+hv1, hv2 = hvp(v1), hvp(v2)
+```
+
+`energy` takes a tensor or parameter tree and returns a real scalar. Match each direction to the parameter structure, shapes and dtypes. Directions are constants under the real inner product, including for complex tensors. Each call builds just the backward pass for that direction and preserves derivatives with respect to the original parameters. Linearize again at each new parameter point. Release the closure and related tensors when done to free the graph.
+
+To differentiate within a replayed step, use `K.capture_step(lambda p, v: K.linearize_grad(energy, p)[2](v))`. Enable grad mode and avoid native `vmap` and first-order-only operations.
+
 ### 5.4 Note on `K.jit`
 
 `K.jit(f)` is a pass-through in `JittorBackend` that returns `f` unchanged for eager execution; passing `jit_compile=True` raises `NotImplementedError`. Use [`K.capture_step`](#7-whole-graph-replay-and-cuda-graphs-capture_step) for whole-graph execution and CUDA Graphs.
@@ -523,9 +538,23 @@ Run these benchmarks from the repository root. They synchronize device outputs, 
 python scripts/gpu_benchmark.py batch --batch 64 --chunk-size 8 --qubits 10
 python scripts/gpu_benchmark.py sparse --qubits 16 --repeats 5
 python scripts/gpu_benchmark.py mps --qubits 8 --repeats 7
+python scripts/gpu_benchmark.py mps_graph --qubits 5 --repeats 20
+python scripts/gpu_benchmark.py hvp --qubits 6 --repeats 10
 ```
 
-The MPS diagnostic compares regular QR against a temporary bypass of the rank check. It checks energies and gradients, then reports ordinary graph replay counts and refusal reasons. Only this controlled experiment bypasses the check. Rank-deficient matrices still need numerical protection.
+The MPS benchmarks cover fixed SVD truncation and untruncated circuits. They check energies and gradients against eager execution and report timings, live operator counts and replay statistics. The HVP benchmark compares rebuilding and sharing the gradient graph across four directions.
+
+### 6.4 Cache warmup and independent sample sharding
+
+```bash
+python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --warmup-only
+python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --samples 8 --devices 0
+python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --samples 8 --devices 0,1
+```
+
+Warmup runs the first four-layer TFIM step on each selected device. New processes reuse compiled kernels in the same `JITTOR_HOME` and record their own graphs. JSON output separates setup and first-step times. Pass logical indices within the visible GPU set or `cpu`. Each process handles a contiguous sample range. The sample index determines the parameters and output order for energies and gradients. A single state must fit on one GPU. Results have been checked on one GPU and two CPU processes. Multiple physical GPUs remain unverified.
+
+For a matrix-vector product, `K.pauli_mvp(strings, weights)(psi)` returns `Hψ` in the input shape using the same real weights and codes as fused measurements. The [TenCirPauli example](../examples/tencirpauli_mvp.py) converts a nonempty Hermitian sum once and checks it against the optional TenCirPauli 0.5 runtime.
 
 ---
 
@@ -749,7 +778,7 @@ jt_var = K.from_dlpack(arr)
 | Batched parameters or input data (batch ≥ 16) | Use `K.vvag(f, native=True)`; wrap with `K.capture_step` when the step is deterministic |
 | Very large forward-only simulation (26–28 qubits on 80 GB GPU) | Forward-only simulation scales up to 28 qubits (tied with TF XLA, vs. 26 qubits for PyTorch / JAX) |
 | Large first-order gradients | Try `memory_efficient=True`, tested on a 26-qubit, 4-layer TFIM on a single RTX 6000D |
-| Large `MPSCircuit` | MPS is slower here. Prefer JAX or TensorFlow for this workload |
+| Fixed bond limit in `MPSCircuit` | Try `regularize_qr=True, record=False` for first-order training and check replay counts |
 
 ### 11.2 Common Issues and Solutions
 

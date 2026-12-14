@@ -167,4 +167,24 @@ python scripts/gpu_benchmark.py fusion --qubits 26 --max-peak-gib 80 --reference
 
 显存限制仅作用于融合路径。24 比特的完整对照仍需容纳逐项路径，显存有限时可加 `--reference-group-size 6` 仅做分组数值校验。
 
+### 5.5 MPS 回放与高阶求导
+
+2026-12-14 在一张 RTX 6000D 上测试四层 TFIM，使用 Jittor 2.0.2、TensorCircuit 1.10.0 和 TensorNetwork-NG 0.5.4 加本地分支 `perf/release-mps-closures` 的补丁 `0d8628f`。补丁让分解函数只引用后端，消除与 MPS 实例的循环引用。仅安装插件时也能使用回放，默认 eager 路径的对象释放改进需要另装该补丁。
+
+下表为同步到设备完成的中位耗时，每组排除第一次调用，保留后续录图耗时。使用已有编译缓存。MPS 对照组采用默认 QR，回放组使用 `regularize_qr=True`。
+
+| 任务 | 每组样本数 | 对照 | 优化后 |
+| --- | ---: | ---: | ---: |
+| 16 比特 MPS，最大键维 16 | 24 | eager 838.10 ms | Jittor 整步回放 503.39 ms |
+| 5 比特 MPS，无截断 | 20 | eager 100.19 ms | 开启 CUDA Graph 9.62 ms |
+| 6 比特，4 个 Hessian 向量积 | 10 | 分别构图 140.94 ms | 复用一阶梯度 85.88 ms |
+
+16 比特下，23 次实际回放最慢 517.72 ms，每步同步后均有 51,255 个存活算子，没有 CUDA Graph 启动。5 比特下，19 次回放中有 17 次使用 CUDA Graph。两组线路的截断方式和规模不同。长尾结果仅覆盖本次样本，无法排除其他线路或冷缓存下的编译停顿。高阶测试比较四个方向的结果，保留图仍会占用显存。
+
+```bash
+python scripts/gpu_benchmark.py mps --qubits 16 --repeats 24
+python scripts/gpu_benchmark.py mps_graph --qubits 5 --repeats 20
+python scripts/gpu_benchmark.py hvp --qubits 6 --repeats 10
+```
+
 更多执行模式选型与使用建议见 [使用指南](usage.md#11-性能选型与常见问题排查)。

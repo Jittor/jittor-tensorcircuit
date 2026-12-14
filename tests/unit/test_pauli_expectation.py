@@ -30,6 +30,18 @@ def test_pauli_expectation_repeated_backward_and_hvp(jittorb, dtype, shape, tol)
     x, v = (rng.normal(size=(2, 8)) + 1j * rng.normal(size=(2, 8))).astype(dtype)
     psi = jittorb.convert_to_tensor(x.reshape(shape))
     direction = jittorb.convert_to_tensor(v.reshape(shape))
+    apply = jittorb.pauli_mvp(strings, weights)
+    product = apply(psi)
+    assert str(product.dtype) == dtype
+    np.testing.assert_allclose(
+        product.numpy(), (h @ x).reshape(shape), rtol=tol, atol=tol
+    )
+    _, _, hv = jittorb.linearize_grad(
+        lambda z: (jt.conj(apply(z)) * apply(z)).real.sum(), psi
+    )
+    np.testing.assert_allclose(
+        hv(direction).numpy(), (2 * h @ h @ v).reshape(shape), rtol=tol, atol=tol
+    )
     measure = jittorb.pauli_expectation(strings, weights)
     energy = measure(psi)
     assert tuple(energy.shape) == ()
