@@ -10,6 +10,7 @@ from jittor.autograd import vjp as jittor_vjp
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from ._linalg import _replay_qr
 from ._native_vmap import (
     _mapped_batch,
     _selected_argnums,
@@ -197,6 +198,43 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
 
         return low_memory
 
+    def linearize_grad(
+        self, f: Callable[[Any], Tensor], params: Any
+    ) -> Tuple[Tensor, Any, Callable[[Any], Any]]:
+        """Return value, gradient and a reusable Hessian-vector product at params.
+
+        Each direction is constant in the real inner product, including for
+        complex leaves. Drop the returned closure to release its graph.
+        """
+        if jt.flags.no_grad or is_native_vmap_active():
+            raise RuntimeError("linearize_grad requires grad mode outside native vmap")
+        prepared, _ = self._prepare_gradient_args((params,), 0)
+        value = _gradient_value(f(prepared[0]), False)
+        gradient = self._gradients_for_args(value, prepared, 0)
+
+        def project(g: Tensor, v: Tensor) -> Tensor:
+            if not isinstance(v, jt.Var) or str(v.dtype) != str(g.dtype):
+                raise TypeError("direction dtype must match each parameter")
+            if tuple(v.shape) != tuple(g.shape):
+                raise ValueError("direction shape must match each parameter")
+            v = self.stop_gradient(v)
+            if "complex" in str(g.dtype):
+                return (jt.conj(v) * g).real.sum()
+            return (v * g).sum()
+
+        def apply(direction: Any) -> Any:
+            if jt.flags.no_grad or is_native_vmap_active():
+                raise RuntimeError(
+                    "Hessian products require grad mode outside native vmap"
+                )
+            projections, _ = self.tree_flatten(
+                self.tree_map(project, gradient, direction)
+            )
+            dot = sum(projections[1:], projections[0])
+            return self._gradients_for_args(dot, prepared, 0)
+
+        return value, gradient, apply
+
     def vjp(
         self,
         f: Callable[..., Any],
@@ -232,7 +270,7 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         return f
 
     def capture_step(
-        self, f: Callable[..., Any], *, record: bool = True
+        self, f: Callable[..., Any], *, record: bool = True, regularize_qr: bool = False
     ) -> Callable[..., Any]:
         """Explicitly replay a deterministic step that completes AD internally.
 
@@ -243,7 +281,12 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         and immutable Python scalars can replay; other containers run eagerly.
         The core exposes replay diagnostics through ``stats``/``refused`` and
         releases its retained graph with ``invalidate``.
+
+        Opt into regularize_qr for first-order MPS steps. This keeps QR/RQ
+        rank decisions on device. Use record=False for CuPy SVD truncation.
         """
+        if not isinstance(regularize_qr, bool):
+            raise TypeError("regularize_qr must be a bool")
 
         def supported(value: Any) -> bool:
             if isinstance(value, jt.Var) or value is None:
@@ -267,7 +310,13 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
                 jt.graph_replay_barrier(
                     "TensorCircuit capture inputs require plain containers"
                 )
-            return f(*args, **kwargs)
+            if not regularize_qr:
+                return f(*args, **kwargs)
+            token = _replay_qr.set(True)
+            try:
+                return f(*args, **kwargs)
+            finally:
+                _replay_qr.reset(token)
 
         return jt.capture_step(checked, record=record)
 

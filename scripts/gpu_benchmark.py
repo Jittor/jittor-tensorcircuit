@@ -3,7 +3,6 @@
 import argparse
 import json
 import time
-from unittest.mock import patch
 
 import jittor as jt
 import jittor_core
@@ -15,6 +14,7 @@ import jittor_tensorcircuit as jtc
 
 def measure(name, fn, repeats, reference=None, max_peak_gib=None):
     times = []
+    live_ops = []
     jittor_core.reset_device_memory_peak(0)
     for i in range(repeats + 1):
         if i == 1:
@@ -25,6 +25,7 @@ def measure(name, fn, repeats, reference=None, max_peak_gib=None):
         result = fn()
         jt.sync(list(result), device_sync=True, weak_sync=False)
         times.append((time.perf_counter() - start) * 1000)
+        live_ops.append(jt.number_of_lived_ops())
         if i == repeats:
             peak = jittor_core.device_memory_peak(0)
             reserved = jittor_core.device_memory_reserved_peak(0)
@@ -48,6 +49,7 @@ def measure(name, fn, repeats, reference=None, max_peak_gib=None):
                 first_reserved_mib=first_reserved / 2**20,
                 median_ms=float(np.median(times[1:])),
                 samples_ms=times[1:],
+                live_ops=live_ops,
                 peak_mib=peak / 2**20,
                 reserved_mib=reserved / 2**20,
             )
@@ -59,13 +61,15 @@ def measure(name, fn, repeats, reference=None, max_peak_gib=None):
     return actual
 
 
-def tfim(k, n, mps=False, term_indices=None, measurement=None):
+def tfim(k, n, mps=False, term_indices=None, measurement=None, split=None):
     if term_indices is None:
         term_indices = range(2 * n - 1)
 
     def energy(p):
         c = (
-            tc.MPSCircuit(n, split={"max_singular_values": 16})
+            tc.MPSCircuit(
+                n, split={"max_singular_values": 16} if split is None else split
+            )
             if mps
             else tc.Circuit(n)
         )
@@ -194,33 +198,42 @@ def batch_benchmark(k, args):
 
 
 def mps_benchmark(k, args):
-    """Bypass the QR rank check only for this controlled diagnostic."""
-    from jittor_tensorcircuit import _linalg
-
+    graph = args.workload == "mps_graph"
     data = np.random.default_rng(0).uniform(-0.6, 0.6, (4, 2, args.qubits))
     params = k.convert_to_tensor(data.astype(np.float32))
     params.sync()
-    vag = k.value_and_grad(tfim(k, args.qubits, mps=True))
-    reference = None
-    for name, qr in [("check", _linalg._qr_matrix), ("skip", jt.linalg.qr)]:
-        with patch.object(_linalg, "_qr_matrix", wraps=qr) as probe:
-            jt.sync(list(vag(params)), device_sync=True, weak_sync=False)
-            probe.assert_called()
-            probe.reset_mock()
-        with patch.object(_linalg, "_qr_matrix", qr):
-            current = measure(name, lambda: vag(params), args.repeats, reference)
-            if reference is None:
-                reference = current
-            step = k.capture_step(vag, record=False)
-            try:
-                measure(
-                    name + "_capture", lambda: step(params), args.repeats, reference
-                )
-                print(
-                    json.dumps(dict(mode=name, stats=step.stats, refused=step.refused))
-                )
-            finally:
-                step.invalidate()
+    vag = k.value_and_grad(tfim(k, args.qubits, mps=True, split={} if graph else None))
+    reference = measure("eager", lambda: vag(params), args.repeats)
+    step = k.capture_step(vag, record=graph, regularize_qr=True)
+    try:
+        measure("mps_replay", lambda: step(params), args.repeats, reference)
+        print(json.dumps(dict(stats=step.stats, refused=step.refused)))
+        assert step.stats["replayed"] >= args.repeats - 1 and not step.refused
+        if graph and args.repeats >= 5:
+            assert step.stats["graph"] > 0
+    finally:
+        step.invalidate()
+
+
+def hvp_benchmark(k, args):
+    rng = np.random.default_rng(32)
+    data = rng.normal(size=(5, 4, 2, args.qubits)).astype(np.float32)
+    p, *directions = [k.convert_to_tensor(x) for x in data]
+    codes = tfim_codes(args.qubits)
+    energy = tfim(
+        k, args.qubits, measurement=k.pauli_expectation(codes, -np.ones(len(codes)))
+    )
+    grad = k.grad(energy)
+
+    def rebuild():
+        return [k.grad(lambda x: (grad(x) * v).sum())(p) for v in directions]
+
+    def reuse():
+        _, _, apply = k.linearize_grad(energy, p)
+        return [apply(v) for v in directions]
+
+    reference = measure("rebuild_4_hvp", rebuild, args.repeats)
+    measure("reuse_4_hvp", reuse, args.repeats, reference)
 
 
 def sparse_benchmark(k, args):
@@ -249,7 +262,8 @@ def sparse_benchmark(k, args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "workload", choices=["batch", "sparse", "mps", "memory", "fusion"]
+        "workload",
+        choices=["batch", "sparse", "mps", "mps_graph", "hvp", "memory", "fusion"],
     )
     parser.add_argument("--qubits", type=int, default=10)
     parser.add_argument("--batch", type=int, default=64)
@@ -284,7 +298,9 @@ if __name__ == "__main__":
         batch_benchmark(backend, args)
     elif args.workload in ("memory", "fusion"):
         memory_benchmark(backend, args)
-    elif args.workload == "mps":
+    elif args.workload == "hvp":
+        hvp_benchmark(backend, args)
+    elif args.workload in ("mps", "mps_graph"):
         mps_benchmark(backend, args)
     else:
         sparse_benchmark(backend, args)

@@ -2,8 +2,55 @@
 
 import hashlib
 
+import jittor as jt
 import numpy as np
+import pytest
 import tensorcircuit as tc
+
+
+@pytest.mark.parametrize("truncate", [False, True])
+def test_mps_step_replays_changed_parameters(jittorb, jittor_device, truncate):
+    split = {"max_singular_values": 2} if truncate else {}
+
+    def energy(x):
+        c = tc.MPSCircuit(4, split=split)
+        for i in range(4):
+            c.h(i)
+        for layer in range(2):
+            for i in range(3):
+                c.rzz(i, i + 1, theta=x[layer, i])
+            for i in range(4):
+                c.rx(i, theta=x[layer, i])
+        return jittorb.real(c.expectation_ps(z=[0, 1]) - c.expectation_ps(x=[2]))
+
+    eager = jittorb.value_and_grad(energy)
+    record = not truncate and jittor_device == "cuda"
+    step = jittorb.capture_step(eager, record=record, regularize_qr=True)
+    data = np.random.default_rng(42).uniform(-0.6, 0.6, (2, 4)).astype(np.float32)
+    values = []
+    try:
+        for i in range(7):
+            params = jittorb.convert_to_tensor(data + i * 0.013)
+            ref = eager(params)
+            jt.sync(list(ref), device_sync=True, weak_sync=False)
+            before = step.stats["graph"]
+            out = step(params)
+            jt.sync(list(out), device_sync=True, weak_sync=False)
+            if record and i >= 4:
+                assert step.stats["graph"] > before, step.stats
+            for actual, expected in zip(out, ref):
+                np.testing.assert_allclose(
+                    actual.numpy(),
+                    expected.numpy(),
+                    rtol=2e-4,
+                    atol=2e-5,
+                    equal_nan=False,
+                )
+            values.append(out[0].item())
+        assert np.ptp(values) > 1e-3
+        assert step.stats["replayed"] >= 5, step.refused
+    finally:
+        step.invalidate()
 
 
 def test_untruncated_mps_eight_qubit_tfim_gradient_matches_dense(

@@ -1,5 +1,6 @@
 """Linear algebra and regularized QR differentiation."""
 
+from contextvars import ContextVar
 from functools import reduce
 from operator import mul
 from typing import Any, Callable, List, Optional, Tuple, Type, Union
@@ -15,6 +16,7 @@ from ._types import Tensor
 # TensorCircuit's PyTorch backend (pytorch_ops.torchqr_grad) clamps tiny R
 # diagonals to this value in the QR backward pass.
 _QR_EPSILON = 1e-8
+_replay_qr = ContextVar("jittor_regularize_qr", default=False)
 
 
 def _unit_phase(values: Tensor) -> Tensor:
@@ -32,6 +34,29 @@ def _adjoint(matrix: Tensor) -> Tensor:
 
 def _right_triangular_solve(x: Tensor, r: Tensor) -> Tensor:
     """Return ``x @ inverse(r).H`` for a nonsingular square ``r``."""
+    if _replay_qr.get() and jt.flags.use_cuda and 0 < r.shape[0] <= 64 and x.shape[0]:
+        # Only used in the first-order VJP, after clamping the diagonal.
+        # Both native LU and TRSM read a status back during CUDA recording.
+        # Each row can instead solve the small triangular system independently.
+        return jt.code(
+            x.shape,
+            x.dtype,
+            [x.contiguous(), jt.conj(r).contiguous()],
+            cuda_src="""
+            __global__ static void backsub(@ARGS_DEF) {
+                @PRECALC
+                int row = blockIdx.x * blockDim.x + threadIdx.x;
+                if (row >= in0_shape0) return;
+                for (int j = in0_shape1 - 1; j >= 0; --j) {
+                    auto value = @in0(row,j);
+                    for (int k = j + 1; k < in0_shape1; ++k)
+                        value = value - @in1(j,k) * @out(row,k);
+                    @out(row,j) = value / @in1(j,j);
+                }
+            }
+            backsub<<<(in0_shape0+63)/64,64>>>(@ARGS);
+            """,
+        )
     return _adjoint(jt.linalg.solve(r, _adjoint(x)))
 
 
@@ -45,6 +70,14 @@ def _qr_grad_square_and_deep(q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Te
         diagonal,
     )
     r = r * (1 - eye) + eye * clamped.reshape((1, size))
+    if _replay_qr.get():
+        # Combine the projection terms before solving, as in Jittor's QR
+        # VJP. Separate solves amplify cancellation at small singular values.
+        m = jt.matmul(r, _adjoint(dr)) - jt.matmul(_adjoint(dq), q)
+        lower = jt.tril(m, -1)
+        diagonal_m = m.real.cast(str(m.dtype)) if "complex" in str(m.dtype) else m
+        symmetric = lower + _adjoint(lower) + eye * diagonal_m
+        return _right_triangular_solve(dq + jt.matmul(q, symmetric), r)
     qdq = jt.matmul(_adjoint(q), dq)
     rdr = jt.matmul(r, _adjoint(dr))
     tril = jt.tril(qdq - _adjoint(qdq) + rdr - _adjoint(rdr))
@@ -64,6 +97,12 @@ def _qr_grad(a: Tensor, q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
         return _qr_grad_square_and_deep(q, r, dq, dr)
     y, u = a[:, rows:], r[:, :rows]
     dv, du = dr[:, rows:], dr[:, :rows]
+    if _replay_qr.get():
+        dy = jt.matmul(q, dv)
+        dx = _qr_grad_square_and_deep(
+            q, u, dq - jt.matmul(dy, _adjoint(r[:, rows:])), du
+        )
+        return jt.concat([dx, dy], dim=1)
     dx = _qr_grad_square_and_deep(q, u, dq + jt.matmul(y, _adjoint(dv)), du)
     return jt.concat([dx, jt.matmul(q, dv)], dim=1)
 
@@ -87,9 +126,13 @@ class _RegularizedQR(jt.Function):  # type: ignore[misc]
 
 
 def _qr_matrix(matrix: Tensor) -> Tuple[Tensor, Tensor]:
-    q, r = jt.linalg.qr(matrix)
     if not isinstance(matrix, jt.Var) or jt.flags.no_grad or matrix.is_stop_grad():
-        return q, r
+        return jt.linalg.qr(matrix)
+    if _replay_qr.get():
+        # Recompute the clamp on device on every replay, even if the rank
+        # differs from the matrix used to trace the step.
+        return _RegularizedQR.apply(matrix)
+    q, r = jt.linalg.qr(matrix)
     # The native backward solves with R and fails on rank-deficient input;
     # the PyTorch backend clamps tiny diagonals instead. Both agree otherwise,
     # so only rank-deficient inputs leave the native higher-order path.
