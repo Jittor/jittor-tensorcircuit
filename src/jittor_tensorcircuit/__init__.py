@@ -1,7 +1,9 @@
 """Jittor backend plugin for TensorCircuit-NG."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from importlib.metadata import PackageNotFoundError, version
-from typing import Any
+from typing import Any, Iterator
 
 try:
     __version__ = version("jittor-tensorcircuit")
@@ -9,7 +11,18 @@ except PackageNotFoundError:
     __version__ = "0.1.0"
 
 
-_TENSOR_MODULES = ("jittor", "jittor_core")
+_TENSOR_MODULES = ("jittor", "jittor_core", "jittor_tensorcircuit")
+_auto_pauli_enabled = ContextVar("auto_pauli", default=True)
+
+
+@contextmanager
+def disable_pauli_fusion() -> Iterator[None]:
+    """Use TensorCircuit's original per-term measurement in this context."""
+    token = _auto_pauli_enabled.set(False)
+    try:
+        yield
+    finally:
+        _auto_pauli_enabled.reset(token)
 
 
 def enable() -> Any:
@@ -17,6 +30,7 @@ def enable() -> Any:
     from tensorcircuit import backends as tc_backends
 
     from .backend import JittorBackend
+    from ._auto_pauli import install
 
     register_backend = getattr(tc_backends, "register_backend", None)
     if register_backend is not None:
@@ -30,6 +44,7 @@ def enable() -> Any:
         _register_interfaces()
     _register_autoray()
     _register_quantum()
+    install()
     return JittorBackend
 
 
@@ -81,4 +96,4 @@ def _register_autoray() -> None:
     autoray.register_function("jittor", "log2", lambda x: jt.log(x) / math.log(2))
 
 
-__all__ = ["enable", "__version__"]
+__all__ = ["enable", "disable_pauli_fusion", "__version__"]

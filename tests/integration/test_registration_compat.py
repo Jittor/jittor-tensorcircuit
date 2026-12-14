@@ -45,7 +45,9 @@ def test_enable_prefers_public_register_backend(jittorb, monkeypatch):
     monkeypatch.setattr(jtc, "_register_interfaces", fail_legacy)
 
     assert jtc.enable() is type(jittorb)
-    assert calls == [("jittor", type(jittorb), ("jittor", "jittor_core"))]
+    assert calls == [
+        ("jittor", type(jittorb), ("jittor", "jittor_core", "jittor_tensorcircuit"))
+    ]
     assert tc.backend is jittorb
 
 
@@ -55,7 +57,7 @@ def test_enable_registers_from_clean_state(monkeypatch, jittor_device, public_ap
         pytest.skip("TensorCircuit-NG does not provide the public registration API")
 
     tensor_modules = tc.interfaces.tensortrans.module2backend
-    entries = [(tensor_modules, name) for name in ("jittor", "jittor_core")]
+    entries = [(tensor_modules, name) for name in jtc._TENSOR_MODULES]
     for factory in (tc_factory, tn_factory):
         entries.extend(
             [(factory._BACKENDS, "jittor"), (factory._INSTANTIATED_BACKENDS, "jittor")]

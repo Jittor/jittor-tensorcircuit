@@ -186,6 +186,22 @@ See [`examples/vqe_eager.py`](../examples/vqe_eager.py) for a minimal runnable s
 
 #### Fused measurements
 
+After `jtc.enable()`, the Jittor backend automatically combines Pauli measurements on the same cached `tc.Circuit` state. Existing `x/y/z` and `ps` calls work unchanged.
+
+```python
+def energy(theta, weights):
+    c = tc.Circuit(2)
+    c.ry(0, theta=theta)
+    c.cnot(0, 1)
+    rows = [[3, 3], [1, 1], [0, 3]]
+    return K.real(sum(weights[i] * c.expectation_ps(ps=row)
+                      for i, row in enumerate(rows)))
+```
+
+Use `+`, `-`, `+=`, `-=`, Python `sum` or scalar multiplication. To keep the moments in order for a custom reduction, use `K.stack([c.expectation_ps(ps=p) for p in rows])`. Fixed real sums directly compute `Hψ`. Trainable scalars and complex weights retain the coefficient operations. Training steps still support `K.capture_step(K.value_and_grad(...))`, and `K.linearize_grad` supports mixed higher derivatives.
+
+Adding a gate starts a new group. Noise, light cones, `reuse=False`, native vmap, MPS and density matrices keep their original paths. Single measurements remain Jittor tensors. A fused sum depends directly on circuit parameters and coefficients. To differentiate with respect to the individual measurement outputs themselves or reproduce the per-term baseline, build the expression inside `with jtc.disable_pauli_fusion():`. Calling `.item()` per term forces early execution. For very long sums or batched weights, the explicit API below avoids repeated Python accumulation.
+
 For a Pauli Hamiltonian with fixed real coefficients, build the measurement once outside the training loop. It computes `Hψ` with bit flips and sign masks, avoiding both a matrix and a separate state vector per term. The default gradient settings retain the graph.
 
 ```python
@@ -241,7 +257,7 @@ On CUDA, synchronize concurrent derivative graphs together before reading indivi
 
 #### Sparse matrix measurements
 
-When a Hamiltonian has many Pauli terms at larger qubit counts (e.g., 16–24 qubits), pre-building a sparse matrix and calling `operator_expectation` is substantially faster than summing `expectation_ps` term by term:
+If you also need the sparse matrix, build it once and use `operator_expectation` for the expectation value.
 
 ```python
 import numpy as np

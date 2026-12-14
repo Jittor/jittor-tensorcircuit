@@ -3,6 +3,7 @@
 import argparse
 import json
 import time
+from contextlib import nullcontext
 
 import jittor as jt
 import jittor_core
@@ -61,7 +62,7 @@ def measure(name, fn, repeats, reference=None, max_peak_gib=None):
     return actual
 
 
-def tfim(k, n, mps=False, term_indices=None, measurement=None, split=None):
+def tfim(k, n, mps=False, term_indices=None, measurement=None, split=None, auto=False):
     if term_indices is None:
         term_indices = range(2 * n - 1)
 
@@ -82,15 +83,17 @@ def tfim(k, n, mps=False, term_indices=None, measurement=None, split=None):
                 c.rx(i, theta=p[layer, 1, i])
         if measurement is not None:
             return measurement(c.state())
-        terms = [
-            (
-                c.expectation_ps(z=[i, i + 1])
-                if i < n - 1
-                else c.expectation_ps(x=[i - n + 1])
-            )
-            for i in term_indices
-        ]
-        return -k.real(sum(terms[1:], terms[0]))
+        # Keep the per-term baseline independent of automatic fusion.
+        with nullcontext() if auto else jtc.disable_pauli_fusion():
+            terms = [
+                (
+                    c.expectation_ps(z=[i, i + 1])
+                    if i < n - 1
+                    else c.expectation_ps(x=[i - n + 1])
+                )
+                for i in term_indices
+            ]
+            return -k.real(sum(terms[1:], terms[0]))
 
     return energy
 
@@ -140,11 +143,15 @@ def memory_benchmark(k, args):
     params.sync()
     energy = tfim(k, n)
     if args.workload == "fusion":
-        codes = tfim_codes(n)
-        measurement = k.pauli_expectation(codes, -np.ones(len(codes)))
-        fused_energy = tfim(k, n, measurement=measurement)
+        if args.auto_fusion:
+            fused_energy = tfim(k, n, auto=True)
+            name = "auto_fused_retain_graph"
+        else:
+            codes = tfim_codes(n)
+            measurement = k.pauli_expectation(codes, -np.ones(len(codes)))
+            fused_energy = tfim(k, n, measurement=measurement)
+            name = "fused_retain_graph"
         step = k.value_and_grad(fused_energy)
-        name = "fused_retain_graph"
     else:
         step = k.value_and_grad(energy, memory_efficient=True)
         name = "memory_efficient"
@@ -272,6 +279,11 @@ if __name__ == "__main__":
     parser.add_argument("--reference-group-size", type=int, default=0)
     parser.add_argument("--max-peak-gib", type=float)
     parser.add_argument(
+        "--auto-fusion",
+        action="store_true",
+        help="use the original expectation_ps expression for fusion",
+    )
+    parser.add_argument(
         "--check-hvp",
         action="store_true",
         help="check repeated backward and curvature after fusion timing",
@@ -283,6 +295,8 @@ if __name__ == "__main__":
         parser.error("reference group size must be nonnegative")
     if args.check_hvp and args.workload != "fusion":
         parser.error("--check-hvp requires fusion")
+    if args.auto_fusion and args.workload != "fusion":
+        parser.error("--auto-fusion requires fusion")
     if args.max_peak_gib is not None and not 0 < args.max_peak_gib < np.inf:
         parser.error("peak memory limit must be finite and positive")
     if args.workload not in ("memory", "fusion") and (

@@ -288,15 +288,19 @@ class PauliSum:
         )
         return _wrap(result.reshape(shape + tuple(psi.shape)), levels)
 
+    def moments(self, psi: Tensor) -> Tensor:
+        """Return one real expectation per string in the original order."""
+        state, axes = _unpack(self._state(psi))
+        moments = _PauliOverlaps(self)(state.reshape((-1, 1 << self.n)))
+        return _wrap(moments.reshape(tuple(state.shape[:-1]) + (self.count,)), axes)
+
     def measure(self, psi: Tensor, weights: Optional[Tensor] = None) -> Tensor:
         w = self.weights if weights is None else self._check_weights(weights)
         if w is None:
             product = self.apply(psi)
             return (jt.conj(psi) * product).real.sum()
-        state, axes = _unpack(self._state(psi))
-        moments = _PauliOverlaps(self)(state.reshape((-1, 1 << self.n)))
-        moments = _wrap(moments.reshape(tuple(state.shape[:-1]) + (self.count,)), axes)
-        dtype = state.dtype if "complex" in str(w.dtype) else moments.dtype
+        moments = self.moments(psi)
+        dtype = psi.dtype if "complex" in str(w.dtype) else moments.dtype
         return (w.cast(dtype) * moments).sum(dim=-1)
 
 

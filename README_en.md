@@ -185,7 +185,7 @@ Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB*
 | Everyday VQE / QML research & rapid iteration | Use eager mode directly; wrap training steps with `K.capture_step` when you want higher throughput |
 | Batched parameters / data | Use `K.vvag(f, native=True)`; the default loop mode slows down significantly at batch ≥ 64 |
 | Large-scale forward-only simulation (26–28 qubits) | Forward-only simulation scales up to 28 qubits on an 80 GB GPU (tied with TF XLA, vs. 26 qubits for PyTorch / JAX) |
-| Pauli operators | [Fused measurements](docs/usage_en.md#fused-measurements) support dynamic, complex and batched coefficients with joint circuit and coefficient gradients. See [24- and 26-qubit results for fixed real weights](docs/benchmark_en.md#54-fused-measurements-with-graph-retention) |
+| Pauli operators | [Automatic fusion](docs/usage_en.md#fused-measurements) combines `expectation_ps` sums and `K.stack` on a shared state, with joint circuit and scalar coefficient gradients. The explicit API also supports batched coefficients. See [24- and 26-qubit results for fixed real weights](docs/benchmark_en.md#54-fused-measurements-with-graph-retention) |
 | First-order gradients only | You can also free the graph with `K.value_and_grad(f, memory_efficient=True)`. See [memory results](docs/benchmark_en.md#53-first-order-gradient-memory) |
 | Multiple Hessian-vector products at one point | Use `value, grad, hvp = K.linearize_grad(f, params)` and reuse the gradient graph with `hvp(v)` |
 | `MPSCircuit` | First-order steps can opt into `regularize_qr=True`. Use `record=False` for fixed SVD truncation. Small untruncated circuits can try CUDA Graphs |

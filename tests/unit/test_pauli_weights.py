@@ -4,6 +4,7 @@ import jittor as jt
 import numpy as np
 import pytest
 import tensorcircuit as tc
+import jittor_tensorcircuit as jtc
 
 
 STRINGS = [[2, 0], [3, 3], [1, 2], [0, 1], [2, 0]]
@@ -17,6 +18,7 @@ def circuit(theta):
     return c
 
 
+@jtc.disable_pauli_fusion()
 def explicit(theta, weights):
     c = circuit(theta)
     return sum(weights[i] * c.expectation_ps(ps=row) for i, row in enumerate(STRINGS))

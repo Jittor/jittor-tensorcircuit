@@ -167,6 +167,21 @@ python scripts/gpu_benchmark.py fusion --qubits 26 --max-peak-gib 80 --reference
 
 The memory limits apply only to the fused path. The 24-qubit comparison still requires room for the per-term baseline. Add `--reference-group-size 6` to run a grouped numerical check on a smaller GPU.
 
+#### Automatic fusion with existing calls
+
+On an RTX 6000D we timed the forward and gradient of an 18-qubit, four-layer TFIM with 35 terms. Both paths retain the graph and use the same `expectation_ps` expression. The baseline uses `jtc.disable_pauli_fusion()`. Automatic fusion ran first, so initialization order affects first-call timings. Subsequent steps report the median of five synchronized calls and the peak live tensor memory tracked by Jittor during those calls.
+
+| Path | First call | Subsequent step | Peak live memory |
+| --- | ---: | ---: | ---: |
+| Per term | 413.2 ms | 113.0 ms | 598.5 MiB |
+| Automatic fusion | 635.8 ms | 84.7 ms | 92.0 MiB |
+
+The energy difference was zero and the maximum absolute gradient difference was `9.54e-7`. Repeating backward on one forward result produced identical gradients. The Hessian-vector product had a relative error of `3.11e-4` against central differences.
+
+```bash
+python scripts/gpu_benchmark.py fusion --auto-fusion --qubits 18 --repeats 5 --check-hvp
+```
+
 ### 5.5 MPS replay and higher derivatives
 
 These four-layer TFIM measurements ran on one RTX 6000D on 2026-12-14 with Jittor 2.0.2, TensorCircuit 1.10.0 and TensorNetwork-NG 0.5.4 plus local patch `0d8628f` on `perf/release-mps-closures`. The patch removes a reference cycle by capturing only the backend in decomposition functions. Replay also works with the released dependency. The improvement to eager MPS object lifetime requires the separate patch.

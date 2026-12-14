@@ -186,6 +186,22 @@ print("energy:", K.numpy(val), "grad shape:", grad.shape)
 
 #### 融合测量
 
+`jtc.enable()` 注册后，Jittor 后端会自动合并同一 `tc.Circuit` 缓存态上的 Pauli 测量。已有的 `x/y/z` 和 `ps` 写法都可以继续用。
+
+```python
+def energy(theta, weights):
+    c = tc.Circuit(2)
+    c.ry(0, theta=theta)
+    c.cnot(0, 1)
+    rows = [[3, 3], [1, 1], [0, 3]]
+    return K.real(sum(weights[i] * c.expectation_ps(ps=row)
+                      for i, row in enumerate(rows)))
+```
+
+支持 `+`、`-`、`+=`、`-=`、Python `sum` 和标量乘法。也可以用 `K.stack([c.expectation_ps(ps=p) for p in rows])` 按原顺序拿到各项，再自行归约。固定实系数求和直接计算 `Hψ`，可训练标量和复系数保留系数运算。可继续用 `K.capture_step(K.value_and_grad(...))` 回放训练步，以及用 `K.linearize_grad` 求混合高阶导数。
+
+加门后会使用新的态。噪声、光锥、`reuse=False`、原生 vmap、MPS 和密度矩阵保留原有路径。单项结果仍是 Jittor 张量。融合后的和直接依赖线路参数和系数，如果需要对单项测量值本身求导，或要复现逐项基线，请在 `with jtc.disable_pauli_fusion():` 中构建表达式。逐项读取 `.item()` 会提前执行计算。项数很大或需要批量系数时，可用下方显式接口一次构造算符，减少 Python 累加开销。
+
 对于固定实系数的 Pauli 哈密顿量，在训练循环外创建一次测量函数。它按位翻转和符号掩码计算 `Hψ`，无需构造矩阵或为每项保存一份态矢量。沿用默认求导设置即可保留计算图。
 
 ```python
@@ -241,7 +257,7 @@ finally:
 
 #### 稀疏矩阵测量
 
-当哈密顿量包含大量 Pauli 项且比特数较多（如 16–24 比特）时，预先构造稀疏矩阵并用 `operator_expectation` 求期望，往往远快于逐项调用 `expectation_ps`：
+如果还需要显式稀疏矩阵，可以预先构造矩阵，再用 `operator_expectation` 求期望。
 
 ```python
 import numpy as np

@@ -62,6 +62,8 @@ def test_pauli_expectation_repeated_backward_and_hvp(jittorb, dtype, shape, tol)
 
 
 def test_pauli_expectation_matches_circuit_derivatives(jittorb):
+    import jittor_tensorcircuit as jtc
+
     strings = [[2, 0], [3, 3], [1, 2], [0, 1]]
     measure = jittorb.pauli_expectation(strings)
 
@@ -72,7 +74,8 @@ def test_pauli_expectation_matches_circuit_derivatives(jittorb):
         c.cnot(0, 1)
         if fused:
             return measure(c.state())
-        return jittorb.real(sum(c.expectation_ps(ps=row) for row in strings))
+        with jtc.disable_pauli_fusion():
+            return jittorb.real(sum(c.expectation_ps(ps=row) for row in strings))
 
     def derivatives(fused):
         theta = jittorb.convert_to_tensor(np.array([0.37, -0.82], np.float32))

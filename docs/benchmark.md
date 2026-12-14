@@ -167,6 +167,21 @@ python scripts/gpu_benchmark.py fusion --qubits 26 --max-peak-gib 80 --reference
 
 显存限制仅作用于融合路径。24 比特的完整对照仍需容纳逐项路径，显存有限时可加 `--reference-group-size 6` 仅做分组数值校验。
 
+#### 原有调用方式下的自动融合
+
+在 RTX 6000D 上测量 18 比特、4 层、35 项 TFIM 的前向与梯度，两组都使用相同的 `expectation_ps` 表达式并保留计算图。逐项组用 `jtc.disable_pauli_fusion()` 关闭融合。先运行自动融合，再运行逐项组。首调包含初始化成本，顺序会影响首调时间。后续时间取 5 次同步调用的中位数，峰值仅统计后续调用中 Jittor 分配器记录的活跃张量。
+
+| 路径 | 首调 | 后续单步 | 峰值显存 |
+| --- | ---: | ---: | ---: |
+| 逐项 | 413.2 ms | 113.0 ms | 598.5 MiB |
+| 自动融合 | 635.8 ms | 84.7 ms | 92.0 MiB |
+
+能量差为 0，最大梯度绝对差为 `9.54e-7`。同一前向重复反传的梯度差为 0，Hessian 向量积与中心差分的相对误差为 `3.11e-4`。
+
+```bash
+python scripts/gpu_benchmark.py fusion --auto-fusion --qubits 18 --repeats 5 --check-hvp
+```
+
 ### 5.5 MPS 回放与高阶求导
 
 2026-12-14 在一张 RTX 6000D 上测试四层 TFIM，使用 Jittor 2.0.2、TensorCircuit 1.10.0 和 TensorNetwork-NG 0.5.4 加本地分支 `perf/release-mps-closures` 的补丁 `0d8628f`。补丁让分解函数只引用后端，消除与 MPS 实例的循环引用。仅安装插件时也能使用回放，默认 eager 路径的对象释放改进需要另装该补丁。

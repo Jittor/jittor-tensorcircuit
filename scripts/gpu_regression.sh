@@ -16,6 +16,7 @@ python -m pytest -q --jittor-device=cuda \
     tests/unit/test_chunked_vvag.py \
     tests/unit/test_pauli_cache.py \
     tests/unit/test_pauli_weights.py \
+    tests/unit/test_auto_pauli.py \
     tests/unit/test_pauli_expectation.py
 
 # Large state vectors require a dedicated device. Keep the default suite small.

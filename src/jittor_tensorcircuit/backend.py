@@ -589,6 +589,12 @@ class JittorBackend(
         return jt.array(1j, dtype=_dtype_name(dtype, _global_dtype()))
 
     def stack(self, a: Sequence[Tensor], axis: int = 0) -> Tensor:
+        if axis in (0, -1) and isinstance(a, (list, tuple)) and len(a) > 1:
+            from ._auto_pauli import stack_measurements
+
+            result = stack_measurements(a)
+            if result is not None:
+                return result
         return jt.stack(a, dim=axis)
 
     def concat(self, a: Sequence[Tensor], axis: int = 0) -> Tensor:
