@@ -8,6 +8,23 @@ import pytest
 import tensorcircuit as tc
 
 
+def test_fixed_measurement_reduces_a_flat_state(jittorb, monkeypatch):
+    # The fixed path should never specialize its reduction on qubit count.
+    measure = jittorb.pauli_expectation([[3] + [0] * 11])
+    state = jittorb.ones((2,) * 12, dtype="complex64")
+    seen = []
+    original = jt.conj
+
+    def record(x):
+        seen.append(tuple(x.shape))
+        return original(x)
+
+    monkeypatch.setattr(jt, "conj", record)
+    energy = measure(state)
+    assert seen == [(4096,)]
+    assert energy.item() == 0
+
+
 @pytest.mark.parametrize(
     "dtype, shape, tol",
     [("complex64", (8,), 2e-5), ("complex128", (2, 2, 2), 2e-12)],

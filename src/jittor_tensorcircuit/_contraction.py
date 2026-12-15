@@ -40,6 +40,45 @@ def _tensordot_plan(
     )
 
 
+@lru_cache(maxsize=256)
+def _qubit_permutation(
+    axes: Tuple[int, ...],
+) -> Optional[Tuple[Tuple[int, ...], Tuple[int, ...]]]:
+    # Consecutive axes in the same order move as one contiguous block.
+    starts = [axes[0]] + [b for a, b in zip(axes, axes[1:]) if b != a + 1]
+    groups = len(starts)
+    # Jittor already collapses up to four groups. For larger permutations
+    # share rank-specialized CUDA kernels by appending inert unit axes.
+    if groups <= 4 or groups > 24:
+        return None
+    ordered = sorted(starts)
+    ends = ordered[1:] + [len(axes)]
+    shape = tuple(1 << (b - a) for a, b in zip(ordered, ends))
+    perm = tuple(ordered.index(i) for i in starts)
+    padding = (-groups) % 8
+    return shape + (1,) * padding, perm + tuple(range(groups, groups + padding))
+
+
+def _permute_operand(x: Tensor, axes: Tuple[int, ...]) -> Tensor:
+    """Return the permuted element order for the subsequent matrix reshape."""
+    if not axes:
+        return x
+    rank = len(axes)
+    if (
+        5 <= rank <= 30
+        and axes[-1] == rank - 1
+        and str(x.dtype) == "complex64"
+        and tuple(x.shape) == (2,) * rank
+        and not jt.flags.transpose_storage_view
+        and x._storage_is_contiguous()
+    ):
+        plan = _qubit_permutation(axes)
+        if plan is not None:
+            shape, perm = plan
+            return x.reshape(shape).permute(perm)
+    return x.permute(axes)
+
+
 class _Contraction:
     def tensordot(
         self,
@@ -81,10 +120,8 @@ class _Contraction:
                 )
                 if plan is not None:
                     perm1, perm2, matrix1, matrix2, output = plan
-                    # Keep the native planner's exact operation order, including
-                    # reshape nodes for strided/transpose operands and their AD.
-                    left = a.permute(perm1) if perm1 else a
-                    right = b.permute(perm2) if perm2 else b
+                    left = _permute_operand(a, perm1)
+                    right = _permute_operand(b, perm2)
                     return jt.matmul(
                         left.reshape(matrix1), right.reshape(matrix2)
                     ).reshape(output)

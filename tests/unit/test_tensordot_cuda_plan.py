@@ -3,10 +3,69 @@
 from unittest.mock import patch
 
 import jittor as jt
+import numpy as np
 import pytest
 
+from jittor_tensorcircuit._contraction import _qubit_permutation
 from jittor_tensorcircuit.backend import _tensordot_plan
 from test_tensordot_contracts import _check, _data
+
+
+def test_qubit_permutation_shares_kernel_ranks():
+    assert _qubit_permutation((1, 0, 2, 3, 4)) is None
+    for n in (8, 12, 20):
+        axes = (4, 1, 6, 0, 2, 3, 5, *range(7, n))
+        shape, perm = _qubit_permutation(axes)
+        assert shape == (2, 2, 4, 2, 2, 2, 1 << (n - 7), 1)
+        assert perm == (3, 1, 5, 0, 2, 4, 6, 7)
+
+
+def test_qubit_contraction_preserves_hvp(jittorb, jittor_device, monkeypatch):
+    if jittor_device != "cuda":
+        pytest.skip("CUDA transpose dispatch")
+    from jittor_tensorcircuit import _contraction
+
+    calls = []
+
+    def record(axes):
+        calls.append(tuple(axes))
+        return _qubit_permutation(axes)
+
+    monkeypatch.setattr(_contraction, "_qubit_permutation", record)
+    axes = [[1, 2, 3], [4, 1, 6]]
+    perm = (4, 1, 6, 0, 2, 3, 5, 7)
+    a = _data((2,) * 4, "complex64")
+    b = _data((2,) * 8, "complex64")
+    v = _data(b.shape, "complex64", offset=0.32)
+    matrix = jittorb.convert_to_tensor(a)
+    x = jittorb.convert_to_tensor(b)
+    direction = jittorb.convert_to_tensor(v)
+    y = jittorb.tensordot(matrix, x, axes)
+    assert perm in calls
+    loss = (jt.conj(y) * y).real.sum()
+    grad = jt.grad(loss, x, retain_graph=True)
+    again = jt.grad(loss, x, retain_graph=True)
+    hvp = jt.grad((jt.conj(direction) * grad).real.sum(), x)
+    jt.sync([y, grad, again, hvp], device_sync=True, weak_sync=False)
+
+    def hessian(z):
+        m = a.reshape(2, 8)
+        value = 2 * m.conj().T @ (m @ z.transpose(perm).reshape(8, -1))
+        return value.reshape(b.shape).transpose(np.argsort(perm))
+
+    _check(jittorb, y, np.tensordot(a, b, axes), jittor_device)
+    for value, ref in ((grad, b), (again, b), (hvp, v)):
+        _check(jittorb, value, hessian(ref), jittor_device)
+
+    # Even a dense view may alias its input when view semantics are enabled.
+    calls.clear()
+    with jt.flag_scope(transpose_storage_view=1):
+        view = x.transpose((1, 0, 2, 3, 4, 5, 6, 7))
+        plain = jittorb.tensordot(matrix, x, axes)
+    strided = jittorb.tensordot(matrix, view, axes)
+    assert not calls
+    _check(jittorb, plain, np.tensordot(a, b, axes), jittor_device)
+    _check(jittorb, strided, np.tensordot(a, b.swapaxes(0, 1), axes), jittor_device)
 
 
 @pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])

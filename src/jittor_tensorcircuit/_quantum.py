@@ -297,8 +297,11 @@ class PauliSum:
     def measure(self, psi: Tensor, weights: Optional[Tensor] = None) -> Tensor:
         w = self.weights if weights is None else self._check_weights(weights)
         if w is None:
-            product = self.apply(psi)
-            return (jt.conj(psi) * product).real.sum()
+            # Reduce over amplitudes, not one axis per qubit. Keeping the
+            # product flat also avoids a high-rank broadcast in backward.
+            state = self._state(psi)
+            product = self.apply(state)
+            return (jt.conj(state) * product).real.sum()
         moments = self.moments(psi)
         dtype = psi.dtype if "complex" in str(w.dtype) else moments.dtype
         return (w.cast(dtype) * moments).sum(dim=-1)

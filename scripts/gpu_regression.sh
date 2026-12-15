@@ -8,6 +8,9 @@ export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 python scripts/gpu_smoke.py
 python -m pytest -q --jittor-device=cuda \
     tests/unit/test_capture_step.py \
+    tests/unit/test_tensordot_cuda_plan.py \
+    tests/unit/test_tensordot_contracts.py \
+    tests/unit/test_tensordot_edges.py \
     tests/unit/test_memory_efficient_grad.py \
     tests/unit/test_qr_fastpath.py \
     tests/unit/test_linearize_grad.py \

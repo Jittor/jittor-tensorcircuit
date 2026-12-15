@@ -117,7 +117,21 @@ Corresponds to [README Figure 4](../README_en.md#gpu-performance), total wall-cl
 
 ### 5.2 Cold Cache & Other Circuit Types
 
-- **Cold-cache first run**: Compiling CUDA kernels for an unseen circuit on a fresh machine or empty `JITTOR_HOME` takes a one-time ~62 s (12q 4L) to ~87 s (20q 10L); artifacts persist locally, keeping subsequent warm-cache first calls at 2–3 s.
+#### Cold start for TFIM energy and gradients
+
+On 2026-12-15 each configuration ran in a fresh process on the same RTX 6000D. Each run started with an empty CUDA operator cache and retained the Jittor core and external libraries. Timing began with inputs on the GPU and ended at device synchronization. Each cell represents one first call. Reductions use `6ea3c34` as the baseline. The historical 62 s and 87 s measurements came from a separate L20Z environment.
+
+| Circuit | Mode | main (`dea7d97`) | Auto fusion (`6ea3c34`) | Optimized | Reduction |
+|---|---|---:|---:|---:|---:|
+| 12 qubits × 4 layers | Eager | 35.02 s | 32.49 s | 29.56 s | 9.0% |
+| 12 qubits × 4 layers | Capture Graph | 35.02 s | 32.42 s | 28.91 s | 10.8% |
+| 20 qubits × 10 layers | Eager | 59.02 s | 63.25 s | 34.72 s | 45.1% |
+| 20 qubits × 10 layers | Capture Graph | 60.54 s | 63.82 s | 34.04 s | 46.7% |
+
+Pauli measurements with fixed real weights reduce a flat amplitude vector. CUDA contractions group adjacent axes that move together and add unit axes so several permutations can share a kernel. The 20-qubit workload compiled 4 `fuse_transpose` variants, down from 11. With the disk cache populated, a fresh process took 0.60 s (Eager) or 0.56 s (Capture Graph) for the optimized 20-qubit first call. In a separate test with five warmups after the first call, median latency over ten in-process CUDA Graph replays went from 3.49 to 3.47 ms at 12 qubits and from 26.12 to 25.69 ms at 20 qubits.
+
+#### Other circuits
+
 - **Statevector batched sampling (8192 shots)**: At 12 / 20 / 24 qubits, Jittor capture+graph takes **1.07 ms / 2.53 ms / 10.2 ms** (vs. JAX `jit` 0.62 / 1.03 / 1.77 ms; PyTorch eager 46.3 / 76.7 / 93.3 ms).
 - **`DMCircuit` (2-layer depolarizing)**: At 8 / 12 qubits, Jittor capture+graph takes **2.97 ms / 62.0 ms** (vs. JAX `jit` 1.19 / 22.5 ms; TF XLA 1.50 / 22.4 ms; PyTorch eager 101.4 / 147.3 ms).
 - **`MPSCircuit` (4 layers, bond dimension χ = 16)**: At 8 / 16 / 32 qubits, Jittor eager takes **354.7 ms / 957.6 ms / 13.6 s**, trailing JAX `jit` (26.9 / 64.6 / 145.8 ms) and TF `tf.function` (83.5 / 184.3 / 384.7 ms).
