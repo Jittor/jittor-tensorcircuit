@@ -31,6 +31,7 @@ def enable() -> Any:
 
     from .backend import JittorBackend
     from ._auto_pauli import install
+    from ._contraction import install_trace_order
 
     register_backend = getattr(tc_backends, "register_backend", None)
     if register_backend is not None:
@@ -44,6 +45,7 @@ def enable() -> Any:
         _register_interfaces()
     _register_autoray()
     _register_quantum()
+    install_trace_order()
     install()
     return JittorBackend
 

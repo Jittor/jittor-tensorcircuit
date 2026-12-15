@@ -957,6 +957,22 @@ class JittorBackend(
             return jt.all(a)
         return jt.all(a, tuple(axis))
 
+    def probability_sample(
+        self, shots: int, p: Tensor, status: Optional[Tensor] = None, g: Any = None
+    ) -> Tensor:
+        """Keep normalization, cumulative masses and search thresholds in float64."""
+        if self.dtype(p) == "float32":
+            if status is None:
+                # Draw before widening: TensorCircuit chooses the number of
+                # uniforms per shot from the original probability dtype.
+                shape = (shots,) if p.shape[0] <= 4096 else (shots, 2)
+                if g is None:
+                    status = self.implicit_randu(shape=shape, dtype="float32")
+                else:
+                    status = self.stateful_randu(g, shape=shape, dtype="float32")
+            p = self.cast(p, "float64")
+        return super().probability_sample(shots, p, status, g)
+
     def searchsorted(self, a: Tensor, v: Tensor, side: str = "left") -> Tensor:
         return jt.searchsorted(
             self.convert_to_tensor(a), self.convert_to_tensor(v), side=side

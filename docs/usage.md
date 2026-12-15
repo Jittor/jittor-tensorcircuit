@@ -318,6 +318,8 @@ cache.clear()  # 释放缓存引用，现有 H 仍可使用
 
 ### 3.3 含噪声密度矩阵线路（`DMCircuit`）
 
+调用 `jtc.enable()` 后，TensorNetwork 自动对同一个 Jittor 节点的多个轴对求迹时，按每对中较小的轴号排序。重复执行相同线路可复用已编译的转置内核。显式调用 `flatten_edges(edges)` 时仍遵循传入顺序。
+
 支持内置噪声信道（如 `depolarizing`）及自定义 Kraus 算符（`general_kraus`），支持对噪声参数与门参数联合求导：
 
 ```python
@@ -398,6 +400,8 @@ TensorCircuit 提供两种采样路径：
 
 - **整态逆 CDF 采样（`allow_state=True`）**：先计算完整态矢量，再做并行逆 CDF 采样。在比特数可放入内存/显存时（如 ≤ 24 比特）GPU 吞吐很高，并且当外部传入 `status` 时可配合 `K.capture_step` 加速。
 - **张量网络逐比特采样（`allow_state=False`）**：避免构造完整 $2^n$ 态矢量。
+
+对于 `float32` 概率，`K.probability_sample` 用 `float64` 计算归一化、累积概率与查找阈值。原始量子态精度和随机数流保持不变，累计概率缓冲区需要更多显存。传入形状为 `(shots,)` 的 `status` 时使用全局累积概率。超过 4096 个结果时，`(shots, 2)` 的两列依次选择分块与块内结果，默认也按此形状生成随机数。固定随机数时，靠近概率分界的样本可能与旧版本不同。
 
 ```python
 c = tc.Circuit(4)

@@ -318,6 +318,8 @@ For a fixed sparsity pattern, `H2 = K.sparse_with_values(H, values)` reuses COO 
 
 ### 3.3 Noisy Density-Matrix Circuits (`DMCircuit`)
 
+After `jtc.enable()`, TensorNetwork orders automatic traces on a Jittor node by the lower axis of each pair. Repeated contractions of the same circuit can then share compiled transpose kernels. Explicit calls to `flatten_edges(edges)` keep the supplied order.
+
 Built-in noise channels (such as `depolarizing`) and custom Kraus operators (`general_kraus`) are supported, including differentiation with respect to both gate and noise parameters:
 
 ```python
@@ -398,6 +400,8 @@ TensorCircuit exposes two sampling paths:
 
 - **Statevector inverse-CDF sampling (`allow_state=True`)**: Materializes the full statevector and samples in parallel. Fast on GPU when the state fits in memory (e.g., ≤ 24 qubits), and compatible with `K.capture_step` when external `status` is supplied.
 - **Tensor-network sequential sampling (`allow_state=False`)**: Avoids materializing the full $2^n$ statevector.
+
+For `float32` probabilities, `K.probability_sample` uses `float64` for normalization, cumulative masses and search thresholds. This preserves the state precision and random stream while increasing the memory needed for cumulative probabilities. A `status` of shape `(shots,)` selects outcomes from the global CDF. Above 4096 outcomes, the two columns of `(shots, 2)` select a block and then an outcome within it, which is also the default draw shape. For fixed uniforms, samples near a CDF boundary may differ from older versions.
 
 ```python
 c = tc.Circuit(4)

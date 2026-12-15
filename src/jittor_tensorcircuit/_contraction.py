@@ -1,12 +1,36 @@
 """Tensor contraction and CUDA tensordot planning."""
 
-from functools import lru_cache, reduce
+from functools import lru_cache, reduce, wraps
 from operator import index as integer_index, mul
-from typing import Optional, Sequence, Tuple, Union
+from typing import Any, Optional, Sequence, Tuple, Union
 
 import jittor as jt
 
 from ._types import Tensor
+
+
+def install_trace_order() -> None:
+    """Stabilize the permutation used by TensorNetwork for automatic traces."""
+    from tensornetwork import network_components as nc
+
+    original = nc.flatten_edges_between
+    if getattr(original, "_jittor_trace_order", False):
+        return
+
+    @wraps(original)
+    def flatten_edges_between(node1: Any, node2: Any) -> Any:
+        if node1 is not node2 or node1.backend.name != "jittor":
+            return original(node1, node2)
+        # A set of trace edges can change order at every contraction. Each
+        # pair must move together, but their common order is immaterial to
+        # the trace. Match TensorNetwork's lower-axis-first convention.
+        edges = nc.get_shared_edges(node1, node2)
+        if not edges:
+            return None
+        return nc.flatten_edges(sorted(edges, key=lambda e: min(e.axis1, e.axis2)))
+
+    setattr(flatten_edges_between, "_jittor_trace_order", True)
+    nc.flatten_edges_between = flatten_edges_between
 
 
 @lru_cache(maxsize=256)
