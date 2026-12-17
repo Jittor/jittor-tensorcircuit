@@ -125,9 +125,14 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         *,
         memory_efficient: bool = False,
     ) -> Callable[..., Any]:
-        value_and_grad = self.value_and_grad(
-            f, argnums, has_aux, memory_efficient=memory_efficient
-        )
+        if not isinstance(memory_efficient, bool):
+            raise TypeError("memory_efficient must be a bool")
+        if memory_efficient:
+            value_and_grad = self.value_and_grad(
+                f, argnums, has_aux, memory_efficient=True
+            )
+        else:
+            value_and_grad = self.value_and_grad(f, argnums, has_aux)
 
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             value, gradients = value_and_grad(*args, **kwargs)
@@ -422,10 +427,14 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         parts: List[List[Any]] = [[] for _ in indices]
         for start in range(0, size, chunk_size):
             window = slice(start, min(size, start + chunk_size))
-            args = tuple(
-                self.tree_map(lambda leaf: leaf[window], arg) if i in selected else arg
-                for i, arg in enumerate(prepared)
-            )
+            args = list(prepared)
+            for i in selected:
+                arg = prepared[i]
+                args[i] = (
+                    arg[window]
+                    if isinstance(arg, jt.Var)
+                    else self.tree_map(lambda leaf: leaf[window], arg)
+                )
             result = mapped(*args, **kwargs)
             values = result[0] if has_aux else result
             gradients = self._gradients_for_args(self.sum(values), args, indices)

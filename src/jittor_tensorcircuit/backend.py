@@ -961,6 +961,7 @@ class JittorBackend(
         self, shots: int, p: Tensor, status: Optional[Tensor] = None, g: Any = None
     ) -> Tensor:
         """Keep normalization, cumulative masses and search thresholds in float64."""
+        p = self.convert_to_tensor(p)
         if self.dtype(p) == "float32":
             if status is None:
                 # Draw before widening: TensorCircuit chooses the number of

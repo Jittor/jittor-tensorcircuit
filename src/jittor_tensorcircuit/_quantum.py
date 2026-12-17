@@ -1,6 +1,6 @@
 """Matrix-free Pauli measurements and TensorCircuit COO compatibility."""
 
-from typing import Any, Optional, Tuple
+from typing import Any, Optional, Sequence, Tuple
 
 import jittor as jt
 import numpy as np
@@ -11,17 +11,33 @@ from ._types import JITTOR_TENSOR_TYPES, Tensor
 _Y_PHASES = np.array([1.0, -1.0j, -1.0, 1.0j])
 
 
-# Each output amplitude gathers one input per Pauli string. Only the final
-# H|psi> is materialized, regardless of the number of measurement terms.
-_PAULI_ROW = """
+def _check_kernel_bounds(
+    batch_size: int, state_len: int, *, grid_blocks: int = 0
+) -> None:
+    if batch_size * state_len > (1 << 31) - 1:
+        raise ValueError("flattened batch state length must fit signed int32")
+    if grid_blocks > (1 << 31) - 1:
+        raise ValueError("CUDA grid block count must fit signed int32")
+
+
+# Share the gather order between H|psi> and the fused expectation.
+_PAULI_SUM = """
+    const auto center = @in0(i);
+    int prev_flip = 0;
+    auto gathered = center;
     in0_type total(0);
     for (int t = 0; t < in1_shape0; ++t) {
+        const int flip = @in1(t, 0);
+        if (flip != prev_flip) {
+            prev_flip = flip;
+            gathered = (flip == 0) ? center : @in0(i ^ flip);
+        }
         const unsigned bits = i & @in1(t, 1);
-        const auto term = @in2(t) * @in0(i ^ @in1(t, 0));
+        const auto term = @in2(t) * gathered;
         total = (POPCOUNT(bits) & 1) ? total - term : total + term;
     }
-    @out(i) = total;
 """
+_PAULI_ROW = _PAULI_SUM + "@out(i) = total;"
 _PAULI_CPU = (
     "for (int i = 0; i < in0_shape0; ++i) {"
     + _PAULI_ROW.replace("POPCOUNT", "__builtin_popcount")
@@ -34,7 +50,7 @@ __global__ static void pauli_mvp(@ARGS_DEF) {
     if (i >= in0_shape0) return;
     ROW_BODY
 }
-pauli_mvp<<<(in0_shape0 + 255) / 256, 256>>>(@ARGS);
+pauli_mvp<<<(in0_shape0 + 255u) / 256, 256>>>(@ARGS);
 """.replace(
     "ROW_BODY", _PAULI_ROW.replace("POPCOUNT", "__popc")
 )
@@ -43,6 +59,8 @@ pauli_mvp<<<(in0_shape0 + 255) / 256, 256>>>(@ARGS);
 def _product_kernel(state: Tensor, masks: Tensor, coefficients: Tensor) -> Tensor:
     # A flat offset preserves the batch index under XOR because all masks
     # act on the low n bits. Only the coefficients may vary across states.
+    size = state.shape[0]
+    _check_kernel_bounds(1, size, grid_blocks=(size + 255) // 256)
     cpu, cuda = _PAULI_CPU, _PAULI_CUDA
     if len(coefficients.shape) == 2:
         index = "@in2(i / (in0_shape0 / in2_shape0), t)"
@@ -62,7 +80,10 @@ class _PauliProduct(jt.Function):  # type: ignore[misc]
         self.coefficients = coefficients
 
     def execute(self, state: Tensor) -> Tensor:
-        return _product_kernel(state, self.masks, self.coefficients.cast(state.dtype))
+        coefficients = self.coefficients
+        if str(coefficients.dtype) != str(state.dtype):
+            coefficients = coefficients.cast(state.dtype)
+        return _product_kernel(state, self.masks, coefficients)
 
     def grad(self, cotangent: Tensor) -> Tensor:
         # Real Pauli weights imply H† = H. Reapply the differentiable
@@ -70,18 +91,101 @@ class _PauliProduct(jt.Function):  # type: ignore[misc]
         return self(cotangent)
 
 
+_EXPECTATION_LOOP = """
+    double acc = 0;
+    for (int i = start; i < in0_shape1; i += stride) {
+        PAULI_SUM
+        acc += (double)center.real * (double)total.real
+             + (double)center.imag * (double)total.imag;
+    }
+""".replace(
+    "PAULI_SUM", _PAULI_SUM.replace("@in0(", "@in0(b, ")
+)
+_EXPECTATION_CPU = """
+for (int b = 0; b < in0_shape0; ++b) {
+    const int start = 0, stride = 1;
+    LOOP
+    @out(b, 0) = acc;
+}
+""".replace(
+    "LOOP", _EXPECTATION_LOOP.replace("POPCOUNT", "__builtin_popcount")
+)
+_EXPECTATION_CUDA = """
+__global__ static void pauli_expectation(@ARGS_DEF) {
+    @PRECALC
+    const int b = blockIdx.x / out_shape1, group = blockIdx.x % out_shape1;
+    const int lane = threadIdx.x;
+    const int start = group * blockDim.x + lane, stride = out_shape1 * blockDim.x;
+    LOOP
+    __shared__ double sdata[256];
+    sdata[lane] = acc;
+    __syncthreads();
+    for (int offset = 128; offset; offset >>= 1) {
+        if (lane < offset) sdata[lane] += sdata[lane + offset];
+        __syncthreads();
+    }
+    if (lane == 0) @out(b, group) = sdata[0];
+}
+pauli_expectation<<<out_shape0 * out_shape1, 256>>>(@ARGS);
+""".replace(
+    "LOOP", _EXPECTATION_LOOP.replace("POPCOUNT", "__popc")
+)
+
+
+def _reduction_groups(rows: int, state_len: int) -> int:
+    if not jt.flags.use_cuda:
+        return 1
+    return min((state_len + 255) // 256, max(1, 4096 // rows))
+
+
+class _FixedPauliExpectation(jt.Function):  # type: ignore[misc]
+    def __init__(self, fixed: _PauliProduct):
+        self.fixed = fixed
+
+    def execute(self, state: Tensor) -> Tensor:
+        self.state = state
+        batch, size = state.shape
+        groups = _reduction_groups(batch, size)
+        _check_kernel_bounds(batch, size, grid_blocks=batch * groups)
+        coefficients = self.fixed.coefficients
+        if str(coefficients.dtype) != str(state.dtype):
+            coefficients = coefficients.cast(state.dtype)
+        partials = jt.code(
+            (batch, groups),
+            "float32" if str(state.dtype) == "complex64" else "float64",
+            [state, self.fixed.masks, coefficients],
+            cpu_src=_EXPECTATION_CPU,
+            cuda_src=_EXPECTATION_CUDA,
+        )
+        return partials.sum(dim=1)
+
+    def grad(self, g: Tensor) -> Tensor:
+        # Keep both the state and the incoming cotangent in the AD graph.
+        product = self.fixed(self.state.reshape((-1,))).reshape(self.state.shape)
+        scale = (g * 2).reshape((-1, 1)).cast(product.dtype)
+        return scale * product
+
+
 # Compute all <left|P_t|right> without constructing a terms-by-state array.
 # Bound the scratch space by splitting each dot product into a small number
 # of partial sums, with at least one block per term.
 _OVERLAP_LOOP = """
     ACCUMULATOR re_sum = 0, im_sum = 0;
-    for (int i = start; i < in0_shape1; i += stride) {
-        const auto a = @in0(b, i);
-        const auto z = in0_type(a.real, -a.imag) * @in1(b, i ^ @in2(t, 0));
-        const unsigned bits = i & @in2(t, 1);
-        const auto signed_z = (POPCOUNT(bits) & 1) ? -z : z;
-        re_sum += signed_z.real;
-        im_sum += signed_z.imag;
+    const int flip = @in2(t, 0), sign_mask = @in2(t, 1);
+    if (SELF_OVERLAP && flip == 0) {
+        for (int i = start; i < in0_shape1; i += stride) {
+            const auto a = @in0(b, i);
+            const auto norm2 = a.real * a.real + a.imag * a.imag;
+            re_sum += (POPCOUNT(i & sign_mask) & 1) ? -norm2 : norm2;
+        }
+    } else {
+        for (int i = start; i < in0_shape1; i += stride) {
+            const auto a = @in0(b, i);
+            const auto z = in0_type(a.real, -a.imag) * @in1(b, i ^ flip);
+            const auto signed_z = (POPCOUNT(i & sign_mask) & 1) ? -z : z;
+            re_sum += signed_z.real;
+            im_sum += signed_z.imag;
+        }
     }
 """
 _OVERLAP_CPU = """
@@ -135,6 +239,7 @@ class _WeightedProduct(jt.Function):  # type: ignore[misc]
 
     def execute(self, state: Tensor, weights: Tensor) -> Tensor:
         self.state, self.weights = state, weights
+        assert self.plan.phases is not None
         coefficients = weights * self.plan.phases.cast(state.dtype)
         return _product_kernel(
             state.reshape((-1,)), self.plan.masks, coefficients
@@ -153,12 +258,12 @@ class _PauliOverlaps(jt.Function):  # type: ignore[misc]
 
     def execute(self, left: Tensor, right: Optional[Tensor] = None) -> Tensor:
         self.left, self.right = left, right
-        groups = 1
-        if jt.flags.use_cuda:
-            groups = min(
-                (left.shape[1] + 255) // 256,
-                max(1, 4096 // (left.shape[0] * self.plan.count)),
-            )
+        batch, size = left.shape
+        rows = batch * self.plan.count
+        groups = _reduction_groups(rows, size)
+        _check_kernel_bounds(batch, size, grid_blocks=rows * groups)
+        assert self.plan.phases is not None
+        same = "true" if right is None else "false"
         parts = jt.code(
             (left.shape[0], self.plan.count, groups),
             left.dtype,
@@ -168,8 +273,8 @@ class _PauliOverlaps(jt.Function):  # type: ignore[misc]
                 self.plan.masks,
                 self.plan.phases.cast(left.dtype),
             ],
-            cpu_src=_OVERLAP_CPU,
-            cuda_src=_OVERLAP_CUDA,
+            cpu_src=_OVERLAP_CPU.replace("SELF_OVERLAP", same),
+            cuda_src=_OVERLAP_CUDA.replace("SELF_OVERLAP", same),
         )
         values = parts.sum(dim=2)
         return values.real if right is None else values
@@ -212,15 +317,53 @@ class PauliSum:
         flip = ((codes == 1) | (codes == 2)) @ bits
         sign = (codes >= 2) @ bits
         phases = _Y_PHASES[np.count_nonzero(codes == 2, axis=1) % 4]
+        if weights is None:
+            weights = np.ones(self.count)
+        self._initialize(np.stack((flip, sign), axis=1), phases, weights)
+
+    @classmethod
+    def _from_packed(
+        cls,
+        n: int,
+        packed: Sequence[Tuple[int, int, int]],
+        weights: Any,
+        *,
+        need_phases: bool = True,
+        coeff_dtype: str = "complex128",
+    ) -> "PauliSum":
+        """Build an internal plan from validated automatic measurement terms."""
+        plan = cls.__new__(cls)
+        plan.count, plan.n = len(packed), n
+        masks = np.array([(f, s) for f, s, _ in packed], dtype=np.int32)
+        phases = _Y_PHASES[
+            np.fromiter((p for _, _, p in packed), dtype=np.intp, count=plan.count)
+        ]
+        plan._initialize(
+            masks, phases, weights, need_phases=need_phases, coeff_dtype=coeff_dtype
+        )
+        return plan
+
+    def _initialize(
+        self,
+        masks: np.ndarray,
+        phases: np.ndarray,
+        weights: Any,
+        *,
+        need_phases: bool = True,
+        coeff_dtype: str = "complex128",
+    ) -> None:
         self.fixed: Optional[_PauliProduct] = None
-        self.weights = None
+        self.weights: Optional[Tensor] = None
+        self._complex_host_weights = False
         with jt.no_grad():
-            self.masks = jt.array(np.stack((flip, sign), axis=1), dtype="int32")
-            self.phases = jt.array(phases, dtype="complex128")
+            self.masks = jt.array(masks, dtype="int32")
+            self.phases = jt.array(phases, dtype="complex128") if need_phases else None
+        if weights is None:
+            return
         if isinstance(weights, JITTOR_TENSOR_TYPES):
             self.weights = self._check_weights(weights)
             return
-        w = np.ones(self.count) if weights is None else np.asarray(weights)
+        w = np.asarray(weights)
         if (
             w.ndim < 1
             or not w.size
@@ -229,10 +372,11 @@ class PauliSum:
             or not np.isfinite(w).all()
         ):
             raise ValueError("expected one finite numeric weight per Pauli string")
+        self._complex_host_weights = bool(np.iscomplexobj(w))
         with jt.no_grad():
             if w.ndim == 1 and not np.any(w.imag):
                 self.fixed = _PauliProduct(
-                    self.masks, jt.array(w.real * phases, dtype="complex128")
+                    self.masks, jt.array(w.real * phases, dtype=coeff_dtype)
                 )
             else:
                 self.weights = jt.array(
@@ -297,11 +441,14 @@ class PauliSum:
     def measure(self, psi: Tensor, weights: Optional[Tensor] = None) -> Tensor:
         w = self.weights if weights is None else self._check_weights(weights)
         if w is None:
-            # Reduce over amplitudes, not one axis per qubit. Keeping the
-            # product flat also avoids a high-rank broadcast in backward.
-            state = self._state(psi)
-            product = self.apply(state)
-            return (jt.conj(state) * product).real.sum()
+            assert self.fixed is not None
+            state, axes = _unpack(self._state(psi))
+            energy = _FixedPauliExpectation(self.fixed)(
+                state.reshape((-1, 1 << self.n))
+            )
+            if self._complex_host_weights:
+                energy = energy.cast(psi.dtype)
+            return _wrap(energy.reshape(tuple(state.shape[:-1])), axes)
         moments = self.moments(psi)
         dtype = psi.dtype if "complex" in str(w.dtype) else moments.dtype
         return (w.cast(dtype) * moments).sum(dim=-1)

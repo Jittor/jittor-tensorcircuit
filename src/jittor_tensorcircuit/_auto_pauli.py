@@ -1,7 +1,7 @@
 """Combine lazy scalar Pauli expressions on one cached Circuit state."""
 
 from functools import wraps
-from typing import Any, Optional, Sequence
+from typing import Any, Optional, Sequence, Tuple
 from weakref import ref
 
 import jittor as jt
@@ -11,10 +11,13 @@ from . import _auto_pauli_enabled as _enabled
 from ._native_vmap import is_native_vmap_active
 from ._quantum import PauliSum
 
+_Packed = Tuple[Tuple[int, int, int], ...]
+_Terms = Tuple[Any, int, _Packed, tuple]
 
-def _codes(n: int, ps: Any, *xyz: Any) -> Optional[tuple]:
-    row = [0] * n
-    for code, sites in enumerate((ps,) if ps is not None else xyz, 1):
+
+def _encode_term(n: int, ps: Any, *xyz: Any) -> Optional[Tuple[int, int, int]]:
+    flip = sign = y_count = used_mask = 0
+    for axis, sites in enumerate((ps,) if ps is not None else xyz, 1):
         if sites is None:
             continue
         if not isinstance(sites, (tuple, list, range, np.ndarray)) or (
@@ -28,26 +31,39 @@ def _codes(n: int, ps: Any, *xyz: Any) -> Optional[tuple]:
             if ps is not None:
                 if pos >= n or not 0 <= i <= 3:
                     return None
-                row[pos] = i
-            elif 0 <= i < n and not row[i]:
-                row[i] = code
+                site, code = pos, i
             else:
-                return None
-    return tuple(row)
+                if not 0 <= i < n:
+                    return None
+                site, code = i, axis
+            bit = 1 << (n - 1 - site)
+            if ps is None:
+                if used_mask & bit:
+                    return None
+                used_mask |= bit
+            if code == 1:
+                flip |= bit
+            elif code == 2:
+                flip |= bit
+                sign |= bit
+                y_count += 1
+            elif code == 3:
+                sign |= bit
+    return flip, sign, y_count & 3
 
 
 def _version(x: Any) -> tuple:
     return (x.id, x._autograd_version(), x.is_stop_grad())
 
 
-def _remember(result: Any, node: Any, rows: tuple, weights: tuple) -> Any:
+def _remember(result: Any, node: Any, n: int, packed: _Packed, weights: tuple) -> Any:
     # Saving a scalar after inference must not pin an entire state vector.
-    result._terms = ref(node), rows, weights
+    result._terms = ref(node), n, packed, weights
     result._stamp = _version(result), _version(node.tensor), jt.flags.no_grad
     return result
 
 
-def _tag(value: Any, node: Any, rows: tuple, weights: tuple) -> Any:
+def _tag(value: Any, node: Any, n: int, packed: _Packed, weights: tuple) -> Any:
     # Like Jittor Parameter, keep a real Var with ordinary dispatch for every
     # operation we do not specialize. clone preserves the backward edge.
     token = jt.core._set_tensor_frontend_type(_Measurement)
@@ -55,7 +71,21 @@ def _tag(value: Any, node: Any, rows: tuple, weights: tuple) -> Any:
         result = jt.Var.clone(value)
     finally:
         jt.core._reset_tensor_frontend_type(token)
-    return _remember(result, node, rows, weights)
+    return _remember(result, node, n, packed, weights)
+
+
+def _tag_cast(
+    value: Any, dtype: Any, node: Any, n: int, packed: _Packed, weights: tuple
+) -> Any:
+    # Only a dtype change guarantees a fresh handle for measurement metadata.
+    if value.dtype == dtype:
+        return _tag(value, node, n, packed, weights)
+    token = jt.core._set_tensor_frontend_type(_Measurement)
+    try:
+        result = value.cast(dtype)
+    finally:
+        jt.core._reset_tensor_frontend_type(token)
+    return _remember(result, node, n, packed, weights)
 
 
 def _coefficients(weights: Sequence[Any], dtype: Any) -> Any:
@@ -67,26 +97,39 @@ def _coefficients(weights: Sequence[Any], dtype: Any) -> Any:
     )
 
 
-def _measure(node: Any, rows: tuple, weights: tuple, dtype: Any) -> Any:
+def _measure(node: Any, n: int, packed: _Packed, weights: tuple, dtype: Any) -> Any:
     dynamic = any(isinstance(w, jt.Var) for w in weights)
+    if not dynamic and str(dtype) in ("complex64", "float32") and len(weights) > 1:
+        # Small terms can disappear in H|psi> before large contributions cancel.
+        nonzero = [abs(w) for w in weights if w != 0]
+        if nonzero and max(nonzero) > 1024.0 * min(nonzero):
+            dynamic = True
     # Each graph owns its constants. Sharing Jittor buffers between eager
     # execution and CUDA capture can block graph pool creation.
-    plan = PauliSum(np.asarray(rows, np.uint8), None if dynamic else weights)
     if dynamic:
+        plan = PauliSum._from_packed(n, packed, None, need_phases=True)
         value = plan.measure(node.tensor, _coefficients(weights, dtype))
     else:
+        need_phases = any(w.imag != 0 for w in weights)
+        plan = PauliSum._from_packed(
+            n,
+            packed,
+            weights,
+            need_phases=need_phases,
+            coeff_dtype=str(node.tensor.dtype),
+        )
         value = plan.measure(node.tensor)
-    return _tag(value.cast(dtype), node, rows, weights)
+    return _tag_cast(value, dtype, node, n, packed, weights)
 
 
 class _Measurement(jt.Var):  # type: ignore[misc]
     __slots__ = ()
     _frontend_result_type = jt.Var
 
-    def _live_terms(self) -> Optional[tuple]:
+    def _live_terms(self) -> Optional[_Terms]:
         if not _enabled.get() or not hasattr(self, "_terms"):
             return None
-        owner, rows, weights = self._terms
+        owner, n, packed, weights = self._terms
         node = owner()
         if node is None or self._stamp != (
             _version(self),
@@ -94,18 +137,18 @@ class _Measurement(jt.Var):  # type: ignore[misc]
             jt.flags.no_grad,
         ):
             return None
-        return node, rows, weights
+        return node, n, packed, weights
 
     def _combine(self, other: Any, subtract: bool) -> Any:
         left = self._live_terms()
         right = other._live_terms() if isinstance(other, _Measurement) else None
         if left and right:
-            node, rows, weights = left
-            rhs, more, coeff = right
-            if node is rhs and self.dtype == other.dtype:
+            node, n, packed, weights = left
+            rhs, rhs_n, more, coeff = right
+            if node is rhs and n == rhs_n and self.dtype == other.dtype:
                 if subtract:
                     coeff = tuple(-w for w in coeff)
-                return _measure(node, rows + more, weights + coeff, self.dtype)
+                return _measure(node, n, packed + more, weights + coeff, self.dtype)
         return super().__sub__(other) if subtract else super().__add__(other)
 
     def __add__(self, other: Any) -> Any:
@@ -114,13 +157,20 @@ class _Measurement(jt.Var):  # type: ignore[misc]
     def __sub__(self, other: Any) -> Any:
         return self._combine(other, True)
 
+    def _neutral_zero(self, other: Any) -> bool:
+        return (
+            type(other) in (float, int, complex)
+            and other == 0
+            and (not isinstance(other, complex) or "complex" in str(self.dtype))
+        )
+
     def __radd__(self, other: Any) -> Any:
-        if type(other) in (float, int) and other == 0 and (terms := self._live_terms()):
+        if self._neutral_zero(other) and (terms := self._live_terms()):
             return _tag(self, *terms)
         return super().__radd__(other)
 
     def __rsub__(self, other: Any) -> Any:
-        if type(other) in (float, int) and other == 0 and self._live_terms():
+        if self._neutral_zero(other) and self._live_terms():
             return -self
         return super().__rsub__(other)
 
@@ -146,11 +196,12 @@ class _Measurement(jt.Var):  # type: ignore[misc]
         if not terms or self.dtype == value.dtype:
             return value
         # Each Pauli moment is real, so projection distributes over the sum.
-        node, rows, weights = terms
+        node, n, packed, weights = terms
         return _tag(
             value,
             node,
-            rows,
+            n,
+            packed,
             tuple(
                 w if isinstance(w, jt.Var) and "complex" not in str(w.dtype) else w.real
                 for w in weights
@@ -168,10 +219,30 @@ class _Measurement(jt.Var):  # type: ignore[misc]
             other
         ):
             return value
-        node, rows, weights = terms
-        return _tag(value, node, rows, tuple(w * other for w in weights))
+        node, n, packed, weights = terms
+        return _tag(value, node, n, packed, tuple(w * other for w in weights))
 
     __rmul__ = __mul__
+
+    def __truediv__(self, other: Any) -> Any:
+        value = super().__truediv__(other)
+        if (
+            (terms := self._live_terms())
+            and value.dtype == self.dtype
+            and isinstance(other, (float, int, complex, np.number))
+            and not isinstance(other, bool)
+            and np.isfinite(other)
+            and other != 0
+        ):
+            node, n, packed, weights = terms
+            # A real tensor coefficient need not support the same scalar
+            # promotion as the complex measurement. Keep the native quotient.
+            if isinstance(other, (complex, np.number)) and any(
+                isinstance(w, jt.Var) for w in weights
+            ):
+                return value
+            return _tag(value, node, n, packed, tuple(w / other for w in weights))
+        return value
 
     def __neg__(self) -> Any:
         return self * -1
@@ -179,22 +250,24 @@ class _Measurement(jt.Var):  # type: ignore[misc]
 
 def stack_measurements(items: Sequence[Any]) -> Any:
     """Fuse a vector of single terms without reducing or reordering them."""
-    rows: list[tuple] = []
+    packed: list[Tuple[int, int, int]] = []
     weights: list[Any] = []
     node = None
+    n = 0
     for item in items:
         terms = item._live_terms() if isinstance(item, _Measurement) else None
-        if not terms or len(terms[1]) != 1 or item.dtype != items[0].dtype:
+        if not terms or len(terms[2]) != 1 or item.dtype != items[0].dtype:
             return None
+        owner, qubits, term, coeff = terms
         if node is None:
-            node = terms[0]
-        elif node is not terms[0]:
+            node, n = owner, qubits
+        elif node is not owner or n != qubits:
             return None
-        rows.append(terms[1][0])
-        weights.append(terms[2][0])
+        packed.append(term[0])
+        weights.append(coeff[0])
     if node is None:
         return None
-    plan = PauliSum(np.asarray(rows, np.uint8), None)
+    plan = PauliSum._from_packed(n, packed, None, need_phases=True)
     dtype = items[0].dtype
     result = plan.moments(node.tensor).cast(dtype)
     if all(not isinstance(w, jt.Var) and w == 1 for w in weights):
@@ -234,17 +307,18 @@ def install() -> None:
             and 0 < self._nqubits <= 30
             and not is_native_vmap_active()
         ):
-            row = _codes(self._nqubits, ps, x, y, z)
-            if row is not None:
+            n = self._nqubits
+            term = _encode_term(n, ps, x, y, z)
+            if term is not None:
                 if getattr(self, "state_tensor", None) is None:
                     self._copy_state_tensor()
                 state = self.state_tensor.tensor
                 if (
                     type(state) is jt.Var
-                    and tuple(state.shape) == (2,) * len(row)
+                    and tuple(state.shape) == (2,) * n
                     and str(state.dtype) in ("complex64", "complex128")
                 ):
-                    return _measure(self.state_tensor, (row,), (1,), state.dtype)
+                    return _measure(self.state_tensor, n, (term,), (1,), state.dtype)
         return original(self, x, y, z, ps, reuse, noise_conf, nmc, status, **kws)
 
     setattr(expectation_ps, "_jittor_pauli", True)

@@ -90,12 +90,14 @@ def _qr_grad_square_and_deep(q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Te
     return result
 
 
-def _qr_grad(a: Tensor, q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
+def _qr_grad(
+    a: Optional[Tensor], q: Tensor, r: Tensor, dq: Tensor, dr: Tensor
+) -> Tensor:
     """Port of TensorCircuit's ``torchqr_grad`` for reduced QR."""
     rows, columns = q.shape[0], r.shape[1]
     if rows >= columns:
         return _qr_grad_square_and_deep(q, r, dq, dr)
-    y, u = a[:, rows:], r[:, :rows]
+    u = r[:, :rows]
     dv, du = dr[:, rows:], dr[:, :rows]
     if _replay_qr.get():
         dy = jt.matmul(q, dv)
@@ -103,6 +105,8 @@ def _qr_grad(a: Tensor, q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
             q, u, dq - jt.matmul(dy, _adjoint(r[:, rows:])), du
         )
         return jt.concat([dx, dy], dim=1)
+    assert a is not None
+    y = a[:, rows:]
     dx = _qr_grad_square_and_deep(q, u, dq + jt.matmul(y, _adjoint(dv)), du)
     return jt.concat([dx, jt.matmul(q, dv)], dim=1)
 
@@ -112,7 +116,9 @@ class _RegularizedQR(jt.Function):  # type: ignore[misc]
 
     def execute(self, a: Tensor) -> Tuple[Tensor, Tensor]:
         q, r = jt.linalg.qr(a)
-        self.saved = (a.detach(), q.detach(), r.detach())
+        self.replay = _replay_qr.get()
+        save_input = not self.replay and a.shape[0] < a.shape[1]
+        self.saved = (a.detach() if save_input else None, q.detach(), r.detach())
         return q, r
 
     def grad(self, dq: Optional[Tensor], dr: Optional[Tensor]) -> Tensor:
@@ -122,7 +128,12 @@ class _RegularizedQR(jt.Function):  # type: ignore[misc]
         # Saved factors are detached: this regularized branch is first-order
         # only. Propagate the core's guard instead of silently returning a
         # disconnected zero on a second backward.
-        return _qr_grad(a, q, r, dq, dr)._set_first_order_only()
+        # Backward may run after the forward capture context has exited.
+        token = _replay_qr.set(self.replay)
+        try:
+            return _qr_grad(a, q, r, dq, dr)._set_first_order_only()
+        finally:
+            _replay_qr.reset(token)
 
 
 def _qr_matrix(matrix: Tensor) -> Tuple[Tensor, Tensor]:

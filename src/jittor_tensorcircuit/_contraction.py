@@ -8,9 +8,14 @@ import jittor as jt
 
 from ._types import Tensor
 
+_Dims = Tuple[int, ...]
+_QubitPlan = Tuple[_Dims, _Dims]
+_TensordotPlan = Tuple[_Dims, _Dims, _Dims, _Dims, _Dims, _Dims, _Dims, _Dims, _Dims]
+
 
 def install_trace_order() -> None:
     """Stabilize the permutation used by TensorNetwork for automatic traces."""
+    import tensornetwork as tn
     from tensornetwork import network_components as nc
 
     original = nc.flatten_edges_between
@@ -31,6 +36,16 @@ def install_trace_order() -> None:
 
     setattr(flatten_edges_between, "_jittor_trace_order", True)
     nc.flatten_edges_between = flatten_edges_between
+    if getattr(tn, "flatten_edges_between", None) is original:
+        tn.flatten_edges_between = flatten_edges_between
+
+
+def _qubit_plan(shape: _Dims, axes: _Dims) -> _QubitPlan:
+    # Keep absent permutations and plans as empty tuples in the metadata cache.
+    rank = len(axes)
+    if 5 <= rank <= 30 and axes[-1] == rank - 1 and shape == (2,) * rank:
+        return _qubit_permutation(axes) or ((), ())
+    return (), ()
 
 
 @lru_cache(maxsize=256)
@@ -39,7 +54,7 @@ def _tensordot_plan(
     shape2: Tuple[int, ...],
     axes1: Tuple[int, ...],
     axes2: Tuple[int, ...],
-) -> Optional[Tuple[Tuple[int, ...], ...]]:
+) -> Optional[_TensordotPlan]:
     """Reuse immutable contraction metadata, never tensors or graph results."""
     # Keep native reductions, empty products and validation on their own paths.
     if len(axes1) != len(axes2) or 0 in shape1 or 0 in shape2:
@@ -55,9 +70,15 @@ def _tensordot_plan(
     left = tuple(shape1[i] for i in free1)
     right = tuple(shape2[i] for i in free2)
     perm1, perm2 = free1 + axes1, axes2 + free2
+    if perm1 == tuple(range(len(shape1))):
+        perm1 = ()
+    if perm2 == tuple(range(len(shape2))):
+        perm2 = ()
     return (
-        () if perm1 == tuple(range(len(shape1))) else perm1,
-        () if perm2 == tuple(range(len(shape2))) else perm2,
+        perm1,
+        perm2,
+        *_qubit_plan(shape1, perm1),
+        *_qubit_plan(shape2, perm2),
         (reduce(mul, left, 1), contracted),
         (contracted, reduce(mul, right, 1)),
         left + right,
@@ -65,9 +86,7 @@ def _tensordot_plan(
 
 
 @lru_cache(maxsize=256)
-def _qubit_permutation(
-    axes: Tuple[int, ...],
-) -> Optional[Tuple[Tuple[int, ...], Tuple[int, ...]]]:
+def _qubit_permutation(axes: _Dims) -> Optional[_QubitPlan]:
     # Consecutive axes in the same order move as one contiguous block.
     starts = [axes[0]] + [b for a, b in zip(axes, axes[1:]) if b != a + 1]
     groups = len(starts)
@@ -79,27 +98,19 @@ def _qubit_permutation(
     ends = ordered[1:] + [len(axes)]
     shape = tuple(1 << (b - a) for a, b in zip(ordered, ends))
     perm = tuple(ordered.index(i) for i in starts)
-    padding = (-groups) % 8
-    return shape + (1,) * padding, perm + tuple(range(groups, groups + padding))
+    target = 12 if groups <= 12 else ((groups + 7) // 8) * 8
+    return shape + (1,) * (target - groups), perm + tuple(range(groups, target))
 
 
-def _permute_operand(x: Tensor, axes: Tuple[int, ...]) -> Tensor:
+def _permute_operand(x: Tensor, axes: _Dims, qshape: _Dims, qperm: _Dims) -> Tensor:
     """Return the permuted element order for the subsequent matrix reshape."""
-    if not axes:
-        return x
-    rank = len(axes)
     if (
-        5 <= rank <= 30
-        and axes[-1] == rank - 1
+        qshape
         and str(x.dtype) == "complex64"
-        and tuple(x.shape) == (2,) * rank
         and not jt.flags.transpose_storage_view
         and x._storage_is_contiguous()
     ):
-        plan = _qubit_permutation(axes)
-        if plan is not None:
-            shape, perm = plan
-            return x.reshape(shape).permute(perm)
+        return x.reshape(qshape).permute(qperm)
     return x.permute(axes)
 
 
@@ -143,9 +154,19 @@ class _Contraction:
                     tuple(a.shape), tuple(b.shape), tuple(axes[0]), tuple(axes[1])
                 )
                 if plan is not None:
-                    perm1, perm2, matrix1, matrix2, output = plan
-                    left = _permute_operand(a, perm1)
-                    right = _permute_operand(b, perm2)
+                    (
+                        perm1,
+                        perm2,
+                        qshape1,
+                        qperm1,
+                        qshape2,
+                        qperm2,
+                        matrix1,
+                        matrix2,
+                        output,
+                    ) = plan
+                    left = _permute_operand(a, perm1, qshape1, qperm1) if perm1 else a
+                    right = _permute_operand(b, perm2, qshape2, qperm2) if perm2 else b
                     return jt.matmul(
                         left.reshape(matrix1), right.reshape(matrix2)
                     ).reshape(output)

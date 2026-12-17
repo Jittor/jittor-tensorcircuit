@@ -36,6 +36,9 @@ def clone_gradient_target(value: Any) -> Any:
     return cloned
 
 
+clone_batched_gradient_target = clone_gradient_target
+
+
 def _selected_argnums(vectorized_argnums: Union[int, Sequence[int]]) -> Tuple[int, ...]:
     selected: Tuple[int, ...]
     if isinstance(vectorized_argnums, int):

@@ -16,8 +16,8 @@ def test_qubit_permutation_shares_kernel_ranks():
     for n in (8, 12, 20):
         axes = (4, 1, 6, 0, 2, 3, 5, *range(7, n))
         shape, perm = _qubit_permutation(axes)
-        assert shape == (2, 2, 4, 2, 2, 2, 1 << (n - 7), 1)
-        assert perm == (3, 1, 5, 0, 2, 4, 6, 7)
+        assert shape == (2, 2, 4, 2, 2, 2, 1 << (n - 7)) + (1,) * 5
+        assert perm == (3, 1, 5, 0, 2, 4, 6, 7, 8, 9, 10, 11)
 
 
 def test_qubit_contraction_preserves_hvp(jittorb, jittor_device, monkeypatch):
@@ -27,11 +27,15 @@ def test_qubit_contraction_preserves_hvp(jittorb, jittor_device, monkeypatch):
 
     calls = []
 
-    def record(axes):
-        calls.append(tuple(axes))
-        return _qubit_permutation(axes)
+    original = _contraction._permute_operand
 
-    monkeypatch.setattr(_contraction, "_qubit_permutation", record)
+    def record(x, axes, qshape, qperm):
+        result = original(x, axes, qshape, qperm)
+        calls.append((axes, len(result.shape)))
+        return result
+
+    _tensordot_plan.cache_clear()
+    monkeypatch.setattr(_contraction, "_permute_operand", record)
     axes = [[1, 2, 3], [4, 1, 6]]
     perm = (4, 1, 6, 0, 2, 3, 5, 7)
     a = _data((2,) * 4, "complex64")
@@ -41,7 +45,7 @@ def test_qubit_contraction_preserves_hvp(jittorb, jittor_device, monkeypatch):
     x = jittorb.convert_to_tensor(b)
     direction = jittorb.convert_to_tensor(v)
     y = jittorb.tensordot(matrix, x, axes)
-    assert perm in calls
+    assert calls == [(perm, 12)]
     loss = (jt.conj(y) * y).real.sum()
     grad = jt.grad(loss, x, retain_graph=True)
     again = jt.grad(loss, x, retain_graph=True)
@@ -63,7 +67,8 @@ def test_qubit_contraction_preserves_hvp(jittorb, jittor_device, monkeypatch):
         view = x.transpose((1, 0, 2, 3, 4, 5, 6, 7))
         plain = jittorb.tensordot(matrix, x, axes)
     strided = jittorb.tensordot(matrix, view, axes)
-    assert not calls
+    assert calls == [(perm, 8), (perm, 8)]
+    assert _tensordot_plan.cache_info().hits >= 2
     _check(jittorb, plain, np.tensordot(a, b, axes), jittor_device)
     _check(jittorb, strided, np.tensordot(a, b.swapaxes(0, 1), axes), jittor_device)
 

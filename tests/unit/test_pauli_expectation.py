@@ -9,19 +9,25 @@ import tensorcircuit as tc
 
 
 def test_fixed_measurement_reduces_a_flat_state(jittorb, monkeypatch):
+    from jittor_tensorcircuit._quantum import _FixedPauliExpectation, _PauliProduct
+
     # The fixed path should never specialize its reduction on qubit count.
     measure = jittorb.pauli_expectation([[3] + [0] * 11])
     state = jittorb.ones((2,) * 12, dtype="complex64")
     seen = []
-    original = jt.conj
+    original = _FixedPauliExpectation.execute
 
-    def record(x):
+    def record(self, x):
         seen.append(tuple(x.shape))
-        return original(x)
+        return original(self, x)
 
-    monkeypatch.setattr(jt, "conj", record)
+    def unexpected_product(self, x):
+        pytest.fail("fixed forward materialized H|psi>")
+
+    monkeypatch.setattr(_FixedPauliExpectation, "execute", record)
+    monkeypatch.setattr(_PauliProduct, "execute", unexpected_product)
     energy = measure(state)
-    assert seen == [(4096,)]
+    assert seen == [(1, 4096)]
     assert energy.item() == 0
 
 
