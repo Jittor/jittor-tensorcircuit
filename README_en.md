@@ -11,10 +11,10 @@ It preserves an eager, write-and-run workflow without modifying your existing qu
 ## Key Highlights
 
 - **Zero Circuit-Code Changes**: Register and switch to Jittor in three lines of code, keeping native TensorCircuit-NG classes (`Circuit`, `DMCircuit`, `MPSCircuit`, `U1Circuit`) unchanged.
-- **Faster GPU Eager Execution**: In GPU eager mode, 4–20 qubit TFIM VQE runs **1.6–2.1×** faster than PyTorch, and 24-qubit sparse-Hamiltonian VQE takes **0.136 s** (vs. 0.624 s on PyTorch).
-- **One-Line Graph Replay (CUDA Graphs)**: `K.capture_step` eliminates per-step Python graph construction overhead—20-qubit 10-layer VQE runs in **14.3 ms** per step (comparable to JAX `jit` at 11.5 ms), and 24-qubit sparse-Hamiltonian VQE runs in **47.3 ms** (**2.7×** faster than JAX `jit`).
-- **Low First-Call Overhead & Fast End-to-End Training**: With a warm kernel cache, capture first-call time stays nearly flat with circuit depth (**2.9 s** at 12 qubits / 32 layers vs. 74 s for JAX `jit` and 226 s for TF XLA). End-to-end 100-step gradient descent at 18 qubits finishes in **4.7 s**, the fastest among all tested backends.
-- **Native Batching & Numerical Parity**: `K.vvag(..., native=True)` builds a single batched graph (1.6× faster than PyTorch `torch.vmap` at batch 256), and energies, gradients, and samples match the reference backend across all GPU benchmarks.
+- **Faster GPU Eager Execution**: In GPU eager mode, 4–26 qubit TFIM VQE runs **2.5–14.3×** faster than PyTorch, and 24-qubit sparse-Hamiltonian VQE takes **121.7 ms** (vs. 962.1 ms on PyTorch, **7.9×** faster).
+- **One-Line Graph Replay (CUDA Graphs) & 30-Qubit Scaling**: Combining `K.capture_step` with automatic Pauli fusion, 4-layer TFIM VQE surpasses both JAX `jit` and TF XLA from 16 qubits onward (**5.81 / 10.9 / 20.0 ms** at 20 / 24 / 26 qubits — **54–59×** faster at 26 qubits) and scales up to **30 qubits** on a single GPU (while PyTorch, JAX, and TF all OOM at 28 qubits). 24-qubit sparse-Hamiltonian VQE runs in **41.6 ms** (**2.9×** faster than JAX `jit`).
+- **Sub-Second Warm-Cache First Call & Fast End-to-End Training**: With a warm kernel cache, capture first-call time stays nearly flat with circuit depth (**0.67 s** at 12 qubits / 32 layers vs. 65.6 s for JAX `jit` and 242.2 s for TF XLA). End-to-end 100-step gradient descent at 18 qubits finishes in **1.07 s** (**12.4×** faster than JAX `jit` at 13.30 s).
+- **Native Batching & Numerical Parity**: `K.vvag(..., native=True)` builds a single batched graph (**1.8×** faster than PyTorch `torch.vmap` at batch 256), and energies, gradients, and samples match the reference backend across GPU benchmarks (max inverse-CDF deviation `3.25e-8` at 24-qubit sampling).
 
 ---
 
@@ -133,10 +133,10 @@ The [replay example](examples/vqe_capture_step.py) shows the energy at each step
 
 ### 3. Native Batched Gradients (`vvag`)
 
-When differentiating over batched parameters or data, pass `native=True` to build a single batched graph whose step time stays nearly flat as batch size grows:
+For batched parameters or data, `K.vvag` builds a single native Jittor graph by default (`native=True`):
 
 ```python
-batched_vag = K.vvag(energy, native=True)
+batched_vag = K.vvag(energy)
 batch_params = K.convert_to_tensor(np.random.randn(64, 2, 4).astype(np.float32))
 values, grads = batched_vag(batch_params)
 ```
@@ -147,19 +147,19 @@ The [native batching example](examples/vqe_vvag_native.py) prints the energies a
 
 ## GPU Performance
 
-Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB** GPU in `complex64` running the same TensorCircuit-NG 1.10.0 code across backends; see [GPU Benchmark Details](docs/benchmark_en.md) for the test environment, circuit specification, timing protocol, and full tables.
+Representative performance comparisons measured on a single **NVIDIA RTX 6000D (85.6 GB)** GPU in `complex64` running the same TensorCircuit-NG 1.10.0 code across backends; see [GPU Benchmark Details](docs/benchmark_en.md) for the test environment, circuit specification, timing protocol, and full tables.
 
 ![VQE energy and gradient scaling with qubit count](docs/figures/fig1_vqe_vag_scaling.png)
-*Figure 1: Per-call latency for 4-layer TFIM VQE energy + gradient across qubit counts (left: eager mode; right: whole-graph / compiled mode).*
+*Figure 1: Per-call latency for 4-layer TFIM VQE energy + gradient across qubit counts (left: eager mode; right: whole-graph / compiled mode; Jittor scales up to 30 qubits while all other backends OOM at 28 qubits).*
 
 ![Sparse-Hamiltonian VQE energy and gradient scaling](docs/figures/fig_sparse_vag.png)
-*Figure 2: Per-call latency for 4-layer TFIM sparse-Hamiltonian VQE energy + gradient (47.3 ms at 24 qubits in Jittor capture+graph mode, fastest overall).*
+*Figure 2: Per-call latency for 4-layer TFIM sparse-Hamiltonian VQE energy + gradient (41.6 ms at 24 qubits in Jittor capture+graph mode, 2.9× faster than JAX jit).*
 
 ![First-call latency vs. circuit depth](docs/figures/fig6_first_call_depth.png)
-*Figure 3: First-call latency vs. circuit depth (1–32 layers at 12 qubits, warm cache); Jittor capture stays nearly flat at 2.4–2.9 s.*
+*Figure 3: First-call latency vs. circuit depth (1–32 layers at 12 qubits, warm cache); Jittor capture stays nearly flat at 0.16–0.67 s.*
 
 ![End-to-end 100-step gradient descent time](docs/figures/fig8_time_to_solution.png)
-*Figure 4: End-to-end 100-step gradient descent time (including step 1, warm cache) on 12- and 18-qubit 4-layer TFIM VQE; Jittor graph mode finishes in 3.7 s and 4.7 s.*
+*Figure 4: End-to-end 100-step gradient descent time (including step 1, warm cache) on 12- and 18-qubit 4-layer TFIM VQE; Jittor graph mode finishes in 0.78 s and 1.07 s.*
 
 ---
 
@@ -171,7 +171,7 @@ Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB*
 | Devices | CPU and NVIDIA CUDA with real device residency and transfer checks |
 | Precision | `complex64` is the primary supported precision; `complex128` is partially supported |
 | Autodiff | First-order gradients, multi-arg & pytree support, `value_and_grad`, `vjp`/`jvp`; partial higher-order (HVP) verified |
-| Batching | `K.vmap` / `K.vvag`: pytree-complete loop by default; `native=True` for single-graph native batching |
+| Batching | `K.vmap` / `K.vvag` use single-graph native batching by default (`native=True`). Pass `native=False` for the pytree-aware Python loop |
 | Whole-graph execution | `K.capture_step` for deterministic step replay with CUDA Graph recording on CUDA |
 | Measurement & sampling | Expectation values, Pauli strings, sparse Hamiltonians (COO/CSR), state sampling, MPS measurement & sampling |
 | Optimizers & RNG | Compatible with SGD / Adam; reproducible RNG (NumPy generator and optional native device RNG) |
@@ -183,14 +183,14 @@ Representative performance comparisons measured on a single **NVIDIA L20Z 80 GB*
 | Scenario | Guidance |
 | --- | --- |
 | Everyday VQE / QML research & rapid iteration | Use eager mode directly; wrap training steps with `K.capture_step` when you want higher throughput |
-| Batched parameters / data | Use `K.vvag(f, native=True)`; the default loop mode slows down significantly at batch ≥ 64 |
-| Large-scale forward-only simulation (26–28 qubits) | Forward-only simulation scales up to 28 qubits on an 80 GB GPU (tied with TF XLA, vs. 26 qubits for PyTorch / JAX) |
+| Batched parameters / data | Use `K.vvag(f)`. Pass `native=False` for data-dependent Python branches, non-tensor auxiliary outputs, per-sample side effects or external callbacks without batching rules |
+| Large-scale simulation (26–30 qubits) | Both forward-only and energy+gradient scale up to **30 qubits** on a single 85.6 GB GPU (24.1 GiB allocator peak in `capture+graph`; all other backends OOM at 28 qubits for energy+gradient) |
 | Pauli operators | [Automatic fusion](docs/usage_en.md#fused-measurements) combines `expectation_ps` sums and `K.stack` on a shared state, with joint circuit and scalar coefficient gradients. The explicit API also supports batched coefficients. See [24- and 26-qubit results for fixed real weights](docs/benchmark_en.md#54-fused-measurements-with-graph-retention) |
 | First-order gradients only | You can also free the graph with `K.value_and_grad(f, memory_efficient=True)`. See [memory results](docs/benchmark_en.md#53-first-order-gradient-memory) |
 | Multiple Hessian-vector products at one point | Use `value, grad, hvp = K.linearize_grad(f, params)` and reuse the gradient graph with `hvp(v)` |
-| `MPSCircuit` | First-order steps can opt into `regularize_qr=True`. Use `record=False` for fixed SVD truncation. Small untruncated circuits can try CUDA Graphs |
+| `MPSCircuit` | `K.capture_step` defaults to `regularize_qr=True` for first-order QR/RQ. Pass `regularize_qr=False` for higher-order derivatives through full-rank QR/RQ. Use `record=False` for fixed SVD truncation. Small untruncated circuits can try CUDA Graphs |
 | Independent TFIM samples | The [warmup and sharding script](scripts/tfim_sweep.py) supports double precision and per-process replay. Multiple physical GPUs remain unverified |
-| Cold-cache first run on a new machine | Compiling new CUDA kernels takes ~1–1.5 min on the very first run and is cached locally; subsequent runs take ~2–3 s |
+| Cold-cache first run on a new machine | Compiling new CUDA kernels takes ~27–31 s on typical TFIM/sparse VQE (already faster than JAX `jit` at 20q 10L) and is cached locally; subsequent fresh-process first calls take ~0.2–0.7 s |
 
 ---
 

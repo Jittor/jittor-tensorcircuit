@@ -25,7 +25,7 @@ def test_mps_step_replays_changed_parameters(jittorb, jittor_device, truncate):
 
     eager = jittorb.value_and_grad(energy)
     record = not truncate and jittor_device == "cuda"
-    step = jittorb.capture_step(eager, record=record, regularize_qr=True)
+    step = jittorb.capture_step(eager, record=record)
     data = np.random.default_rng(42).uniform(-0.6, 0.6, (2, 4)).astype(np.float32)
     values = []
     try:

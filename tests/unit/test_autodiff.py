@@ -4,6 +4,7 @@ from collections import OrderedDict, defaultdict, namedtuple
 
 import numpy as np
 import pytest
+from jittor.vmap import BatchedVar
 
 
 def test_nested_pytree_aux_and_stopped_inputs(jittorb, jittor_device):
@@ -64,9 +65,11 @@ def test_vectorized_gradient_aliases_and_composition(jittorb):
     x = jittorb.convert_to_tensor(data)
 
     def loss(a, b):
+        assert isinstance(a, BatchedVar)
         return jittorb.sum(a**2) + 3 * jittorb.sum(b**2)
 
-    values, (first, second) = jittorb.vvag(loss, (0, 1), (0, 1))(x, x)
+    transformed = jittorb.vectorized_value_and_grad(loss, (0, 1), (0, 1))
+    values, (first, second) = transformed(x, x)
     np.testing.assert_allclose(jittorb.numpy(values), 4 * np.sum(data**2, axis=1))
     np.testing.assert_allclose(jittorb.numpy(first), 2 * data)
     np.testing.assert_allclose(jittorb.numpy(second), 6 * data)

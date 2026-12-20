@@ -1,16 +1,51 @@
-"""Opt-in device-native RNG with eager state advancement, not host sampling.
+"""Device-native RNG and batching rules shared with NumPy streams.
 
 CPU Generators advance at execution; CUDA Philox streams reserve positions
 when random ops are constructed. Materialize each primitive before returning
 to retain one eager contract for draws, snapshots and reseeding on both devices.
-This does not provide compiled or vmapped random transforms.
+Native vmap draws all independent samples in one physical allocation.
 """
 
 from operator import index
-from typing import Any, Callable, Sequence, Tuple
+from typing import TYPE_CHECKING, Any, Callable, Sequence, Tuple
 
 import jittor as jt
 import numpy as np
+
+from ._native_vmap import (
+    active_random_levels,
+    align_batched,
+    is_native_vmap_active,
+    wrap_batched,
+)
+from ._types import JITTOR_TENSOR_TYPES
+
+if TYPE_CHECKING:
+    from .backend import JittorBackend
+
+
+def random_shape(shape: Tuple[int, ...]) -> Tuple[Tuple[int, ...], Tuple[int, ...]]:
+    """Return the independent map levels and the physical sample shape."""
+    if not is_native_vmap_active():
+        return (), shape
+    levels, sizes = active_random_levels()
+    return levels, sizes + shape
+
+
+def physical_draw(draw: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+    """Avoid applying the core random batching rule twice to an explicit prefix."""
+    if not is_native_vmap_active():
+        return draw(*args, **kwargs)
+    from jittor.vmap import _active_batch_context
+
+    # jt.rand and jt.randn can themselves dispatch through patched jt.random.
+    # Suspend only for construction of this one fully shaped physical leaf.
+    saved = _active_batch_context[:]
+    _active_batch_context.clear()
+    try:
+        return draw(*args, **kwargs)
+    finally:
+        _active_batch_context[:] = saved
 
 
 def is_native_generator(generator: Any) -> bool:
@@ -55,7 +90,9 @@ def _draw(generator: Any, shape: Sequence[int], dtype: str, distribution: str) -
     if any(size == 0 for size in shape):
         return jt.zeros(shape, dtype=dtype)
     with jt.flag_scope(amp_reg=0, keep_graph=0):
-        result = jt.random(shape, dtype, distribution, generator=generator)
+        result = physical_draw(
+            jt.random, shape, dtype, distribution, generator=generator
+        )
         # This executes the device RNG, but never fetches the samples to CPU.
         # Finish this eager primitive even inside a refused capture: retaining
         # RandomOp would execute it again when the enclosing graph is finished,
@@ -121,23 +158,25 @@ def native_randc(
     values: Any,
     shape: Tuple[int, ...],
     weights: Any,
-    cumsum: Callable[..., Any],
+    backend: "JittorBackend",
 ) -> Any:
-    """Sample indices on device, retaining gradients to candidate values.
+    """Invert a CDF on device, retaining gradients to candidate values.
 
     Weight validation synchronizes two scalars, never the weight vector or
     samples. The supplied backend scan keeps the CDF on device; searchsorted
     avoids allocating a samples-by-candidates comparison matrix.
     The discrete draw is not differentiable with respect to probabilities.
     """
-    _check_device(generator)
+    native = is_native_generator(generator)
+    if native:
+        _check_device(generator)
     if any(size < 0 for size in shape):
         raise ValueError("random sample dimensions must be nonnegative")
     count = values.shape[0]
     if weights is None:
         probabilities = jt.ones((count,), dtype="float64")
     else:
-        if not isinstance(weights, jt.Var):
+        if not isinstance(weights, JITTOR_TENSOR_TYPES):
             array = np.asarray(weights)
             if np.iscomplexobj(array):
                 raise ValueError("probabilities must be real nonnegative weights")
@@ -148,6 +187,11 @@ def native_randc(
             probabilities = weights.detach().cast("float64")
         if tuple(probabilities.shape) != (count,):
             raise ValueError("probabilities must be a vector matching the candidates")
+    random_levels = active_random_levels() if is_native_vmap_active() else ((), ())
+    (candidates, probabilities), levels, sizes = align_batched(
+        values, probabilities, extra_levels=random_levels
+    )
+    if weights is not None:
         # Reject NaN and both infinities without narrowing large float64
         # weights or relying on a self-comparison as the NaN check.
         valid = (
@@ -157,15 +201,23 @@ def native_randc(
         )
         if not bool(valid.all().item()):
             raise ValueError("probabilities must be finite nonnegative weights")
-    maximum = probabilities.max()
-    if float(maximum.item()) == 0:
+    maximum = jt.max(probabilities, dims=(len(sizes),), keepdims=True)
+    if bool((maximum == 0).any().item()):
         raise ValueError("probabilities must have a positive sum")
-    if any(size == 0 for size in shape):
-        return values[jt.zeros(shape, dtype="int64")]
-    cumulative = cumsum(probabilities / maximum)
-    cumulative = cumulative / cumulative[-1]
     size = int(np.prod(shape, dtype=np.int64))
-    uniform = _draw(generator, (size,), "float64", "uniform")
+    if not size:
+        indices = wrap_batched(jt.zeros(sizes + shape, dtype="int64"), levels)
+        return backend.gather(wrap_batched(candidates, levels), indices)
+
+    cumulative = backend.cumsum(probabilities / maximum, axis=-1)
+    cumulative = cumulative / cumulative[..., -1:]
+    draw_shape = sizes + (size,)
+    if native:
+        uniform = _draw(generator, draw_shape, "float64", "uniform")
+    else:
+        uniform = jt.array(generator.uniform(size=draw_shape), dtype="float64")
     # right=True skips leading/interior zero-weight plateaus, including u=0.
-    indices = jt.searchsorted(cumulative, uniform, right=True).reshape(shape)
-    return values[indices]
+    indices = backend.searchsorted(
+        wrap_batched(cumulative, levels), wrap_batched(uniform, levels), side="right"
+    )
+    return backend.gather(wrap_batched(candidates, levels), indices.reshape(shape))

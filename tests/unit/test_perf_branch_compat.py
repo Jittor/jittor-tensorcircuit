@@ -432,6 +432,24 @@ def test_diagonal_overlaps_and_mixed_hvp(jittorb, precision, mode):
         np.testing.assert_allclose(a.numpy(), b, atol=tol, rtol=tol)
 
 
+@pytest.mark.parametrize(
+    "options, expected",
+    [({}, True), ({"regularize_qr": True}, True), ({"regularize_qr": False}, False)],
+)
+def test_qr_regularization_is_scoped_to_capture(jittorb, options, expected):
+    def trace(x):
+        assert _replay_qr.get() is expected
+        return x + 1
+
+    assert not _replay_qr.get()
+    step = jittorb.capture_step(trace, record=False, **options)
+    try:
+        assert step(jt.array([1.0])).item() == 2
+        assert not _replay_qr.get()
+    finally:
+        step.invalidate()
+
+
 @pytest.mark.parametrize("shape", [(2, 3), (3, 4), (3, 2), (4, 3)])
 @pytest.mark.parametrize("dtype", ["float64", "complex128"])
 @pytest.mark.parametrize("regularize_qr", [False, True])

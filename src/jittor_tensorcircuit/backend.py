@@ -22,9 +22,18 @@ from ._native_random import (
     native_randc,
     native_randn,
     native_randu,
+    physical_draw,
+    random_shape,
+)
+from ._native_vmap import (
+    align_batched,
+    is_batched_var,
+    is_native_vmap_active,
+    unwrap_batched,
+    wrap_batched,
 )
 from ._optimizer import jittor_optimizer
-from ._sparse import _Sparse
+from ._sparse import _BatchedSparse, _Sparse
 from ._types import JITTOR_TENSOR_TYPES, ArgNums as ArgNums, Tensor
 
 
@@ -132,11 +141,36 @@ def _reduction_axes(tensor: Tensor, axis: Any) -> Tuple[int, ...]:
     return tuple(normalized) if ndim else ()
 
 
+def _physical_axis(axis: int, rank: int, depth: int) -> int:
+    """Normalize before shifting so invalid axes cannot select a batch."""
+    axis = integer_index(axis)
+    if not -rank <= axis < rank:
+        raise ValueError("axis is out of range for the logical tensor")
+    return depth + axis % rank
+
+
+def _broadcast_operands(
+    *values: Tensor,
+) -> Tuple[Tuple[Tensor, ...], Tuple[int, ...]]:
+    """Right-align logical dimensions independently of the batch prefix."""
+    tensors, levels, batch = align_batched(*values)
+    shapes = [tuple(t.shape)[len(levels) :] for t in tensors]
+    target = tuple(np.broadcast_shapes(*shapes))
+    result = []
+    for tensor, shape in zip(tensors, shapes):
+        if shape != target:
+            padded = (1,) * (len(target) - len(shape)) + shape
+            tensor = tensor.reshape(batch + padded).broadcast(batch + target)
+        result.append(tensor)
+    return tuple(result), levels
+
+
 def _check_integer_divisor(divisor: Tensor, output_dtype: str) -> None:
     """Enforce PyTorch's exception contract before native integer division.
 
     Legacy cores can crash at zero; newer cores return NumPy-style zeros.
     """
+    divisor, _ = unwrap_batched(divisor)
     if output_dtype.startswith("float") or not isinstance(divisor, jt.Var):
         return
     if bool((divisor == 0).any().item()):
@@ -206,7 +240,7 @@ class JittorBackend(
                 [np.asarray(v, dtype=np.int64).reshape(-1) for v in values], axis
             )
         tensors = [self.convert_to_tensor(v, dtype="int32") for v in values]
-        return jt.concat(tensors, dim=axis)
+        return self.concat(tensors, axis)
 
     def shape_tensor(self, tensor: Tensor) -> Tensor:
         # Shapes are host metadata. A device vector made TensorNetwork's edge
@@ -222,7 +256,7 @@ class JittorBackend(
         return tuple(int(i) for i in tensor.shape)
 
     def shape_prod(self, values: Tensor) -> Tensor:
-        if isinstance(values, jt.Var):
+        if self.is_tensor(values):
             return values.prod()
         if not any(self.is_tensor(v) for v in values):
             # Python integer: an int32 product of large flattened axes overflows.
@@ -269,7 +303,7 @@ class JittorBackend(
             "complex128",
         ):
             raise ValueError("randn requires a floating-point or complex dtype")
-        shape = _shape(shape)
+        levels, shape = random_shape(_shape(shape))
         if seed is not None or dtype_name in ("float64", "complex128"):
             generator = np.random.default_rng(seed)
             if dtype_name.startswith("complex"):
@@ -280,19 +314,21 @@ class JittorBackend(
                 )
             else:
                 data = generator.standard_normal(shape)
-            return jt.array(np.asarray(data, dtype=dtype_name), dtype=dtype_name)
-        if dtype_name.startswith("complex"):
+            result = jt.array(np.asarray(data, dtype=dtype_name), dtype=dtype_name)
+        elif dtype_name.startswith("complex"):
             scale = 1.0 / np.sqrt(2.0)
-            return jt.nn.view_as_complex(
+            result = jt.nn.view_as_complex(
                 jt.stack(
                     [
-                        jt.randn(shape, dtype="float32") * scale,
-                        jt.randn(shape, dtype="float32") * scale,
+                        physical_draw(jt.randn, shape, dtype="float32") * scale,
+                        physical_draw(jt.randn, shape, dtype="float32") * scale,
                     ],
                     dim=-1,
                 )
             )
-        return jt.randn(shape, dtype=dtype_name)
+        else:
+            result = physical_draw(jt.randn, shape, dtype=dtype_name)
+        return wrap_batched(result, levels)
 
     def random_uniform(
         self,
@@ -320,24 +356,21 @@ class JittorBackend(
             raise ValueError(
                 "random_uniform requires finite boundaries with low <= high"
             )
-        shape = _shape(shape)
+        levels, shape = random_shape(_shape(shape))
         if seed is not None or dtype_name in ("float64", "complex128"):
             generator = np.random.default_rng(seed)
             data = generator.uniform(low, high, size=shape)
             if dtype_name.startswith("complex"):
                 data = data + 1j * generator.uniform(low, high, size=shape)
-            return jt.array(np.asarray(data, dtype=dtype_name), dtype=dtype_name)
-        if dtype_name == "complex64":
-            return jt.nn.view_as_complex(
-                jt.stack(
-                    [
-                        jt.rand(shape, dtype="float32") * (high - low) + low,
-                        jt.rand(shape, dtype="float32") * (high - low) + low,
-                    ],
-                    dim=-1,
-                )
-            )
-        return jt.rand(shape, dtype=dtype_name) * (high - low) + low
+            result = jt.array(np.asarray(data, dtype=dtype_name), dtype=dtype_name)
+        elif dtype_name == "complex64":
+            real = physical_draw(jt.rand, shape, dtype="float32") * (high - low) + low
+            imag = physical_draw(jt.rand, shape, dtype="float32") * (high - low) + low
+            result = jt.nn.view_as_complex(jt.stack([real, imag], dim=-1))
+        else:
+            unit = physical_draw(jt.rand, shape, dtype=dtype_name)
+            result = unit * (high - low) + low
+        return wrap_batched(result, levels)
 
     def conj(self, tensor: Tensor) -> Tensor:
         return jt.conj(tensor)
@@ -355,7 +388,7 @@ class JittorBackend(
         return tensor1 / tensor2
 
     def index_update(self, tensor: Tensor, mask: Tensor, assignee: Tensor) -> Tensor:
-        return jt.where(mask, assignee, tensor)
+        return self.where(mask, assignee, tensor)
 
     def broadcast_right_multiplication(
         self, tensor1: Tensor, tensor2: Tensor
@@ -403,9 +436,11 @@ class JittorBackend(
         return jt.atan(a)
 
     def atan2(self, y: Tensor, x: Tensor) -> Tensor:
+        y, x = self.convert_to_tensor(y), self.convert_to_tensor(x)
         _require_real(y, "atan2")
         _require_real(x, "atan2")
-        return jt.atan2(y, x)
+        (y, x), levels = _broadcast_operands(y, x)
+        return wrap_batched(jt.atan2(y, x), levels)
 
     def atanh(self, a: Tensor) -> Tensor:
         _require_real(a, "atanh")
@@ -494,20 +529,16 @@ class JittorBackend(
         # contract; newer Jittor versions also provide native complex pow.
         base = self.convert_to_tensor(a)
         exponent = self.convert_to_tensor(b)
-        if not isinstance(base, jt.Var) or not isinstance(exponent, jt.Var):
-            raise NotImplementedError(
-                "general complex power is not supported inside native vmap; "
-                "use an integer-valued real Python scalar exponent or loop vmap"
-            )
         wide = {"float64", "complex128"}
         target = (
             "complex128"
             if wide & {self.dtype(base), self.dtype(exponent)}
             else "complex64"
         )
-        shape = tuple(np.broadcast_shapes(tuple(base.shape), tuple(exponent.shape)))
-        base = self.cast(base, target).broadcast(shape)
-        exponent = self.cast(exponent, target).broadcast(shape)
+        (base, exponent), levels = _broadcast_operands(
+            self.cast(base, target), self.cast(exponent, target)
+        )
+        shape = tuple(base.shape)
         zero = base == 0
         # Preserve the native higher-order graph for nonzero inputs. Only a
         # zero-base result needs a backward guard; the constant where branch
@@ -527,7 +558,9 @@ class JittorBackend(
             jt.where(exponent.real > 0, jt.zeros_like(base), nan),
         )
         result = jt.where(zero, at_zero, result)
-        return _ZeroBasePowerGuard.apply(result) if guard_zero else result
+        if guard_zero:
+            result = _ZeroBasePowerGuard.apply(result)
+        return wrap_batched(result.reshape(shape), levels)
 
     def item(self, tensor: Tensor) -> Union[float, int, complex]:
         return tensor.item()
@@ -555,7 +588,8 @@ class JittorBackend(
 
     # TensorCircuit extensions used by circuits and variational workflows
     def copy(self, a: Tensor) -> Tensor:
-        return a.clone()
+        physical, levels = unwrap_batched(a)
+        return wrap_batched(physical.clone(), levels)
 
     def zeros_like(self, a: Tensor, dtype: Optional[str] = None) -> Tensor:
         result = jt.zeros_like(a)
@@ -577,6 +611,10 @@ class JittorBackend(
         return str(a.dtype)
 
     def numpy(self, a: Tensor) -> Any:
+        if isinstance(a, _BatchedSparse):
+            raise NotImplementedError(
+                "Return to_dense(a) from native vmap before converting to NumPy"
+            )
         if isinstance(a, SparseCSR):
             a = a.to_coo()
         if isinstance(a, SparseVar):
@@ -589,6 +627,10 @@ class JittorBackend(
         return jt.array(1j, dtype=_dtype_name(dtype, _global_dtype()))
 
     def stack(self, a: Sequence[Tensor], axis: int = 0) -> Tensor:
+        if any(is_batched_var(item) for item in a):
+            tensors, levels, _ = align_batched(*a)
+            dim = _physical_axis(axis, len(a[0].shape) + 1, len(levels))
+            return wrap_batched(jt.stack(list(tensors), dim=dim), levels)
         if axis in (0, -1) and isinstance(a, (list, tuple)) and len(a) > 1:
             from ._auto_pauli import stack_measurements
 
@@ -598,6 +640,10 @@ class JittorBackend(
         return jt.stack(a, dim=axis)
 
     def concat(self, a: Sequence[Tensor], axis: int = 0) -> Tensor:
+        if any(is_batched_var(item) for item in a):
+            tensors, levels, _ = align_batched(*a)
+            dim = _physical_axis(axis, len(a[0].shape), len(levels))
+            return wrap_batched(jt.concat(list(tensors), dim=dim), levels)
         return jt.concat(a, dim=axis)
 
     def tile(self, a: Tensor, rep: Union[Tensor, Sequence[int]]) -> Tensor:
@@ -651,6 +697,16 @@ class JittorBackend(
         if not self.dtype(a).startswith(("float", "complex")):
             raise TypeError("std requires a floating-point or complex tensor")
         axes = _reduction_axes(a, axis)
+        if is_batched_var(a):
+            physical, levels = unwrap_batched(a)
+            if not axes:
+                # Give logical scalars one singleton reduction axis. Passing
+                # empty dims to the core would also reduce the batch prefix.
+                physical = physical.unsqueeze(-1)
+                axes = (0,)
+                keepdims = False
+            shifted = tuple(len(levels) + dim for dim in axes)
+            return wrap_batched(self.std(physical, shifted, keepdims), levels)
         if any(size == 0 for size in a.shape):
             return self.mean(self.real(a), axes, keepdims)
         # Normalize before centering/squaring: a representable standard
@@ -687,8 +743,6 @@ class JittorBackend(
         # The population standard deviation has zero gradient on constant
         # inputs. Keep sqrt's singular derivative out of that branch.
         is_zero = variance == 0
-        # All operands already have the same shape. Native ternary also keeps
-        # rank-0 outputs, unlike the compatibility where wrapper's (1,) fallback.
         safe_variance = jt.ternary(is_zero, jt.ones_like(variance), variance)
         normalized_std = jt.ternary(
             is_zero, jt.zeros_like(variance), jt.sqrt(safe_variance)
@@ -744,16 +798,22 @@ class JittorBackend(
         return self.cast(indices, "int64")
 
     def argsort(self, a: Tensor, axis: int = -1) -> Tensor:
-        indices, _ = jt.argsort(a, dim=axis)
-        return self.cast(indices, "int64")
+        physical, levels = unwrap_batched(a)
+        dim = _physical_axis(axis, len(a.shape), len(levels))
+        indices, _ = jt.argsort(physical, dim=dim)
+        return wrap_batched(indices.int64(), levels)
 
     def sort(self, a: Tensor, axis: int = -1) -> Tensor:
-        values, _ = jt.sort(a, dim=axis)
-        return values
+        physical, levels = unwrap_batched(a)
+        dim = _physical_axis(axis, len(a.shape), len(levels))
+        values, _ = jt.sort(physical, dim=dim)
+        return wrap_batched(values, levels)
 
     def top_k(self, a: Tensor, k: int) -> Tuple[Tensor, Tensor]:
-        values, indices = jt.topk(a, k, dim=-1)
-        return values, indices.int64()
+        physical, levels = unwrap_batched(a)
+        dim = _physical_axis(-1, len(a.shape), len(levels))
+        values, indices = jt.topk(physical, k, dim=dim)
+        return wrap_batched(values, levels), wrap_batched(indices.int64(), levels)
 
     def lexsort(self, keys: Any, axis: int = -1) -> Tensor:
         tensors = tuple(self.convert_to_tensor(key) for key in keys)
@@ -766,12 +826,16 @@ class JittorBackend(
         axis = integer_index(axis)
         if not -max(ndim, 1) <= axis < max(ndim, 1):
             raise ValueError("`lexsort` axis is out of range")
+        tensors, levels, batch = align_batched(*tensors)
         if not ndim:
-            return jt.array(0, dtype="int64")
-        axis %= ndim
+            zero = jt.array(0, dtype="int64")
+            return wrap_batched(zero.broadcast(batch) if levels else zero, levels)
+        axis = len(levels) + axis % ndim
+        shape = batch + shape
+        ndim = len(shape)
         indices = jt.index(shape, axis).int64()
         if 0 in shape:
-            return indices
+            return wrap_batched(indices, levels)
 
         def gather(value: Tensor, order: Tensor) -> Tensor:
             # Express each gather using explicit reindex extras rather than
@@ -807,10 +871,14 @@ class JittorBackend(
                 if isinstance(order, (tuple, list)):
                     order = order[0]
                 indices = gather(indices, order)
-        return indices
+        return wrap_batched(indices, levels)
 
     def unique_with_counts(self, a: Tensor, **kws: Any) -> Tuple[Tensor, Tensor]:
         del kws
+        if is_batched_var(a):
+            raise NotImplementedError(
+                "unique_with_counts has data-dependent output shapes in native vmap"
+            )
         values, _, counts = jt.unique(
             a,
             return_inverse=True,
@@ -822,19 +890,26 @@ class JittorBackend(
         return jt.sigmoid(a)
 
     def relu(self, a: Tensor) -> Tensor:
-        return jt.nn.relu(a)
+        physical, levels = unwrap_batched(a)
+        return wrap_batched(jt.nn.relu(physical), levels)
 
     def softmax(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
+        physical, levels = unwrap_batched(a)
+        shape = tuple(physical.shape)
         if axis is None:
-            shape = tuple(a.shape)
-            return jt.nn.softmax(a.reshape((-1,)), dim=0).reshape(shape)
-        return jt.nn.softmax(a, dim=axis)
+            physical = physical.reshape(shape[: len(levels)] + (-1,))
+            dim = len(levels)
+        else:
+            dim = _physical_axis(axis, len(a.shape), len(levels))
+        result = jt.nn.softmax(physical, dim=dim).reshape(shape)
+        return wrap_batched(result, levels)
 
     def onehot(self, a: Tensor, num: int) -> Tensor:
-        indices = a.int64()
+        physical, levels = unwrap_batched(a)
+        indices = physical.int64()
         if len(indices.shape) == 0:
             return (jt.arange(num, dtype="int64") == indices).int64()
-        return jt.nn.one_hot(indices, num)
+        return wrap_batched(jt.nn.one_hot(indices, num), levels)
 
     def cumsum(self, a: Tensor, axis: Optional[int] = None) -> Tensor:
         if not self.is_tensor(a):
@@ -917,6 +992,14 @@ class JittorBackend(
         return jt.floor(a)
 
     def clip(self, a: Tensor, a_min: Tensor, a_max: Tensor) -> Tensor:
+        bounds = (a, a_min, a_max)
+        if any(is_batched_var(x) for x in bounds):
+            operands, levels = _broadcast_operands(
+                *(self.convert_to_tensor(x) for x in bounds if x is not None)
+            )
+            lower = operands[1] if a_min is not None else None
+            upper = operands[-1] if a_max is not None else None
+            return wrap_batched(jt.clamp(operands[0], lower, upper), levels)
         return jt.clamp(a, a_min, a_max)
 
     def right_shift(self, x: Tensor, y: Tensor) -> Tensor:
@@ -935,7 +1018,8 @@ class JittorBackend(
         return jt.bitwise_or(x, y)
 
     def popc(self, a: Tensor) -> Tensor:
-        if bool(self.item(self.any(a < 0))):
+        a, levels = unwrap_batched(a)
+        if bool((a < 0).any().item()):
             raise NotImplementedError(
                 "JittorBackend `popc` currently supports non-negative integers only."
             )
@@ -947,12 +1031,22 @@ class JittorBackend(
         count = jt.zeros_like(value).int32()
         for shift in range(width):
             count = count + self.cast((value >> shift) & 1, "int32")
-        return count
+        return wrap_batched(count, levels)
 
     def any(self, a: Tensor) -> Any:
+        if is_batched_var(a):
+            physical, levels = unwrap_batched(a)
+            axes = tuple(range(len(levels), len(physical.shape)))
+            result = jt.any(physical, axes) if axes else physical.cast("bool")
+            return wrap_batched(result, levels)
         return jt.any(a)
 
     def all(self, a: Tensor, axis: Optional[Sequence[int]] = None) -> Any:
+        if is_batched_var(a):
+            physical, levels = unwrap_batched(a)
+            axes = tuple(len(levels) + dim for dim in _reduction_axes(a, axis))
+            result = jt.all(physical, axes) if axes else physical.cast("bool")
+            return wrap_batched(result, levels)
         if axis is None:
             return jt.all(a)
         return jt.all(a, tuple(axis))
@@ -962,22 +1056,54 @@ class JittorBackend(
     ) -> Tensor:
         """Keep normalization, cumulative masses and search thresholds in float64."""
         p = self.convert_to_tensor(p)
-        if self.dtype(p) == "float32":
-            if status is None:
-                # Draw before widening: TensorCircuit chooses the number of
-                # uniforms per shot from the original probability dtype.
-                shape = (shots,) if p.shape[0] <= 4096 else (shots, 2)
-                if g is None:
-                    status = self.implicit_randu(shape=shape, dtype="float32")
-                else:
-                    status = self.stateful_randu(g, shape=shape, dtype="float32")
+        dtype = self.dtype(p)
+        if status is None and (
+            dtype == "float32" or (is_native_vmap_active() and dtype == "float64")
+        ):
+            # Draw before widening: TensorCircuit uses two columns for large
+            # single-precision distributions to resolve small probabilities.
+            two_columns = dtype == "float32" and p.shape[0] > 4096
+            shape = (shots, 2) if two_columns else (shots,)
+            if g is None:
+                status = self.implicit_randu(shape=shape, dtype=dtype)
+            else:
+                status = self.stateful_randu(g, shape=shape, dtype=dtype)
+        if dtype == "float32":
             p = self.cast(p, "float64")
+        if status is not None and (is_batched_var(p) or is_batched_var(status)):
+            status = self.convert_to_tensor(status, dtype="float64")
+            (weights, uniforms), levels, _ = align_batched(p, status)
+            if len(status.shape) == 1:
+                cumulative = self.cumsum(weights, axis=-1)
+                thresholds = cumulative[..., -1:] * (1 - uniforms)
+                return self.searchsorted(
+                    wrap_batched(cumulative, levels), wrap_batched(thresholds, levels)
+                )
+            # TensorCircuit owns the two-column block selection policy.
+            p = wrap_batched(weights, levels)
+            status = wrap_batched(uniforms, levels)
         return super().probability_sample(shots, p, status, g)
 
     def searchsorted(self, a: Tensor, v: Tensor, side: str = "left") -> Tensor:
-        return jt.searchsorted(
-            self.convert_to_tensor(a), self.convert_to_tensor(v), side=side
+        a, v = self.convert_to_tensor(a), self.convert_to_tensor(v)
+        if not (is_batched_var(a) or is_batched_var(v)):
+            return jt.searchsorted(a, v, side=side)
+        if not a.shape:
+            raise ValueError("searchsorted requires a sorted axis")
+        # Multi-row searches (e.g. the second stage of block sampling)
+        # have one query group for each logical row of sorted values.
+        prefix = tuple(a.shape)[:-1]
+        if tuple(v.shape)[: len(prefix)] != prefix:
+            raise ValueError("searchsorted row dimensions must match")
+        (edges, queries), levels, batch = align_batched(a, v)
+        rows = reduce(mul, batch + prefix, 1)
+        count = reduce(mul, tuple(v.shape)[len(prefix) :], 1)
+        result = jt.searchsorted(
+            edges.reshape((rows, a.shape[-1])),
+            queries.reshape((rows, count)),
+            side=side,
         )
+        return wrap_batched(result.reshape(queries.shape), levels)
 
     def where(
         self,
@@ -986,11 +1112,20 @@ class JittorBackend(
         y: Optional[Tensor] = None,
     ) -> Tensor:
         if x is None and y is None:
+            if is_batched_var(condition):
+                raise NotImplementedError(
+                    "where(condition) has a data-dependent output shape in native vmap"
+                )
             return jt.where(condition)
         if x is None or y is None:
             raise ValueError("`x` and `y` must either both be provided or both be None")
-        result = jt.where(condition, x, y)
         values = (condition, x, y)
+        if any(is_batched_var(value) for value in values):
+            operands, levels = _broadcast_operands(
+                *(self.convert_to_tensor(value) for value in values)
+            )
+            return wrap_batched(jt.ternary(*operands), levels)
+        result = jt.where(condition, x, y)
         if all(
             len(value.shape) == 0 if isinstance(value, jt.Var) else np.ndim(value) == 0
             for value in values
@@ -999,7 +1134,22 @@ class JittorBackend(
         return result
 
     def repeat(self, a: Any, repeats: Any, axis: Optional[int] = None) -> Any:
+        if is_batched_var(a):
+            physical, levels = unwrap_batched(a)
+            if axis is None:
+                batch = tuple(physical.shape)[: len(levels)]
+                physical = physical.reshape(batch + (self.size(a),))
+                dim = len(levels)
+            else:
+                dim = _physical_axis(axis, len(a.shape), len(levels))
+            result = jt.repeat_interleave(physical, repeats, dim=dim)
+            return wrap_batched(result, levels)
         return jt.repeat_interleave(a, repeats, dim=axis)
+
+    def gather1d(self, operand: Tensor, indices: Tensor) -> Tensor:
+        if is_batched_var(operand) or is_batched_var(indices):
+            return self.gather(operand, indices, axis=0)
+        return operand[indices]
 
     def gather(self, operand: Tensor, indices: Tensor, axis: int = 0) -> Tensor:
         """Select a shared index tensor along one axis without a host fetch."""
@@ -1011,6 +1161,21 @@ class JittorBackend(
         if self.dtype(indices) not in ("int32", "int64"):
             raise TypeError("gather indices must have int32 or int64 dtype")
         index_shape = tuple(indices.shape)
+        if is_batched_var(operand) or is_batched_var(indices):
+            (source, index), levels, batch = align_batched(operand, indices)
+            dim = len(levels) + axis
+            # Keep one flat index axis until after reindex. Only the batch
+            # and selection coordinates address the index tensor.
+            count = self.size(indices)
+            index = index.reshape(batch + (count,))
+            index = jt.ternary(index < 0, index + operand.shape[axis], index)
+            coords = [f"i{i}" for i in range(len(source.shape))]
+            lookup = coords[: len(levels)] + [coords[dim]]
+            coords[dim] = "@e0(" + ",".join(lookup) + ")"
+            before = tuple(source.shape)[:dim]
+            after = tuple(source.shape)[dim + 1 :]
+            result = source.reindex(before + (count,) + after, coords, extras=[index])
+            return wrap_batched(result.reshape(before + index_shape + after), levels)
         # A single flat advanced index keeps the selected axis in place;
         # reshape restores arbitrary-rank indices, including scalar/empty ones.
         flat = indices.reshape((reduce(mul, index_shape, 1),))
@@ -1036,17 +1201,52 @@ class JittorBackend(
         if index_depth > len(operand.shape):
             raise ValueError("scatter index depth exceeds operand rank")
 
-        flat_indices = indices.reshape((-1, index_depth))
-        flat_updates = updates.reshape((-1,) + tuple(operand.shape[index_depth:]))
-        index_tuple = tuple(flat_indices[:, i] for i in range(index_depth))
+        tail = tuple(operand.shape[index_depth:])
+        (operand, indices, updates), levels, batch = align_batched(
+            operand, indices, updates
+        )
+        grid = tuple(indices.shape)[:-1]
+        count = reduce(mul, grid, 1)
+        flat_indices = indices.reshape((count, index_depth))
+        flat_updates = updates.reshape((count,) + tail)
+        batch_indices = tuple(
+            jt.index(grid, i).cast(indices.dtype).reshape((count,))
+            for i in range(len(batch))
+        )
+        index_tuple = batch_indices + tuple(
+            flat_indices[:, i] for i in range(index_depth)
+        )
         if mode == "update":
-            return operand.clone().setitem(index_tuple, flat_updates)
-        if mode == "sub":
-            flat_updates = -flat_updates
-        return operand.clone().setitem(index_tuple, flat_updates, "add")
+            result = operand.clone().setitem(index_tuple, flat_updates)
+        else:
+            if mode == "sub":
+                flat_updates = -flat_updates
+            result = operand.clone().setitem(index_tuple, flat_updates, "add")
+        return wrap_batched(result, levels)
 
     def meshgrid(self, *args: Any, **kwargs: Any) -> Any:
-        return jt.meshgrid(*args, **kwargs)
+        vectors = (
+            args[0] if len(args) == 1 and isinstance(args[0], (list, tuple)) else args
+        )
+        if not any(is_batched_var(v) for v in vectors):
+            return jt.meshgrid(*args, **kwargs)
+        indexing = kwargs.pop("indexing", "ij")
+        if kwargs or indexing not in ("ij", "xy"):
+            raise ValueError("meshgrid supports indexing='ij' or 'xy'")
+        if any(len(v.shape) > 1 for v in vectors):
+            raise ValueError("meshgrid requires scalar or vector inputs")
+        tensors, levels, batch = align_batched(*vectors)
+        axes = list(range(len(vectors)))
+        if indexing == "xy" and len(axes) > 1:
+            axes[0], axes[1] = axes[1], axes[0]
+        shape = tuple(self.size(vectors[i]) for i in axes)
+        grids = []
+        for tensor, dim in zip(tensors, axes):
+            view = [1] * len(axes)
+            view[dim] = shape[dim]
+            grid = tensor.reshape(batch + tuple(view)).broadcast(batch + shape)
+            grids.append(wrap_batched(grid, levels))
+        return tuple(grids)
 
     def set_random_state(
         self, seed: Any = None, get_only: bool = False, *, native: bool = False
@@ -1060,7 +1260,8 @@ class JittorBackend(
         CUDA uses the core's tagged Philox state. Nonzero CUDA checkpoints
         from the old stream cannot be replayed; reseed rather than silently
         treating them as states of the new stream. Cross-device restore and
-        compiled/vmapped random transforms are outside this contract.
+        compiled random transforms are outside this contract. Native vmap
+        draws a single physical tensor per primitive, including its batch axes.
         States are a same-device string protocol, not interchangeable with
         NumPy ``bit_generator.state``.
         """
@@ -1084,22 +1285,19 @@ class JittorBackend(
         stddev: float = 1,
         dtype: Optional[str] = None,
     ) -> Tensor:
-        from ._native_vmap import is_native_vmap_active
-
         jt.graph_replay_barrier(
             "TensorCircuit random draws must advance in eager order"
         )
-        if is_native_vmap_active():
-            raise NotImplementedError(
-                "stateful random inside native vmap is not supported"
-            )
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
         if dtype_name not in ("float32", "float64"):
             raise ValueError("stateful_randn requires float32 or float64 dtype")
+        levels, size = random_shape(_shape(shape))
         if is_native_generator(g):
-            return native_randn(g, _shape(shape), mean, stddev, dtype_name)
-        data = g.normal(mean, stddev, size=_shape(shape)).astype(dtype_name)
-        return jt.array(data, dtype=dtype_name)
+            result = native_randn(g, size, mean, stddev, dtype_name)
+        else:
+            data = g.normal(mean, stddev, size=size).astype(dtype_name)
+            result = jt.array(data, dtype=dtype_name)
+        return wrap_batched(result, levels)
 
     def stateful_randu(
         self,
@@ -1109,22 +1307,19 @@ class JittorBackend(
         high: float = 1,
         dtype: Optional[str] = None,
     ) -> Tensor:
-        from ._native_vmap import is_native_vmap_active
-
         jt.graph_replay_barrier(
             "TensorCircuit random draws must advance in eager order"
         )
-        if is_native_vmap_active():
-            raise NotImplementedError(
-                "stateful random inside native vmap is not supported"
-            )
         dtype_name = _dtype_name(dtype, _global_dtype(real=True))
         if dtype_name not in ("float32", "float64"):
             raise ValueError("stateful_randu requires float32 or float64 dtype")
+        levels, size = random_shape(_shape(shape))
         if is_native_generator(g):
-            return native_randu(g, _shape(shape), low, high, dtype_name)
-        data = g.uniform(low, high, size=_shape(shape)).astype(dtype_name)
-        return jt.array(data, dtype=dtype_name)
+            result = native_randu(g, size, low, high, dtype_name)
+        else:
+            data = g.uniform(low, high, size=size).astype(dtype_name)
+            result = jt.array(data, dtype=dtype_name)
+        return wrap_batched(result, levels)
 
     def stateful_randc(
         self,
@@ -1133,15 +1328,9 @@ class JittorBackend(
         shape: Union[int, Sequence[int]],
         p: Optional[Union[Sequence[float], Tensor]] = None,
     ) -> Tensor:
-        from ._native_vmap import is_native_vmap_active
-
         jt.graph_replay_barrier(
             "TensorCircuit random draws must advance in eager order"
         )
-        if is_native_vmap_active():
-            raise NotImplementedError(
-                "stateful random inside native vmap is not supported"
-            )
         if isinstance(a, int):
             if a <= 0:
                 raise ValueError(
@@ -1164,8 +1353,8 @@ class JittorBackend(
             values = jt.array(array, dtype=str(array.dtype))
         if len(values.shape) == 0 or values.shape[0] == 0:
             raise ValueError("stateful_randc requires nonempty candidates with an axis")
-        if is_native_generator(g):
-            return native_randc(g, values, _shape(shape), p, self.cumsum)
+        if is_native_generator(g) or is_native_vmap_active():
+            return native_randc(g, values, _shape(shape), p, self)
         if p is None:
             probabilities = None
         elif self.is_tensor(p):

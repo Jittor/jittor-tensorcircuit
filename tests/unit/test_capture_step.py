@@ -78,6 +78,26 @@ def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
         step.invalidate()
 
 
+@pytest.mark.parametrize("decomposition", ["qr", "rq"])
+def test_full_rank_double_backward_requires_capture_opt_out(jittorb, decomposition):
+    def double_backward(x):
+        left, right = getattr(jittorb, decomposition)(x)
+        r = right if decomposition == "qr" else left
+        # The squared Frobenius norm of R equals that of x.
+        first = jt.grad((r * r).sum(), x)
+        return jt.grad(first.sum(), x)
+
+    x = jittorb.convert_to_tensor(np.diag([2.0, 1.0]))
+    with pytest.raises(RuntimeError, match="first-order-only"):
+        jittorb.capture_step(double_backward)(x)
+    np.testing.assert_allclose(double_backward(x).numpy(), np.full((2, 2), 2.0))
+    step = jittorb.capture_step(double_backward, regularize_qr=False)
+    try:
+        np.testing.assert_allclose(step(x).numpy(), np.full((2, 2), 2.0))
+    finally:
+        step.invalidate()
+
+
 def test_replayed_external_ad_is_rejected_including_mixed_paths(jittorb):
     step = jittorb.capture_step(lambda x: jittorb.sum(x * x), record=False)
     try:

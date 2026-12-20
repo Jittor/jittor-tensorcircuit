@@ -1,6 +1,8 @@
 """Sparse tensor conversion and linear operations."""
 
-from typing import Any, Callable, Optional, Tuple
+from dataclasses import dataclass
+from math import prod
+from typing import Any, Callable, Optional, Tuple, Union
 
 import jittor as jt
 import numpy as np
@@ -8,6 +10,7 @@ from jittor.sparse import SparseCSR, SparseVar, sparse_array, spmm
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from ._native_vmap import align_batched, is_batched_var, unwrap_batched, wrap_batched
 from ._quantum import PauliSum
 from ._types import JITTOR_TENSOR_TYPES, Tensor
 
@@ -91,6 +94,95 @@ class PauliSumCache:
         return self._matrix
 
 
+@dataclass(frozen=True)
+class _BatchedSparse:
+    """Shared matrix structure with physical values of shape (*batch, nnz)."""
+
+    pattern: Union[SparseVar, SparseCSR]
+    values: jt.Var
+    levels: Tuple[int, ...]
+
+    @property
+    def shape(self) -> Tuple[int, int]:
+        return int(self.pattern.shape[0]), int(self.pattern.shape[1])
+
+    @property
+    def indices(self) -> jt.Var:
+        if isinstance(self.pattern, SparseCSR):
+            return self.pattern.to_coo().indices
+        return self.pattern.indices
+
+    def coalesce(self) -> "_BatchedSparse":
+        """Sum duplicate values in the shared row-major COO ordering."""
+        if not isinstance(self.pattern, SparseVar):
+            raise TypeError("coalesce requires a COO pattern")
+        nnz = int(self.values.shape[-1])
+        if not nnz:
+            return self
+        # Use nonzero markers so the pattern is independent of all weights.
+        indices = self.indices
+        markers = jt.ones((nnz,), dtype="float32")
+        unique = sparse_array(indices, markers, self.pattern.shape).coalesce()
+
+        def keys(coords: jt.Var) -> jt.Var:
+            return coords[0].int64() * self.shape[1] + coords[1].int64()
+
+        destinations = jt.searchsorted(keys(unique.indices), keys(indices))
+        batch = tuple(self.values.shape)[:-1]
+        count = int(unique.values.shape[0])
+        merged = self.values.reshape((prod(batch), nnz)).reindex_reduce(
+            "add", [prod(batch), count], ["i0", "@e0(i1)"], extras=[destinations]
+        )
+        return _BatchedSparse(unique, merged.reshape(batch + (count,)), self.levels)
+
+    def to_dense(self) -> Tensor:
+        batch = tuple(self.values.shape)[:-1]
+        total = prod(batch)
+        dense = self.values.reshape((total, self.values.shape[-1])).reindex_reduce(
+            "add",
+            [total, *self.shape],
+            ["i0", "@e0(0, i1)", "@e0(1, i1)"],
+            extras=[self.indices],
+        )
+        return wrap_batched(dense.reshape(batch + self.shape), self.levels)
+
+    def matmul(self, b: Tensor) -> Tensor:
+        (values, rhs), levels, batch = align_batched(
+            wrap_batched(self.values, self.levels), b
+        )
+        total = prod(batch)
+        rows, cols = self.shape
+        width = 1 if len(b.shape) == 1 else int(b.shape[1])
+        nnz = int(values.shape[-1])
+        indices = self.indices
+        gathered = rhs.reshape((total, cols, width)).reindex(
+            [total, nnz, width], ["i0", "@e0(1, i1)", "i2"], extras=[indices]
+        )
+        scaled = gathered * values.reshape((total, nnz, 1))
+        result = scaled.reindex_reduce(
+            "add",
+            [total, rows, width],
+            ["i0", "@e0(0, i1)", "i2"],
+            extras=[indices],
+        )
+        output_shape = batch + (rows,) + tuple(b.shape)[1:]
+        return wrap_batched(result.reshape(output_shape), levels)
+
+
+def _shared_spmm(matrix: Tensor, b: Tensor) -> Tensor:
+    """Pack all right-hand sides as columns of one differentiable spmm."""
+    rhs, levels = unwrap_batched(b)
+    batch = tuple(rhs.shape)[: len(levels)]
+    rows, cols = matrix.shape
+    width = 1 if len(b.shape) == 1 else int(b.shape[1])
+    total = prod(batch)
+    packed = rhs.reshape((total, cols, width)).transpose((1, 0, 2))
+    result = spmm(matrix, packed.reshape((cols, total * width)))
+    result = result.reshape((rows, total, width)).transpose((1, 0, 2))
+    output_shape = batch + (rows,) + tuple(b.shape)[1:]
+    return wrap_batched(result.reshape(output_shape), levels)
+
+
 class _Sparse(AbstractBackend, ExtendedBackend):
     def pauli_mvp(self, strings: Any, weights: Any = None) -> Callable[..., Tensor]:
         """Build a matrix-free product apply(psi, weights=None) for fixed Pauli codes."""
@@ -115,9 +207,13 @@ class _Sparse(AbstractBackend, ExtendedBackend):
         """Reuse COO/CSR indices with differentiable values in stored entry order."""
         if not self.is_sparse(pattern):
             raise TypeError("expected a COO or CSR pattern")
+        if isinstance(pattern, _BatchedSparse):
+            pattern = pattern.pattern
         values = self.convert_to_tensor(values)
         if tuple(values.shape) != tuple(pattern.values.shape):
             raise ValueError("new values must match the stored values shape")
+        if is_batched_var(values):
+            return _BatchedSparse(pattern, *unwrap_batched(values))
         if isinstance(pattern, SparseCSR):
             return SparseCSR(
                 pattern.crow_indices, pattern.col_indices, values, pattern.shape
@@ -129,9 +225,13 @@ class _Sparse(AbstractBackend, ExtendedBackend):
 
     def coo_sparse_matrix(
         self, indices: Tensor, values: Tensor, shape: Tensor
-    ) -> SparseVar:
+    ) -> Union[SparseVar, _BatchedSparse]:
         indices = self.convert_to_tensor(indices, dtype="int32")
         values = self.convert_to_tensor(values)
+        if is_batched_var(indices) or is_batched_var(shape):
+            raise NotImplementedError(
+                "native vmap requires shared COO indices and shape"
+            )
         if isinstance(shape, jt.Var):
             sparse_dims = tuple(int(i) for i in self.numpy(shape).tolist())
         else:
@@ -142,17 +242,26 @@ class _Sparse(AbstractBackend, ExtendedBackend):
             )
         if len(indices.shape) != 2 or indices.shape[1] != 2:
             raise ValueError("COO indices must have shape (nonzero_count, 2)")
-        return sparse_array(
-            indices.transpose((1, 0)), values, jt.NanoVector(sparse_dims)
-        )
+        coords = indices.transpose((1, 0))
+        dims = jt.NanoVector(sparse_dims)
+        if is_batched_var(values):
+            if tuple(values.shape) != (indices.shape[0],):
+                raise ValueError("COO requires one value per coordinate")
+            pattern = sparse_array(coords, jt.ones(values.shape), dims)
+            return _BatchedSparse(pattern, *unwrap_batched(values))
+        return sparse_array(coords, values, dims)
 
     def csr_sparse_matrix(
         self, indptr: Tensor, indices: Tensor, values: Tensor, shape: Tensor
-    ) -> SparseCSR:
+    ) -> Union[SparseCSR, _BatchedSparse]:
         """Construct native CSR storage, retaining the values' gradient graph."""
         indptr = self.convert_to_tensor(indptr)
         indices = self.convert_to_tensor(indices)
         values = self.convert_to_tensor(values)
+        if any(is_batched_var(x) for x in (indptr, indices, shape)):
+            raise NotImplementedError(
+                "native vmap requires shared CSR indices and shape"
+            )
         if isinstance(shape, jt.Var):
             sparse_dims = tuple(int(i) for i in self.numpy(shape).tolist())
         else:
@@ -169,7 +278,11 @@ class _Sparse(AbstractBackend, ExtendedBackend):
             self.dtype(array) not in ("int32", "int64") for array in (indptr, indices)
         ):
             raise TypeError("CSR indptr and indices must have int32 or int64 dtype")
-        return SparseCSR(indptr, indices, values, jt.NanoVector(sparse_dims))
+        dims = jt.NanoVector(sparse_dims)
+        if is_batched_var(values):
+            pattern = SparseCSR(indptr, indices, jt.ones(values.shape), dims)
+            return _BatchedSparse(pattern, *unwrap_batched(values))
+        return SparseCSR(indptr, indices, values, dims)
 
     def csr_sparse_matrix_from_numpy(self, a: Tensor) -> SparseCSR:
         """Import a SciPy CSR matrix through its row pointers and stored values."""
@@ -178,12 +291,21 @@ class _Sparse(AbstractBackend, ExtendedBackend):
     def sparse_dense_matmul(self, sp_a: Tensor, b: Tensor) -> Tensor:
         if not self.is_sparse(sp_a):
             raise TypeError("`sp_a` must be a Jittor SparseVar")
+        if isinstance(sp_a, _BatchedSparse) or is_batched_var(b):
+            if len(b.shape) not in (1, 2) or b.shape[0] != sp_a.shape[1]:
+                raise ValueError("expected a compatible vector or matrix for spmm")
+            if isinstance(sp_a, _BatchedSparse):
+                return sp_a.matmul(b)
+            return _shared_spmm(sp_a, b)
         if len(b.shape) == 1:
             return spmm(sp_a, b.reshape((-1, 1))).reshape((-1,))
         return spmm(sp_a, b)
 
     def sparse_csr_from_coo(self, coo: Tensor, strict: bool = False) -> Tensor:
         del strict
+        if isinstance(coo, _BatchedSparse):
+            merged = coo.coalesce()
+            return _BatchedSparse(merged.pattern.to_csr(), merged.values, merged.levels)
         if not isinstance(coo, SparseVar):
             raise TypeError("`coo` must be a Jittor SparseVar")
         return coo.to_csr()
@@ -194,4 +316,4 @@ class _Sparse(AbstractBackend, ExtendedBackend):
         return sp_a.to_dense()
 
     def is_sparse(self, a: Tensor) -> bool:
-        return isinstance(a, (SparseVar, SparseCSR))
+        return isinstance(a, (SparseVar, SparseCSR, _BatchedSparse))

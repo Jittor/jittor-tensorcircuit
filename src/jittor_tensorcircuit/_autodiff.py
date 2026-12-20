@@ -263,7 +263,7 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         return f
 
     def capture_step(
-        self, f: Callable[..., Any], *, record: bool = True, regularize_qr: bool = False
+        self, f: Callable[..., Any], *, record: bool = True, regularize_qr: bool = True
     ) -> Callable[..., Any]:
         """Explicitly replay a deterministic step that completes AD internally.
 
@@ -275,8 +275,11 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         The core exposes replay diagnostics through ``stats``/``refused`` and
         releases its retained graph with ``invalidate``.
 
-        Opt into regularize_qr for first-order MPS steps. This keeps QR/RQ
-        rank decisions on device. Use record=False for CuPy SVD truncation.
+        By default, ``regularize_qr=True`` keeps QR/RQ rank decisions on device
+        for replayable, first-order MPS steps. Pass ``regularize_qr=False``
+        for higher-order derivatives through full-rank QR/RQ inside the step.
+        Eager QR/RQ outside the step is unaffected. Use ``record=False`` for
+        CuPy SVD truncation.
         """
         if not isinstance(regularize_qr, bool):
             raise TypeError("regularize_qr must be a bool")
@@ -318,15 +321,20 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         f: Callable[..., Any],
         vectorized_argnums: ArgNums = 0,
         *,
-        native: bool = False,
+        native: bool = True,
     ) -> Callable[..., Any]:
-        """Map leading axes, optionally using Jittor's limited native rules.
+        """Map leading axes using native batching by default.
 
-        The default remains the pytree-aware Python loop. ``native=True``
-        builds one batched graph and calls ``f`` once; unsupported operations
-        raise without retrying the function through the loop. Native mode is
-        intended for the verified deterministic subset, not full vmap parity.
+        ``native=True`` builds one batched graph and calls ``f`` once, even
+        for a batch of one. Random draws are independent along the mapped
+        axis. Unsupported operations raise without retrying through the loop.
+
+        Pass ``native=False`` for the pytree-aware Python loop when using
+        data-dependent Python branches, non-tensor outputs, per-sample
+        side effects or callbacks without batching rules.
         """
+        if not isinstance(native, bool):
+            raise TypeError("native must be a bool")
         if native:
             from ._native_vmap import native_vmap
 
@@ -341,12 +349,15 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         vectorized_argnums: ArgNums = 0,
         has_aux: bool = False,
         *,
-        native: bool = False,
+        native: bool = True,
         chunk_size: Optional[int] = None,
     ) -> Callable[..., Tuple[Any, Any]]:
-        """Differentiate mapped values; shared-argument gradients are summed.
+        """Differentiate mapped values and sum shared-argument gradients.
 
-        ``native`` selects the same opt-in batching rules as :meth:`vmap`.
+        By default, ``native=True`` traces one batched graph as in :meth:`vmap`.
+        Use ``native=False`` for the pytree-aware Python loop, e.g. for
+        data-dependent branches, non-tensor auxiliary outputs, per-sample
+        side effects or callbacks without batching rules.
         Targets are prepared outside the transform so positional aliases
         remain independent, including shared parameters.
 
@@ -356,6 +367,8 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         and capture falls back to eager execution. Use ``stop_gradient`` on
         gradients before manual updates, or use the optimizer adapter.
         """
+        if not isinstance(native, bool):
+            raise TypeError("native must be a bool")
         if chunk_size is not None:
             if isinstance(chunk_size, bool):
                 raise TypeError("chunk_size must be a positive integer")

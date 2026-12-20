@@ -358,11 +358,11 @@ def mps_energy(params):
 ```
 
 > [!NOTE]
-> For a fixed bond limit, use `step = K.capture_step(K.value_and_grad(mps_energy), regularize_qr=True, record=False)` to replay the whole Jittor step. CuPy SVD currently synchronizes with the host. Error-based truncation can also change tensor shapes.
+> For a fixed bond limit, use `step = K.capture_step(K.value_and_grad(mps_energy), record=False)` to replay the whole Jittor step. CuPy SVD currently synchronizes with the host. Error-based truncation can also change tensor shapes.
 
 With `split={}`, try `record=True` on CUDA. Check `step.stats["replayed"]` for Jittor replay and `step.stats["graph"]` for CUDA Graph launches. Triangular systems of order up to 64 use device-side back substitution. Larger systems use the native solver and may prevent CUDA recording.
 
-`regularize_qr=True` protects small QR/RQ diagonals on device on each replay. This option limits QR/RQ to first-order differentiation. Keep the default `False` for higher derivatives of full-rank QR.
+By default, `K.capture_step` uses `regularize_qr=True` to protect small QR/RQ diagonals on device on each replay. This path supports first-order gradients only. For higher derivatives through full-rank QR/RQ inside the step, pass `regularize_qr=False`. Eager QR/RQ outside the step is unchanged.
 
 ### 3.5 Particle-Number-Conserving Circuits (`U1Circuit`)
 
@@ -513,8 +513,8 @@ To differentiate within a replayed step, use `K.capture_step(lambda p, v: K.line
 
 | Mode | Call | Mechanism | Best For |
 | --- | --- | --- | --- |
-| Default loop mode | `K.vmap(f)` / `K.vvag(f)` | Pytree-aware Python loop per sample | General circuits, small batches, or ops without native batching rules |
-| Native batching mode | `K.vmap(f, native=True)` / `K.vvag(f, native=True)` | Single-graph Jittor native batching (`jittor.vmap`) | Deterministic circuits with medium/large batches (e.g., batch ≥ 16); step latency stays nearly flat with batch size |
+| Native batching (default, `native=True`) | `K.vmap(f)` / `K.vvag(f)` | Jittor traces `f` once for the whole batch, even for one sample | Fixed-shape tensor computations in a single graph |
+| Python loop | `K.vmap(f, native=False)` / `K.vvag(f, native=False)` | Calls `f` per sample and stacks matching pytree leaves | Data-dependent Python branches, per-sample side effects, stackable non-tensor outputs or external callbacks without batching rules |
 
 ### 6.1 Mapped vs. Shared Parameter Gradients
 
@@ -545,7 +545,6 @@ batched_vag = K.vvag(
     sample_loss,
     argnums=(0, 1),          # Differentiate with respect to both arguments
     vectorized_argnums=0,    # Batch along axis 0 of sample_x only
-    native=True,
 )
 
 batch_x = K.convert_to_tensor(np.random.randn(64, 2).astype(np.float32))
@@ -561,12 +560,13 @@ See [`examples/vqe_vvag_native.py`](../examples/vqe_vvag_native.py) for a runnab
 
 ### 6.2 Caveats for `native=True`
 
-- **No silent fallback**: If the function calls an operation lacking a native `vmap` rule (such as stateful RNG, sparse ops, general complex power, or DLPack export), `native=True` **raises immediately without retrying the loop** (so user state is never advanced twice). Use `native=False` for those workloads.
-- **Composable with `capture_step`**: For deterministic batched training steps, wrapping `K.vvag(f, native=True)` with `K.capture_step(..., record=bool(jt.flags.use_cuda))` combines single-graph batching with CUDA Graph replay.
+- Native batching requires tensor leaves in the output pytree. It supports stateful random draws, COO/CSR operations with shared indices and shape, complex powers and contiguous DLPack round trips. For complex power gradients at a zero base, use an integer Python exponent.
+- Unsupported operations raise without retrying, so side effects do not run twice. For example, `K.unique_with_counts` and one-argument `K.where(condition)` can produce different output lengths per sample. Pad variable-length results before stacking them in loop mode.
+- For deterministic steps, use `K.capture_step(K.vvag(f))` to replay the batched training graph.
 
 ### 6.3 Limit the number of samples per graph
 
-The default loop builds a graph across all samples. If native batching lacks a required operation or the whole batch uses too much memory, set a positive integer `chunk_size`.
+If the full batch uses too much memory, pass a positive integer `chunk_size` to `K.vvag`. Both batching modes support chunking.
 
 ```python
 # Reuse the circuit and inputs from 6.1 and differentiate the shared parameter
@@ -575,7 +575,7 @@ values, grad_theta = step(batch_x, theta)
 theta = theta - 0.05 * K.stop_gradient(grad_theta)
 ```
 
-Each chunk runs differentiation and synchronizes before releasing its intermediate graph. The last chunk can be smaller. Outputs preserve sample order and shared gradients sum across chunks. The loop calls the function once per sample, while `native=True` calls it once per chunk. Chunking supports first-order eager training only. External differentiation of outputs raises and `capture_step` refuses replay. Detach gradients for manual updates as shown above. The optimizer adapter handles this automatically. Omitting `chunk_size` preserves the existing behavior.
+Each chunk runs differentiation and synchronizes before releasing its intermediate graph. The last chunk can be smaller. Outputs preserve sample order and shared gradients sum across chunks. By default, the function runs once per chunk. With `native=False`, it runs once per sample. Chunking supports first-order eager training only. External differentiation of outputs raises and `capture_step` refuses replay. Detach gradients for manual updates as shown above. The optimizer adapter handles this automatically. Omitting `chunk_size` preserves the existing behavior.
 
 Run these benchmarks from the repository root. They synchronize device outputs, check agreement and report first-call time, subsequent samples, median and allocator peak memory. The sparse benchmark measures matrix construction and reuse separately from training.
 
@@ -605,7 +605,9 @@ The [TenCirPauli example](../examples/tencirpauli_mvp.py) converts a Pauli sum t
 
 ## 7. Whole-Graph Replay and CUDA Graphs (`capture_step`)
 
-`K.capture_step(f, *, record=True)` is the primary acceleration tool for the Jittor backend. It traces a deterministic step—including internal forward and backward passes—and replays the captured graph directly on subsequent calls, eliminating per-step Python circuit construction and tensor-network planning overhead. On CUDA, `record=True` additionally attempts CUDA Graph recording.
+`K.capture_step(f, *, record=True, regularize_qr=True)` is the primary acceleration tool for the Jittor backend. It traces a deterministic step—including internal forward and backward passes—and replays the captured graph directly on subsequent calls, eliminating per-step Python circuit construction and tensor-network planning overhead. On CUDA, `record=True` additionally attempts CUDA Graph recording.
+
+By default, QR/RQ uses first-order regularization for replay. Pass `regularize_qr=False` for higher derivatives of full-rank QR/RQ inside the captured function.
 
 ### 7.1 Standard Training Loop Pattern
 
@@ -770,7 +772,7 @@ a_replay = K.stateful_randn(g, (1024,), dtype="float32")
 > [!NOTE]
 > - Native generators are bound to the device active at creation (`cpu` or `cuda:N`); states cannot be restored across devices and are not interchangeable with NumPy's `bit_generator.state`.
 > - `K.randn(shape, dtype=..., seed=...)` and `K.random_uniform(shape, boundaries=..., dtype=..., seed=...)` provide stateless draws (seeded calls and `float64`/`complex128` draws use NumPy for determinism).
-> - Stateful RNG methods are not supported inside `K.vmap(..., native=True)` and refuse capture inside `K.capture_step` so state advances strictly in eager order.
+> - Native batching draws independent samples across the batch with either RNG stream. The `native` flag on `K.set_random_state` selects the stream independently of batching. RNG calls prevent `K.capture_step` replay. For replayable sampling, pass fresh random values as tensor inputs.
 
 ---
 
@@ -807,7 +809,7 @@ jt_var = K.from_dlpack(arr)
 ```
 
 > [!WARNING]
-> `K.to_dlpack` enforces contiguous storage and raises `NotImplementedError` on non-contiguous views (such as transposes or strided slices)—call `.contiguous()` explicitly before exporting. DLPack export inside `K.vmap(..., native=True)` is not supported.
+> `K.to_dlpack` requires contiguous storage. Call `.contiguous()` on non-contiguous views before export. Within native `vmap`, `K.from_dlpack(K.to_dlpack(x))` preserves batch metadata. Return the imported tensor from the mapped function. External DLPack consumers see the physical batch axes.
 
 ---
 
@@ -820,10 +822,11 @@ jt_var = K.from_dlpack(arr)
 | Rapid VQE / QML prototyping with frequent circuit changes | Use eager mode directly (1.6–2.1× faster than PyTorch on 4–20 qubit GPU VQE) |
 | Fixed-structure training loops (e.g., 50–1000 steps) | Wrap `K.value_and_grad(loss)` with `K.capture_step(..., record=bool(jt.flags.use_cuda))` and update parameters outside |
 | Larger-scale Hamiltonians (16–24 qubits) | Pre-build a sparse matrix with `PauliStringSum2COO` + `K.coo_sparse_matrix_from_numpy` and use `operator_expectation` |
-| Batched parameters or input data (batch ≥ 16) | Use `K.vvag(f, native=True)`; wrap with `K.capture_step` when the step is deterministic |
+| Batched inputs or parameters | `K.vmap(f)` and `K.vvag(f)` default to `native=True`. Wrap deterministic steps in `K.capture_step` |
+| Data-dependent Python branches, non-tensor outputs or unsupported callbacks | Pass `native=False` for a Python loop. Ensure output leaves can be stacked |
 | Very large forward-only simulation (26–28 qubits on 80 GB GPU) | Forward-only simulation scales up to 28 qubits (tied with TF XLA, vs. 26 qubits for PyTorch / JAX) |
 | Large first-order gradients | Try `memory_efficient=True`, tested on a 26-qubit, 4-layer TFIM on a single RTX 6000D |
-| Fixed bond limit in `MPSCircuit` | Try `regularize_qr=True, record=False` for first-order training and check replay counts |
+| Fixed bond limit in `MPSCircuit` | Use `K.capture_step(f, record=False)` with the default `regularize_qr=True` for first-order training. Set `regularize_qr=False` for higher derivatives of full-rank QR/RQ |
 
 ### 11.2 Common Issues and Solutions
 

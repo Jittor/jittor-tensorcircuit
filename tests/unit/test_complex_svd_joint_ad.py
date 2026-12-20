@@ -1,13 +1,13 @@
 """First-order complex SVD reconstruction adjoints with an analytic oracle.
 
-Backend SVD is a tensor-network pivot-axis operation; its batch cases use the
-default backend vmap loop explicitly. Native cases exercise matrix-batched
-``jt.linalg.svd`` directly. Neither path claims higher-order linalg AD.
+Backend SVD maps its pivot-axis operation through the default native vmap.
+The direct Jittor cases exercise matrix-batched ``jt.linalg.svd``.
 """
 
 import jittor as jt
 import numpy as np
 import pytest
+from jittor.vmap import BatchedVar
 
 
 def _nondegenerate_input(shape, dtype):
@@ -43,11 +43,13 @@ def test_complex_svd_joint_reconstruction_gradient(
     matrix, weights = _nondegenerate_input(shape, dtype)
     x = jittorb.convert_to_tensor(matrix)
     p = jittorb.convert_to_tensor(weights)
+    calls = []
     if implementation == "native":
         factorize = jt.linalg.svd
     else:
 
         def factorize(argument):
+            calls.append(isinstance(argument, BatchedVar))
             u, s, vh, _ = jittorb.svd(argument, pivot_axis=1)
             return u, s, vh
 
@@ -61,6 +63,8 @@ def test_complex_svd_joint_reconstruction_gradient(
         return value, (reconstruction, u, s, vh)
 
     (value, auxiliary), gradient = jittorb.value_and_grad(loss, has_aux=True)(x)
+    if implementation == "backend":
+        assert calls == [len(shape) > 2]
     reconstruction, u, s, vh = auxiliary
     # Materialize and check the actual device before any numpy() host fetch.
     location = "device" if jittor_device == "cuda" else "cpu"

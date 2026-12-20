@@ -5,6 +5,7 @@ from collections import OrderedDict
 import jittor as jt
 import numpy as np
 import pytest
+from jittor.vmap import BatchedVar
 
 
 @pytest.mark.parametrize("native", [False, True])
@@ -91,7 +92,9 @@ def test_chunked_vvag_validates_full_batch_and_never_retries(jittorb):
             raise RuntimeError("third sample")
         return jittorb.sum(row * other)
 
-    batch = jittorb.vvag(loss, argnums=1, vectorized_argnums=(0, 1), chunk_size=2)
+    batch = jittorb.vvag(
+        loss, argnums=1, vectorized_argnums=(0, 1), native=False, chunk_size=2
+    )
     with pytest.raises(ValueError, match="batch sizes"):
         batch(x, x[:4])
     assert not calls
@@ -113,13 +116,14 @@ def test_chunked_vvag_releases_each_chunk_and_guards_external_ad(jittorb, monkey
         return original(tensors, *args, **kwargs)
 
     def loss(row):
-        events.append("sample")
+        assert isinstance(row, BatchedVar)
+        events.append("trace")
         return row**3
 
     with monkeypatch.context() as patch:
         patch.setattr(jt, "sync", sync)
         values, gradient = jittorb.vvag(loss, chunk_size=2)(x)
-    assert events == ["sample", "sample", "sync"] * 2 + ["sample", "sync"]
+    assert events == ["trace", "sync"] * 3
     for output in (values, gradient):
         with pytest.raises(RuntimeError, match="first-order-only"):
             jt.grad(jittorb.sum(output) + jittorb.sum(x), x)

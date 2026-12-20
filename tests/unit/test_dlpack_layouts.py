@@ -312,8 +312,30 @@ def test_contiguous_offset_dlpack_export_keeps_alias(jittorb, jittor_device, dty
     np.testing.assert_array_equal(jittorb.numpy(restored), expected)
 
 
-def test_native_vmap_dlpack_export_is_not_unwrapped(jittorb):
-    with patch.object(jt, "to_dlpack") as native_export:
-        with pytest.raises(NotImplementedError, match="native vmap"):
-            jittorb.vmap(jittorb.to_dlpack, native=True)(jt.ones((2, 3)))
-        native_export.assert_not_called()
+def test_native_vmap_dlpack_round_trip(jittorb, jittor_device):
+    data = np.arange(24, dtype=np.float32).reshape(2, 3, 4)
+    value = jittorb.convert_to_tensor(data)
+    target = "gpu:0" if jittor_device == "cuda" else "cpu"
+    value = jittorb.device_move(value, target)
+    value.sync()
+
+    def round_trip(x):
+        assert jittorb.device(x) == target
+        producer = jittorb.to_dlpack(jittorb.device_move(x, target))
+        assert producer.__dlpack_device__() == value.__dlpack_device__()
+        restored = jittorb.from_dlpack(producer)
+        assert tuple(restored.shape) == (4,)
+        return restored
+
+    mapped = jittorb.vmap(jittorb.vmap(round_trip, native=True), native=True)
+    with patch.object(jt.Var, "numpy", side_effect=AssertionError("host fetch")):
+        restored = mapped(value)
+        _check_device(jittorb, restored, jittor_device)
+        assert restored._storage_address == value._storage_address
+    np.testing.assert_array_equal(jittorb.numpy(restored), data)
+
+
+def test_native_vmap_dlpack_rejects_noncontiguous_storage(jittorb):
+    view = jt.ones((2, 6))[:, ::2]
+    with pytest.raises(NotImplementedError, match="contiguous"):
+        jittorb.vmap(jittorb.to_dlpack, native=True)(view)

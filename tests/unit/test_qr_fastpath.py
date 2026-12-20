@@ -19,7 +19,6 @@ def test_replay_qr_rank_changes_without_host_dispatch(jittorb, jittor_device, dt
 
     step = jittorb.capture_step(
         jittorb.value_and_grad(energy),
-        regularize_qr=True,
         record=jittor_device == "cuda",
     )
     try:
@@ -38,17 +37,19 @@ def test_replay_qr_rank_changes_without_host_dispatch(jittorb, jittor_device, dt
 
 
 @pytest.mark.parametrize("shape", [(4, 3), (3, 4)])
-def test_complex_qr_replay_matches_native_vjp(jittorb, jittor_device, shape):
+@pytest.mark.parametrize("decomposition", ["qr", "rq"])
+def test_complex_qr_replay_matches_native_vjp(
+    jittorb, jittor_device, shape, decomposition
+):
     rng = np.random.default_rng(88)
+    factor = getattr(jittorb, decomposition)
 
     def loss(x):
-        q, r = jittorb.qr(x)
-        return jittorb.real((0.3 + 0.2j) * q.sum() + (0.7 - 1j) * r.sum())
+        left, right = factor(x)
+        return jittorb.real((0.3 + 0.2j) * left.sum() + (0.7 - 1j) * right.sum())
 
     grad = jittorb.grad(loss)
-    step = jittorb.capture_step(
-        grad, regularize_qr=True, record=jittor_device == "cuda"
-    )
+    step = jittorb.capture_step(grad, record=jittor_device == "cuda")
     try:
         for _ in range(6):
             x = jittorb.convert_to_tensor(
@@ -71,7 +72,7 @@ def test_qr_capture_flag_is_local_even_when_trace_raises(jittorb):
 
     x = jittorb.convert_to_tensor(np.eye(2, dtype=np.float64))
     with pytest.raises(ValueError, match="deliberate failure"):
-        jittorb.capture_step(fail, regularize_qr=True)(x)
+        jittorb.capture_step(fail)(x)
     with patch.object(module._RegularizedQR, "apply", side_effect=AssertionError):
         jittorb.qr(x)
     with pytest.raises(TypeError, match="regularize_qr"):

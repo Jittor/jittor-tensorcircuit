@@ -2,7 +2,7 @@
 
 from contextvars import ContextVar
 from functools import reduce
-from operator import mul
+from operator import index as integer_index, mul
 from typing import Any, Callable, List, Optional, Tuple, Type, Union
 
 import jittor as jt
@@ -10,6 +10,7 @@ import numpy as np
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from ._native_vmap import align_batched, is_batched_var, unwrap_batched, wrap_batched
 from ._types import Tensor
 
 
@@ -21,11 +22,12 @@ _replay_qr = ContextVar("jittor_regularize_qr", default=False)
 
 def _unit_phase(values: Tensor) -> Tensor:
     """Return z / |z|, using one as the phase of an exact zero."""
+    values, levels = unwrap_batched(values)
     magnitude = jt.abs(values)
     nonzero = magnitude != 0
     safe_magnitude = jt.where(nonzero, magnitude, jt.ones_like(magnitude))
     phases = values / safe_magnitude
-    return jt.where(nonzero, phases, jt.ones_like(values))
+    return wrap_batched(jt.where(nonzero, phases, jt.ones_like(values)), levels)
 
 
 def _adjoint(matrix: Tensor) -> Tensor:
@@ -161,13 +163,18 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
         max_truncation_error: Optional[float] = None,
         relative: Optional[bool] = False,
     ) -> Tuple[Tensor, Tensor, Tensor, Tensor]:
+        if max_truncation_error is not None and is_batched_var(tensor):
+            raise NotImplementedError(
+                "svd(max_truncation_error=...) has data-dependent output shapes "
+                "under native vmap"
+            )
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
         u, s, vh = jt.linalg.svd(matrix, full_matrices=False)
-        singular_value_limit = (
-            len(s) if max_singular_values is None else min(max_singular_values, len(s))
-        )
+        singular_value_limit = int(s.shape[0])
+        if max_singular_values is not None:
+            singular_value_limit = min(max_singular_values, singular_value_limit)
         if max_truncation_error is None:
             error_limit = singular_value_limit
         else:
@@ -197,7 +204,7 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
         q, r = _qr_matrix(matrix)
         if non_negative_diagonal:
-            phases = _unit_phase(jt.diagonal(r))
+            phases = _unit_phase(self.diagonal(r))
             q = q * phases
             r = jt.conj(phases).reshape((-1, 1)) * r
         center = q.shape[1]
@@ -214,7 +221,7 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
         qh, rh = _qr_matrix(_adjoint(matrix))
         if non_negative_diagonal:
-            phases = _unit_phase(jt.diagonal(rh))
+            phases = _unit_phase(self.diagonal(rh))
             qh = qh * phases
             rh = jt.conj(phases).reshape((-1, 1)) * rh
         r = jt.conj(rh).transpose((1, 0))
@@ -224,7 +231,9 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
 
     def norm(self, tensor: Tensor) -> Tensor:
         # torch.norm flattens every axis; jt.norm reduces only dim=-1.
-        return jt.norm(tensor.reshape((-1,)))
+        physical, levels = unwrap_batched(tensor)
+        batch = tuple(physical.shape[: len(levels)])
+        return wrap_batched(jt.norm(physical.reshape(batch + (-1,)), dim=-1), levels)
 
     def eigh(self, matrix: Tensor) -> Tuple[Tensor, Tensor]:
         # Jittor folds the backward into the lower triangle. Projecting onto
@@ -342,7 +351,23 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
         return jt.linalg.inv(matrix)
 
     def diagflat(self, tensor: Tensor, k: int = 0) -> Tensor:
-        return jt.diag(tensor.reshape((-1,)), diagonal=k)
+        physical, levels = unwrap_batched(tensor)
+        if not levels:
+            return jt.diag(physical.reshape((-1,)), diagonal=k)
+        k = integer_index(k)
+        depth = len(levels)
+        batch = tuple(physical.shape[:depth])
+        flat = physical.reshape(batch + (-1,))
+        size = int(flat.shape[-1]) + abs(k)
+        row, column = f"i{depth}", f"i{depth + 1}"
+        coordinates = [f"i{i}" for i in range(depth)]
+        coordinates.append(row if k >= 0 else column)
+        result = flat.reindex(
+            batch + (size, size),
+            coordinates,
+            overflow_conditions=[f"{column} - {row} != ({k})"],
+        )
+        return wrap_batched(result, levels)
 
     def diagonal(
         self,
@@ -351,7 +376,15 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
         axis1: int = -2,
         axis2: int = -1,
     ) -> Tensor:
-        return jt.diagonal(tensor, offset=offset, dim1=axis1, dim2=axis2)
+        physical, levels = unwrap_batched(tensor)
+        if levels:
+            ndim = len(tensor.shape)
+            if not (-ndim <= axis1 < ndim and -ndim <= axis2 < ndim):
+                raise ValueError("diagonal axis is out of range")
+            axis1 = len(levels) + axis1 % ndim
+            axis2 = len(levels) + axis2 % ndim
+        result = jt.diagonal(physical, offset=offset, dim1=axis1, dim2=axis2)
+        return wrap_batched(result, levels)
 
     def trace(
         self,
@@ -366,6 +399,8 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
         if len(a.shape) < 2 or a.shape[-1] != a.shape[-2]:
             raise ValueError("`expm` requires square matrices in the last two axes")
 
+        # A single bound on every physical row gives a safe shared scale.
+        a, levels = unwrap_batched(a)
         row_norms = self.sum(self.abs(a), axis=(-1,))
         norm_value = float(np.asarray(self.numpy(self.max(row_norms))).item())
         if not np.isfinite(norm_value):
@@ -386,7 +421,7 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
             result = result + term
         for _ in range(scale):
             result = self.matmul(result, result)
-        return result
+        return wrap_batched(result, levels)
 
     def lobpcg_standard(
         self,
@@ -394,7 +429,8 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
         x0: Tensor,
         m: int = 100,
         tol: Optional[Union[Tensor, float]] = None,
-    ) -> Tuple[Tensor, Tensor, int]:
+    ) -> Tuple[Tensor, Tensor, Union[int, Tensor]]:
+        """Solve densely, returning a tensor iteration count for mapped inputs."""
         del m, tol
         if callable(a):
             raise NotImplementedError(
@@ -407,15 +443,20 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
         if len(x0.shape) != 2 or x0.shape[0] != matrix.shape[0]:
             raise ValueError("`x0` must have shape (matrix_size, eigenpair_count)")
         count = int(x0.shape[1])
+        (matrix, _), levels, batch = align_batched(matrix, x0)
         eigenvalues, eigenvectors = self.eigh(matrix)
+        depth = len(levels)
+        values = jt.flip(eigenvalues[..., -count:], dim=depth)
+        vectors = jt.flip(eigenvectors[..., -count:], dim=depth + 1)
         return (
-            jt.flip(eigenvalues[-count:], dim=0),
-            jt.flip(eigenvectors[:, -count:], dim=1),
-            1,
+            wrap_batched(values, levels),
+            wrap_batched(vectors, levels),
+            wrap_batched(jt.ones(batch, dtype="int32"), levels) if levels else 1,
         )
 
     def det(self, a: Tensor) -> Tensor:
-        return jt.linalg.det(a)
+        physical, levels = unwrap_batched(a)
+        return wrap_batched(jt.linalg.det(physical), levels)
 
     def eigvalsh(self, a: Tensor) -> Tensor:
         eigenvalues, _ = self.eigh(a)

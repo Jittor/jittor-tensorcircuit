@@ -64,12 +64,17 @@ def test_linearize_complex_and_rank_boundary(jittorb):
     _, _, product = jittorb.linearize_grad(fn, deficient)
     with pytest.raises(RuntimeError, match="first-order-only"):
         product(full)
+
+    def curvature(x):
+        return jittorb.linearize_grad(fn, x)[2](x)
+
     with pytest.raises(RuntimeError, match="first-order-only"):
-        jittorb.capture_step(
-            lambda x: jittorb.linearize_grad(fn, x)[2](x),
-            regularize_qr=True,
-            record=False,
-        )(full)
+        jittorb.capture_step(curvature, record=False)(full)
+    step = jittorb.capture_step(curvature, regularize_qr=False, record=False)
+    try:
+        np.testing.assert_allclose(step(full).numpy(), 2 * full.numpy())
+    finally:
+        step.invalidate()
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])

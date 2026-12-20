@@ -358,11 +358,11 @@ def mps_energy(params):
 ```
 
 > [!NOTE]
-> 固定最大键维时，可用 `step = K.capture_step(K.value_and_grad(mps_energy), regularize_qr=True, record=False)`。Jittor 会复用整步计算图。当前 CuPy SVD 需要主机同步，按误差动态截断还可能改变张量形状。
+> 固定最大键维时，可用 `step = K.capture_step(K.value_and_grad(mps_energy), record=False)`。Jittor 会复用整步计算图。当前 CuPy SVD 需要主机同步，按误差动态截断还可能改变张量形状。
 
 对未截断的 `split={}`，CUDA 上可尝试 `record=True`。查看 `step.stats["replayed"]` 和 `step.stats["graph"]` 区分整步回放与 CUDA Graph。小三角矩阵（阶数不超过 64）使用设备端回代，较大矩阵回退到原生求解，可能无法录制 CUDA Graph。
 
-`regularize_qr=True` 将 QR/RQ 的微小对角元保护放到设备上，每次回放重新计算。这个选项下 QR/RQ 仅支持一阶反传。需要满秩 QR 的高阶导数时保留默认值 `False`。
+`K.capture_step` 默认启用 `regularize_qr=True`，每次回放都在设备上重新保护 QR/RQ 的微小对角元。此路径仅支持一阶反传。若要在步内对满秩 QR/RQ 求高阶导数，请传入 `regularize_qr=False`。步外的 eager QR/RQ 不受影响。
 
 ### 3.5 粒子数守恒线路（`U1Circuit`）
 
@@ -513,8 +513,8 @@ hv1, hv2 = hvp(v1), hvp(v2)
 
 | 模式 | 调用方式 | 原理 | 适用场景 |
 | --- | --- | --- | --- |
-| 默认循环模式 | `K.vmap(f)` / `K.vvag(f)` | pytree 感知的 Python 逐样本循环 | 通用场景、小 batch、含复杂控制流或暂不支持原生批处理的算子 |
-| 原生批处理模式 | `K.vmap(f, native=True)` / `K.vvag(f, native=True)` | Jittor 单图原生批处理（`jittor.vmap`） | 确定性线路、大 batch 参数/数据并行（如 batch ≥ 16），单次耗时几乎不随 batch 增长 |
+| 原生批处理（默认 `native=True`） | `K.vmap(f)` / `K.vvag(f)` | Jittor 对整批数据只追踪一次 `f`，单样本批次也一样 | 形状固定的张量计算，整批共用一张图 |
+| Python 循环 | `K.vmap(f, native=False)` / `K.vvag(f, native=False)` | 逐样本调用 `f`，再按 pytree 结构堆叠对应叶子 | 依赖数据的 Python 分支、逐样本副作用、可堆叠的非张量输出或不支持批处理的外部回调 |
 
 ### 6.1 基本用法与共享参数梯度语义
 
@@ -545,7 +545,6 @@ batched_vag = K.vvag(
     sample_loss,
     argnums=(0, 1),          # 对 sample_x 和 shared_theta 都求导
     vectorized_argnums=0,    # 仅沿第 0 个参数（sample_x）的第 0 维批处理
-    native=True,
 )
 
 batch_x = K.convert_to_tensor(np.random.randn(64, 2).astype(np.float32))
@@ -561,12 +560,13 @@ values, (grad_x, grad_theta) = batched_vag(batch_x, theta)
 
 ### 6.2 `native=True` 的使用注意
 
-- **不静默回退**：若函数体内包含 Jittor 原生 `vmap` 暂不支持的操作（例如有状态随机采样、稀疏矩阵算子、非整数复数幂、DLPack 导出），`native=True` 会**直接抛出异常，不会自动重跑循环模式**（避免重复推进外部状态）。遇到此类算子时请改用默认模式 `native=False`。
-- **可与 `capture_step` 叠加**：对确定性批量训练步，可先做 `K.vvag(f, native=True)`，再套一层 `K.capture_step(..., record=bool(jt.flags.use_cuda))`，获得接近编译后端的批量吞吐。
+- 原生批处理要求输出 pytree 的叶子均为张量。支持有状态随机采样、共享索引和形状的 COO/CSR 运算、复数幂及连续存储张量的 DLPack 往返转换。复数幂的底数为零时，如需求导，请使用 Python 整数指数。
+- 遇到不支持的操作会直接报错，不会自动重试，以免副作用执行两次。例如，`K.unique_with_counts` 和单参数 `K.where(condition)` 的输出长度可能因样本而异。使用循环模式时，请先把变长结果填充到相同长度再堆叠。
+- 对确定性训练步，可用 `K.capture_step(K.vvag(f))` 回放整批训练图。
 
 ### 6.3 限制单次构图的批量大小
 
-默认循环在大 batch 下会累积多个样本的计算图。当原生批处理不支持所用算子，或单批显存不足时，可以指定正整数 `chunk_size`。
+若整批计算占用过多内存或显存，可为 `K.vvag` 指定正整数 `chunk_size`。两种批处理模式均支持分块。
 
 ```python
 # 沿用 6.1 的线路和输入，对共享参数求导
@@ -575,7 +575,7 @@ values, grad_theta = step(batch_x, theta)
 theta = theta - 0.05 * K.stop_gradient(grad_theta)
 ```
 
-每块独立求导、同步并释放中间图，末块可以更小。输出按输入顺序拼接，共享参数梯度跨块求和。默认循环仍逐样本调用函数，搭配 `native=True` 时每块调用一次。分块仅支持 eager 一阶训练，不能在外部再对输出求导，在 `capture_step` 内会拒绝回放。手动更新时按上例分离梯度，插件优化器会自动分离。省略 `chunk_size` 保留原有行为。
+每块独立求导、同步并释放中间图，末块可以更小。输出按输入顺序拼接，共享参数梯度跨块求和。默认每块调用一次函数，指定 `native=False` 时逐样本调用。分块仅支持 eager 一阶训练，不能在外部再对输出求导，在 `capture_step` 内会拒绝回放。手动更新时按上例分离梯度，插件优化器会自动分离。省略 `chunk_size` 保留原有行为。
 
 可在仓库根目录运行以下基准。脚本会同步设备、核对结果，分别报告首次耗时、后续样本、中位数和分配器峰值显存。稀疏测试测量矩阵构建及复用，不包含训练。
 
@@ -605,7 +605,9 @@ python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --samples 8 --devices
 
 ## 7. 整图回放与 CUDA Graph（`capture_step`）
 
-`K.capture_step(f, *, record=True)` 是 Jittor 后端的核心加速接口。它会把确定性函数第一次执行时构出的整张计算图（包含前向和内部反向传播）录制下来，后续调用直接回放，彻底消除 Python 逐门构图与张量网络调度开销；在 CUDA 上 `record=True` 会进一步尝试录制为 CUDA Graph。
+`K.capture_step(f, *, record=True, regularize_qr=True)` 是 Jittor 后端的核心加速接口。它会把确定性函数第一次执行时构出的整张计算图（包含前向和内部反向传播）录制下来，后续调用直接回放，彻底消除 Python 逐门构图与张量网络调度开销；在 CUDA 上 `record=True` 会进一步尝试录制为 CUDA Graph。
+
+默认回放时对 QR/RQ 启用正则化，仅支持一阶反传。若需在被录制的函数内对满秩 QR/RQ 求高阶导数，请传入 `regularize_qr=False`。
 
 ### 7.1 标准训练循环模板
 
@@ -770,7 +772,7 @@ a_replay = K.stateful_randn(g, (1024,), dtype="float32")
 > [!NOTE]
 > - 原生生成器绑定创建时的设备（`cpu` 或 `cuda:N`），不支持跨设备恢复状态，也不能与 NumPy 的 `bit_generator.state` 互换。
 > - `K.randn(shape, dtype=..., seed=...)` 和 `K.random_uniform(shape, boundaries=..., dtype=..., seed=...)` 支持快速无状态采样（传入 `seed` 或请求 `float64`/`complex128` 时走 NumPy 确定性路径）。
-> - 有状态随机接口不支持在 `K.vmap(..., native=True)` 中调用，在 `K.capture_step` 中会主动退回 eager 以保证状态严格按调用次序推进。
+> - 原生批处理支持两种随机流，批内各样本独立抽样。`K.set_random_state` 的 `native` 参数只选择随机流，与批处理模式无关。调用随机接口会阻止 `K.capture_step` 回放。若要回放采样步骤，请将每次新生成的随机数作为张量参数传入。
 
 ---
 
@@ -808,7 +810,7 @@ jt_var = K.from_dlpack(arr)  # 接受实现了 __dlpack__ 的对象或 capsule
 ```
 
 > [!WARNING]
-> 本插件的 `K.to_dlpack` 显式要求输入为**连续存储**，对转置、步长切片等非连续视图直接导出会抛出 `NotImplementedError`，请先显式调用 `.contiguous()`。此外，不支持在 `K.vmap(..., native=True)` 内部导出 DLPack。
+> `K.to_dlpack` 要求连续存储，非连续视图请先调用 `.contiguous()`。在原生 `vmap` 内，`K.from_dlpack(K.to_dlpack(x))` 会保留批次信息。请从映射函数返回导入后的张量。外部 DLPack 使用方看到的是包含批次轴的物理张量。
 
 ---
 
@@ -821,10 +823,11 @@ jt_var = K.from_dlpack(arr)  # 接受实现了 __dlpack__ 的对象或 capsule
 | 日常探索、结构频繁改动的 VQE / QML | 直接使用 eager 模式（4–20 比特 GPU 上比 PyTorch 快 1.6–2.1×） |
 | 固定线路的多步优化（如 50–1000 步） | 用 `K.capture_step(K.value_and_grad(loss), record=bool(jt.flags.use_cuda))` 包裹求导步，在循环外更新参数 |
 | 大规模哈密顿量期望（16–24 比特） | 预先用 `PauliStringSum2COO` + `K.coo_sparse_matrix_from_numpy` 构造稀疏矩阵并配合 `operator_expectation` |
-| 批量参数 / 批量输入数据（batch ≥ 16） | 使用 `K.vvag(f, native=True)`；若步结构固定，再外包 `K.capture_step` |
+| 批量参数或输入数据 | `K.vmap(f)` 和 `K.vvag(f)` 默认使用 `native=True`。确定性训练步可再套用 `K.capture_step` |
+| 依赖数据的 Python 分支、非张量输出或不支持批处理的回调 | 传入 `native=False` 使用 Python 循环，确保输出叶子可堆叠 |
 | 超大规模仅前向推理（26–28 比特，80 GB 单卡） | 仅前向推理可支持至 28 比特（与 TF XLA 并列单卡最高，高于 PyTorch / JAX 的 26 比特） |
 | 大规模一阶求导 | 可开启 `memory_efficient=True`，单张 RTX 6000D 已验证 26 比特、4 层 TFIM |
-| 固定键维 `MPSCircuit` | 一阶训练可试 `regularize_qr=True, record=False`，检查回放计数 |
+| 固定键维 `MPSCircuit` | 一阶训练可用 `K.capture_step(f, record=False)`，保留默认的 `regularize_qr=True`。对满秩 QR/RQ 求高阶导数时改用 `regularize_qr=False` |
 
 ### 11.2 常见问题排查
 

@@ -196,7 +196,7 @@ def batch_benchmark(k, args):
     for name, options in [
         ("native", dict(native=True)),
         ("chunked", dict(chunk_size=args.chunk_size)),
-        ("loop", {}),
+        ("loop", dict(native=False)),
     ]:
         vag = k.vvag(energy, **options)
         result = measure(name, lambda: vag(params), args.repeats, reference)
