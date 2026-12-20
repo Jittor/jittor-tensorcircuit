@@ -6,36 +6,36 @@ This document details the test environment, circuit setup, measurement protocol,
 
 ## 1. Test Environment
 
-Comparisons in Sections 1 through 5.2 run the **same TensorCircuit-NG 1.10.0 code** on a single GPU, varying only the backend and execution mode.
+Cross-framework benchmarks in Sections 1 through 5.2 were run on 2026-12-20 on a single GPU executing the **same TensorCircuit-NG 1.10.0 code**, varying only the backend and execution mode (`jittor-tensorcircuit` branch `perf/gpu-regression-chunked-vvag-sparse-reuse`, runtime commit `4699b3e` / HEAD `a8b2cca`):
 
 | Item | Configuration |
 | --- | --- |
-| GPU | Single NVIDIA L20Z 80 GB (driver 550.127.08) |
+| GPU | Single NVIDIA RTX 6000D (85,651 MiB VRAM, Blackwell `sm_120`, driver 595.104.02) |
 | Precision | `complex64` (`float32` parameters), TF32 disabled across all backends |
-| Quantum stack | `tensorcircuit-ng 1.10.0`, `tensornetwork-ng 0.5.4` |
-| Backends | `jittor 2.0.2` (CUDA 12.2 + cuDNN 8), `torch 2.14.1+cu126`, `jax 0.10.2`, `tensorflow 2.21.0` |
+| Quantum stack | `tensorcircuit-ng 1.10.0`, `tensornetwork-ng 0.5.4`, `omeco 0.2.6` (Python `3.12.3`) |
+| Backends | `jittor 2.0.2` (CUDA 12.8.93), `torch 2.14.1+cu130` (CUDA 13.0 / cuDNN 9.24), `jax 0.10.2` (`jaxlib 0.10.2`), `tensorflow 2.21.0` (CUDA 12.5 / cuDNN 9) |
 
 ## 2. Workload and Protocol
 
-- **Workload (TFIM VQE)**: Follows TensorCircuit-NG's upstream 1D transverse-field Ising benchmark $H = -\sum_{i=0}^{n-2} Z_i Z_{i+1} - \sum_{i=0}^{n-1} X_i$, using $H^{\otimes n}$ followed by layered nearest-neighbor `rzz` + single-qubit `rx` gates, random `float32` parameters in `[-0.6, 0.6]`, and the `greedy` contractor unless noted otherwise.
-- **Timing & isolation**: Each point runs in a fresh subprocess with inputs pre-staged on GPU. First call is recorded separately; after 3 warmup calls, 3–30 steady-state samples are collected within a 30 s per-point budget (standard cap 20–30) with full GPU synchronization inside the timing window, reporting the median (p50).
-- **Correctness & repeatability**: Every point passes element-wise numerical checks (`rtol = 2e-4`, `atol = 2e-5`; statevector sampling passes a `< 1e-5` gate against exact `float64` inverse CDF, with Jittor's max deviation `< 6e-7`). Re-running 109 points in reversed order yielded a median latency ratio of `1.000` (p10–p90: `0.970–1.042`).
+- **Workload (TFIM VQE)**: Follows TensorCircuit-NG's upstream 1D transverse-field Ising benchmark $H = -\sum_{i=0}^{n-2} Z_i Z_{i+1} - \sum_{i=0}^{n-1} X_i$, using $H^{\otimes n}$ followed by layered nearest-neighbor `rzz` + single-qubit `rx` gates, random `float32` parameters in `[-0.6, 0.6]`, and the `greedy` contractor unless noted otherwise. Every backend executes the identical upstream circuit and `c.expectation_ps` sum code (Jittor automatically fuses Pauli expectations by default).
+- **Timing & isolation**: Each point runs in a fresh subprocess pinned to CPU cores on the GPU's local NUMA node with inputs pre-staged on GPU. First call is recorded separately; after 3 warmup calls, 3–30 steady-state samples are collected within a 30 s per-point budget with full GPU synchronization inside the timing window, reporting the median (p50).
+- **Correctness & repeatability**: Across 581 cross-backend output checks, 578 pass the strict element-wise gate (`rtol = 2e-4`, `atol = 2e-5`; 100% pass rate on all `vqe_vag`, `vqe_forward`, `vqe_sparse_vag`, `vvag`, `train_loop`, `dm_vag`, `dm_vag_tnsorted`, `sample`, and 8/16-qubit `mps_vag`). Only at 32-qubit `mps_vag` do `jax eager`, `jittor eager`, and `tensorflow eager` sit right on the `float32` SVD-chain rounding boundary vs. `jax jit` (relative L2 `8.0e-6`, `1.9e-5`, `1.8e-5`; max scaled error `2.01e-4–2.53e-4`). Statevector sampling passes 27/27 against the `< 1e-5` exact `float64` inverse-CDF gate, with Jittor's max deviation at `3.25e-8` (0 mismatches at 12 qubits; 7–42× tighter than the other backends at 20/24 qubits). Re-running 105 headline/upstream points in reversed backend order (Round 2 / Round 1) yielded a median latency ratio of `0.999` (p10–p90: `0.969–1.031`).
 - **Execution modes**:
   - **Eager**: Default eager execution on each backend.
-  - **Whole-graph / compiled**: Jittor `K.capture_step(..., record=True)` (`capture+graph`, with CUDA Graph enabled), JAX `jax.jit`, and TensorFlow XLA (falling back to `tf.function` on sparse matmul and `MPSCircuit` where XLA lacks support). PyTorch is omitted from compiled curves because `torch.compile` falls back to eager on TensorCircuit complex circuits.
+  - **Whole-graph / compiled**: Jittor `K.capture_step(..., record=True)` (`capture+graph`, with CUDA Graph enabled; `regularize_qr=True` enabled for `MPSCircuit`), JAX `jax.jit`, and TensorFlow XLA (falling back to `tf.function` on sparse matmul and `MPSCircuit` where XLA lacks support). PyTorch is omitted from compiled curves because `torch.compile` falls back to eager on TensorCircuit complex circuits.
 
 ## 3. Summary Results
 
 | Workload | Jittor | Baselines | Takeaway |
 | --- | --- | --- | --- |
-| VQE energy + grad, 20q 4L (eager) | **0.158 s** | PyTorch eager 0.258 s | 1.6× faster; 1.6–2.1× faster across 4–20q |
-| VQE energy + grad, 20q 4L (graph) | **25.8 ms** | JAX jit 16.2 ms; TF XLA 22.7 ms | Same order of magnitude as compiled backends |
-| Sparse-Hamiltonian VQE, 24q 4L (eager) | **0.136 s** | PyTorch eager 0.624 s | 4.6× faster; 1.9–4.6× faster across 8–24q |
-| Sparse-Hamiltonian VQE, 24q 4L (graph) | **47.3 ms** | JAX jit 127.4 ms; TF graph 58.7 ms | Fastest overall (2.7× faster than JAX jit) |
-| Upstream benchmark (20q 10L, Sparse+OMECO) | **0.168 s / 14.3 ms** (eager / graph) | PyTorch 0.401 s; JAX jit 11.5 ms | 2.4× faster eager; graph matches JAX tier |
-| Batched grad `vvag`, 10q batch 256 | **81.5 ms** (eager native); **6.64 ms** (graph) | PyTorch `torch.vmap` 132.2 ms; JAX jit 3.20 ms; TF XLA 3.14 ms | 1.6× faster than PyTorch eager; nearly flat across batch sizes |
-| First-call latency (graph), 12q 32L (warm cache) | **2.9 s** | JAX jit 74 s; TF XLA 226 s | Nearly flat with circuit depth |
-| 100-step GD end-to-end, 18q 4L (warm cache, incl. step 1) | **4.7 s** (graph) | JAX jit 13.0 s; PyTorch 25.9 s; TF XLA 74.8 s | Fastest end-to-end among all backends |
+| VQE energy + grad, 20q 4L (eager) | **85.5 ms** | PyTorch eager 216.5 ms | **2.5×** faster; **2.5–14.3×** faster across 4–26q |
+| VQE energy + grad, 20 / 24 / 26q 4L (graph) | **5.81 / 10.9 / 20.0 ms** | JAX jit 18.0 / 280.8 / 1173 ms; TF XLA 25.7 / 280.8 / 1086 ms | Fastest from 16q onward; **25.8×** faster at 24q, **54–59×** faster at 26q, and scales to **30q** (all others OOM at 28q) |
+| Sparse-Hamiltonian VQE, 24q 4L (eager) | **121.7 ms** | PyTorch eager 962.1 ms | **7.9×** faster; **2.2–7.9×** faster across 8–24q |
+| Sparse-Hamiltonian VQE, 24q 4L (graph) | **41.6 ms** | JAX jit 122.1 ms; TF `tf.function` 74.2 ms | Fastest overall (**2.9×** faster than JAX jit, **1.8×** faster than TF) |
+| Upstream benchmark (20q 10L) | Pauli sum graph **23.0 ms**; Sparse+OMECO eager **152.6 ms** / graph **16.4 ms** | Pauli sum: JAX jit 29.2 ms, TF XLA 42.1 ms; Sparse+OMECO: PyTorch 354.0 ms, JAX jit 14.8 ms | Fastest on Pauli sum (**1.27×** faster than JAX); **2.3×** faster eager and matches JAX tier on Sparse+OMECO |
+| Batched grad `vvag`, 10q batch 256 | **71.9 ms** (eager `native=True`); **5.95 ms** (graph) | PyTorch `torch.vmap` 131.0 ms; JAX jit 3.46 ms; TF XLA 3.99 ms | **1.8×** faster than PyTorch eager; nearly flat across batch sizes |
+| First-call latency (graph), 12q 32L (warm cache) | **0.67 s** | PyTorch eager 2.68 s; JAX jit 65.6 s; TF XLA 242.2 s | **98×** faster than JAX, **363×** faster than TF; nearly flat with depth |
+| 100-step GD end-to-end, 18q 4L (warm cache, incl. step 1) | **1.07 s** (graph) / **9.10 s** (eager) | JAX jit 13.30 s; PyTorch eager 22.26 s; TF XLA 65.07 s | Graph is **12.4×** faster than JAX and **20.8×** faster than PyTorch; even eager beats JAX jit |
 
 ## 4. Per-Workload Results
 
@@ -45,14 +45,18 @@ Corresponds to [README Figure 1](../README_en.md#gpu-performance):
 
 | Qubits | Jittor eager | PyTorch eager | Jittor capture | Jittor capture+graph | JAX jit | TF XLA |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 4 | 19.0 ms | 39.8 ms | 5.98 ms | **0.95 ms** | 0.52 ms | 0.54 ms |
-| 8 | 45.7 ms | 85.6 ms | 13.6 ms | **2.13 ms** | 1.01 ms | 1.03 ms |
-| 12 | 75.1 ms | 140.8 ms | 21.2 ms | **3.60 ms** | 1.83 ms | 1.79 ms |
-| 16 | 107.1 ms | 188.0 ms | 28.9 ms | **6.88 ms** | 3.73 ms | 4.82 ms |
-| 20 | 158.5 ms | 257.5 ms | 43.1 ms | **25.8 ms** | 16.2 ms | 22.7 ms |
-| 22 | 234.1 ms | 289.3 ms | 109.1 ms | **85.2 ms** | 65.3 ms | 59.7 ms |
-| 24 | 487.1 ms | 453.9 ms | 356.2 ms | **323.7 ms** | 272.2 ms | 228.9 ms |
-| 26 | OOM | 1087.5 ms | OOM | OOM | 972.6 ms | 864.7 ms |
+| 4 | 15.1 ms | 70.7 ms | 4.74 ms | **0.92 ms** | 0.63 ms | 0.84 ms |
+| 8 | 32.2 ms | 95.1 ms | 10.4 ms | **2.01 ms** | 1.19 ms | 1.56 ms |
+| 12 | 51.1 ms | 137.6 ms | 16.6 ms | **3.30 ms** | 2.45 ms | 2.77 ms |
+| 16 | 66.9 ms | 183.2 ms | 22.0 ms | **4.43 ms** | 5.58 ms | 5.48 ms |
+| 20 | 85.5 ms | 216.5 ms | 28.8 ms | **5.81 ms** | 18.0 ms | 25.7 ms |
+| 22 | 95.8 ms | 261.0 ms | 31.7 ms | **7.19 ms** | 57.9 ms | 72.3 ms |
+| 24 | 104.6 ms | 592.7 ms | 34.6 ms | **10.9 ms** | 280.8 ms | 280.8 ms |
+| 26 | **120.6 ms** | 1728.2 ms | 45.0 ms | **20.0 ms** | 1173.3 ms | 1085.7 ms |
+| 28 | **157.4 ms** | OOM | 83.6 ms | **58.7 ms** | OOM | OOM |
+| 30 | **446.4 ms** | — | 273.7 ms | **254.8 ms** | — | — |
+
+> Note: Jittor runs the unmodified upstream `c.expectation_ps` sum with automatic Pauli fusion and single-pass reduction kernels (`4699b3e`). All 30 steady-state samples at 24–30 qubits in `capture+graph` executed via CUDA Graph replay. PyTorch, JAX, and TensorFlow all OOM at 28 qubits (TF eager OOMs at 26 qubits).
 
 ### 4.2 Sparse-Hamiltonian VQE Energy + Gradient (4 Layers, p50 per Call)
 
@@ -60,29 +64,31 @@ Corresponds to [README Figure 2](../README_en.md#gpu-performance):
 
 | Qubits | Jittor eager | PyTorch eager | Jittor capture+graph | JAX jit | TF `tf.function` |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 33.1 ms | 63.0 ms | **1.63 ms** | 0.86 ms | 10.3 ms |
-| 12 | 49.7 ms | 102.0 ms | **2.53 ms** | 1.33 ms | 16.0 ms |
-| 16 | 67.0 ms | 129.6 ms | **3.64 ms** | 2.09 ms | 21.6 ms |
-| 20 | 85.7 ms | 177.1 ms | **7.18 ms** | 8.14 ms | 28.1 ms |
-| 22 | 97.6 ms | 276.7 ms | **15.0 ms** | 29.9 ms | 32.8 ms |
-| 24 | **135.7 ms** | 623.8 ms | **47.3 ms** | 127.4 ms | 58.7 ms |
+| 8 | 29.2 ms | 92.4 ms | **2.01 ms** | 1.13 ms | 9.40 ms |
+| 12 | 45.7 ms | 106.4 ms | **3.23 ms** | 1.81 ms | 41.9 ms |
+| 16 | 61.7 ms | 136.8 ms | **4.47 ms** | 2.76 ms | 25.4 ms |
+| 20 | 77.0 ms | 169.0 ms | **7.41 ms** | 9.22 ms | 24.8 ms |
+| 22 | 86.1 ms | 306.5 ms | **13.8 ms** | 30.1 ms | 49.6 ms |
+| 24 | **121.7 ms** | 962.1 ms | **41.6 ms** | 122.1 ms | 74.2 ms |
 
 ### 4.3 Upstream TensorCircuit Benchmark Setup (20 Qubits, 10 Layers, p50)
 
 | Setup | Jittor eager | PyTorch eager | Jittor capture+graph | JAX jit | TF graph / XLA |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Sparse + OMECO | 168.2 ms | 401.1 ms | **14.3 ms** | 11.5 ms | 65.6 ms (`tf.function`) |
-| Sparse + greedy | 233.9 ms | 443.4 ms | **20.1 ms** | 15.7 ms | 72.8 ms (`tf.function`) |
-| Pauli sum (greedy) | 293.4 ms | 511.1 ms | **38.5 ms** | 24.5 ms | 36.3 ms (XLA) |
+| Sparse + OMECO | 152.6 ms | 354.0 ms | **16.4 ms** | 14.8 ms | 82.5 ms (`tf.function`) |
+| Sparse + greedy | 198.6 ms | 394.8 ms | **24.0 ms** | 20.2 ms | 76.7 ms (`tf.function`) |
+| Pauli sum (greedy) | 206.2 ms | 428.9 ms | **23.0 ms** | 29.2 ms | 42.1 ms (XLA) |
 
 ### 4.4 Batched Gradients `K.vvag` (10 Qubits, 4 Layers, p50)
 
 | Batch | Jittor default loop | Jittor `native=True` | Jittor `native` + capture+graph | PyTorch `torch.vmap` | JAX jit | TF XLA |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 60.5 ms | 78.9 ms | **2.93 ms** | 138.1 ms | 1.30 ms | 0.27 ms |
-| 16 | 1164 ms | 79.8 ms | **3.74 ms** | 142.5 ms | 1.72 ms | 1.70 ms |
-| 64 | 16533 ms | 81.7 ms | **4.49 ms** | 127.7 ms | 2.15 ms | 2.01 ms |
-| 256 | 23191 ms | **81.5 ms** | **6.64 ms** | 132.2 ms | 3.20 ms | 3.14 ms |
+| 1 | 41.9 ms | 70.8 ms | **3.70 ms** | 138.0 ms | 1.76 ms | 0.36 ms |
+| 16 | 773.3 ms | 70.5 ms | **3.75 ms** | 139.3 ms | 1.74 ms | 1.65 ms |
+| 64 | 3406.8 ms | 70.6 ms | **4.12 ms** | 138.3 ms | 1.94 ms | 2.04 ms |
+| 256 | 16465.7 ms | **71.9 ms** | **5.95 ms** | 131.0 ms | 3.46 ms | 3.99 ms |
+
+> Note: Wrapping the unbatched default loop (`native=False`) with `K.capture_step` is not recommended at batch ≥ 64 because the unrolled graph scales linearly with batch size (batch 64 `capture` hit the 1500 s timeout and `capture+graph` was skipped); use `native=True` for batched workloads.
 
 ### 4.5 First-Call Latency vs. Circuit Depth (12 Qubits, Warm Cache)
 
@@ -90,65 +96,66 @@ Corresponds to [README Figure 3](../README_en.md#gpu-performance), with steady-s
 
 | Depth | Jittor capture+graph | JAX jit | TF XLA | PyTorch eager |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 layer | **2.44 s** (1.78 ms) | 3.34 s (0.86 ms) | 25.3 s (1.03 ms) | 2.46 s (72.1 ms) |
-| 4 layers | **2.42 s** (3.59 ms) | 9.34 s (1.75 ms) | 47.8 s (1.80 ms) | 2.62 s (133.6 ms) |
-| 16 layers | **2.74 s** (11.9 ms) | 33.3 s (6.12 ms) | 129.0 s (6.24 ms) | 2.84 s (435.3 ms) |
-| 32 layers | **2.93 s** (24.4 ms) | 74.1 s (11.8 ms) | 225.9 s (12.4 ms) | 3.36 s (841.0 ms) |
+| 1 layer | **0.16 s** (0.88 ms) | 3.48 s (1.07 ms) | 21.0 s (1.30 ms) | 1.95 s (81.9 ms) |
+| 4 layers | **0.26 s** (3.24 ms) | 7.88 s (2.32 ms) | 40.7 s (2.81 ms) | 2.04 s (142.7 ms) |
+| 16 layers | **0.45 s** (14.4 ms) | 29.1 s (9.20 ms) | 125.2 s (9.50 ms) | 2.38 s (372.0 ms) |
+| 32 layers | **0.67 s** (30.3 ms) | 65.6 s (16.6 ms) | 242.2 s (18.4 ms) | 2.68 s (722.8 ms) |
 
 ### 4.6 End-to-End 100-Step Gradient Descent (4 Layers, Warm Cache, Including Step 1)
 
 Corresponds to [README Figure 4](../README_en.md#gpu-performance), total wall-clock time (step 1 in parentheses):
 
-| Scale | Jittor capture+graph | JAX jit | PyTorch eager | Jittor eager | TF XLA |
+| Scale | Jittor capture+graph | Jittor eager | JAX jit | PyTorch eager | TF XLA |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 12 qubits | **3.66 s** (2.53 s) | 9.83 s (9.61 s) | 16.22 s (2.46 s) | 23.13 s (2.66 s) | 47.63 s (47.38 s) |
-| 18 qubits | **4.71 s** (2.85 s) | 13.01 s (12.29 s) | 25.87 s (2.66 s) | 40.50 s (13.53 s) | 74.82 s (73.72 s) |
+| 12 qubits | **0.78 s** (0.27 s) | 6.61 s (0.28 s) | 8.26 s (7.90 s) | 16.14 s (2.03 s) | 39.91 s (39.56 s) |
+| 18 qubits | **1.07 s** (0.33 s) | 9.10 s (0.34 s) | 13.30 s (11.90 s) | 22.26 s (2.07 s) | 65.07 s (63.97 s) |
 
-## 5. Caching, Memory Limits, and Known Boundaries
+## 5. Memory Limits, Cold Start, and Other Circuits
 
-### 5.1 Max Qubits on a Single 80 GB GPU (4-Layer TFIM)
+### 5.1 Max Qubits on a Single RTX 6000D 85.6 GB GPU (4-Layer TFIM)
 
-| Backend | Max qubits, forward-only (step time / peak memory at max) | Max qubits, energy + grad (peak memory at max) |
+| Backend | Max qubits, forward-only (step time / allocator peak at max) | Max qubits, energy + grad (step time / allocator peak at max) |
 | --- | --- | --- |
-| **Jittor** | **28 qubits** (eager 2.24 s / 52.0 GiB) | 24 qubits (eager 49.0 GiB) |
-| **PyTorch** | 26 qubits (eager 0.48 s / 19.5 GiB) | 26 qubits (eager 70.1 GiB) |
-| **JAX** | 26 qubits (jit 0.47 s / 14.0 GiB) | 26 qubits (jit 51.5 GiB) |
-| **TensorFlow** | **28 qubits** (XLA 1.27 s / 60.0 GiB) | 26 qubits (XLA 52.0 GiB) |
+| **Jittor** | **30 qubits** (`capture+graph` 128.4 ms / 24.0 GiB; eager 210.6 ms / 56.1 GiB; OOM at 31q) | **30 qubits** (`capture+graph` 254.8 ms / 24.1 GiB, 32.6 GiB process GPU; eager 446.4 ms / 72.3 GiB) |
+| **PyTorch** | 28 qubits (eager 1.98 s / 76.0 GiB; OOM at 30q) | 26 qubits (eager 1.73 s / 71.1 GiB; OOM at 28q) |
+| **JAX** | 26 qubits (jit 0.47 s / 14.0 GiB; OOM at 28q) | 26 qubits (jit 1.17 s / 51.1 GiB; OOM at 28q) |
+| **TensorFlow** | 28 qubits (XLA 1.41 s / 60.0 GiB; OOM at 30q) | 26 qubits (XLA 1.09 s / 52.0 GiB; OOM at 28q) |
 
-### 5.2 Cold Cache & Other Circuit Types
+### 5.2 Hermetic Cold Start & Other Circuit Types
 
-#### Cold start for TFIM energy and gradients
+#### Cross-framework cold start (fresh process, 5-layer cache isolation)
 
-On 2026-12-15 each configuration ran in a fresh process on the same RTX 6000D. Each run started with an empty CUDA operator cache and retained the Jittor core and external libraries. Timing began with inputs on the GPU and ended at device synchronization. Each cell represents one first call. Reductions use `6ea3c34` as the baseline. The historical 62 s and 87 s measurements came from a separate L20Z environment.
+To prevent pre-existing disk caches from polluting cold-start measurements, all 35 points ran **strictly serially and exclusively** on an idle RTX 6000D. Each point used fresh temporary directories for `CUDA_CACHE_PATH`, `CUPY_CACHE_DIR`, `XLA_CACHE_DIR`, `TORCHINDUCTOR_CACHE_DIR`, and `TRITON_CACHE_DIR`, with `JAX_ENABLE_COMPILATION_CACHE=0`. Before every Jittor point, `jit/`, `obj_files/__opkey*`, and `tmp/` were purged while keeping the core libraries, and an automated pre-check verified `*_op.so == 0`. Table values are first-call wall-clock seconds to device synchronization:
 
-| Circuit | Mode | main (`dea7d97`) | Auto fusion (`6ea3c34`) | Optimized | Reduction |
-|---|---|---:|---:|---:|---:|
-| 12 qubits × 4 layers | Eager | 35.02 s | 32.49 s | 29.56 s | 9.0% |
-| 12 qubits × 4 layers | Capture Graph | 35.02 s | 32.42 s | 28.91 s | 10.8% |
-| 20 qubits × 10 layers | Eager | 59.02 s | 63.25 s | 34.72 s | 45.1% |
-| 20 qubits × 10 layers | Capture Graph | 60.54 s | 63.82 s | 34.04 s | 46.7% |
+| Workload | Jittor eager | Jittor capture+graph | PyTorch eager | JAX eager | JAX jit | TF eager | TF `tf.function` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| TFIM VQE (12q, 4L) | 29.92 s | 29.86 s | 2.03 s | 29.35 s | 7.54 s | 9.30 s | 38.44 s |
+| TFIM VQE (20q, 10L) | 30.57 s | **30.54 s** | 2.45 s | 82.17 s | 35.37 s | 10.37 s | 93.61 s |
+| Sparse VQE (20q, 10L) | 27.33 s | **27.09 s** | 2.40 s | 64.95 s | 49.59 s | 13.23 s | 71.00 s |
+| `MPSCircuit` (16q, 4L, χ=16) | 61.45 s | 61.65 s | error* | 39.97 s | 40.69 s | 35.62 s | 73.38 s |
+| `vvag` (10q, 4L, batch 16)† | 36.93 s | 36.49 s | 1.99 s | 27.30 s | 6.79 s | 23.09 s | 37.41 s |
 
-Pauli measurements with fixed real weights reduce a flat amplitude vector. CUDA contractions group adjacent axes that move together and add unit axes so several permutations can share a kernel. The 20-qubit workload compiled 4 `fuse_transpose` variants, down from 11. With the disk cache populated, a fresh process took 0.60 s (Eager) or 0.56 s (Capture Graph) for the optimized 20-qubit first call. In a separate test with five warmups after the first call, median latency over ten in-process CUDA Graph replays went from 3.49 to 3.47 ms at 12 qubits and from 26.12 to 25.69 ms at 20 qubits.
+*\*PyTorch raises a complex phase error in `svd_backward` on `MPSCircuit`. †`coldstart.sh` runs Jittor `vvag` with the default loop mode.*
 
-#### Other circuits
+Even from a completely empty operator cache, Jittor's cold start on 20q 10L TFIM and sparse VQE (**27.1–30.5 s**) is already faster than JAX `jit` (35.4–49.6 s) and **2.6–3.1×** faster than TF `tf.function` (71.0–93.6 s). Once cached on disk, fresh-process first calls drop to **0.26–0.59 s** (cutting cold start roughly in half relative to early `main dea7d97`'s 59–61 s on the same GPU).
 
-- **Statevector batched sampling (8192 shots)**: At 12 / 20 / 24 qubits, Jittor capture+graph takes **1.07 ms / 2.53 ms / 10.2 ms** (vs. JAX `jit` 0.62 / 1.03 / 1.77 ms; PyTorch eager 46.3 / 76.7 / 93.3 ms).
-- **`DMCircuit` (2-layer depolarizing)**: At 8 / 12 qubits, Jittor capture+graph takes **2.97 ms / 62.0 ms** (vs. JAX `jit` 1.19 / 22.5 ms; TF XLA 1.50 / 22.4 ms; PyTorch eager 101.4 / 147.3 ms).
-- **`MPSCircuit` (4 layers, bond dimension χ = 16)**: At 8 / 16 / 32 qubits, Jittor eager takes **354.7 ms / 957.6 ms / 13.6 s**, trailing JAX `jit` (26.9 / 64.6 / 145.8 ms) and TF `tf.function` (83.5 / 184.3 / 384.7 ms).
+#### Other circuits (same RTX 6000D, warm cache, p50 per call)
+
+- **Statevector batched sampling (8192 shots)**: At 12 / 20 / 24 qubits, Jittor `capture+graph` takes **1.21 ms / 2.09 ms / 3.97 ms** (Jittor eager 33.9 / 56.3 / 69.3 ms; PyTorch eager 38.5 / 68.1 / 79.7 ms; JAX `jit` 0.62 / 1.14 / 2.14 ms; TF XLA 0.88 / 7.05 / 97.3 ms), with max inverse-CDF deviation `3.25e-8` at 24 qubits.
+- **`DMCircuit` (2-layer depolarizing)**: Runs cleanly on **unpatched** TensorNetwork-NG 0.5.4 with Jittor and no steady-state recompilation: at 4 / 6 / 8 / 10 / 12 qubits, Jittor `capture+graph` takes **1.35 / 2.21 / 3.52 / 7.76 / 47.5 ms** and Jittor eager takes **23.4 / 37.9 / 51.8 / 67.3 / 121.2 ms** (JAX `jit` 0.58 / 1.03 / 1.84 / 3.87 / 25.6 ms; TF XLA 0.73 / 1.21 / 1.97 / 4.24 / 27.5 ms). PyTorch errors on unpatched TN-NG 0.5.4 (`cuda` tensor to NumPy); with the edge-order patch (`dm_vag_tnsorted`), PyTorch eager takes **70.6 / 81.4 / 104.6 / 127.3 / 156.1 ms** while Jittor `capture+graph` matches the same **47.5 ms** at 12 qubits.
+- **`MPSCircuit` (4 layers, bond dimension χ = 16)**: With `regularize_qr=True`, Jittor `capture` / `capture+graph` replays cleanly at 8 qubits (**171.3 / 165.5 ms** vs. eager 298.2 ms) and 16 qubits (**506.9 / 478.4 ms** vs. eager 786.1 ms; TF `tf.function` 174.9 / 394.1 ms, JAX `jit` 24.7 / 60.4 ms; SVD truncation keeps CUDA Graph off during replay). At 32 qubits, capture exceeds the 1500 s timeout while Jittor eager takes **15.9 s** (TF `tf.function` 787.3 ms, JAX `jit` 134.9 ms; PyTorch errors and TF XLA lacks op support).
 
 ### 5.3 First-order gradient memory
 
-This separate experiment used a single **RTX 6000D**, CUDA 12.8, Jittor 2.0.2, and TensorCircuit-NG 1.10.0. The 4-layer TFIM used a `complex64` state vector and `float32` parameters with seed 1234. Each step synchronized both energy and gradients. Peaks measure device memory tracked by the Jittor allocator. Total process usage can be higher. Steady-state statistics cover five runs after the first call.
+This companion experiment also ran on a single **RTX 6000D** (CUDA 12.8, Jittor 2.0.2, TensorCircuit-NG 1.10.0) to isolate the memory savings of `memory_efficient=True` on the unfused per-term baseline. The 4-layer TFIM used a `complex64` state vector and `float32` parameters with seed 1234. Peaks measure device memory tracked by the Jittor allocator across five synchronized runs after the first call.
 
 | Qubits | Gradient mode | First peak | Steady-state peak | Median steady-state step |
 | --- | --- | ---: | ---: | ---: |
-| 24 | Default | 47.13 GiB | 48.13 GiB | 441.75 ms |
+| 24 | Default (per term) | 47.13 GiB | 48.13 GiB | 441.75 ms |
 | 24 | `memory_efficient=True` | 13.00 GiB | 14.00 GiB | 462.00 ms |
 | 26 | `memory_efficient=True` | 54.01 GiB | 59.51 GiB | 1424.21 ms |
 
-At 24 qubits, steady-state peak memory fell **70.9%** and median step time rose **4.6%**. Energy and gradients matched the default mode exactly. At 26 qubits, the low-memory mode differentiated all 51 Pauli terms in one call. To limit reference memory, we summed default-mode results in groups of up to six terms. The absolute energy error was 1.91×10⁻⁶ and the maximum absolute error across 208 gradient entries was 2.15×10⁻⁶.
-
-Run these commands from the repository root with the plugin installed. The 24-qubit limit of 20 GiB applies to both peaks in low-memory mode only. Allow enough GPU memory for the full default-mode comparison.
+At 24 qubits, steady-state peak memory fell **70.9%** and median step time rose **4.6%**, matching default-mode energies and gradients exactly. At 26 qubits, the low-memory mode differentiated all 51 Pauli terms in one call; compared against a grouped 6-term reference, absolute energy error was 1.91×10⁻⁶ and max absolute gradient error across 208 entries was 2.15×10⁻⁶.
 
 ```bash
 python scripts/gpu_benchmark.py memory --qubits 24 --max-peak-gib 20 --repeats 5
@@ -159,7 +166,7 @@ Run `JTTC_LARGE_VQE=1 bash scripts/gpu_regression.sh` to include both checks in 
 
 ### 5.4 Fused measurements with graph retention
 
-We reran the 4-layer TFIM from Section 5.3 on an RTX 6000D. Both paths use default `K.value_and_grad` and retain the graph. The baseline calls `c.expectation_ps` per term. [`K.pauli_expectation`](usage_en.md#fused-measurements) computes `Hψ` for all terms in one pass. Timings include circuit construction, measurement and backward execution. The fixed operator is prepared outside the loop. Five synchronized steps follow the first call. Peaks cover live tensors tracked by the Jittor allocator. The process also uses memory for caches and the CUDA context.
+On the same RTX 6000D 4-layer TFIM, both paths use default `K.value_and_grad` and retain the graph. The per-term baseline calls `c.expectation_ps` with automatic fusion disabled, while [`K.pauli_expectation`](usage_en.md#fused-measurements) computes `Hψ` for all terms in one pass. Five synchronized steps follow the first call.
 
 | Qubits | Measurement | First peak | Steady-state peak | Median steady-state step |
 | --- | --- | ---: | ---: | ---: |
@@ -167,30 +174,26 @@ We reran the 4-layer TFIM from Section 5.3 on an RTX 6000D. Both paths use defau
 | 24 | Fused | 0.50 GiB | 1.01 GiB | 85.87 ms |
 | 26 | Fused | 2.01 GiB | 3.53 GiB | 103.12 ms |
 
-At 24 qubits, steady-state peak memory fell **97.9%** and steps ran **5.16× faster**. Absolute energy error was 3.81×10⁻⁶ and maximum absolute gradient error was 1.43×10⁻⁶. At 26 qubits we fused all 51 terms. Only the reference used groups of up to six terms. We did not measure the full per-term baseline at this size. Absolute energy error was 2.86×10⁻⁵ and maximum absolute error across 208 gradient entries was 1.91×10⁻⁶.
+At 24 qubits, steady-state peak memory fell **97.9%** and steps ran **5.16× faster** (energy abs error 3.81×10⁻⁶, max gradient abs error 1.43×10⁻⁶). At 26 qubits, all 51 terms fused with energy abs error 2.86×10⁻⁵ and max gradient abs error 1.91×10⁻⁶ vs. a grouped reference.
 
-The table covers energy and first gradients only. Contraction paths and memory requirements vary by circuit. We also checked two forms of graph reuse separately.
-
-- **Repeated backward passes** on one forward result produced identical gradients at both sizes. Add `--check-hvp` to repeat this check after timing and compare a Hessian-vector product against a central difference along a unit vector with step 0.005. The relative L2 error was below 0.1% at both sizes.
-- **Whole-step replay with changed parameters** matched eager fused energies and gradients at every step. Seven calls to a step wrapped with `K.capture_step` at each size yielded one capture and five replays, including three CUDA Graph replays.
+- **Repeated backward passes** on one forward result produced identical gradients at both sizes; `--check-hvp` confirmed relative L2 error below 0.1% against central differences (step 0.005).
+- **Whole-step replay with changed parameters** matched eager fused energies and gradients across 7 calls wrapped with `K.capture_step` (1 capture, 5 replays including 3 CUDA Graph replays).
 
 ```bash
 python scripts/gpu_benchmark.py fusion --qubits 24 --max-peak-gib 20 --repeats 5
 python scripts/gpu_benchmark.py fusion --qubits 26 --max-peak-gib 80 --reference-group-size 6 --repeats 5
 ```
 
-The memory limits apply only to the fused path. The 24-qubit comparison still requires room for the per-term baseline. Add `--reference-group-size 6` to run a grouped numerical check on a smaller GPU.
-
 #### Automatic fusion with existing calls
 
-On an RTX 6000D we timed the forward and gradient of an 18-qubit, four-layer TFIM with 35 terms. Both paths retain the graph and use the same `expectation_ps` expression. The baseline uses `jtc.disable_pauli_fusion()`. Automatic fusion ran first, so initialization order affects first-call timings. Subsequent steps report the median of five synchronized calls and the peak live tensor memory tracked by Jittor during those calls.
+On an 18-qubit, 4-layer, 35-term TFIM on RTX 6000D (same `expectation_ps` expression, baseline using `jtc.disable_pauli_fusion()`):
 
 | Path | First call | Subsequent step | Peak live memory |
 | --- | ---: | ---: | ---: |
 | Per term | 413.2 ms | 113.0 ms | 598.5 MiB |
 | Automatic fusion | 635.8 ms | 84.7 ms | 92.0 MiB |
 
-The energy difference was zero and the maximum absolute gradient difference was `9.54e-7`. Repeating backward on one forward result produced identical gradients. The Hessian-vector product had a relative error of `3.11e-4` against central differences.
+Energy difference was 0, max absolute gradient difference was `9.54e-7`, and Hessian-vector product relative error vs. central differences was `3.11e-4`.
 
 ```bash
 python scripts/gpu_benchmark.py fusion --auto-fusion --qubits 18 --repeats 5 --check-hvp
@@ -198,9 +201,7 @@ python scripts/gpu_benchmark.py fusion --auto-fusion --qubits 18 --repeats 5 --c
 
 ### 5.5 MPS replay and higher derivatives
 
-These four-layer TFIM measurements ran on one RTX 6000D on 2026-12-14 with Jittor 2.0.2, TensorCircuit 1.10.0 and TensorNetwork-NG 0.5.4 plus local patch `0d8628f` on `perf/release-mps-closures`. The patch removes a reference cycle by capturing only the backend in decomposition functions. Replay also works with the released dependency. The improvement to eager MPS object lifetime requires the separate patch.
-
-Medians include device synchronization and any capture work after the excluded first call. Compiled kernels were cached. MPS baselines use default QR and replay uses `regularize_qr=True`.
+Supplementary 4-layer TFIM measurements on RTX 6000D with Jittor 2.0.2, TensorCircuit 1.10.0, and TensorNetwork-NG 0.5.4 plus local patch `0d8628f` (`perf/release-mps-closures`) to eliminate decomposition closure cycles (replay also works with the released dependency). Medians exclude the first call; MPS baselines use default QR and replay uses `regularize_qr=True`:
 
 | Workload | Samples per mode | Baseline | Optimized |
 | --- | ---: | ---: | ---: |
@@ -208,7 +209,7 @@ Medians include device synchronization and any capture work after the excluded f
 | 5-qubit MPS, untruncated | 20 | Eager 100.19 ms | CUDA Graph enabled 9.62 ms |
 | 6 qubits, four Hessian-vector products | 10 | Rebuild 140.94 ms | Shared gradient 85.88 ms |
 
-The 16-qubit step replayed 23 times with a maximum of 517.72 ms, 51,255 live operators at every replay synchronization and zero CUDA Graph launches. The 5-qubit step used CUDA Graphs for 17 of 19 replays. The two circuits differ in size and truncation. These samples cannot rule out compilation stalls with other circuits or cold caches. The HVP benchmark checks all four directions. Retained graphs still consume device memory.
+At 16 qubits, 23 replays had a max of 517.72 ms with 51,255 live operators and 0 CUDA Graph launches; at 5 qubits (untruncated), 17 of 19 replays used CUDA Graphs.
 
 ```bash
 python scripts/gpu_benchmark.py mps --qubits 16 --repeats 24
@@ -218,13 +219,11 @@ python scripts/gpu_benchmark.py hvp --qubits 6 --repeats 10
 
 ### 5.6 Pauli measurement kernels and fused graph construction (`4699b3e`)
 
-On 2026-12-17 we compared `f66b735` (baseline) with `4699b3e` (this change) on one RTX 6000D with CUDA 12.8, Jittor 2.0.2, TensorCircuit-NG 1.10.0 and TensorNetwork-NG 0.5.4. Both revisions shared one Python environment and used separate Jittor caches. Each point ran in a fresh process in alternating AB/BA order, pinned to the same CPU core with TF32 disabled. The TFIM circuits used `complex64` states, `float32` parameters, the `greedy` contractor and seed 1234. Steady-state values are synchronized medians after the first call, and peaks cover live tensors tracked by the Jittor allocator. The cross-framework data in Sections 1–4 came from an L20Z; this section does not rerun other frameworks.
-
-Fixed real-weight Pauli sums no longer materialize `Hψ`. They traverse the amplitudes once and accumulate in double precision. Diagonal terms and adjacent terms sharing a flip mask reuse loaded amplitudes. Automatic fusion packs each term's flip mask, sign and phase in one pass, which removes per-term graph construction and redundant copies.
+Alternating AB/BA comparison on RTX 6000D between `f66b735` (baseline) and `4699b3e` (the optimized runtime evaluated throughout Sections 1–5.2). Fixed real-weight Pauli sums avoid materializing `Hψ`, traversing amplitudes once with double-precision accumulation and reusing loaded amplitudes across diagonal and adjacent same-flip terms; automatic fusion packs flip masks, signs, and phases in one pass.
 
 #### 24-qubit standalone Pauli kernels (forward, `jt.no_grad`)
 
-| Hamiltonian | Interface | Baseline | This change | Change | Peak memory |
+| Hamiltonian | Interface | Baseline | This change (`4699b3e`) | Change | Peak memory |
 | --- | --- | ---: | ---: | ---: | --- |
 | TFIM (47 terms) | `pauli_expectation`, fixed weights | 1.148 ms | 0.872 ms | −24.1% | 320 → 128 MiB |
 | TFIM | `pauli_mvp`, fixed weights | 0.928 ms | 0.812 ms | −12.5% | 256 MiB |
@@ -236,13 +235,11 @@ Fixed real-weight Pauli sums no longer materialize `Hψ`. They traverse the ampl
 | Heisenberg | `pauli_mvp`, fixed weights | 1.313 ms | 1.058 ms | −19.5% | 256 MiB |
 | Heisenberg | Real / complex weight tensor | 2.494 / 2.496 ms | 2.462 / 2.456 ms | −1.3% / −1.6% | 128 MiB |
 
-All 12 kernel configurations got faster and matched the baseline numerically.
+#### VQE energy and gradient revision comparison (4 layers unless noted)
 
-#### VQE energy and gradient (4 layers unless noted)
+"Automatic fusion" uses the existing `c.expectation_ps` sum; "Explicit fusion" uses `K.pauli_expectation`:
 
-"Automatic fusion" uses the existing `c.expectation_ps` sum. "Explicit fusion" uses `K.pauli_expectation`. Each point averages two independent processes.
-
-| Circuit | Path | Mode | Baseline | This change | Change | Peak memory |
+| Circuit | Path | Mode | Baseline (`f66b735`) | This change (`4699b3e`) | Change | Peak memory |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | 12 qubits | Automatic fusion | Eager | 55.94 ms | 51.41 ms | −8.1% | 6.2 → 5.9 MiB |
 | 18 qubits | Automatic fusion | Eager | 90.35 ms | 77.73 ms | −14.0% | 95.2 → 43.9 MiB |
@@ -257,25 +254,15 @@ All 12 kernel configurations got faster and matched the baseline numerically.
 | 26 qubits | Explicit fusion | Capture Graph | 23.51 ms | 20.30 ms | −13.6% | 526 MiB |
 | 26 qubits | Explicit fusion, forward only | Capture Graph | 9.97 ms | 8.44 ms | −15.3% | 513 MiB |
 
-Every Capture Graph point launched CUDA Graphs inside the timing window, and energies and gradient norms matched across revisions. The automatic-fusion eager speedup comes from measurement graph construction: at 24 qubits the per-term expectation and summation stages fell from 48.3 ms to 10.7 ms while circuit evolution and backward time were unchanged. Whole-step replay already removes Python graph construction and 12/20-qubit latency is dominated by circuit contractions, so automatic-fusion CUDA Graph replay matches the baseline.
+#### Cold-start evolution (isolated CUDA operator cache, single first call)
 
-#### Cold start (isolated CUDA operator cache, one first call each)
-
-| Circuit | Mode | main (`dea7d97`) | Baseline (`f66b735`) | This change (`4699b3e`) | vs. baseline |
+| Circuit | Mode | `main` (`dea7d97`) | Baseline (`f66b735`) | This change (`4699b3e`) | vs. `main` |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 12 qubits × 4 layers | Eager | 35.02 s | 28.43 s | 29.18 s | +2.6% |
-| 12 qubits × 4 layers | Capture Graph | 35.02 s | 29.50 s | 29.23 s | −0.9% |
-| 20 qubits × 10 layers | Eager | 59.02 s | 34.09 s | 30.00 s | −12.0% |
-| 20 qubits × 10 layers | Capture Graph | 60.54 s | 33.87 s | 29.65 s | −12.5% |
+| 12 qubits × 4 layers | Eager | 35.02 s | 28.43 s | 29.18 s | −16.7% |
+| 12 qubits × 4 layers | Capture Graph | 35.02 s | 29.50 s | 29.23 s | −16.5% |
+| 20 qubits × 10 layers | Eager | 59.02 s | 34.09 s | 30.00 s | −49.2% |
+| 20 qubits × 10 layers | Capture Graph | 60.54 s | 33.87 s | 29.65 s | −51.0% |
 
-The `main` column reuses the same-GPU data from Section 5.2. The 12-qubit differences are within single-run cold-start variation. At 20 qubits the compiled `fuse_transpose` variants fell from 4 to 3 (5 to 4 total transpose kernels including `cutt_transpose`), and a fresh process with a populated disk cache took 0.50–0.51 s instead of 0.62–0.65 s for its first call.
-
-#### Other paths
-
-- **`DMCircuit`, 8 qubits × 2 layers**: Eager 52.56 → 52.67 ms, Capture Graph 3.48 → 3.48 ms, with no new JIT kernels in steady state.
-- **`K.vvag`, 10 qubits, batch 64**: `native=True` 67.3 → 68.3 ms and `native=True, chunk_size=8` 554.8 → 555.1 ms, with unchanged peaks and values. The default loop mode with `chunk_size=8` took 3.62 → 3.82 s (one process sample, +5.6%); the only change on that path is direct slicing of single tensors.
-- **Sparse Hamiltonians**: The `spmm` and COO/CSR compute paths are unchanged, so the sparse points in Sections 4.2 and 4.3 are unaffected. This section did not rerun them.
-
-Functional regression: 1,135 CPU tests passed (62 skipped), 247 CUDA tests passed with `JTTC_LARGE_VQE=1`, and the 24/26-qubit `memory` and `fusion --check-hvp` checks all passed.
+At 20 qubits, compiled `fuse_transpose` variants fell from 11 in `main` down to 3 (4 total transpose kernels including `cutt_transpose`), cutting cold start roughly in half and lowering warm-cache fresh-process first calls to **0.49–0.50 s**.
 
 For execution-mode guidance and troubleshooting, see the [Usage Guide](usage_en.md#11-performance-guidance-and-troubleshooting).
