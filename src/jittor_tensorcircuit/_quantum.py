@@ -162,7 +162,7 @@ class _FixedPauliExpectation(jt.Function):  # type: ignore[misc]
     def grad(self, g: Tensor) -> Tensor:
         # Keep both the state and the incoming cotangent in the AD graph.
         product = self.fixed(self.state.reshape((-1,))).reshape(self.state.shape)
-        scale = (g * 2).reshape((-1, 1)).cast(product.dtype)
+        scale = (g * 2.0).reshape((-1, 1)).cast(product.dtype)
         return scale * product
 
 
@@ -282,8 +282,188 @@ class _PauliOverlaps(jt.Function):  # type: ignore[misc]
     def grad(self, g: Tensor) -> Any:
         product = _WeightedProduct(self.plan)
         if self.right is None:
-            return product(self.left, g.cast(self.left.dtype)) * 2
+            return product(self.left, g.cast(self.left.dtype)) * 2.0
         return product(self.right, jt.conj(g)), product(self.left, g)
+
+
+# P[i, i ^ flip] = phase * (-1)^popcount(i & sign). The trace uses
+# rho[i ^ flip, i], without conjugation even for non-Hermitian inputs.
+# One output column means a weighted sum, otherwise each term has its own
+# column. This also works for a single moment (one term with unit weight).
+_DM_LOOP = """
+    double re_sum = 0;
+    #if !REAL_ONLY
+    double im_sum = 0;
+    #endif
+    const int end = out_shape1 == 1 ? in1_shape0 : col + 1;
+    for (int t = col; t < end; ++t) {
+        const int flip = @in1(t, 0), sign_mask = @in1(t, 1);
+        const auto c = @in2(t) WEIGHT;
+        for (int i = start; i < in0_shape1; i += stride) {
+            const auto z = @in0(b, i ^ flip, i);
+            const double sign = (POPCOUNT(i & sign_mask) & 1) ? -1.0 : 1.0;
+            re_sum += sign * ((double)c.real * z.real - (double)c.imag * z.imag);
+            #if !REAL_ONLY
+            im_sum += sign * ((double)c.real * z.imag + (double)c.imag * z.real);
+            #endif
+        }
+    }
+"""
+_DM_EXPECTATION_CPU = """
+for (int b = 0; b < out_shape0; ++b)
+for (int col = 0; col < out_shape1; ++col) {
+    const int start = 0, stride = 1;
+    LOOP
+    #if REAL_ONLY
+    @out(b, col) = out_type(re_sum);
+    #else
+    @out(b, col) = out_type(re_sum, im_sum);
+    #endif
+}
+""".replace(
+    "LOOP", _DM_LOOP.replace("POPCOUNT", "__builtin_popcount")
+)
+_DM_EXPECTATION_CUDA = """
+__global__ static void dm_expectation(@ARGS_DEF) {
+    @PRECALC
+    const int b = blockIdx.x / out_shape1, col = blockIdx.x % out_shape1;
+    const int start = threadIdx.x, stride = blockDim.x;
+    LOOP
+    __shared__ double re[256];
+    re[start] = re_sum;
+    #if !REAL_ONLY
+    __shared__ double im[256];
+    im[start] = im_sum;
+    #endif
+    __syncthreads();
+    for (int offset = 128; offset; offset >>= 1) {
+        if (start < offset) {
+            re[start] += re[start + offset];
+            #if !REAL_ONLY
+            im[start] += im[start + offset];
+            #endif
+        }
+        __syncthreads();
+    }
+    #if REAL_ONLY
+    if (start == 0) @out(b, col) = out_type(re[0]);
+    #else
+    if (start == 0) @out(b, col) = out_type(re[0], im[0]);
+    #endif
+}
+dm_expectation<<<out_shape0 * out_shape1, 256>>>(@ARGS);
+""".replace(
+    "LOOP", _DM_LOOP.replace("POPCOUNT", "__popc")
+)
+
+# Each thread owns a whole column including all repeated flip masks.
+_DM_COLUMN = """
+    const int b = index / out_shape2, i = index % out_shape2;
+    for (int j = 0; j < out_shape1; ++j)
+        @out(b, j, i) = out_type(0);
+    for (int t = 0; t < in1_shape0; ++t) {
+        const int j = i ^ @in1(t, 0);
+        const auto c = @in2(t);
+        const int col = in0_shape1 == 1 ? 0 : t;
+        const auto z = COTANGENT * out_type(c.real, -c.imag);
+        const auto prev = @out(b, j, i);
+        @out(b, j, i) = (POPCOUNT(i & @in1(t, 1)) & 1) ? prev - z : prev + z;
+    }
+"""
+_DM_SCATTER_CPU = (
+    "for (int index = 0; index < out_shape0 * out_shape2; ++index) {"
+    + _DM_COLUMN.replace("POPCOUNT", "__builtin_popcount")
+    + "}"
+)
+_DM_SCATTER_CUDA = """
+__global__ static void dm_scatter(@ARGS_DEF) {
+    @PRECALC
+    const int index = blockIdx.x * blockDim.x + threadIdx.x;
+    if (index >= out_shape0 * out_shape2) return;
+    COLUMN
+}
+dm_scatter<<<(out_shape0 * out_shape2 + 255u) / 256, 256>>>(@ARGS);
+""".replace(
+    "COLUMN", _DM_COLUMN.replace("POPCOUNT", "__popc")
+)
+
+
+class _DMPauliExpectation(jt.Function):  # type: ignore[misc]
+    def __init__(self, plan: "PauliSum", moments: bool, real_only: bool = False):
+        self.plan, self.moments = plan, moments
+        self.real_only = real_only
+
+    def execute(self, rho: Tensor, weights: Optional[Tensor] = None) -> Tensor:
+        self.rho, self.weights = rho, weights
+        batch, size, _ = rho.shape
+        cols = self.plan.count if self.moments else 1
+        _check_kernel_bounds(batch, size * size, grid_blocks=batch * self.plan.count)
+        if self.moments or weights is not None:
+            assert self.plan.phases is not None
+            coeff = self.plan.phases
+        else:
+            assert self.plan.fixed is not None
+            coeff = self.plan.fixed.coefficients
+        self.coeff = coeff if coeff.dtype == rho.dtype else coeff.cast(rho.dtype)
+        inputs = [rho, self.plan.masks, self.coeff]
+        factor = ""
+        if weights is not None:
+            inputs.append(weights)
+            factor = "* @in3(b % in3_shape0, t)"
+        dtype = rho.dtype
+        if self.real_only:
+            dtype = "float32" if str(rho.dtype) == "complex64" else "float64"
+        real_only = "1" if self.real_only else "0"
+        return jt.code(
+            (batch, cols),
+            dtype,
+            inputs,
+            cpu_src=_DM_EXPECTATION_CPU.replace("WEIGHT", factor).replace(
+                "REAL_ONLY", real_only
+            ),
+            cuda_src=_DM_EXPECTATION_CUDA.replace("WEIGHT", factor).replace(
+                "REAL_ONLY", real_only
+            ),
+        )
+
+    def grad(self, g: Tensor) -> Any:
+        if self.weights is None:
+            return _DMPauliScatter(
+                self.plan, self.moments, self.coeff, real_g=self.real_only
+            )(g)
+        # For Jittor real losses the cotangent of x*y at x is g*conj(y).
+        # Factor the weights out before scattering so mixed derivatives
+        # follow ordinary differentiable operations in both directions.
+        if self.real_only:
+            # measure_dm converts weights to rho.dtype before entering this op.
+            g = g.cast(self.rho.dtype)
+        drho = _DMPauliScatter(self.plan, True, self.coeff)(g * jt.conj(self.weights))
+        dw = g * jt.conj(_DMPauliExpectation(self.plan, True)(self.rho))
+        if self.weights.shape[0] == 1 and self.rho.shape[0] != 1:
+            dw = dw.sum(dim=0).reshape(self.weights.shape)
+        return drho, dw
+
+
+class _DMPauliScatter(jt.Function):  # type: ignore[misc]
+    def __init__(
+        self, plan: "PauliSum", moments: bool, coeff: Tensor, real_g: bool = False
+    ):
+        self.plan, self.moments, self.coeff = plan, moments, coeff
+        self.real_g = real_g
+
+    def execute(self, g: Tensor) -> Tensor:
+        size = 1 << self.plan.n
+        cotangent = "out_type(@in0(b, col), 0)" if self.real_g else "@in0(b, col)"
+        return jt.code(
+            (g.shape[0], size, size),
+            self.coeff.dtype,
+            [g, self.plan.masks, self.coeff],
+            cpu_src=_DM_SCATTER_CPU.replace("COTANGENT", cotangent),
+            cuda_src=_DM_SCATTER_CUDA.replace("COTANGENT", cotangent),
+        )
+
+    def grad(self, g: Tensor) -> Tensor:
+        return _DMPauliExpectation(self.plan, self.moments, real_only=self.real_g)(g)
 
 
 def _unpack(x: Tensor) -> Tuple[Tensor, dict]:
@@ -452,6 +632,51 @@ class PauliSum:
         moments = self.moments(psi)
         dtype = psi.dtype if "complex" in str(w.dtype) else moments.dtype
         return (w.cast(dtype) * moments).sum(dim=-1)
+
+    def _density(self, rho: Tensor) -> Tuple[Tensor, dict]:
+        if not 0 < self.n <= 15:
+            raise ValueError("density measurements require 1 to 15 qubits")
+        if not isinstance(rho, JITTOR_TENSOR_TYPES) or str(rho.dtype) not in (
+            "complex64",
+            "complex128",
+        ):
+            raise TypeError("expected a complex64 or complex128 density matrix")
+        size = 1 << self.n
+        if tuple(rho.shape) not in ((size, size), (2,) * (2 * self.n)):
+            raise ValueError(f"expected a density matrix for {self.n} qubits")
+        state, axes = _unpack(rho)
+        return state.reshape((-1, size, size)), axes
+
+    def moments_dm(self, rho: Tensor) -> Tensor:
+        """Return complex Tr(P_t rho) in the original string order."""
+        state, axes = self._density(rho)
+        values = _DMPauliExpectation(self, True)(state)
+        batch = tuple(axes[i] for i in sorted(axes))
+        return _wrap(values.reshape(batch + (self.count,)), axes)
+
+    def measure_dm(
+        self, rho: Tensor, weights: Optional[Tensor] = None, *, real_only: bool = False
+    ) -> Tensor:
+        """Measure a square or qubit-shaped density matrix without assuming Hermiticity.
+
+        With real_only, project the weighted trace onto its real part.
+        """
+        state, axes = self._density(rho)
+        w = self.weights if weights is None else self._check_weights(weights)
+        measure = _DMPauliExpectation(self, False, real_only=real_only)
+        if w is None:
+            values = measure(state)
+        else:
+            physical, weight_axes = _unpack(w)
+            if len(w.shape) != 1 or (weight_axes and weight_axes != axes):
+                # Independent coefficient batches: broadcast the small moments
+                # vector, never the quadratic density matrix.
+                values = (w.cast(rho.dtype) * self.moments_dm(rho)).sum(dim=-1)
+                return values.real if real_only else values
+            values = measure(
+                state, physical.cast(state.dtype).reshape((-1, self.count))
+            )
+        return _wrap(values.reshape(tuple(axes[i] for i in sorted(axes))), axes)
 
 
 def pauli_string_to_coo(codes: Any, weight: Optional[Any] = None) -> Any:

@@ -627,16 +627,16 @@ class JittorBackend(
         return jt.array(1j, dtype=_dtype_name(dtype, _global_dtype()))
 
     def stack(self, a: Sequence[Tensor], axis: int = 0) -> Tensor:
-        if any(is_batched_var(item) for item in a):
-            tensors, levels, _ = align_batched(*a)
-            dim = _physical_axis(axis, len(a[0].shape) + 1, len(levels))
-            return wrap_batched(jt.stack(list(tensors), dim=dim), levels)
         if axis in (0, -1) and isinstance(a, (list, tuple)) and len(a) > 1:
             from ._auto_pauli import stack_measurements
 
             result = stack_measurements(a)
             if result is not None:
                 return result
+        if any(is_batched_var(item) for item in a):
+            tensors, levels, _ = align_batched(*a)
+            dim = _physical_axis(axis, len(a[0].shape) + 1, len(levels))
+            return wrap_batched(jt.stack(list(tensors), dim=dim), levels)
         return jt.stack(a, dim=axis)
 
     def concat(self, a: Sequence[Tensor], axis: int = 0) -> Tensor:
@@ -958,7 +958,19 @@ class JittorBackend(
 
     def cast(self, a: Tensor, dtype: Union[str, Any]) -> Tensor:
         dtype_name = _dtype_name(dtype, _global_dtype())
-        a = self.convert_to_tensor(a)
+        if not self.is_tensor(a):
+            # Preserve convert_to_tensor's Python scalar precision and int64
+            # bounds, but upload only the final dtype (including gate constants).
+            host = np.asarray(a, dtype=_tensor_input_dtype(a))
+            if host.dtype.kind not in "buifc":
+                raise TypeError(f"Unsupported host tensor dtype: {host.dtype}")
+            if host.dtype.kind == "c" and "complex" not in dtype_name:
+                host = host.real
+            return jt.array(
+                host.astype(dtype_name, copy=False, order="C"), dtype=dtype_name
+            )
+        if self.dtype(a) == dtype_name:
+            return a
         if "complex" in self.dtype(a) and "complex" not in dtype_name:
             a = self.real(a)
         return a.astype(dtype_name)
@@ -1075,13 +1087,21 @@ class JittorBackend(
             (weights, uniforms), levels, _ = align_batched(p, status)
             if len(status.shape) == 1:
                 cumulative = self.cumsum(weights, axis=-1)
-                thresholds = cumulative[..., -1:] * (1 - uniforms)
+                thresholds = cumulative[..., -1:] * (1.0 - uniforms)
                 return self.searchsorted(
                     wrap_batched(cumulative, levels), wrap_batched(thresholds, levels)
                 )
             # TensorCircuit owns the two-column block selection policy.
             p = wrap_batched(weights, levels)
             status = wrap_batched(uniforms, levels)
+        elif dtype == "float32" and status is not None:
+            status = self.cast(status, "float64")
+            if len(status.shape) == 1:
+                # Match ExtendedBackend's normalization and endpoint rounding.
+                cumulative = self.cumsum(p / self.sum(p))
+                indices = self.searchsorted(cumulative, cumulative[-1] * (1.0 - status))
+                # Gathering from arange would only convert the indices to int32.
+                return self.cast(indices, "int32")
         return super().probability_sample(shots, p, status, g)
 
     def searchsorted(self, a: Tensor, v: Tensor, side: str = "left") -> Tensor:

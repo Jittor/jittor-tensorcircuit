@@ -32,6 +32,8 @@ def enable() -> Any:
     from .backend import JittorBackend
     from ._auto_pauli import install
     from ._contraction import install_trace_order
+    from ._host_casts import install_host_casts
+    from ._mps import install_mps
 
     register_backend = getattr(tc_backends, "register_backend", None)
     if register_backend is not None:
@@ -46,6 +48,8 @@ def enable() -> Any:
     _register_autoray()
     _register_quantum()
     install_trace_order()
+    install_host_casts()
+    install_mps()
     install()
     return JittorBackend
 

@@ -276,10 +276,10 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         releases its retained graph with ``invalidate``.
 
         By default, ``regularize_qr=True`` keeps QR/RQ rank decisions on device
-        for replayable, first-order MPS steps. Pass ``regularize_qr=False``
-        for higher-order derivatives through full-rank QR/RQ inside the step.
-        Eager QR/RQ outside the step is unaffected. Use ``record=False`` for
-        CuPy SVD truncation.
+        and reuses detached reduced SVD factors for first-order MPS steps.
+        Pass ``regularize_qr=False`` for higher-order derivatives through
+        full-rank QR/RQ or SVD inside the step. Eager differentiation outside
+        the step is unaffected. Use ``record=False`` for CuPy SVD truncation.
         """
         if not isinstance(regularize_qr, bool):
             raise TypeError("regularize_qr must be a bool")

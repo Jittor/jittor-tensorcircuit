@@ -62,7 +62,67 @@ def _right_triangular_solve(x: Tensor, r: Tensor) -> Tensor:
     return _adjoint(jt.linalg.solve(r, _adjoint(x)))
 
 
+def _matrix_code(inputs: List[Tensor], body: str, *, inverse: bool = False) -> Any:
+    """Run one thread per matrix entry, optionally emitting a diagonal vector."""
+    matrix = inputs[0]
+    cpu = """
+    for (int i = 0; i < out0_shape0; ++i)
+        for (int j = 0; j < out0_shape1; ++j) {
+            BODY
+        }
+    """
+    cuda = """
+    __global__ static void project(@ARGS_DEF) {
+        @PRECALC
+        int t = blockDim.x * blockIdx.x + threadIdx.x;
+        int i = t / out0_shape1, j = t % out0_shape1;
+        if (i < out0_shape0) {
+            BODY
+        }
+    }
+    if (out0_shape0 && out0_shape1)
+        project<<<(out0_shape0*out0_shape1+127)/128,128>>>(@ARGS);
+    """
+    shapes = [matrix.shape]
+    dtypes = [matrix.dtype]
+    if inverse:
+        shapes.append(inputs[1].shape)
+        dtypes.append(inputs[1].dtype)
+    return jt.code(
+        shapes,
+        dtypes,
+        [x.contiguous() for x in inputs],
+        cpu_src=cpu.replace("BODY", body),
+        cuda_src=cuda.replace("BODY", body),
+    )
+
+
+def _replay_qr_grad(q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
+    complex_input = "complex" in str(r.dtype)
+    magnitude = "jt_cabs(x)" if complex_input else "::fabs(x)"
+    real_type = "float" if str(r.dtype) in ("float32", "complex64") else "double"
+    (r,) = _matrix_code(
+        [r],
+        f"""
+        const auto x = @in0(i,j);
+        const {real_type} eps = {real_type}({_QR_EPSILON});
+        @out0(i,j) = (i == j && {magnitude} < eps) ? in0_type(eps) : x;
+    """,
+    )
+    # Combine projections before solving to avoid cancellation at low rank.
+    m = jt.matmul(r, _adjoint(dr)) - jt.matmul(_adjoint(dq), q)
+    copy_lower = (
+        "i > j ? @in0(i,j) : (i < j ? jt_conj(@in0(j,i)) : in0_type(@in0(i,i).real))"
+        if complex_input
+        else "i >= j ? @in0(i,j) : @in0(j,i)"
+    )
+    (symmetric,) = _matrix_code([m], f"@out0(i,j) = {copy_lower};")
+    return _right_triangular_solve(dq + jt.matmul(q, symmetric), r)
+
+
 def _qr_grad_square_and_deep(q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Tensor:
+    if _replay_qr.get():
+        return _replay_qr_grad(q, r, dq, dr)
     size = r.shape[0]
     eye = jt.init.eye((size, size), str(r.dtype))
     diagonal = jt.diagonal(r)
@@ -72,14 +132,6 @@ def _qr_grad_square_and_deep(q: Tensor, r: Tensor, dq: Tensor, dr: Tensor) -> Te
         diagonal,
     )
     r = r * (1 - eye) + eye * clamped.reshape((1, size))
-    if _replay_qr.get():
-        # Combine the projection terms before solving, as in Jittor's QR
-        # VJP. Separate solves amplify cancellation at small singular values.
-        m = jt.matmul(r, _adjoint(dr)) - jt.matmul(_adjoint(dq), q)
-        lower = jt.tril(m, -1)
-        diagonal_m = m.real.cast(str(m.dtype)) if "complex" in str(m.dtype) else m
-        symmetric = lower + _adjoint(lower) + eye * diagonal_m
-        return _right_triangular_solve(dq + jt.matmul(q, symmetric), r)
     qdq = jt.matmul(_adjoint(q), dq)
     rdr = jt.matmul(r, _adjoint(dr))
     tril = jt.tril(qdq - _adjoint(qdq) + rdr - _adjoint(rdr))
@@ -138,8 +190,17 @@ class _RegularizedQR(jt.Function):  # type: ignore[misc]
             _replay_qr.reset(token)
 
 
-def _qr_matrix(matrix: Tensor) -> Tuple[Tensor, Tensor]:
-    if not isinstance(matrix, jt.Var) or jt.flags.no_grad or matrix.is_stop_grad():
+def _needs_grad(tensor: Tensor) -> bool:
+    # Jittor's reshape can lose the input's stop_grad flag.
+    return (
+        isinstance(tensor, jt.Var)
+        and not jt.flags.no_grad
+        and not tensor.is_stop_grad()
+    )
+
+
+def _qr_matrix(matrix: Tensor, needs_grad: bool) -> Tuple[Tensor, Tensor]:
+    if not needs_grad:
         return jt.linalg.qr(matrix)
     if _replay_qr.get():
         # Recompute the clamp on device on every replay, even if the rank
@@ -152,6 +213,82 @@ def _qr_matrix(matrix: Tensor) -> Tuple[Tensor, Tensor]:
     if not bool((jt.abs(jt.diagonal(r)) < _QR_EPSILON).any().item()):
         return q, r
     return _RegularizedQR.apply(matrix)
+
+
+def _svd_core(
+    left: Tensor, s: Tensor, right: Tensor, ds: Tensor, tol: Tensor
+) -> Tuple[Tensor, Tensor]:
+    """Form the reduced VJP core and guarded inverse in one pass."""
+    complex_input = "complex" in str(left.dtype)
+    diagonal = (
+        "in0_type(@in3(i), @in0(i,i).imag * inv / 2 - @in2(i,i).imag * inv / 2)"
+        if complex_input
+        else "@in3(i)"
+    )
+    # The gap test is on the singular values themselves. Factoring the
+    # difference of squares avoids cancellation at close, large values.
+    body = """
+        const auto si = @in1(i), sj = @in1(j);
+        const auto tol = @in4(0);
+        if (i == j) {
+            const auto inv = si > tol ? in1_type(1) / si : in1_type(0);
+            @out1(i) = inv;
+            @out0(i,j) = DIAGONAL;
+        } else if (::fabs(sj - si) > tol) {
+            const auto f = in0_type(in1_type(1) / ((sj - si) * (sj + si)));
+            const auto a = @in0(i,j) - CONJ(@in0(j,i));
+            const auto b = @in2(i,j) - CONJ(@in2(j,i));
+            @out0(i,j) = (f * a) * in0_type(sj) + in0_type(si) * (f * b);
+        } else {
+            @out0(i,j) = in0_type(0);
+        }
+    """.replace(
+        "CONJ", "jt_conj" if complex_input else ""
+    ).replace(
+        "DIAGONAL", diagonal
+    )
+    core, inverse = _matrix_code([left, s, right, ds, tol], body, inverse=True)
+    return core, inverse
+
+
+class _FirstOrderSVD(jt.Function):  # type: ignore[misc]
+    """Capture-only reduced SVD. Truncation happens after this function."""
+
+    def execute(self, a: Tensor) -> Tuple[Tensor, Tensor, Tensor]:
+        u, s, vh = jt.linalg.svd(a, full_matrices=False)
+        # The native degeneracy test needs the original reconstruction residual.
+        self.saved = a.detach(), u.detach(), s.detach(), vh.detach()
+        return u, s, vh
+
+    def grad(
+        self, du: Optional[Tensor], ds: Optional[Tensor], dvh: Optional[Tensor]
+    ) -> Tensor:
+        from jittor.linalg.decompositions import _resolution
+
+        a, u, s, vh = self.saved
+        if "complex" in str(s.dtype):
+            s = s.real
+        if ds is None:
+            ds = jt.zeros_like(s)
+        elif "complex" in str(ds.dtype):
+            ds = ds.real
+        k = s.shape[0]
+        # A = U^H dU, B = V^H dV. The two diagonal phases have opposite signs.
+        left = (
+            jt.matmul(_adjoint(u), du)
+            if du is not None
+            else jt.zeros((k, k), dtype=u.dtype)
+        )
+        right = jt.matmul(vh, _adjoint(dvh)) if dvh is not None else jt.zeros_like(left)
+        core, inverse = _svd_core(left, s, right, ds, _resolution(a, u, s, vh))
+        da = jt.matmul(jt.matmul(u, core), vh)
+        if du is not None and u.shape[0] > k:
+            projected = du - jt.matmul(u, left)
+            da = da + jt.matmul(projected * inverse.reshape((1, k)), vh)
+        if dvh is not None and vh.shape[1] > k:
+            projected = dvh - jt.matmul(_adjoint(right), vh)
+            da = da + jt.matmul(u * inverse.reshape((1, k)), projected)
+        return da._set_first_order_only()
 
 
 class _LinearAlgebra(AbstractBackend, ExtendedBackend):
@@ -170,8 +307,12 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
             )
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
+        use_first_order = _replay_qr.get() and _needs_grad(tensor)
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        u, s, vh = jt.linalg.svd(matrix, full_matrices=False)
+        if use_first_order:
+            u, s, vh = _FirstOrderSVD.apply(matrix)
+        else:
+            u, s, vh = jt.linalg.svd(matrix, full_matrices=False)
         singular_value_limit = int(s.shape[0])
         if max_singular_values is not None:
             singular_value_limit = min(max_singular_values, singular_value_limit)
@@ -201,8 +342,9 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
     ) -> Tuple[Tensor, Tensor]:
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
+        needs_grad = _needs_grad(tensor)
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        q, r = _qr_matrix(matrix)
+        q, r = _qr_matrix(matrix, needs_grad)
         if non_negative_diagonal:
             phases = _unit_phase(self.diagonal(r))
             q = q * phases
@@ -218,8 +360,9 @@ class _LinearAlgebra(AbstractBackend, ExtendedBackend):
     ) -> Tuple[Tensor, Tensor]:
         left_dims = tuple(tensor.shape[:pivot_axis])
         right_dims = tuple(tensor.shape[pivot_axis:])
+        needs_grad = _needs_grad(tensor)
         matrix = tensor.reshape((reduce(mul, left_dims), reduce(mul, right_dims)))
-        qh, rh = _qr_matrix(_adjoint(matrix))
+        qh, rh = _qr_matrix(_adjoint(matrix), needs_grad)
         if non_negative_diagonal:
             phases = _unit_phase(self.diagonal(rh))
             qh = qh * phases
