@@ -138,14 +138,28 @@ K = tc.set_backend("jittor")
 | **WSL 全量 CPU 回归**（`--jittor-device=cpu`） | **1,729 passed / 0 failed / 74 skipped / 0 errors** | CPU 路径零回归 |
 | **静态质量门禁** | **全部通过** | `mypy src`（19 文件）、`ruff check src tests`、`black@24.8.0 --check .`（85 文件）、`git diff --check`、shell 语法与 LF 行尾检查 |
 
-### 910B3 全量回归中 52 项 Skip 的精确构成
+### 5.1 910B3 全量回归中 52 项 Skip 的精确构成（基于初始锚定依赖）
 
 | 数量 | 跳过原因 |
 |---:|---|
 | 48 | `test_native_cumsum.py` 中原生的 NVIDIA CUDA `cub_cumsum` 专项测试 |
 | 2 | `test_device.py` 中需要至少两张可见加速卡的多卡迁移测试（验证环境仅暴露单张空闲卡） |
-| 1 | `test_registration_compat.py`（环境安装的 TensorCircuit-NG 1.10.0 尚未包含新版公开 `register_backend` 接口） |
-| 1 | `test_mps_optimizations.py`（环境安装的 TensorNetwork-NG 0.5.4 尚未包含上游 `BaseMPS` 闭包循环引用修复） |
+| 1 | `test_registration_compat.py`（锚定依赖 TensorCircuit-NG 1.10.0 尚未包含新版公开 `register_backend` 接口；已在 5.2 节升级上游验证通过） |
+| 1 | `test_mps_optimizations.py`（锚定依赖 TensorNetwork-NG 0.5.4 尚未包含上游 `BaseMPS` 闭包循环引用修复；已在 5.2 节升级上游验证通过） |
+
+### 5.2 升级上游最新合并版本复核（0 Skip 专项验证）
+
+将远端隔离环境及 WSL 验证路径升级至包含两项已合入上游 PR 的最新主线提交后（本仓库代码零改动）：
+
+- **TensorNetwork-NG `0.5.5`**（`base` HEAD `92c09769`，含 PR #24 `BaseMPS` 闭包循环引用修复；注：tag `v0.5.5` 为 `56161a69`，早于该修复）
+- **TensorCircuit-NG `1.11.0`**（`master` HEAD `f7483deb`，含 PR #306 公开 `tc.backends.register_backend` 接口）
+
+| 验证项目 | 结果 | 详情 |
+|---|---|---|
+| **目标双文件（910B3 `--jittor-device=acl`）** | **30 passed / 0 failed / 0 skipped / 0 errors** | `test_mps_optimizations.py`（25/25）+ `test_registration_compat.py`（5/5），两项原跳过用例全部执行并通过 |
+| **目标双文件（WSL CPU `--jittor-device=cpu`）** | **30 passed / 0 failed / 0 skipped / 0 errors** | 与 910B3 覆盖完全一致的 30 项用例 |
+| **全部 6 个集成测试文件 + `test_acl.py`（910B3）** | **138 passed / 0 failed / 0 skipped / 0 errors** | `test_backend_parity`（28）、`test_mps_qr_regression`（3）、`test_plugin`（23）、`test_registration_compat`（5）、`test_upstream_backend_contracts`（33）、`test_upstream_integration`（36）、`test_acl`（10） |
+| **端到端冒烟（`scripts/acl_smoke.py --device acl`）** | **8/8 PASS** | 升级上游后全部线路数值正确性无回归 |
 
 ---
 
