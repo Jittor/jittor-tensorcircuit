@@ -1,5 +1,7 @@
 """Jittor Ascend lowerings. Resolve placement before adapting any tensor."""
 
+import operator
+from functools import wraps
 from math import prod
 from typing import Any, Callable, Sequence, Tuple
 
@@ -12,7 +14,7 @@ from ._acl_layout import (
     acl_getitem as acl_getitem,
 )
 from ._native_vmap import align_batched, unwrap_batched, wrap_batched
-from ._types import Tensor
+from ._types import JITTOR_TENSOR_TYPES, Tensor
 
 WIDE = ("float64", "complex128")
 
@@ -479,21 +481,13 @@ def install_acl_operators() -> None:
 
     install_acl_linalg()
     install_acl_random()
-    divide = jt.Var.__truediv__
-    reverse_divide = jt.Var.__rtruediv__
     zeros_like, ones_like = jt.zeros_like, jt.ones_like
-    named = jt.divide
     getitem = jt.Var.__getitem__
     matmul = jt.Var.__matmul__
-    multiply = jt.Var.__mul__
-    inplace_multiply = jt.Var.__imul__
-    inplace_divide = jt.Var.__itruediv__
     broadcast = jt.Var.broadcast
-    named_multiply = jt.multiply
     grad = jt.grad
     conjugate = jt.Var.conj
     named_conjugate = jt.conj
-    reverse_multiply = jt.Var.__rmul__
     cumsum = jt.cumsum
 
     def safe_cumsum(x: Tensor, dim: int) -> Tensor:
@@ -508,18 +502,6 @@ def install_acl_operators() -> None:
             device = jt.core.dispatch_context([x])[1]
             return ACLScan(dim % len(x.shape), device)(_dense(x))
         return cumsum(x, dim)
-
-    def safe_reverse_multiply(x: Tensor, scalar: Any) -> Tensor:
-        if (
-            isinstance(scalar, complex)
-            and str(x.dtype) == "complex64"
-            and is_acl_tensors((x,))
-        ):
-            r, i = _parts(x)
-            return _join(
-                r * scalar.real - i * scalar.imag, r * scalar.imag + i * scalar.real
-            )
-        return reverse_multiply(x, scalar)
 
     def safe_conj(x: Tensor) -> Tensor:
         if isinstance(x, jt.Var) and is_acl_tensors((x,)):
@@ -562,42 +544,99 @@ def install_acl_operators() -> None:
             return acl_matmul(a, b)
         return matmul(a, b)
 
-    def safe_product(a: Tensor, b: Tensor, original: Callable[..., Any]) -> Tensor:
-        if (
-            isinstance(a, jt.Var)
-            and isinstance(b, jt.Var)
-            and (str(a.dtype) in WIDE or str(b.dtype) in WIDE)
-            and is_acl_tensors((a, b))
-        ):
-            return acl_cpu(original, a, b)
-        if (
-            isinstance(a, jt.Var)
-            and isinstance(b, jt.Var)
-            and (str(a.dtype) == "complex64" or str(b.dtype) == "complex64")
-            and is_acl_tensors((a, b))
-        ):
-            shape = tuple(np.broadcast_shapes(tuple(a.shape), tuple(b.shape)))
-            # Native complex multiply falls back to CPU and migrates both
-            # live operands. Use the real kernels for the product and VJP.
-            x, y = acl_complex_expand(a, shape), acl_complex_expand(b, shape)
+    special = WIDE + ("complex64",)
+
+    def wide_scalar(
+        op: Callable[..., Any], tensor: Tensor, scalar: Any, left: bool
+    ) -> Tensor:
+        # Create constants at full precision inside the host scope. Only
+        # the live tensor participates in device copies and the VJP.
+        dtype = "complex128" if isinstance(scalar, complex) else str(tensor.dtype)
+
+        def compute(t: Tensor) -> Tensor:
+            c = jt.array(scalar, dtype=dtype)
+            return op(c, t) if left else op(t, c)
+
+        return acl_cpu(compute, tensor)
+
+    def binary(
+        original: Callable[..., Any],
+        op: Callable[..., Any],
+        reverse: bool = False,
+        inplace: bool = False,
+    ) -> Callable[..., Any]:
+        @wraps(original)
+        def apply(a: Tensor, b: Tensor) -> Tensor:
+            x, y = (b, a) if reverse else (a, b)
+            dx = str(x.dtype) if isinstance(x, JITTOR_TENSOR_TYPES) else None
+            dy = str(y.dtype) if isinstance(y, JITTOR_TENSOR_TYPES) else None
+            if dx not in special and dy not in special:
+                return original(a, b)
+            if (
+                op is operator.truediv
+                and dx in ("complex64", "complex128")
+                and isinstance(y, (int, float))
+                and y != 0
+                and _staged_acl_device.get() is not None
+            ):
+                # Lazy gate expressions may be flushed after replay's host scope.
+                result = x * (1.0 / y)
+            elif (
+                (dx is None and not isinstance(x, (int, float, complex)))
+                or (dy is None and not isinstance(y, (int, float, complex)))
+                or not is_acl_tensors((x, y))
+            ):
+                return original(a, b)
+            elif dx in WIDE or dy in WIDE:
+                if dx is None:
+                    result = wide_scalar(op, y, x, left=True)
+                elif dy is None:
+                    result = wide_scalar(op, x, y, left=False)
+                else:
+                    result = acl_cpu(op, x, y)
+            else:
+                if dx is None or dy is None:
+                    scalar = x if dx is None else y
+                    real_scale = op is operator.mul and not isinstance(scalar, complex)
+                    value = jt.array(
+                        scalar, dtype="float32" if real_scale else "complex64"
+                    )
+                    x, y = (value, y) if dx is None else (x, value)
+                result = complex_binary(x, y, op)
+            return a.assign(result) if inplace else result
+
+        return apply
+
+    def complex_binary(a: Tensor, b: Tensor, op: Callable[..., Any]) -> Tensor:
+        if op is operator.truediv:
+            return acl_complex_div(a, b)
+        (x, y), levels, batch = align_batched(a, b)
+        shape = batch + tuple(np.broadcast_shapes(tuple(a.shape), tuple(b.shape)))
+
+        def components(t: Tensor) -> Tuple[Tensor, Tensor]:
+            padded = (
+                batch
+                + (1,) * (len(shape) - len(t.shape))
+                + tuple(t.shape)[len(batch) :]
+            )
+            flat = acl_complex_expand(t.reshape(padded), shape).reshape((-1,))
+            if str(t.dtype) == "complex64":
+                return _parts(flat)
+            real = flat.cast("float32")
+            return real, jt.zeros_like(real)
+
+        xr, xi = components(x)
+        yr, yi = (xr, xi) if x is y else components(y)
+        if op is operator.mul:
             if str(x.dtype) != "complex64":
-                yr, yi = _parts(y)
-                return _join(x * yr, x * yi)
-            xr, xi = _parts(x)
-            if str(y.dtype) != "complex64":
-                return _join(xr * y, xi * y)
-            yr, yi = _parts(y)
-            return _join(xr * yr - xi * yi, xr * yi + xi * yr)
-        if (
-            isinstance(a, jt.Var)
-            and isinstance(b, (int, float))
-            and str(a.dtype) == "complex64"
-            and a.shape
-            and is_acl_tensors((a,))
-        ):
-            r, i = _parts(a)
-            return _join(r * b, i * b)
-        return original(a, b)
+                result = _join(xr * yr, xr * yi)
+            elif str(y.dtype) != "complex64":
+                result = _join(xr * yr, xi * yr)
+            else:
+                result = _join(xr * yr - xi * yi, xr * yi + xi * yr)
+        else:
+            result = _join(op(xr, yr), op(xi, yi))
+        return wrap_batched(result.reshape(shape), levels)
 
     def safe_broadcast(a: Tensor, *args: Any, **kwargs: Any) -> Tensor:
         # Jittor creates complex constants by broadcasting a scalar.
@@ -611,43 +650,6 @@ def install_acl_operators() -> None:
         ):
             return acl_complex_expand(a, args[0])
         return broadcast(a, *args, **kwargs)
-
-    def safe_inplace_divide(a: Tensor, b: Tensor) -> Tensor:
-        if str(a.dtype).startswith("complex") and is_acl_tensors((a, b)):
-            return a.assign(safe_divide(a, b))
-        return inplace_divide(a, b)
-
-    def safe_inplace_multiply(a: Tensor, b: Tensor) -> Tensor:
-        if (
-            isinstance(b, jt.Var)
-            and str(a.dtype) == str(b.dtype) == "complex64"
-            and is_acl_tensors((a, b))
-        ):
-            return a.assign(safe_product(a, b, multiply))
-        return inplace_multiply(a, b)
-
-    def safe_divide(a: Tensor, b: Tensor) -> Tensor:
-        if (
-            isinstance(b, (int, float))
-            and b != 0
-            and str(a.dtype).startswith("complex")
-            # Lazy gate expressions retained by a staged replay may be
-            # flushed after the host scope closes.
-            and (is_acl_tensors((a,)) or _staged_acl_device.get() is not None)
-        ):
-            return a * (1.0 / b)
-        if (
-            str(a.dtype).startswith("complex")
-            or "complex" in str(getattr(b, "dtype", ""))
-            or isinstance(b, complex)
-        ) and is_acl_tensors((a, b)):
-            return acl_complex_div(a, b)
-        return divide(a, b)
-
-    def safe_reverse_divide(x: Tensor, scalar: Any) -> Tensor:
-        if str(x.dtype).startswith("complex") and is_acl_tensors((x,)):
-            return acl_complex_div(scalar, x)
-        return reverse_divide(x, scalar)
 
     def constant_like(
         original: Callable[..., Tensor], value: int
@@ -666,15 +668,6 @@ def install_acl_operators() -> None:
             return original(x, *args, **kwargs)
 
         return make
-
-    def named_divide(a: Tensor, b: Tensor) -> Tensor:
-        if (
-            isinstance(a, jt.Var)
-            and isinstance(b, (float, int))
-            and is_acl_tensors((a,))
-        ):
-            return safe_divide(a, b)
-        return named(a, b)
 
     def safe_index(a: Tensor, key: Any) -> Tensor:
         if isinstance(a, jt.Var) and is_acl_tensors((a,)):
@@ -705,13 +698,21 @@ def install_acl_operators() -> None:
                 return acl_getitem(a, key)
         return getitem(a, key)
 
-    setattr(safe_divide, "_jtc_acl", True)
-    jt.Var.__truediv__ = safe_divide
-    jt.Var.__rtruediv__ = safe_reverse_divide
+    for name, method, op in (
+        ("add", "add", operator.add),
+        ("subtract", "sub", operator.sub),
+        ("multiply", "mul", operator.mul),
+        ("divide", "truediv", operator.truediv),
+    ):
+        setattr(jt, name, binary(getattr(jt, name), op))
+        for prefix in ("", "r", "i"):
+            attr = f"__{prefix}{method}__"
+            original = getattr(jt.Var, attr)
+            setattr(jt.Var, attr, binary(original, op, prefix == "r", prefix == "i"))
+    setattr(jt.Var.__truediv__, "_jtc_acl", True)
     jt.zeros_like = constant_like(zeros_like, 0)
     jt.ones_like = constant_like(ones_like, 1)
     jt.cumsum = safe_cumsum
-    jt.Var.__rmul__ = safe_reverse_multiply
     jt.Var.conj = safe_conj
     jt.conj = lambda x: (
         safe_conj(x)
@@ -719,11 +720,6 @@ def install_acl_operators() -> None:
         else named_conjugate(x)
     )
     jt.grad = device_grad
-    jt.divide = named_divide
     jt.Var.__matmul__ = safe_matmul
-    jt.Var.__mul__ = lambda a, b: safe_product(a, b, multiply)
-    jt.Var.__imul__ = safe_inplace_multiply
-    jt.Var.__itruediv__ = safe_inplace_divide
     jt.Var.broadcast = safe_broadcast
-    jt.multiply = lambda a, b: safe_product(a, b, named_multiply)
     jt.Var.__getitem__ = safe_index

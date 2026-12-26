@@ -64,8 +64,8 @@ def _global_dtype(real: bool = False) -> str:
 
 
 def _tensor_input_dtype(value: Any) -> Optional[str]:
-    """Infer host input dtypes without narrowing integers or NumPy scalars."""
-    if isinstance(value, (np.ndarray, np.generic)):
+    """Infer input dtypes without narrowing tensors, integers or NumPy scalars."""
+    if isinstance(value, (np.ndarray, np.generic, *JITTOR_TENSOR_TYPES)):
         return str(value.dtype)
     defaults = {bool: "bool", int: "int64", float: "float32", complex: "complex64"}
     if type(value) in defaults:
@@ -274,6 +274,12 @@ class JittorBackend(
             return tensor if dtype is None else self.cast(tensor, dtype)
         if dtype is None:
             dtype = _tensor_input_dtype(tensor)
+        # jt.array reads Var values as host constants, severing the AD graph.
+        # Promote the entire tree before stacking so mixed rows agree on dtype.
+        if isinstance(tensor, (list, tuple)) and any(
+            self.is_tensor(item) for item in self.tree_flatten(tensor)[0]
+        ):
+            return self.stack([self.convert_to_tensor(item, dtype) for item in tensor])
         return jt.array(tensor, dtype=None if dtype is None else _dtype_name(dtype, ""))
 
     def eye(
@@ -648,6 +654,8 @@ class JittorBackend(
         return str(a.dtype)
 
     def numpy(self, a: Tensor) -> Any:
+        if isinstance(a, np.ndarray):
+            return a
         if isinstance(a, _BatchedSparse):
             raise NotImplementedError(
                 "Return to_dense(a) from native vmap before converting to NumPy"

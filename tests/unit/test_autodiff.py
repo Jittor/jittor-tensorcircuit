@@ -2,6 +2,7 @@
 
 from collections import OrderedDict, defaultdict, namedtuple
 
+import jittor as jt
 import numpy as np
 import pytest
 from jittor.vmap import BatchedVar
@@ -93,6 +94,62 @@ def test_convert_to_tensor_preserves_numpy_precision(jittorb, dtype):
         np.testing.assert_array_equal(jittorb.numpy(result), original)
     explicit = jittorb.convert_to_tensor(data.tolist(), dtype=dtype)
     np.testing.assert_array_equal(jittorb.numpy(explicit), data)
+
+
+@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
+@pytest.mark.parametrize("nested", [False, True])
+def test_convert_to_tensor_preserves_sequence_gradients(jittorb, dtype, nested):
+    data = np.array([1 + 2**-40, -0.75], dtype=dtype)
+    if dtype.startswith("complex"):
+        data += 0.5j
+    x = jittorb.convert_to_tensor(data).start_grad()
+    items = ([x[0], 0.0], (1, x[1])) if nested else [x[0], x[1]]
+    expected = [[data[0], 0], [1, data[1]]] if nested else data
+    result = jittorb.convert_to_tensor(items)
+    gradient = jt.grad(jittorb.sum(jittorb.real(result)), x)
+    assert jittorb.dtype(result) == dtype
+    np.testing.assert_array_equal(jittorb.numpy(result), expected)
+    np.testing.assert_array_equal(jittorb.numpy(gradient), [1, 1])
+
+
+@pytest.mark.parametrize("override", [None, "complex64"])
+def test_convert_to_tensor_promotes_across_rows(jittorb, override):
+    x = jt.array(1 + 2**-40, dtype="float64").start_grad()
+    y = jt.array(2 + 3j, dtype="complex64").start_grad()
+    result = jittorb.convert_to_tensor([[x, 0], [1, y]], dtype=override)
+    dx, dy = jt.grad(jittorb.sum(jittorb.real(result)), [x, y])
+    dtype = override or "complex128"
+    assert jittorb.dtype(result) == dtype
+    expected = np.array([[1 + 2**-40, 0], [1, 2 + 3j]], dtype=dtype)
+    np.testing.assert_array_equal(jittorb.numpy(result), expected)
+    np.testing.assert_array_equal(jittorb.numpy(dx), 1)
+    np.testing.assert_array_equal(jittorb.numpy(dy), 1)
+
+
+def test_convert_to_tensor_stacks_batched_and_shared_scalars(jittorb):
+    x = jt.array([1.0, 2.0], dtype="float32").start_grad()
+    shared = jt.array(3.0, dtype="float32").start_grad()
+
+    def assemble(value):
+        assert isinstance(value, BatchedVar)
+        return jittorb.convert_to_tensor((0, value, shared))
+
+    result = jittorb.vmap(assemble)(x)
+    dx, ds = jt.grad(jittorb.sum(result), [x, shared])
+    assert jittorb.dtype(result) == "float32"
+    np.testing.assert_array_equal(jittorb.numpy(result), [[0, 1, 3], [0, 2, 3]])
+    np.testing.assert_array_equal(jittorb.numpy(dx), [1, 1])
+    np.testing.assert_array_equal(jittorb.numpy(ds), 2)
+
+
+def test_convert_to_tensor_plain_inputs_and_numpy_identity(jittorb):
+    array = np.arange(4, dtype=np.float64)[::-1]
+    assert jittorb.numpy(array) is array
+    for items, dtype in [([], "float32"), ([1, 2], "int64"), ((1.0, 2), "float32")]:
+        result = jittorb.convert_to_tensor(items)
+        assert jittorb.convert_to_tensor(result) is result
+        assert jittorb.dtype(result) == dtype
+        np.testing.assert_array_equal(jittorb.numpy(result), items)
 
 
 @pytest.mark.parametrize("argnums", [(), (0, 0), (0, -1), 1, -2, "0"])

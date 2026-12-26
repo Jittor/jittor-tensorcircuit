@@ -161,11 +161,26 @@ K = tc.set_backend("jittor")
 | **全部 6 个集成测试文件 + `test_acl.py`（910B3）** | **138 passed / 0 failed / 0 skipped / 0 errors** | `test_backend_parity`（28）、`test_mps_qr_regression`（3）、`test_plugin`（23）、`test_registration_compat`（5）、`test_upstream_backend_contracts`（33）、`test_upstream_integration`（36）、`test_acl`（10） |
 | **端到端冒烟（`scripts/acl_smoke.py --device acl`）** | **8/8 PASS** | 升级上游后全部线路数值正确性无回归 |
 
+### 5.3 生态下游支持（TenCirPauli / TenCirChem-NG）与插件侧补强（三端联合验证）
+
+在完成本插件 ACL 适配后，进一步推进了下游生态 **TenCirPauli**（Apache-2.0，分支 `feat/jittor-backend`）与 **TenCirChem-NG**（**Academic Public License v1.0，非商业许可**，分支 `feat/jittor-backend`）的 Jittor 后端适配（下游改动保留在各自仓库中，本插件内不做任何下游 monkeypatch），并针对验证中暴露的两类通用插件缺口在本仓库中做了干净修复：
+
+1. **ACL 复数/宽精度算术与设备驻留补齐（`src/jittor_tensorcircuit/_acl.py`）**：将 `add` / `subtract` / `multiply` / `divide`（含正反运算符与就地版本）统一纳入 `has_acl_backend()` 门控的 ACL 算子调度——`complex64` 走 NPU 原生 `float32` 实数视图分解（零 CPU fallback），`float64` / `complex128`（含与 Python 标量混合运算，如 `-3 * x`）经 `acl_cpu` 保精度执行并保持操作数、结果与梯度均驻留在 `"device"`；新增 106 项 ACL 回归用例（`tests/unit/test_acl.py`）。
+2. **序列 `convert_to_tensor` 可微组装与 `numpy()` 兼容（`src/jittor_tensorcircuit/backend.py`）**：当 `K.convert_to_tensor` 收到包含 `jt.Var` / `BatchedVar` 的扁平或嵌套 `list` / `tuple` 时，先做树级 dtype 提升再经 `self.stack` 组装，避免原 `jt.array` 静默断开计算图与将 `float64` 降为 `float32`；同时令 `K.numpy(np.ndarray)` 透明透传，与 TensorCircuit 上游 NumPy / JAX 后端契约一致；新增 12 项自动微分与转换回归用例（`tests/unit/test_autodiff.py`）。
+
+**三端联合功能验证结果（WSL CPU / NVIDIA RTX 4060 CUDA 12.2 / 昇腾 910B3 CANN 8.0.RC3）**：
+
+| 平台 | `jittor-tensorcircuit` | `TenCirPauli` (`tests/test_jittor.py`) | `TenCirChem-NG` (`tests/test_jittor_backend.py`) |
+|---|---|---|---|
+| **WSL CPU** | 181 passed / 0 failed / 122 skipped | **17 / 17 PASS**（另 NumPy/JAX 回归 121/121） | **30 / 30 PASS**（完整矩阵 128/0，NumPy/JAX 回归 93/0） |
+| **NVIDIA RTX 4060 CUDA 12.2** | `gpu_smoke.py` PASS，生态原语探测 **38 / 38 PASS**，目标单测 26 passed / 0 failed | **17 / 17 PASS** | **30 / 30 PASS**（完整矩阵 128/0） |
+| **昇腾 910B3 ACL（`use_acl=1`）** | `acl_smoke.py` **8 / 8 PASS**，249 passed / 0 failed / 2 skipped（仅多卡测试跳过） | **17 / 17 PASS**（含 20 步 PySCF H₂ VQE 及全部严格设备驻留校验；远端回归 57/57） | **30 / 30 PASS**（完整矩阵 128/0） |
+
 ---
 
 ## 6. 已知边界与后续方向
 
 - **硬件图捕获（`record=True`）**：在缺少 `aclmdlRI` 的 CANN 8.0.RC3 环境下，`K.capture_step(..., record=True)` 会自动回退到可复用的整图回放（replay），数值与训练逻辑完全正确，待升级至支持 `aclmdlRI` 的 CANN 版本后可进一步启用硬件录图。
 - **DLPack 外部互操作**：ACL 张量暂不支持作为外部 CUDA 设备指针导出给 CuPy 等 CUDA 消费方，仅保障 Jittor 内部零拷贝往返。
-- **NVIDIA CUDA 真机复核**：本次开发环境中无在线 NVIDIA GPU，已通过 `is_acl_active()` / `is_actual_cuda()` 门控隔离与单测 mock 保证零侵入；合入前建议在 NVIDIA GPU 环境补跑既有 `bash scripts/gpu_regression.sh`。
+- **NVIDIA CUDA 真机复核**：已在本地 **NVIDIA GeForce RTX 4060（8 GB，CUDA 12.2）** 上完成真机复核——`gpu_smoke.py`、`test_acl.py`、`test_device.py`、`test_dlpack_layouts.py`、`test_cumsum.py`、`test_lexsort.py`、38/38 生态原语探测以及 `TenCirPauli` / `TenCirChem-NG` 全套 Jittor 用例全部通过，确认零 ACL 路由或代码回归；本地精简版 CUDA 工具包尚缺 `cusolverDn.h` 与 `cupy`，完整跑通 `test_qr_fastpath.py` 与 `test_first_order_linalg.py` 的 CUDA 用例需在具备完整 cuSOLVER 头文件与 CuPy 的环境执行。
 - **昇腾性能优化（后续阶段）**：当前版本以功能正确性为目标，后续可在保持测试全绿的前提下进一步探索 AscendC 自定义 Pauli 融合算子、更高版本 CANN 的原生复数与 `aclmdlRI` 图捕获支持，以及 NPU 基准性能评测。
