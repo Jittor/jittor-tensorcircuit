@@ -29,7 +29,9 @@ def _check(backend, device, keys, axis):
     assert backend.dtype(actual) == "int64"
     actual.sync()
     if expected.size:
-        assert backend.device(actual) == ("gpu:0" if device == "cuda" else "cpu")
+        assert backend.device(actual) == (
+            "gpu:0" if device in ("cuda", "acl") else "cpu"
+        )
     np.testing.assert_array_equal(backend.numpy(actual), expected)
 
 

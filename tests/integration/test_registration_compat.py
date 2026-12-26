@@ -77,7 +77,10 @@ def test_enable_registers_from_clean_state(monkeypatch, jittor_device, public_ap
             if builders is not None:
                 registration.setattr(tc.quantum, "PauliString2COO_jit", builders.copy())
 
-            jt.flags.use_cuda = int(jittor_device == "cuda")
+            if jittor_device == "acl":
+                jt.flags.use_acl = 1
+            else:
+                jt.flags.use_cuda = int(jittor_device == "cuda")
             backend_type = jtc.enable()
             assert tc_factory._BACKENDS["jittor"] is backend_type
             assert tn_factory._BACKENDS["jittor"] is backend_type

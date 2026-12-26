@@ -13,9 +13,9 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     """Add the explicit device profile used by the test process."""
     parser.addoption(
         "--jittor-device",
-        choices=("cpu", "cuda"),
+        choices=("cpu", "cuda", "acl"),
         default="cpu",
-        help="Run the Jittor backend tests on CPU or CUDA.",
+        help="Run the Jittor backend tests on CPU, NVIDIA CUDA or Ascend ACL.",
     )
 
 
@@ -23,11 +23,15 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 def jittor_device(pytestconfig: pytest.Config) -> str:
     """Resolve and validate the process-wide Jittor device profile."""
     device = str(pytestconfig.getoption("--jittor-device"))
-    if device == "cuda":
+    if device != "cpu":
         import jittor as jt
 
-        if not jt.compiler.has_cuda:
+        if device == "cuda" and not (
+            jt.compiler.has_cuda and getattr(jt.compiler, "is_cuda", False)
+        ):
             pytest.fail("CUDA was requested, but Jittor did not detect a CUDA compiler")
+        if device == "acl" and not getattr(jt.compiler, "has_acl", False):
+            pytest.fail("ACL was requested, but Jittor did not detect Ascend ACL")
     return device
 
 
@@ -50,7 +54,10 @@ def jittorb(jittor_device: str) -> Iterator[Any]:
 
     jtc.enable()
     try:
-        jt.flags.use_cuda = int(jittor_device == "cuda")
+        if jittor_device == "acl":
+            jt.flags.use_acl = 1
+        else:
+            jt.flags.use_cuda = int(jittor_device == "cuda")
         backend = tc.set_backend("jittor")
         old_generator = getattr(backend, "g", _MISSING)
         if isinstance(old_generator, np.random.Generator):
@@ -60,14 +67,16 @@ def jittorb(jittor_device: str) -> Iterator[Any]:
         tc.set_dtype("complex64")
         tc.set_contractor("greedy")
 
-        if jittor_device == "cuda":
+        if jittor_device != "cpu":
             probe = jt.ones((1,), dtype="float32")
             probe.sync()
             if probe.location() != "device":
                 pytest.fail(
-                    "CUDA was requested, but a materialized Jittor tensor is on "
+                    f"{jittor_device} was requested, but a materialized Jittor tensor is on "
                     f"{probe.location()}"
                 )
+            if jittor_device == "acl" and jt.core.dispatch_context([probe])[0] != "acl":
+                pytest.fail("ACL was requested, but the probe did not dispatch to ACL")
 
         yield backend
     finally:

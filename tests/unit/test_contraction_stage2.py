@@ -73,7 +73,7 @@ def test_native_matrix_products_and_shared_gradients(
     inner = jittorb.vmap(contract, mapped, native=True)
     with patch.object(jt.nn, "tensordot", wraps=jt.nn.tensordot) as native:
         result = jittorb.vmap(inner, mapped, native=True)(x, y)
-    assert native.call_count == (0 if jittor_device == "cuda" else 1)
+    assert native.call_count == (1 if jittor_device == "cpu" else 0)
     gradients = jt.grad(
         jittorb.sum(jittorb.real(result * jittorb.conj(result))), [x, y]
     )
@@ -112,7 +112,7 @@ def test_empty_native_contraction_with_broadcast(jittorb, axes, k):
     np.testing.assert_array_equal(jittorb.numpy(result), np.zeros((2, 3, 4)))
 
 
-def test_native_tensordot_validation_and_fallback(jittorb):
+def test_native_tensordot_validation_and_fallback(jittorb, jittor_device):
     x = jittorb.ones((2, 2, 3))
     y = jittorb.ones((3, 4))
     for axes in ([[2], [0]], [[1, 1], [0, 1]], [[0]]):
@@ -126,7 +126,7 @@ def test_native_tensordot_validation_and_fallback(jittorb):
             result = jittorb.vmap(
                 lambda a: jittorb.tensordot(a, y, [[1], [0]]), native=True
             )(x)
-        assert native.call_count == (0 if k == 0 else 1)
+        assert native.call_count == (0 if k == 0 or jittor_device == "acl" else 1)
         np.testing.assert_array_equal(jittorb.numpy(result), np.full((2, 2, 4), k))
 
     empty = jittorb.ones((2, 2, 0))

@@ -5,6 +5,15 @@ from typing import Any, Optional, Sequence, Tuple
 import jittor as jt
 import numpy as np
 
+from ._acl import (
+    WIDE,
+    _dense,
+    acl_complex_expand,
+    acl_sum,
+    is_acl_active,
+    is_acl_tensors,
+    is_actual_cuda,
+)
 from ._types import JITTOR_TENSOR_TYPES, Tensor
 
 # (-1j) ** k for k = 0..3, the phase a Pauli string picks up from its Y factors.
@@ -56,6 +65,26 @@ pauli_mvp<<<(in0_shape0 + 255u) / 256, 256>>>(@ARGS);
 )
 
 
+def _pauli_code(
+    shape: Any, dtype: Any, inputs: Sequence[Tensor], *, cpu_src: str, cuda_src: str
+) -> Tensor:
+    # ACL executes the host source of a dual-source CodeOp. The surrounding
+    # jt.Function supplies its VJP. Preserve the input device for consumers.
+    result = jt.code(shape, dtype, inputs, cpu_src=cpu_src, cuda_src=cuda_src)
+    if is_acl_tensors(inputs[:1]):
+        return result.to_device(int(jt.core.dispatch_context([inputs[0]])[1]))
+    return result
+
+
+def _sum_terms(x: Tensor, dim: int) -> Tensor:
+    if str(x.dtype) in WIDE + ("complex64",) and is_acl_tensors((x,)):
+        # Native complex reduction broadcasts its adjoint via aclnnExpand.
+        physical, axes = _unpack(x)
+        axis = len(axes) + dim % len(x.shape)
+        return _wrap(acl_sum(physical, (axis,), False), axes)
+    return x.sum(dim=dim)
+
+
 def _product_kernel(state: Tensor, masks: Tensor, coefficients: Tensor) -> Tensor:
     # A flat offset preserves the batch index under XOR because all masks
     # act on the low n bits. Only the coefficients may vary across states.
@@ -65,7 +94,7 @@ def _product_kernel(state: Tensor, masks: Tensor, coefficients: Tensor) -> Tenso
     if len(coefficients.shape) == 2:
         index = "@in2(i / (in0_shape0 / in2_shape0), t)"
         cpu, cuda = cpu.replace("@in2(t)", index), cuda.replace("@in2(t)", index)
-    return jt.code(
+    return _pauli_code(
         state.shape,
         state.dtype,
         [state, masks, coefficients],
@@ -74,7 +103,16 @@ def _product_kernel(state: Tensor, masks: Tensor, coefficients: Tensor) -> Tenso
     )
 
 
-class _PauliProduct(jt.Function):  # type: ignore[misc]
+class _PauliFunction(jt.Function):  # type: ignore[misc]
+    def __call__(self, *args: Tensor) -> Tensor:
+        # A broadcast adjoint can have zero strides. Materialize before
+        # Jittor tapes it, while the view's layout is still available.
+        if is_acl_tensors(args):
+            args = tuple(_dense(x) for x in args)
+        return super().__call__(*args)
+
+
+class _PauliProduct(_PauliFunction):
     def __init__(self, masks: Tensor, coefficients: Tensor):
         self.masks = masks
         self.coefficients = coefficients
@@ -88,7 +126,7 @@ class _PauliProduct(jt.Function):  # type: ignore[misc]
     def grad(self, cotangent: Tensor) -> Tensor:
         # Real Pauli weights imply H† = H. Reapply the differentiable
         # operator so higher derivatives can follow the cotangent.
-        return self(cotangent)
+        return None if cotangent is None else self(cotangent)
 
 
 _EXPECTATION_LOOP = """
@@ -133,12 +171,12 @@ pauli_expectation<<<out_shape0 * out_shape1, 256>>>(@ARGS);
 
 
 def _reduction_groups(rows: int, state_len: int) -> int:
-    if not jt.flags.use_cuda:
+    if not is_actual_cuda():
         return 1
     return min((state_len + 255) // 256, max(1, 4096 // rows))
 
 
-class _FixedPauliExpectation(jt.Function):  # type: ignore[misc]
+class _FixedPauliExpectation(_PauliFunction):
     def __init__(self, fixed: _PauliProduct):
         self.fixed = fixed
 
@@ -150,19 +188,25 @@ class _FixedPauliExpectation(jt.Function):  # type: ignore[misc]
         coefficients = self.fixed.coefficients
         if str(coefficients.dtype) != str(state.dtype):
             coefficients = coefficients.cast(state.dtype)
-        partials = jt.code(
+        partials = _pauli_code(
             (batch, groups),
             "float32" if str(state.dtype) == "complex64" else "float64",
             [state, self.fixed.masks, coefficients],
             cpu_src=_EXPECTATION_CPU,
             cuda_src=_EXPECTATION_CUDA,
         )
+        if is_acl_tensors((state,)):
+            return partials.reshape((batch,))
         return partials.sum(dim=1)
 
     def grad(self, g: Tensor) -> Tensor:
         # Keep both the state and the incoming cotangent in the AD graph.
+        if g is None and is_acl_active():
+            return None
         product = self.fixed(self.state.reshape((-1,))).reshape(self.state.shape)
         scale = (g * 2.0).reshape((-1, 1)).cast(product.dtype)
+        if is_acl_tensors((scale, product)):
+            scale = acl_complex_expand(scale, tuple(product.shape))
         return scale * product
 
 
@@ -231,7 +275,7 @@ pauli_overlap<<<out_shape0 * out_shape1 * out_shape2, 256>>>(@ARGS);
 )
 
 
-class _WeightedProduct(jt.Function):  # type: ignore[misc]
+class _WeightedProduct(_PauliFunction):
     """H(w)x and the two adjoints, expressed in differentiable primitives."""
 
     def __init__(self, plan: "PauliSum"):
@@ -247,12 +291,14 @@ class _WeightedProduct(jt.Function):  # type: ignore[misc]
 
     def grad(self, g: Tensor) -> Any:
         # Each P_t is Hermitian, so adjoint(H(w)) = H(conj(w)).
+        if g is None and is_acl_active():
+            return None, None
         dx = self(g, jt.conj(self.weights))
         dw = _PauliOverlaps(self.plan)(self.state, g)
         return dx, dw
 
 
-class _PauliOverlaps(jt.Function):  # type: ignore[misc]
+class _PauliOverlaps(_PauliFunction):
     def __init__(self, plan: "PauliSum"):
         self.plan = plan
 
@@ -264,7 +310,7 @@ class _PauliOverlaps(jt.Function):  # type: ignore[misc]
         _check_kernel_bounds(batch, size, grid_blocks=rows * groups)
         assert self.plan.phases is not None
         same = "true" if right is None else "false"
-        parts = jt.code(
+        parts = _pauli_code(
             (left.shape[0], self.plan.count, groups),
             left.dtype,
             [
@@ -276,10 +322,16 @@ class _PauliOverlaps(jt.Function):  # type: ignore[misc]
             cpu_src=_OVERLAP_CPU.replace("SELF_OVERLAP", same),
             cuda_src=_OVERLAP_CUDA.replace("SELF_OVERLAP", same),
         )
-        values = parts.sum(dim=2)
+        values = (
+            parts.reshape((batch, self.plan.count))
+            if is_acl_tensors((left,))
+            else parts.sum(dim=2)
+        )
         return values.real if right is None else values
 
     def grad(self, g: Tensor) -> Any:
+        if g is None and is_acl_active():
+            return None if self.right is None else (None, None)
         product = _WeightedProduct(self.plan)
         if self.right is None:
             return product(self.left, g.cast(self.left.dtype)) * 2.0
@@ -388,7 +440,7 @@ dm_scatter<<<(out_shape0 * out_shape2 + 255u) / 256, 256>>>(@ARGS);
 )
 
 
-class _DMPauliExpectation(jt.Function):  # type: ignore[misc]
+class _DMPauliExpectation(_PauliFunction):
     def __init__(self, plan: "PauliSum", moments: bool, real_only: bool = False):
         self.plan, self.moments = plan, moments
         self.real_only = real_only
@@ -414,7 +466,7 @@ class _DMPauliExpectation(jt.Function):  # type: ignore[misc]
         if self.real_only:
             dtype = "float32" if str(rho.dtype) == "complex64" else "float64"
         real_only = "1" if self.real_only else "0"
-        return jt.code(
+        return _pauli_code(
             (batch, cols),
             dtype,
             inputs,
@@ -427,6 +479,8 @@ class _DMPauliExpectation(jt.Function):  # type: ignore[misc]
         )
 
     def grad(self, g: Tensor) -> Any:
+        if g is None and is_acl_active():
+            return None if self.weights is None else (None, None)
         if self.weights is None:
             return _DMPauliScatter(
                 self.plan, self.moments, self.coeff, real_g=self.real_only
@@ -440,11 +494,11 @@ class _DMPauliExpectation(jt.Function):  # type: ignore[misc]
         drho = _DMPauliScatter(self.plan, True, self.coeff)(g * jt.conj(self.weights))
         dw = g * jt.conj(_DMPauliExpectation(self.plan, True)(self.rho))
         if self.weights.shape[0] == 1 and self.rho.shape[0] != 1:
-            dw = dw.sum(dim=0).reshape(self.weights.shape)
+            dw = _sum_terms(dw, 0).reshape(self.weights.shape)
         return drho, dw
 
 
-class _DMPauliScatter(jt.Function):  # type: ignore[misc]
+class _DMPauliScatter(_PauliFunction):
     def __init__(
         self, plan: "PauliSum", moments: bool, coeff: Tensor, real_g: bool = False
     ):
@@ -454,7 +508,7 @@ class _DMPauliScatter(jt.Function):  # type: ignore[misc]
     def execute(self, g: Tensor) -> Tensor:
         size = 1 << self.plan.n
         cotangent = "out_type(@in0(b, col), 0)" if self.real_g else "@in0(b, col)"
-        return jt.code(
+        return _pauli_code(
             (g.shape[0], size, size),
             self.coeff.dtype,
             [g, self.plan.masks, self.coeff],
@@ -463,6 +517,8 @@ class _DMPauliScatter(jt.Function):  # type: ignore[misc]
         )
 
     def grad(self, g: Tensor) -> Tensor:
+        if g is None and is_acl_active():
+            return None
         return _DMPauliExpectation(self.plan, self.moments, real_only=self.real_g)(g)
 
 
@@ -605,8 +661,10 @@ class PauliSum:
             tuple(axes.get(i, 1) for i in order) + (1,) * len(batch) + (1 << self.n,)
         )
         wshape = tuple(w_axes.get(i, 1) for i in order) + batch + (self.count,)
-        x = state.reshape(xshape).broadcast(shape + (1 << self.n,))
-        w = w.cast(state.dtype).reshape(wshape).broadcast(shape + (self.count,))
+        x = acl_complex_expand(state.reshape(xshape), shape + (1 << self.n,))
+        w = acl_complex_expand(
+            w.cast(state.dtype).reshape(wshape), shape + (self.count,)
+        )
         result = _WeightedProduct(self)(
             x.reshape((-1, 1 << self.n)), w.reshape((-1, self.count))
         )
@@ -631,7 +689,7 @@ class PauliSum:
             return _wrap(energy.reshape(tuple(state.shape[:-1])), axes)
         moments = self.moments(psi)
         dtype = psi.dtype if "complex" in str(w.dtype) else moments.dtype
-        return (w.cast(dtype) * moments).sum(dim=-1)
+        return _sum_terms(w.cast(dtype) * moments, -1)
 
     def _density(self, rho: Tensor) -> Tuple[Tensor, dict]:
         if not 0 < self.n <= 15:
@@ -671,7 +729,7 @@ class PauliSum:
             if len(w.shape) != 1 or (weight_axes and weight_axes != axes):
                 # Independent coefficient batches: broadcast the small moments
                 # vector, never the quadratic density matrix.
-                values = (w.cast(rho.dtype) * self.moments_dm(rho)).sum(dim=-1)
+                values = _sum_terms(w.cast(rho.dtype) * self.moments_dm(rho), -1)
                 return values.real if real_only else values
             values = measure(
                 state, physical.cast(state.dtype).reshape((-1, self.count))

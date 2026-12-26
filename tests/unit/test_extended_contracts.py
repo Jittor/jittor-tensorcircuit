@@ -12,8 +12,10 @@ def _check(backend, device, tensor, expected, tolerance=3e-6):
     assert tuple(tensor.shape) == expected.shape
     assert backend.dtype(tensor) == str(expected.dtype)
     if expected.size:
-        assert tensor.location() == ("device" if device == "cuda" else "cpu")
-        assert backend.device(tensor) == ("gpu:0" if device == "cuda" else "cpu")
+        assert tensor.location() == ("device" if device in ("cuda", "acl") else "cpu")
+        assert backend.device(tensor) == (
+            "gpu:0" if device in ("cuda", "acl") else "cpu"
+        )
     # Leave live optimizer storage on its original device.
     snapshot = backend.device_move(tensor, "cpu")
     snapshot.sync(device_sync=True, weak_sync=False)
@@ -69,7 +71,7 @@ def test_complex128_real_loss_hessian_has_cross_components(jittorb, jittor_devic
 
 
 def test_optimizer_many_group_leaves_and_independent_snapshot(jittorb, jittor_device):
-    target = "gpu:0" if jittor_device == "cuda" else "cpu"
+    target = "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
     initial = [
         np.linspace(-0.4, 0.7, (1, 3, 17, 257)[i % 4], dtype=np.float32) + i / 100
         for i in range(24)

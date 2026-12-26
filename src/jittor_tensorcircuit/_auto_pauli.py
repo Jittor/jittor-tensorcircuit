@@ -8,6 +8,7 @@ import jittor as jt
 import numpy as np
 
 from . import _auto_pauli_enabled as _enabled
+from ._acl import acl_device, acl_sequence
 from ._native_vmap import align_batched, is_batched_var, unwrap_batched, wrap_batched
 from ._types import JITTOR_TENSOR_TYPES
 from ._quantum import PauliSum
@@ -125,8 +126,8 @@ def _coefficients(weights: Sequence[Any], dtype: Any) -> Any:
     ]
     if any(is_batched_var(w) for w in values):
         tensors, levels, _ = align_batched(*values)
-        return wrap_batched(jt.stack(list(tensors), dim=-1), levels)
-    return jt.stack(values)
+        return wrap_batched(acl_sequence(jt.stack, list(tensors), -1), levels)
+    return acl_sequence(jt.stack, values, 0)
 
 
 def _measure(
@@ -263,8 +264,10 @@ class _MeasurementOps(_TensorBase):
             dtype = "float32" if str(self.dtype) == "complex64" else "float64"
             return _measure(*terms, dtype)
         # State-vector moments are real, so only real weights contribute.
+        # Restore placement before tagging the new scalar. A device copy
+        # afterwards would drop the frontend subclass and its fusion terms.
         return _tag(
-            super().real,
+            acl_device(super().real),
             node,
             n,
             kind,

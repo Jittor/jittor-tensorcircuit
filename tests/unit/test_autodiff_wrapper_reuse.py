@@ -25,7 +25,7 @@ def _norm(backend, value):
 
 def _input(backend, data, device):
     return backend.device_move(
-        backend.convert_to_tensor(data), "gpu:0" if device == "cuda" else "cpu"
+        backend.convert_to_tensor(data), "gpu:0" if device in ("cuda", "acl") else "cpu"
     )
 
 
@@ -37,10 +37,12 @@ def _assert_results(backend, pairs, device):
     for tensor, expected in pairs:
         assert tuple(tensor.shape) == expected.shape
         assert str(tensor.dtype) == str(expected.dtype)
-        assert tensor.location() == ("device" if device == "cuda" else "cpu")
-        if device == "cuda":
+        assert tensor.location() == ("device" if device in ("cuda", "acl") else "cpu")
+        if device in ("cuda", "acl"):
             assert int(tensor.device_id) == 0
-        assert backend.device(tensor) == ("gpu:0" if device == "cuda" else "cpu")
+        assert backend.device(tensor) == (
+            "gpu:0" if device in ("cuda", "acl") else "cpu"
+        )
     arrays = [backend.numpy(tensor) for tensor, _ in pairs]
     for actual, (_, expected) in zip(arrays, pairs):
         np.testing.assert_allclose(actual, expected)

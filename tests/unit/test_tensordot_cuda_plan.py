@@ -21,7 +21,7 @@ def test_qubit_permutation_shares_kernel_ranks():
 
 
 def test_qubit_contraction_preserves_hvp(jittorb, jittor_device, monkeypatch):
-    if jittor_device != "cuda":
+    if jittor_device == "cpu":
         pytest.skip("CUDA transpose dispatch")
     from jittor_tensorcircuit import _contraction
 
@@ -45,7 +45,8 @@ def test_qubit_contraction_preserves_hvp(jittorb, jittor_device, monkeypatch):
     x = jittorb.convert_to_tensor(b)
     direction = jittorb.convert_to_tensor(v)
     y = jittorb.tensordot(matrix, x, axes)
-    assert calls == [(perm, 12)]
+    if jittor_device == "cuda":
+        assert calls == [(perm, 12)]
     loss = (jt.conj(y) * y).real.sum()
     grad = jt.grad(loss, x, retain_graph=True)
     again = jt.grad(loss, x, retain_graph=True)
@@ -67,8 +68,9 @@ def test_qubit_contraction_preserves_hvp(jittorb, jittor_device, monkeypatch):
         view = x.transpose((1, 0, 2, 3, 4, 5, 6, 7))
         plain = jittorb.tensordot(matrix, x, axes)
     strided = jittorb.tensordot(matrix, view, axes)
-    assert calls == [(perm, 8), (perm, 8)]
-    assert _tensordot_plan.cache_info().hits >= 2
+    if jittor_device == "cuda":
+        assert calls == [(perm, 8), (perm, 8)]
+        assert _tensordot_plan.cache_info().hits >= 2
     _check(jittorb, plain, np.tensordot(a, b, axes), jittor_device)
     _check(jittorb, strided, np.tensordot(a, b.swapaxes(0, 1), axes), jittor_device)
 
@@ -89,7 +91,7 @@ def test_plan_routes_by_profile_and_reuses_metadata_not_values(
         assert _tensordot_plan.cache_info().misses == 1
         assert _tensordot_plan.cache_info().hits == 1
     else:
-        assert planner.call_count == 2
+        assert planner.call_count == (0 if jittor_device == "acl" else 2)
         assert _tensordot_plan.cache_info().currsize == 0
     _check(jittorb, first, a @ b, jittor_device)
     _check(jittorb, second, (a + 1) @ b, jittor_device)
@@ -110,13 +112,21 @@ def test_plan_routes_by_profile_and_reuses_metadata_not_values(
         ((2, 3), (3, 4), [[1], [0, 1]], ("complex64",) * 2),
     ],
 )
-def test_plan_special_cases_retain_native_dispatch(jittorb, left, right, axes, dtypes):
+def test_plan_special_cases_retain_native_dispatch(
+    jittorb, jittor_device, left, right, axes, dtypes
+):
     operands = [
         jittorb.convert_to_tensor(_data(shape, dtype))
         for shape, dtype in zip((left, right), dtypes)
     ]
     marker = jittorb.zeros((1,), dtype="float32")
-    with patch.object(jt.nn, "tensordot", return_value=marker) as planner:
+    # ACL normalizes the axes and dispatches directly to its own contraction.
+    target = (
+        "jittor_tensorcircuit._contraction.acl_tensordot"
+        if jittor_device == "acl"
+        else "jittor.nn.tensordot"
+    )
+    with patch(target, return_value=marker) as planner:
         jittorb.tensordot(*operands, axes)
     assert planner.call_count == 1
     assert all(
@@ -169,8 +179,15 @@ def test_plan_host_staging_retains_native_runtime_dispatch(
         assert x.location() == y.location() == "cpu"
     with patch.object(jt.nn, "tensordot", wraps=jt.nn.tensordot) as planner:
         value = jittorb.tensordot(x, y, [[1], [0]])
-    assert planner.call_count == (0 if jittor_device == "cuda" else 1)
-    native = jt.nn.tensordot(x, y, dims=[[1], [0]])
+    assert planner.call_count == (1 if jittor_device == "cpu" else 0)
+    if jittor_device == "acl":
+        # ACL's native mapped_matmul accepts only real operands. Keep the
+        # independent native reference and its VJP in the CPU scope.
+        from jittor_tensorcircuit._acl import acl_cpu
+
+        native = acl_cpu(jt.nn.tensordot, x, y, dims=[[1], [0]])
+    else:
+        native = jt.nn.tensordot(x, y, dims=[[1], [0]])
     expected = a @ b
     for result in (value, native):
         gradients = jt.grad(

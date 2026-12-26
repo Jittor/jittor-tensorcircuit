@@ -45,7 +45,9 @@ def _assert_scan(backend, device, value, expected):
     assert tuple(value.shape) == expected.shape
     assert backend.dtype(value) == str(expected.dtype)
     if expected.size:
-        assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
+        assert backend.device(value) == (
+            "gpu:0" if device in ("cuda", "acl") else "cpu"
+        )
     tolerance = 2e-11 if expected.dtype in (np.float64, np.complex128) else 3e-5
     np.testing.assert_allclose(
         backend.numpy(value), expected, rtol=tolerance, atol=tolerance
@@ -94,7 +96,9 @@ def test_cumsum_view_values_and_base_gradients(
     # Complete both graph/device checks before either host transfer.
     for tensor in (cumulative, gradient):
         tensor.sync()
-        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(tensor) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
     _assert_scan(jittorb, jittor_device, cumulative, expected)
     _assert_scan(jittorb, jittor_device, gradient, base_gradient)
 
@@ -123,7 +127,9 @@ def test_cumsum_noncontiguous_output_cotangent(jittorb, jittor_device, dtype, la
     assert not seed._storage_is_contiguous()
     for tensor in (seed, gradient):
         tensor.sync()
-        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(tensor) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
     _assert_scan(jittorb, jittor_device, seed, expected_seed)
     _assert_scan(jittorb, jittor_device, gradient, _adjoint_scan(expected_seed, -1))
 
@@ -167,7 +173,9 @@ def test_cumsum_quartic_third_derivative(jittorb, jittor_device, dtype, axis):
     )
     for tensor in actual:
         tensor.sync()
-        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(tensor) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
     for tensor, reference in zip(actual, expected):
         _assert_scan(jittorb, jittor_device, tensor, reference.astype(dtype))
 
@@ -245,7 +253,9 @@ def test_cumsum_native_matches_previous_doubling_scan(
     ]
     for value in (native, previous, *gradients):
         value.sync()
-        assert jittorb.device(value) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(value) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
     expected = np.cumsum(data, axis=axis)
     for value in (native, previous):
         _assert_scan(jittorb, jittor_device, value, expected)

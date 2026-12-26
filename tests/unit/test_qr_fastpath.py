@@ -82,10 +82,14 @@ def test_qr_capture_flag_is_local_even_when_trace_raises(jittorb):
 def _check_device(jittorb, jittor_device, *tensors):
     jt.sync(tensors, device_sync=True, weak_sync=False)
     for tensor in tensors:
-        assert tensor.location() == ("device" if jittor_device == "cuda" else "cpu")
-        if jittor_device == "cuda":
+        assert tensor.location() == (
+            "device" if jittor_device in ("cuda", "acl") else "cpu"
+        )
+        if jittor_device in ("cuda", "acl"):
             assert int(tensor.device_id) == 0
-        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(tensor) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
 
 
 def test_registration_does_not_run_qr(jittorb):

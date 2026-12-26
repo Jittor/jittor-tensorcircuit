@@ -6,6 +6,8 @@ from typing import Any, Optional, Sequence, Tuple, Union
 
 import jittor as jt
 
+from ._acl import acl_matmul, is_acl_tensors, is_actual_cuda
+from ._acl_einsum import acl_einsum, acl_tensordot
 from ._native_vmap import align_batched, is_batched_var, unwrap_batched, wrap_batched
 from ._types import JITTOR_TENSOR_TYPES, Tensor
 
@@ -142,9 +144,9 @@ def _batched_tensordot(
 ) -> Optional[Tensor]:
     left, levels1 = unwrap_batched(a)
     right, levels2 = unwrap_batched(b)
-    cuda = (
-        bool(jt.flags.use_cuda) and jt.core.dispatch_context([left, right])[0] == "cuda"
-    )
+    if is_acl_tensors((left, right)):
+        return acl_tensordot(a, b, axes1, axes2)
+    cuda = is_actual_cuda() and jt.core.dispatch_context([left, right])[0] == "cuda"
     # Native CPU matmul cannot align operands from different nested maps.
     cross_levels = levels1 and levels2 and levels1 != levels2
     if not axes1 or not (cuda or cross_levels):
@@ -195,8 +197,9 @@ class _Contraction:
         empty_batched = (0 in a.shape or 0 in b.shape) and (
             is_batched_var(a) or is_batched_var(b)
         )
+        acl = is_acl_tensors((a, b))
         if (
-            empty_batched
+            (empty_batched or acl)
             and isinstance(axes, int)
             and 0 <= axes <= min(len(a.shape), len(b.shape))
         ):
@@ -221,6 +224,8 @@ class _Contraction:
             # Jittor's native tensordot forwards these axes to TransposeOp,
             # which accepts positive permutation axes only.
             axes = normalized
+            if acl:
+                return acl_tensordot(a, b, tuple(axes[0]), tuple(axes[1]))
             if empty_batched:
                 # Native batched matmul can fail at reshape before producing a result.
                 if a.dtype != b.dtype:
@@ -242,7 +247,7 @@ class _Contraction:
                     jt.zeros(batch + left_free + right_free, dtype=a.dtype), levels
                 )
             if (
-                jt.flags.use_cuda
+                is_actual_cuda()
                 and isinstance(a, jt.Var)
                 and isinstance(b, jt.Var)
                 and a.dtype == b.dtype
@@ -292,6 +297,8 @@ class _Contraction:
         return result
 
     def outer_product(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
+        if is_acl_tensors((tensor1, tensor2)):
+            return acl_tensordot(tensor1, tensor2, (), ())
         return jt.tensordot(tensor1, tensor2, dims=0)
 
     def einsum(
@@ -300,6 +307,8 @@ class _Contraction:
         del optimize
         if len(tensors) == 1 and isinstance(tensors[0], (list, tuple)):
             tensors = tuple(tensors[0])
+        if is_acl_tensors(tensors):
+            return acl_einsum(expression, tensors)
         result = jt.einsum(expression, *tensors)
         if any(0 in tensor.shape for tensor in tensors):
             # The lazy native graph supplies validation and output metadata;
@@ -332,6 +341,8 @@ class _Contraction:
             and not tensor1._is_last2_transpose_view()
             and not tensor2._is_last2_transpose_view()
         ):
+            if is_acl_tensors((tensor1, tensor2)):
+                return acl_matmul(tensor1, tensor2)
             return jt.matmul(tensor1, tensor2)
         # TensorNetwork's contract is matrix-matrix multiplication, and its
         # PyTorch implementation uses einsum (including singleton contraction

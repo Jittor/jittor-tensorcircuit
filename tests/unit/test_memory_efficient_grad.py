@@ -23,7 +23,7 @@ def test_memory_efficient_vqe_matches_eager_updates(jittorb, jittor_device):
             jt.sync([value, gradient], device_sync=True, weak_sync=False)
             for output in (value, gradient):
                 assert jittorb.device(output) == (
-                    "gpu:0" if jittor_device == "cuda" else "cpu"
+                    "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
                 )
             theta = theta - 0.1 * jittorb.stop_gradient(gradient)
             history.append([value.item(), *jittorb.numpy(gradient)])

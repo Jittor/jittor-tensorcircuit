@@ -22,7 +22,9 @@ def _single_derivatives(backend, loss, x, direction):
 def _compare(backend, device, actual, expected):
     for name, value in actual.items():
         value.sync()
-        assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
+        assert backend.device(value) == (
+            "gpu:0" if device in ("cuda", "acl") else "cpu"
+        )
         result = np.asarray(backend.numpy(value))
         reference = expected[name]
         assert result.shape == reference.shape, name

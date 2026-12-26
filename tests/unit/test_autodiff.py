@@ -37,7 +37,7 @@ def test_nested_pytree_aux_and_stopped_inputs(jittorb, jittor_device):
         for leaf in (value, scale_grad, *tree_grad["z"]):
             leaf.sync()
             assert jittorb.device(leaf) == (
-                "gpu:0" if jittor_device == "cuda" else "cpu"
+                "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
             )
         np.testing.assert_allclose(jittorb.numpy(value), 2.3, atol=1e-6)
         np.testing.assert_allclose(jittorb.numpy(scale_grad), 0.65, atol=1e-6)

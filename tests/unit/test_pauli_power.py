@@ -32,7 +32,9 @@ def test_pauli_sum_builders_match_kronecker_oracle(jittorb, jittor_device):
         assert jittorb.is_tensor(actual)
         assert jittorb.dtype(actual) == "complex64"
         actual.sync(device_sync=True, weak_sync=False)
-        assert actual.location() == ("device" if jittor_device == "cuda" else "cpu")
+        assert actual.location() == (
+            "device" if jittor_device in ("cuda", "acl") else "cpu"
+        )
         np.testing.assert_allclose(jittorb.numpy(actual), expected, atol=1e-6)
 
     dense = tc.quantum.PauliStringSum2Dense(STRINGS, WEIGHTS)

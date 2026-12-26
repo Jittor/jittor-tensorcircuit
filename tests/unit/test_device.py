@@ -11,9 +11,9 @@ def test_native_device_count_is_the_public_core_entry(jittorb, jittor_device):
     assert jt.get_device_count is jt.core.get_device_count
     count = int(jt.get_device_count())
     assert count >= 0
-    if not jt.compiler.has_cuda:
+    if not (jt.compiler.has_cuda or getattr(jt.compiler, "has_acl", False)):
         assert count == 0
-    if jittor_device == "cuda":
+    if jittor_device != "cpu":
         assert count > 0
 
 
@@ -40,14 +40,14 @@ def test_device_reads_tensor_properties_not_ambient_device(
 def test_host_read_reports_actual_device(jittorb, jittor_device):
     # New cores retain GPU storage on ordinary host reads; legacy cores and
     # some allocator modes migrate it. Report physical residency in either case.
-    expected = "gpu:0" if jittor_device == "cuda" else "cpu"
+    expected = "gpu:0" if jittor_device != "cpu" else "cpu"
     source = jittorb.convert_to_tensor(np.asarray([-1.7, 0.2], dtype=np.float32))
     result = jittorb.floor(source)
     result.sync()
     assert jittorb.device(result) == expected
     np.testing.assert_array_equal(jittorb.numpy(result), [-2.0, 0.0])
     location = result.location()
-    assert location in (("cpu", "device") if jittor_device == "cuda" else ("cpu",))
+    assert location in (("cpu", "device") if jittor_device != "cpu" else ("cpu",))
     actual_device = "gpu:0" if location == "device" else "cpu"
     assert jittorb.device(result) == actual_device
     assert jittorb.device_move(result, actual_device) is result
@@ -66,7 +66,7 @@ def test_host_read_reports_actual_device(jittorb, jittor_device):
 def test_same_device_pins_lazy_and_preserves_materialized_identity(
     jittorb, jittor_device
 ):
-    target = "gpu:0" if jittor_device == "cuda" else "cpu"
+    target = "gpu:0" if jittor_device != "cpu" else "cpu"
     source = jittorb.ones((3,), dtype="float32")
     assert jittorb.device(source) == target
     assert source.location() == "none"
@@ -113,7 +113,7 @@ def test_negative_gpu_index_cannot_become_a_cpu_copy(jittorb, target):
 def test_unavailable_gpu_is_rejected_before_copy(jittorb):
     source = jittorb.ones((2,), dtype="float32")
     target = f"gpu:{int(jt.get_device_count())}"
-    if jt.compiler.has_cuda:
+    if jt.compiler.has_cuda or getattr(jt.compiler, "has_acl", False):
         with pytest.raises(IndexError, match="not visible"):
             jittorb.device_move(source, target)
     else:
@@ -123,8 +123,8 @@ def test_unavailable_gpu_is_rejected_before_copy(jittorb):
 
 @pytest.mark.parametrize("dtype", ["float32", "complex64"])
 def test_cuda_cpu_round_trip_keeps_source_and_gradients(jittorb, jittor_device, dtype):
-    if jittor_device != "cuda":
-        pytest.skip("Cross-device copies require the CUDA test profile")
+    if jittor_device == "cpu":
+        pytest.skip("Cross-device copies require an accelerator test profile")
     data = np.asarray([0.5, -1.25, 2.0], dtype=dtype)
     if dtype == "complex64":
         data += np.asarray([0.25j, -0.5j, 0.75j], dtype=dtype)
@@ -143,7 +143,7 @@ def test_cuda_cpu_round_trip_keeps_source_and_gradients(jittorb, jittor_device, 
     assert jittorb.device(source) == "gpu:0"
     assert jittorb.device_move(host, "cpu") is host
 
-    restored = jittorb.device_move(host, "cuda:0")
+    restored = jittorb.device_move(host, f"{jittor_device}:0")
     assert restored is not host
     restored.sync()
     assert restored.location() == "device"
@@ -161,8 +161,8 @@ def test_cuda_cpu_round_trip_keeps_source_and_gradients(jittorb, jittor_device, 
 
 
 def test_pending_host_copy_can_return_to_cuda(jittorb, jittor_device):
-    if jittor_device != "cuda":
-        pytest.skip("Pending host-to-device copies require the CUDA test profile")
+    if jittor_device == "cpu":
+        pytest.skip("Pending host-to-device copies require an accelerator test profile")
     source = jittorb.ones((3,), dtype="float32") * 2
     host = jittorb.device_move(source, "cpu")
     assert jittorb.device(host) == "cpu"
@@ -211,3 +211,22 @@ def test_explicit_cpu_creation_copy_arithmetic_and_constant_ad(
     assert (jt.flags.use_cuda, jt.flags.device_id) == flags
     for value, expected in results:
         np.testing.assert_allclose(jittorb.numpy(value), expected, rtol=2e-6, atol=2e-6)
+
+
+@pytest.mark.parametrize("provider", ["acl", "npu"])
+def test_ascend_device_aliases(jittorb, provider):
+    assert jittorb._dev2str(provider) == "gpu:0"
+    assert jittorb._dev2str(f"{provider}:3") == "gpu:3"
+
+
+def test_acl_dlpack_is_internal_only(jittorb, jittor_device):
+    if jittor_device != "acl":
+        pytest.skip("Requires ACL storage")
+    value = jittorb.ones((3,), dtype="float32")
+    producer = jittorb.to_dlpack(value)
+    assert producer.__dlpack_device__()[0] != 2
+    with pytest.raises(BufferError, match="CUDA"):
+        producer.__dlpack__()
+    restored = jittorb.from_dlpack(producer)
+    assert jittorb.device(restored) == "gpu:0"
+    np.testing.assert_array_equal(jittorb.numpy(restored), np.ones(3, np.float32))

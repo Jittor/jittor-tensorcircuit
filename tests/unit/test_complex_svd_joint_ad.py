@@ -67,7 +67,7 @@ def test_complex_svd_joint_reconstruction_gradient(
         assert calls == [len(shape) > 2]
     reconstruction, u, s, vh = auxiliary
     # Materialize and check the actual device before any numpy() host fetch.
-    location = "device" if jittor_device == "cuda" else "cpu"
+    location = "device" if jittor_device in ("cuda", "acl") else "cpu"
     for tensor in (x, p, u, s, vh, reconstruction, value, gradient):
         tensor.sync()
         assert tensor.location() == location

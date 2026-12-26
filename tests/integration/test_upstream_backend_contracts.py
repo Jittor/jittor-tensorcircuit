@@ -13,7 +13,7 @@ def _check(backend, device, actual, expected):
     assert tuple(actual.shape) == expected.shape
     assert backend.dtype(actual) == str(expected.dtype)
     if expected.size:
-        assert actual.location() == ("device" if device == "cuda" else "cpu")
+        assert actual.location() == ("device" if device in ("cuda", "acl") else "cpu")
     np.testing.assert_allclose(backend.numpy(actual), expected, rtol=3e-5, atol=3e-5)
 
 

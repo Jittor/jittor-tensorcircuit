@@ -176,9 +176,13 @@ def test_native_real_distribution_shape_and_dtype(jittorb, jittor_device, dtype)
         result.sync()
         assert jittorb.dtype(result) == dtype
         assert jittorb.device(result).startswith(
-            "gpu:" if jittor_device == "cuda" else "cpu"
+            "gpu:" if jittor_device in ("cuda", "acl") else "cpu"
         )
     normal_data, uniform_data = jittorb.numpy(normal), jittorb.numpy(uniform)
+    if jittor_device == "acl" and dtype == "float64":
+        # An ACL float32 sample widened after the draw has no low bits.
+        for data in (normal_data, uniform_data):
+            assert np.any(data != data.astype(np.float32).astype(np.float64))
     assert abs(normal_data.mean() - 1.5) < 0.02
     assert abs(normal_data.var() - 0.75**2) < 0.02
     assert abs(uniform_data.mean() - 1) < 0.04
@@ -256,7 +260,7 @@ def test_native_large_nonzero_state_restore(
     saved = generator.get_state()
     first = jt.random((65536,), dtype, distribution, generator=generator)
     first.sync()
-    location = "device" if jittor_device == "cuda" else "cpu"
+    location = "device" if jittor_device in ("cuda", "acl") else "cpu"
     if first.location() != location or str(first.dtype) != dtype:
         raise RuntimeError("RNG checkpoint probe executed on the wrong device/dtype")
     expected = first.numpy().copy()
@@ -288,7 +292,7 @@ def test_native_path_never_fetches_or_host_samples(jittorb, monkeypatch, jittor_
         for result in outputs:
             result.sync()
             assert jittorb.device(result).startswith(
-                "gpu:" if jittor_device == "cuda" else "cpu"
+                "gpu:" if jittor_device in ("cuda", "acl") else "cpu"
             )
     np.testing.assert_array_equal(jittorb.numpy(outputs[2]), np.full(19, 3))
 
@@ -387,7 +391,7 @@ def test_native_generator_bell_circuit_sampling(jittorb, jittor_device, allow_st
     for samples in (first, replay):
         samples.sync()
         assert jittorb.device(samples).startswith(
-            "gpu:" if jittor_device == "cuda" else "cpu"
+            "gpu:" if jittor_device in ("cuda", "acl") else "cpu"
         )
         data = jittorb.numpy(samples)
         assert data.shape == (8, 2)

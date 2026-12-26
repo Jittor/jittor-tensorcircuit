@@ -124,8 +124,8 @@ class TestPlugin:
         (value, gradient_state), gradient = jittorb.value_and_grad(
             retained_norm, has_aux=True
         )(parameter)
-        expected_device = "gpu:0" if jittor_device == "cuda" else "cpu"
-        expected_location = "device" if jittor_device == "cuda" else "cpu"
+        expected_device = "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        expected_location = "device" if jittor_device in ("cuda", "acl") else "cpu"
         for tensor, dtype, shape in (
             (state, "complex64", (4,)),
             (gradient_state, "complex64", (4,)),
@@ -517,7 +517,7 @@ class TestPlugin:
         assert backend.device(pinned_array) == current_device
         np.testing.assert_array_equal(backend.numpy(pinned_array), [1.0, 2.0])
         assert backend._str2dev("cuda:1") == "gpu:1"
-        if jt.compiler.has_cuda:
+        if jt.compiler.has_cuda or getattr(jt.compiler, "has_acl", False):
             tensor.sync()
             moved = backend.device_move(tensor, other_device)
             moved.sync()

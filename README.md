@@ -79,6 +79,17 @@ Jittor 2.0 导入时不会自动下载 CUDA 工具链。从仓库根目录可用
   unset nvcc_path
   ```
 
+### Ascend 910B（ACL）
+
+使用支持 ACL 的 Jittor 和 CANN（兼容 8.0.RC3）。在仓库根目录运行 `npu-smi info`，将 `ASCEND_RT_VISIBLE_DEVICES` 设为空闲 NPU 的逻辑编号。
+
+```bash
+source scripts/activate_ascend.sh
+bash scripts/ascend_regression.sh
+```
+
+在 Python 中，创建张量前设置 `jt.flags.use_acl = 1`。回归脚本依次运行冒烟测试和 `python -m pytest -q --jittor-device=acl tests/`。若 CANN 缺少 `aclmdlRI` 图捕获接口，`capture_step(..., record=True)` 会回退到整图回放。
+
 ---
 
 ## 快速上手
