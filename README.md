@@ -88,7 +88,7 @@ source scripts/activate_ascend.sh
 bash scripts/ascend_regression.sh
 ```
 
-在 Python 中，创建张量前设置 `jt.flags.use_acl = 1`。回归脚本依次运行冒烟测试和 `python -m pytest -q --jittor-device=acl tests/`。若 CANN 缺少 `aclmdlRI` 图捕获接口，`capture_step(..., record=True)` 会回退到整图回放。
+在 Python 中，创建张量前设置 `jt.flags.use_acl = 1`。回归脚本依次运行冒烟测试和 `python -m pytest -q --jittor-device=acl tests/`。若 CANN 缺少 `aclmdlRI` 图捕获接口，`capture_step(..., record=True)` 会回退到整图回放。完整的适配方案、模块改动清单与验证结果见 [昇腾 910B 适配说明](docs/ascend_910b.md)。
 
 ---
 
