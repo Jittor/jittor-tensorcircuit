@@ -11,10 +11,10 @@
 ## 核心特性
 
 - **线路代码零改动**：三行代码注册并切换后端，直接复用 `Circuit`、`DMCircuit`、`MPSCircuit`、`U1Circuit` 等 TensorCircuit-NG 原生接口。
-- **动态图加速**：GPU eager 模式下，4–20 比特 TFIM VQE 比 PyTorch 快 **1.6–2.1×**，24 比特稀疏哈密顿量 VQE 耗时 **0.136 s**（PyTorch 为 0.624 s）。
-- **一行开启整图回放（CUDA Graph）**：通过 `K.capture_step` 消除 Python 构图开销，20 比特 10 层 VQE 单步耗时 **14.3 ms**（与 JAX `jit` 的 11.5 ms 同量级）；24 比特稀疏哈密顿量单步 **47.3 ms**，比 JAX `jit`（127.4 ms）快 **2.7×**。
-- **极速首调与端到端训练**：温缓存下整图模式首调几乎不随线路深度增长（12 比特 32 层仅 **2.9 s**，对比 JAX `jit` 74 s、TF XLA 226 s）；18 比特 100 步 VQE 梯度下降端到端耗时 **4.7 s**，在所测后端中最快。
-- **原生批处理与数值一致**：支持 `K.vvag(..., native=True)` 单图原生批处理（batch 256 下比 PyTorch `torch.vmap` 快 1.6×），全量 GPU 基准测试的能量、梯度与采样结果均与参考后端一致。
+- **动态图加速**：GPU eager 模式下，4–26 比特 TFIM VQE 比 PyTorch 快 **2.5–14.3×**，24 比特稀疏哈密顿量 VQE 耗时 **121.7 ms**（PyTorch 为 962.1 ms，快 **7.9×**）。
+- **一行开启整图回放（CUDA Graph）与超大规模扩展**：通过 `K.capture_step` 配合默认自动 Pauli 融合，4 层 TFIM VQE 从 16 比特起全面反超 JAX `jit` 与 TF XLA（20 / 24 / 26 比特分别为 **5.81 / 10.9 / 20.0 ms**，26 比特快 **54–59×**），单卡可扩展至 **30 比特**（其余后端 28 比特 OOM）；24 比特稀疏哈密顿量单步 **41.6 ms**，比 JAX `jit`（122.1 ms）快 **2.9×**。
+- **亚秒级温缓存首调与端到端训练**：温缓存下整图模式首调几乎不随线路深度增长（12 比特 32 层仅 **0.67 s**，对比 JAX `jit` 65.6 s、TF XLA 242.2 s）；18 比特 100 步 VQE 梯度下降端到端仅 **1.07 s**（JAX `jit` 为 13.30 s，快 **12.4×**）。
+- **原生批处理与数值一致**：支持 `K.vvag(..., native=True)` 单图原生批处理（batch 256 下比 PyTorch `torch.vmap` 快 **1.8×**），全量 GPU 基准测试的能量、梯度与采样结果均与参考后端一致（24 比特采样最大逆 CDF 偏差仅 `3.25e-8`）。
 
 ---
 
@@ -24,7 +24,7 @@
 
 - Python ≥ 3.9（推荐 Linux + Python 3.11，需具备 Git 与 C++ 编译工具链）
 - [Jittor](https://github.com/Jittor/jittor) `2.0-refactor` 分支 commit [`cb4804ae17084e3c49189c0235773f64ab6b170f`](https://github.com/Jittor/jittor/commit/cb4804ae17084e3c49189c0235773f64ab6b170f)
-- `tensorcircuit-ng >= 1.10, < 1.11`
+- `tensorcircuit-ng >= 1.10, < 1.12`
 - `tensornetwork-ng >= 0.5.4, < 0.6`
 
 ### 快速安装
@@ -133,10 +133,10 @@ for _ in range(100):
 
 ### 3. 原生批量梯度（`vvag`）
 
-处理批量参数或批量输入数据时，传入 `native=True` 可启用 Jittor 单图原生批处理，单步耗时几乎不随 batch 线性增长：
+处理批量参数或输入数据时，`K.vvag` 默认使用 Jittor 单图原生批处理（`native=True`）：
 
 ```python
-batched_vag = K.vvag(energy, native=True)
+batched_vag = K.vvag(energy)
 batch_params = K.convert_to_tensor(np.random.randn(64, 2, 4).astype(np.float32))
 values, grads = batched_vag(batch_params)
 ```
@@ -147,19 +147,19 @@ values, grads = batched_vag(batch_params)
 
 ## GPU 性能
 
-以下为单卡 **NVIDIA L20Z 80 GB**、`complex64` 下运行相同 TensorCircuit-NG 1.10.0 代码的代表性性能对比图；完整的测试环境、线路定义、评测口径与分场景数据表见 [GPU 性能测试详情](docs/benchmark.md)。
+以下为单卡 **NVIDIA RTX 6000D（85.6 GB）**、`complex64` 下运行相同 TensorCircuit-NG 1.10.0 代码的代表性性能对比图；完整的测试环境、线路定义、评测口径与分场景数据表见 [GPU 性能测试详情](docs/benchmark.md)。
 
 ![VQE 能量与梯度耗时随比特数变化](docs/figures/fig1_vqe_vag_scaling.png)
-*图 1：4 层 TFIM VQE 单次能量+梯度耗时随比特数变化（左：eager 模式，右：整图/编译模式）。*
+*图 1：4 层 TFIM VQE 单次能量+梯度耗时随比特数变化（左：eager 模式，右：整图/编译模式；Jittor 单卡可扩展至 30 比特，其余后端 28 比特 OOM）。*
 
 ![稀疏哈密顿量 VQE 能量与梯度耗时](docs/figures/fig_sparse_vag.png)
-*图 2：4 层 TFIM 稀疏哈密顿量 VQE 单次能量+梯度耗时（24 比特整图模式仅 47.3 ms，为所测后端最快）。*
+*图 2：4 层 TFIM 稀疏哈密顿量 VQE 单次能量+梯度耗时（24 比特整图模式仅 41.6 ms，比 JAX jit 快 2.9×）。*
 
 ![首次调用耗时随线路深度变化](docs/figures/fig6_first_call_depth.png)
-*图 3：温缓存下 12 比特 TFIM VQE 首次调用耗时随线路深度（1–32 层）变化，Jittor 整图首调保持在 2.4–2.9 s。*
+*图 3：温缓存下 12 比特 TFIM VQE 首次调用耗时随线路深度（1–32 层）变化，Jittor 整图首调保持在 0.16–0.67 s。*
 
 ![100 步梯度下降端到端耗时](docs/figures/fig8_time_to_solution.png)
-*图 4：温缓存下 12 与 18 比特 4 层 TFIM VQE 100 步梯度下降端到端总耗时（含首步），Jittor 整图模式分别仅需 3.7 s 与 4.7 s。*
+*图 4：温缓存下 12 与 18 比特 4 层 TFIM VQE 100 步梯度下降端到端总耗时（含首步），Jittor 整图模式分别仅需 0.78 s 与 1.07 s。*
 
 ---
 
@@ -171,7 +171,7 @@ values, grads = batched_vag(batch_params)
 | 计算设备 | CPU 与 NVIDIA CUDA，支持真实设备驻留与迁移检查 |
 | 数值精度 | `complex64` 为主要支持精度；`complex128` 部分可用、尚未全面验证 |
 | 自动微分 | 一阶梯度、多参数与 pytree、`value_and_grad`、`vjp` / `jvp`；部分高阶导数（HVP）已验证 |
-| 批处理 | `K.vmap` / `K.vvag`：默认逐样本循环（语义完整），`native=True` 为单图原生批处理 |
+| 批处理 | `K.vmap` / `K.vvag` 默认使用单图原生批处理（`native=True`），传入 `native=False` 可切换到支持 pytree 的 Python 循环 |
 | 整图执行 | `K.capture_step`：确定性训练步整步回放，CUDA 上默认录制 CUDA Graph |
 | 测量与采样 | 期望值、Pauli 串、稀疏哈密顿量（COO / CSR）、状态采样、MPS 测量与采样 |
 | 优化器与随机数 | 适配 SGD / Adam，支持可复现随机状态（NumPy 生成器与可选原生设备 RNG） |
@@ -183,11 +183,14 @@ values, grads = batched_vag(batch_params)
 | 使用场景 | 建议与说明 |
 | --- | --- |
 | 日常 VQE / QML 研究与短任务迭代 | 直接使用 eager 模式；需要更高吞吐时对训练步套一层 `K.capture_step` |
-| 批量参数 / 批量数据 | 推荐使用 `K.vvag(f, native=True)`；默认循环模式在 batch ≥ 64 时开销显著增大 |
-| 大规模仅前向推理（26–28 比特） | 仅前向推理可支持到 28 比特（与 TF XLA 并列 80 GB 单卡最高，高于 PyTorch / JAX 的 26 比特） |
-| 大规模求导（≥ 26 比特） | 当前求导显存偏高（单卡 80 GB 最高 24 比特），大规模求导建议暂用 JAX 或 PyTorch 后端 |
-| `MPSCircuit` | 当前性能与长尾稳定性落后于编译后端，建议暂用 JAX 或 TensorFlow 后端 |
-| 新机器首次运行（冷缓存） | 首次运行新线路结构需编译 CUDA kernel（约 1–1.5 分钟），产物持久缓存在本地，后续运行首调约 2–3 秒 |
+| 批量参数 / 批量数据 | 使用 `K.vvag(f)`。若 Python 分支依赖样本值、辅助输出含非张量、需要逐样本副作用或外部回调不支持批处理，传入 `native=False` |
+| 大规模仿真（26–30 比特） | 85.6 GB 单卡上仅前向与能量+梯度均可稳定扩展至 **30 比特**（`capture+graph` 能量+梯度仅占 24.1 GiB 分配器峰值；其余后端能量+梯度在 28 比特均 OOM） |
+| Pauli 算子 | [自动融合](docs/usage.md#融合测量)同一态上的 `expectation_ps` 求和和 `K.stack`，支持对线路参数和标量系数联合求导。显式接口还支持批量系数。见[固定实系数路径的 24、26 比特实测](docs/benchmark.md#54-保留计算图的融合测量) |
+| 仅需一阶求导 | 也可用 `K.value_and_grad(f, memory_efficient=True)` 释放计算图，见[显存实测](docs/benchmark.md#53-一阶求导显存实测) |
+| 同一点求多个 Hessian 向量积 | `value, grad, hvp = K.linearize_grad(f, params)`，用 `hvp(v)` 复用一阶梯度图 |
+| `MPSCircuit` | `K.capture_step` 默认使用 `regularize_qr=True`，仅支持 QR/RQ 的一阶求导。对满秩 QR/RQ 求高阶导时传入 `regularize_qr=False`。固定 SVD 截断配合 `record=False`，未截断的小键维线路可尝试 CUDA Graph |
+| 独立 TFIM 样本 | [预热与分卡脚本](scripts/tfim_sweep.py)支持双精度，每个进程独立回放。多张物理 GPU 尚待验证 |
+| 新机器首次运行（冷缓存） | 首次运行新线路结构需编译 CUDA kernel（典型 TFIM/稀疏 VQE 约 27–31 s，已快于 20 比特 10 层下的 JAX `jit`），产物持久缓存在本地，后续新进程首调仅约 0.2–0.7 s |
 
 ---
 

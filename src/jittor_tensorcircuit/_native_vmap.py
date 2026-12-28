@@ -1,10 +1,88 @@
-"""Validated pytree mapping and Jittor's opt-in native batching transform."""
+"""Jittor's native batching transform and pytree-aware loop fallback."""
 
 from contextvars import ContextVar
 from operator import index as integer_index
 from typing import Any, Callable, Sequence, Tuple, Union
 
+import jittor as jt
+
+from ._types import JITTOR_TENSOR_TYPES
+
+_BatchAxes = Tuple[Tuple[int, ...], Tuple[int, ...]]
+
 _active_native_vmap: ContextVar[bool] = ContextVar("native_vmap_active", default=False)
+
+
+def is_batched_var(value: Any) -> bool:
+    """Recognize native wrappers without requiring vmap on older cores."""
+    return isinstance(value, JITTOR_TENSOR_TYPES[1:])
+
+
+def unwrap_batched(value: Any) -> Tuple[jt.Var, Tuple[int, ...]]:
+    """Return the physical tensor and its levels in leading-axis order."""
+    levels = []
+    while is_batched_var(value):
+        levels.append(value.level)
+        value = value.value
+    return value, tuple(reversed(levels))
+
+
+def wrap_batched(physical: jt.Var, levels: Sequence[int]) -> Any:
+    """Restore the innermost map as the outermost Python wrapper."""
+    if levels:
+        from jittor.vmap import BatchedVar
+
+        for level in levels:
+            physical = BatchedVar(physical, level)
+    return physical
+
+
+def active_random_levels() -> _BatchAxes:
+    """Only independent draws need an explicit axis for the active map."""
+    from jittor.vmap import _active_batch_context
+
+    axes = [
+        (level, size)
+        for level, mode, size in _active_batch_context
+        if mode == "different"
+    ]
+    return tuple(level for level, _ in axes), tuple(size for _, size in axes)
+
+
+def align_batched(
+    *values: Any, extra_levels: _BatchAxes = ((), ())
+) -> Tuple[Tuple[jt.Var, ...], Tuple[int, ...], Tuple[int, ...]]:
+    """Align batch prefixes, leaving each operand's logical shape untouched.
+
+    Random draws can supply additional independent axes even when all inputs
+    are shared. No sample is sliced out of the differentiable physical graph.
+    """
+    operands = tuple(unwrap_batched(value) for value in values)
+    sizes = dict(zip(extra_levels[0], extra_levels[1]))
+    for physical, present in operands:
+        for level, size in zip(present, physical.shape):
+            if sizes.setdefault(level, size) != size:
+                raise ValueError("inconsistent sizes for the same vmap level")
+    if not sizes:
+        return tuple(values), (), ()
+
+    from jittor.vmap import _active_batch_context
+
+    active = tuple(level for level, _, _ in _active_batch_context if level in sizes)
+    levels = active + tuple(sorted(sizes.keys() - set(active)))
+    batch = tuple(sizes[level] for level in levels)
+    aligned = []
+    for physical, present in operands:
+        if present != levels:
+            logical = tuple(physical.shape)[len(present) :]
+            order = tuple(present.index(level) for level in levels if level in present)
+            if order != tuple(range(len(present))):
+                tail = tuple(range(len(present), len(physical.shape)))
+                physical = physical.transpose(order + tail)
+            prefix = tuple(sizes[level] if level in present else 1 for level in levels)
+            physical = physical.reshape(prefix + logical).broadcast(batch + logical)
+        aligned.append(physical)
+    return tuple(aligned), levels, batch
 
 
 def is_native_vmap_active() -> bool:
@@ -12,7 +90,7 @@ def is_native_vmap_active() -> bool:
     return _active_native_vmap.get()
 
 
-def clone_batched_gradient_target(value: Any) -> Any:
+def clone_gradient_target(value: Any) -> Any:
     """Isolate an AD target without discarding its native batch levels.
 
     ``BatchedVar`` has no generic ``clone`` rule on the supported core. Adapter AD
@@ -21,12 +99,17 @@ def clone_batched_gradient_target(value: Any) -> Any:
     repeated argument positions independent. Starting gradients on this clone
     never mutates the caller's stopped tensor.
     """
-    from jittor.vmap import BatchedVar
-
-    if isinstance(value, BatchedVar):
-        return BatchedVar(clone_batched_gradient_target(value.value), value.level)
+    value, levels = unwrap_batched(value)
     cloned = value.clone()
-    return cloned.start_grad() if value.is_stop_grad() else cloned
+    # A private copy of a detached step input can have both is_stop_grad()
+    # and requires_grad false. Start only disabled targets: start_grad()
+    # detaches live inputs and would break higher-order derivatives.
+    if value.is_stop_grad() or not value.requires_grad:
+        cloned.start_grad()
+    return wrap_batched(cloned, levels)
+
+
+clone_batched_gradient_target = clone_gradient_target
 
 
 def _selected_argnums(vectorized_argnums: Union[int, Sequence[int]]) -> Tuple[int, ...]:
@@ -143,7 +226,10 @@ def native_vmap(
 
         # In particular, never catch execution errors and re-run function:
         # tracing may already have advanced user state before an unsupported op.
-        flat_result = vmap(flattened_function, in_dims=tuple(dimensions))(*flat_args)
+        mapped = vmap(
+            flattened_function, in_dims=tuple(dimensions), randomness="different"
+        )
+        flat_result = mapped(*flat_args)
         return backend.tree_unflatten(output_specs[0], flat_result)
 
     return wrapper

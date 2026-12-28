@@ -11,6 +11,74 @@ import jittor_tensorcircuit as jtc
 from jittor_tensorcircuit import backend as module
 
 
+@pytest.mark.parametrize("dtype", ["float64", "complex128"])
+def test_replay_qr_rank_changes_without_host_dispatch(jittorb, jittor_device, dtype):
+    def energy(x):
+        q, r = jittorb.qr(x)
+        return jittorb.real((r * jittorb.conj(r)).sum())
+
+    step = jittorb.capture_step(
+        jittorb.value_and_grad(energy),
+        record=jittor_device == "cuda",
+    )
+    try:
+        for i in range(8):
+            data = np.array([[1.5, 0.2], [0, i % 2]], dtype=dtype)
+            x = jittorb.convert_to_tensor(data)
+            before = step.stats["graph"]
+            y, g = step(x)
+            jt.sync([y, g], device_sync=True, weak_sync=False)
+            np.testing.assert_allclose(g.numpy(), 2 * data, atol=1e-8)
+            if i >= 4 and jittor_device == "cuda":
+                assert step.stats["graph"] > before
+        assert step.stats["replayed"] >= 6
+    finally:
+        step.invalidate()
+
+
+@pytest.mark.parametrize("shape", [(4, 3), (3, 4)])
+@pytest.mark.parametrize("decomposition", ["qr", "rq"])
+def test_complex_qr_replay_matches_native_vjp(
+    jittorb, jittor_device, shape, decomposition
+):
+    rng = np.random.default_rng(88)
+    factor = getattr(jittorb, decomposition)
+
+    def loss(x):
+        left, right = factor(x)
+        return jittorb.real((0.3 + 0.2j) * left.sum() + (0.7 - 1j) * right.sum())
+
+    grad = jittorb.grad(loss)
+    step = jittorb.capture_step(grad, record=jittor_device == "cuda")
+    try:
+        for _ in range(6):
+            x = jittorb.convert_to_tensor(
+                rng.normal(size=shape) + 1j * rng.normal(size=shape)
+            )
+            expected, actual = grad(x), step(x)
+            jt.sync([expected, actual], device_sync=True, weak_sync=False)
+            np.testing.assert_allclose(
+                actual.numpy(), expected.numpy(), atol=2e-11, rtol=2e-11
+            )
+        assert step.stats["replayed"] >= 4
+    finally:
+        step.invalidate()
+
+
+def test_qr_capture_flag_is_local_even_when_trace_raises(jittorb):
+    def fail(x):
+        jittorb.qr(x)
+        raise ValueError("deliberate failure")
+
+    x = jittorb.convert_to_tensor(np.eye(2, dtype=np.float64))
+    with pytest.raises(ValueError, match="deliberate failure"):
+        jittorb.capture_step(fail)(x)
+    with patch.object(module._RegularizedQR, "apply", side_effect=AssertionError):
+        jittorb.qr(x)
+    with pytest.raises(TypeError, match="regularize_qr"):
+        jittorb.capture_step(fail, regularize_qr="false")
+
+
 def _check_device(jittorb, jittor_device, *tensors):
     jt.sync(tensors, device_sync=True, weak_sync=False)
     for tensor in tensors:

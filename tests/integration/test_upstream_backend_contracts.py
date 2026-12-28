@@ -79,7 +79,9 @@ def test_gather_paired_loop_vmap(jittorb, jittor_device):
     data = np.arange(24, dtype=np.float32).reshape(2, 3, 4)
     indices = np.array([2, 0], dtype=np.int64)
     select = jittorb.vmap(
-        lambda value, index: jittorb.gather(value, index), vectorized_argnums=(0, 1)
+        lambda value, index: jittorb.gather(value, index),
+        vectorized_argnums=(0, 1),
+        native=False,
     )
     actual = select(jittorb.convert_to_tensor(data), jittorb.convert_to_tensor(indices))
     _check(jittorb, jittor_device, actual, data[np.arange(2), indices])

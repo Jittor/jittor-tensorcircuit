@@ -37,13 +37,14 @@ def test_complex_power_zero_logarithmic_gradient_fails_explicitly(jittorb, dtype
         jittorb.grad(loss, argnums=1 if case == "exponent" else 0)(base, exponent)
 
 
-def test_native_vmap_complex_power_keeps_integer_path_only(jittorb):
+def test_native_vmap_complex_power_integer_and_principal_branch(jittorb):
     source = jittorb.convert_to_tensor(np.array([[0, 2j], [1j, 3]], np.complex64))
     integer = jittorb.vmap(lambda row: jittorb.power(row, 2), native=True)
     np.testing.assert_allclose(jittorb.numpy(integer(source)), [[0, -4], [-1, 9]])
     general = jittorb.vmap(lambda row: jittorb.power(row, 0.5), native=True)
-    with pytest.raises(NotImplementedError, match="complex power.*native vmap"):
-        general(source)
+    np.testing.assert_allclose(
+        jittorb.numpy(general(source)), np.sqrt(jittorb.numpy(source)), atol=1e-6
+    )
 
 
 @pytest.mark.parametrize("dtype", ["complex64", "complex128"])

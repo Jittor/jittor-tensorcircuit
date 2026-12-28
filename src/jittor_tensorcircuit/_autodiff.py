@@ -1,5 +1,6 @@
 """Automatic differentiation, batching and graph replay."""
 
+from operator import add, index as integer_index
 from typing import Any, Callable, List, Optional, Sequence, Tuple, Union
 import warnings
 
@@ -9,7 +10,14 @@ from jittor.autograd import vjp as jittor_vjp
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
-from ._native_vmap import clone_batched_gradient_target, loop_vmap
+from ._linalg import _replay_qr
+from ._native_vmap import (
+    _mapped_batch,
+    _selected_argnums,
+    clone_gradient_target,
+    is_native_vmap_active,
+    loop_vmap,
+)
 from ._types import JITTOR_TENSOR_TYPES, ArgNums, Tensor
 
 
@@ -64,24 +72,17 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
             # Each position is an independent differentiation target, including
             # repeated leaves and aliases captured by the function's closure.
             prepared[index] = self.tree_unflatten(
-                spec,
-                [
-                    (
-                        (
-                            leaf.clone().start_grad()
-                            if leaf.is_stop_grad()
-                            else leaf.clone()
-                        )
-                        if isinstance(leaf, jt.Var)
-                        else clone_batched_gradient_target(leaf)
-                    )
-                    for leaf in leaves
-                ],
+                spec, [clone_gradient_target(leaf) for leaf in leaves]
             )
         return tuple(prepared), indices
 
     def _gradients_for_args(
-        self, value: Tensor, args: Sequence[Any], argnums: ArgNums
+        self,
+        value: Tensor,
+        args: Sequence[Any],
+        argnums: ArgNums,
+        *,
+        retain_graph: bool = True,
     ) -> Any:
         indices = (argnums,) if isinstance(argnums, int) else tuple(argnums)
         flat_targets: List[Tensor] = []
@@ -104,7 +105,9 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
                 message=r"jt\.grad: target .* does not depend on the loss",
                 category=UserWarning,
             )
-            flat_gradients = list(jt.grad(value, flat_targets))
+            flat_gradients = list(
+                jt.grad(value, flat_targets, retain_graph=retain_graph)
+            )
         gradients = []
         offset = 0
         for spec, size in zip(target_specs, target_sizes):
@@ -115,9 +118,21 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         return gradients[0] if isinstance(argnums, int) else tuple(gradients)
 
     def grad(
-        self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
+        self,
+        f: Callable[..., Any],
+        argnums: ArgNums = 0,
+        has_aux: bool = False,
+        *,
+        memory_efficient: bool = False,
     ) -> Callable[..., Any]:
-        value_and_grad = self.value_and_grad(f, argnums, has_aux)
+        if not isinstance(memory_efficient, bool):
+            raise TypeError("memory_efficient must be a bool")
+        if memory_efficient:
+            value_and_grad = self.value_and_grad(
+                f, argnums, has_aux, memory_efficient=True
+            )
+        else:
+            value_and_grad = self.value_and_grad(f, argnums, has_aux)
 
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             value, gradients = value_and_grad(*args, **kwargs)
@@ -128,18 +143,90 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         return wrapper
 
     def value_and_grad(
-        self, f: Callable[..., Any], argnums: ArgNums = 0, has_aux: bool = False
+        self,
+        f: Callable[..., Any],
+        argnums: ArgNums = 0,
+        has_aux: bool = False,
+        *,
+        memory_efficient: bool = False,
     ) -> Callable[..., Tuple[Any, Any]]:
+        """Optionally release the backward graph for first-order training.
+
+        With memory_efficient=True all tensor results, including auxiliary
+        values, reject external AD. Detach gradients before manual updates.
+        """
+        if not isinstance(memory_efficient, bool):
+            raise TypeError("memory_efficient must be a bool")
+
         def wrapper(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
             prepared, indices = self._prepare_gradient_args(args, argnums)
             result = f(*prepared, **kwargs)
             value = _gradient_value(result, has_aux)
-            gradients = self._gradients_for_args(value, prepared, indices)
+            gradients = self._gradients_for_args(
+                value, prepared, indices, retain_graph=not memory_efficient
+            )
             if isinstance(argnums, int):
                 gradients = gradients[0]
             return result, gradients
 
-        return wrapper
+        if not memory_efficient:
+            return wrapper
+
+        def first_order(leaf: Any) -> Any:
+            # Never mark an input returned by identity or through aux in place.
+            if isinstance(leaf, jt.Var):
+                return self.stop_gradient(leaf)._set_first_order_only()
+            return leaf
+
+        def low_memory(*args: Any, **kwargs: Any) -> Tuple[Any, Any]:
+            if is_native_vmap_active():
+                raise NotImplementedError(
+                    "memory_efficient gradients inside native vmap are unsupported"
+                )
+            # Keep the forward lazy until backward has determined the last
+            # use of each intermediate. Early CUDA flushes retain activations
+            # across otherwise independent expectation terms.
+            with jt.flag_scope(auto_flush_ops=0):
+                return self.tree_map(first_order, wrapper(*args, **kwargs))
+
+        return low_memory
+
+    def linearize_grad(
+        self, f: Callable[[Any], Tensor], params: Any
+    ) -> Tuple[Tensor, Any, Callable[[Any], Any]]:
+        """Return value, gradient and a reusable Hessian-vector product at params.
+
+        Each direction is constant in the real inner product, including for
+        complex leaves. Drop the returned closure to release its graph.
+        """
+        if jt.flags.no_grad or is_native_vmap_active():
+            raise RuntimeError("linearize_grad requires grad mode outside native vmap")
+        prepared, _ = self._prepare_gradient_args((params,), 0)
+        value = _gradient_value(f(prepared[0]), False)
+        gradient = self._gradients_for_args(value, prepared, 0)
+
+        def project(g: Tensor, v: Tensor) -> Tensor:
+            if not isinstance(v, jt.Var) or str(v.dtype) != str(g.dtype):
+                raise TypeError("direction dtype must match each parameter")
+            if tuple(v.shape) != tuple(g.shape):
+                raise ValueError("direction shape must match each parameter")
+            v = self.stop_gradient(v)
+            if "complex" in str(g.dtype):
+                return (jt.conj(v) * g).real.sum()
+            return (v * g).sum()
+
+        def apply(direction: Any) -> Any:
+            if jt.flags.no_grad or is_native_vmap_active():
+                raise RuntimeError(
+                    "Hessian products require grad mode outside native vmap"
+                )
+            projections, _ = self.tree_flatten(
+                self.tree_map(project, gradient, direction)
+            )
+            dot = sum(projections[1:], projections[0])
+            return self._gradients_for_args(dot, prepared, 0)
+
+        return value, gradient, apply
 
     def vjp(
         self,
@@ -176,7 +263,7 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         return f
 
     def capture_step(
-        self, f: Callable[..., Any], *, record: bool = True
+        self, f: Callable[..., Any], *, record: bool = True, regularize_qr: bool = True
     ) -> Callable[..., Any]:
         """Explicitly replay a deterministic step that completes AD internally.
 
@@ -187,7 +274,15 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         and immutable Python scalars can replay; other containers run eagerly.
         The core exposes replay diagnostics through ``stats``/``refused`` and
         releases its retained graph with ``invalidate``.
+
+        By default, ``regularize_qr=True`` keeps QR/RQ rank decisions on device
+        and reuses detached reduced SVD factors for first-order MPS steps.
+        Pass ``regularize_qr=False`` for higher-order derivatives through
+        full-rank QR/RQ or SVD inside the step. Eager differentiation outside
+        the step is unaffected. Use ``record=False`` for CuPy SVD truncation.
         """
+        if not isinstance(regularize_qr, bool):
+            raise TypeError("regularize_qr must be a bool")
 
         def supported(value: Any) -> bool:
             if isinstance(value, jt.Var) or value is None:
@@ -211,7 +306,13 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
                 jt.graph_replay_barrier(
                     "TensorCircuit capture inputs require plain containers"
                 )
-            return f(*args, **kwargs)
+            if not regularize_qr:
+                return f(*args, **kwargs)
+            token = _replay_qr.set(True)
+            try:
+                return f(*args, **kwargs)
+            finally:
+                _replay_qr.reset(token)
 
         return jt.capture_step(checked, record=record)
 
@@ -220,15 +321,20 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         f: Callable[..., Any],
         vectorized_argnums: ArgNums = 0,
         *,
-        native: bool = False,
+        native: bool = True,
     ) -> Callable[..., Any]:
-        """Map leading axes, optionally using Jittor's limited native rules.
+        """Map leading axes using native batching by default.
 
-        The default remains the pytree-aware Python loop. ``native=True``
-        builds one batched graph and calls ``f`` once; unsupported operations
-        raise without retrying the function through the loop. Native mode is
-        intended for the verified deterministic subset, not full vmap parity.
+        ``native=True`` builds one batched graph and calls ``f`` once, even
+        for a batch of one. Random draws are independent along the mapped
+        axis. Unsupported operations raise without retrying through the loop.
+
+        Pass ``native=False`` for the pytree-aware Python loop when using
+        data-dependent Python branches, non-tensor outputs, per-sample
+        side effects or callbacks without batching rules.
         """
+        if not isinstance(native, bool):
+            raise TypeError("native must be a bool")
         if native:
             from ._native_vmap import native_vmap
 
@@ -243,14 +349,35 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         vectorized_argnums: ArgNums = 0,
         has_aux: bool = False,
         *,
-        native: bool = False,
+        native: bool = True,
+        chunk_size: Optional[int] = None,
     ) -> Callable[..., Tuple[Any, Any]]:
-        """Differentiate mapped values; shared-argument gradients are summed.
+        """Differentiate mapped values and sum shared-argument gradients.
 
-        ``native`` selects the same opt-in batching rules as :meth:`vmap`.
+        By default, ``native=True`` traces one batched graph as in :meth:`vmap`.
+        Use ``native=False`` for the pytree-aware Python loop, e.g. for
+        data-dependent branches, non-tensor auxiliary outputs, per-sample
+        side effects or callbacks without batching rules.
         Targets are prepared outside the transform so positional aliases
         remain independent, including shared parameters.
+
+        A positive ``chunk_size`` opts into first-order eager execution. Each
+        chunk is differentiated and materialized before starting the next.
+        Native mode traces once per chunk. All outputs reject external AD,
+        and capture falls back to eager execution. Use ``stop_gradient`` on
+        gradients before manual updates, or use the optimizer adapter.
         """
+        if not isinstance(native, bool):
+            raise TypeError("native must be a bool")
+        if chunk_size is not None:
+            if isinstance(chunk_size, bool):
+                raise TypeError("chunk_size must be a positive integer")
+            try:
+                chunk_size = integer_index(chunk_size)
+            except TypeError:
+                raise TypeError("chunk_size must be a positive integer") from None
+            if chunk_size <= 0:
+                raise ValueError("chunk_size must be a positive integer")
         differentiated = (argnums,) if isinstance(argnums, int) else tuple(argnums)
         vectorized = (
             (vectorized_argnums,)
@@ -275,9 +402,16 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
                 mapped = self.vmap(
                     checked_f, vectorized_argnums=vectorized, native=native
                 )
-            result = mapped(*prepared, **kwargs)
-            values = result[0] if has_aux else result
-            gradients = self._gradients_for_args(self.sum(values), prepared, indices)
+            if chunk_size is None:
+                result = mapped(*prepared, **kwargs)
+                values = result[0] if has_aux else result
+                gradients = self._gradients_for_args(
+                    self.sum(values), prepared, indices
+                )
+            else:
+                result, gradients = self._chunked_vvag(
+                    mapped, prepared, kwargs, indices, vectorized, has_aux, chunk_size
+                )
             if isinstance(argnums, int):
                 gradients = gradients[0]
             return result, gradients
@@ -285,3 +419,63 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
         return wrapper
 
     vvag = vectorized_value_and_grad
+
+    def _chunked_vvag(
+        self,
+        mapped: Callable[..., Any],
+        prepared: Tuple[Any, ...],
+        kwargs: Any,
+        indices: Tuple[int, ...],
+        vectorized: Tuple[int, ...],
+        has_aux: bool,
+        chunk_size: int,
+    ) -> Tuple[Any, Any]:
+        if is_native_vmap_active():
+            raise NotImplementedError("chunked vvag inside native vmap is unsupported")
+        selected, size = _mapped_batch(
+            self, prepared, _selected_argnums(vectorized), "chunked vvag"
+        )
+        jt.graph_replay_barrier("chunked vvag materializes each chunk eagerly")
+        outputs = []
+        parts: List[List[Any]] = [[] for _ in indices]
+        for start in range(0, size, chunk_size):
+            window = slice(start, min(size, start + chunk_size))
+            args = list(prepared)
+            for i in selected:
+                arg = prepared[i]
+                args[i] = (
+                    arg[window]
+                    if isinstance(arg, jt.Var)
+                    else self.tree_map(lambda leaf: leaf[window], arg)
+                )
+            result = mapped(*args, **kwargs)
+            values = result[0] if has_aux else result
+            gradients = self._gradients_for_args(self.sum(values), args, indices)
+            # Fold shared gradients as we go, so one large shared parameter
+            # only needs a single accumulator across all chunks.
+            gradients = tuple(
+                (
+                    self.tree_map(add, part.pop(), grad)
+                    if i not in selected and part
+                    else grad
+                )
+                for i, part, grad in zip(indices, parts, gradients)
+            )
+            leaves, spec = self.tree_flatten((result, gradients))
+            jt.sync(leaves, weak_sync=False)
+            output, saved = self.tree_unflatten(
+                spec, [self.stop_gradient(leaf) for leaf in leaves]
+            )
+            outputs.append(output)
+            for part, gradient in zip(parts, saved):
+                part.append(gradient)
+            # Release graph references before building the next chunk.
+            del result, values, gradients, leaves
+
+        def combine(*leaves: Tensor) -> Tensor:
+            value = leaves[0] if len(leaves) == 1 else self.concat(leaves)
+            return value._set_first_order_only()
+
+        return self.tree_map(combine, *outputs), tuple(
+            self.tree_map(combine, *part) for part in parts
+        )

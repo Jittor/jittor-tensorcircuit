@@ -1,16 +1,36 @@
 """DLPack interoperability and device placement."""
 
-from typing import Any
+from typing import Any, Tuple
 
 import jittor as jt
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from ._native_vmap import unwrap_batched, wrap_batched
 from ._types import Tensor
+
+
+class _BatchedDLPack:
+    """Expose physical storage to DLPack while retaining adapter batch metadata."""
+
+    def __init__(self, physical: jt.Var, levels: Tuple[int, ...]) -> None:
+        self._physical = physical
+        self._levels = levels
+
+    def __dlpack__(self, *args: Any, **kwargs: Any) -> Any:
+        if args or kwargs:
+            return self._physical.__dlpack__(*args, **kwargs)
+        return jt.to_dlpack(self._physical)
+
+    def __dlpack_device__(self) -> Tuple[int, int]:
+        if self._physical.location() == "device":
+            return 2, int(self._physical.device_id)
+        return 1, 0
 
 
 class _Device(AbstractBackend, ExtendedBackend):
     def to_dlpack(self, a: Tensor) -> Any:
+        a, levels = unwrap_batched(a)
         if isinstance(a, jt.Var):
             # Keep the adapter's conservative contiguous-only beta contract,
             # even when newer Jittor versions support strided DLPack export.
@@ -21,14 +41,17 @@ class _Device(AbstractBackend, ExtendedBackend):
                     "This adapter's DLPack export requires contiguous storage; "
                     "call .contiguous() explicitly before to_dlpack()."
                 )
-        elif self.is_tensor(a):
-            raise NotImplementedError("DLPack export inside native vmap is unsupported")
+        if levels:
+            return _BatchedDLPack(a, levels)
         return jt.to_dlpack(a)
 
     def from_dlpack(self, a: Any) -> Tensor:
+        if isinstance(a, _BatchedDLPack):
+            return wrap_batched(jt.from_dlpack(a), a._levels)
         return jt.from_dlpack(a)
 
     def device(self, a: Tensor) -> str:
+        a, _ = unwrap_batched(a)
         location = a.location()
         if location == "device":
             return f"gpu:{int(a.device_id)}"
@@ -58,6 +81,9 @@ class _Device(AbstractBackend, ExtendedBackend):
         raise ValueError(f"Unsupported Jittor tensor location: {location!r}")
 
     def device_move(self, a: Tensor, dev: Any) -> Tensor:
+        physical, levels = unwrap_batched(a)
+        if levels:
+            return wrap_batched(self.device_move(physical, dev), levels)
         target = self._dev2str(dev)
         device_id = -1 if target == "cpu" else int(target.split(":", 1)[1])
         if target != "cpu":

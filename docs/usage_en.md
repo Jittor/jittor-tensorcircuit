@@ -70,6 +70,7 @@ Jittor 2.0 does not automatically download a CUDA toolkit on import. Configure t
   export JTTC_CUDA_ROOT=/path/to/cuda12.2_cudnn8_linux
   source scripts/activate_gpu.sh
   python scripts/gpu_smoke.py  # Quick check for CUDA allocation and circuit gradients
+  bash scripts/gpu_regression.sh  # Dev tests for CUDA Graph, QR, MPS, chunking and sparse matrices
   ```
   `activate_gpu.sh` points `JT_BUILD_NVCC_PATH`, `CUDA_PATH`, and `LD_LIBRARY_PATH` to `$JTTC_CUDA_ROOT` so that Jittor and optional CuPy resolve cuBLAS, cuSOLVER, and cuDNN from the same toolkit.
 
@@ -181,9 +182,82 @@ print("energy:", K.numpy(val), "grad shape:", grad.shape)
 
 See [`examples/vqe_eager.py`](../examples/vqe_eager.py) for a minimal runnable script.
 
-### 3.2 Sparse-Hamiltonian Expectation (Recommended for Larger VQE)
+### 3.2 Hamiltonian Expectations
 
-When a Hamiltonian has many Pauli terms at larger qubit counts (e.g., 16–24 qubits), pre-building a sparse matrix and calling `operator_expectation` is substantially faster than summing `expectation_ps` term by term:
+#### Fused measurements
+
+After `jtc.enable()`, the Jittor backend automatically combines Pauli measurements on the same cached `tc.Circuit` state. Existing `x/y/z` and `ps` calls work unchanged.
+
+```python
+def energy(theta, weights):
+    c = tc.Circuit(2)
+    c.ry(0, theta=theta)
+    c.cnot(0, 1)
+    rows = [[3, 3], [1, 1], [0, 3]]
+    return K.real(sum(weights[i] * c.expectation_ps(ps=row)
+                      for i, row in enumerate(rows)))
+```
+
+Use `+`, `-`, `+=`, `-=`, Python `sum` or scalar multiplication. To keep the moments in order for a custom reduction, use `K.stack([c.expectation_ps(ps=p) for p in rows])`. Fixed real sums directly compute `Hψ`. Trainable scalars and complex weights retain the coefficient operations. Training steps still support `K.capture_step(K.value_and_grad(...))`, and `K.linearize_grad` supports mixed higher derivatives.
+
+Adding a gate starts a new group. Noise, light cones, `reuse=False`, native vmap, MPS and density matrices keep their original paths. Single measurements remain Jittor tensors. A fused sum depends directly on circuit parameters and coefficients. To differentiate with respect to the individual measurement outputs themselves or reproduce the per-term baseline, build the expression inside `with jtc.disable_pauli_fusion():`. Calling `.item()` per term forces early execution. For very long sums or batched weights, the explicit API below avoids repeated Python accumulation.
+
+For a Pauli Hamiltonian with fixed real coefficients, build the measurement once outside the training loop. It computes `Hψ` with bit flips and sign masks, avoiding both a matrix and a separate state vector per term. The default gradient settings retain the graph.
+
+```python
+import jittor as jt
+
+# H = -Z₀Z₁ - 0.5 X₀ - 0.5 X₁
+measure = K.pauli_expectation([[3, 3], [1, 0], [0, 1]], [-1.0, -0.5, -0.5])
+
+
+def energy(theta):
+    c = tc.Circuit(2)
+    c.ry(0, theta=theta)
+    c.ry(1, theta=theta)
+    return measure(c.state())
+
+
+theta = K.convert_to_tensor(np.float32(0.3))
+value, grad = K.value_and_grad(energy)(theta)
+curvature = K.grad(K.grad(energy))(theta)
+jt.sync([value, grad, curvature], device_sync=True, weak_sync=False)
+```
+
+Codes 0, 1, 2, 3 denote I, X, Y, Z in circuit order. Supply the fixed codes as Python or NumPy data. Weights default to one. The input is one pure state of shape `(2**n,)` or `(2,) * n`, up to 30 qubits. Computation follows the state's `complex64` or `complex128` precision and preserves its norm factor. A one-dimensional host array of real-valued coefficients at construction keeps the original fast path.
+
+**Trainable coefficients** can be passed as a second argument to the measurement. Omitting that argument uses the original defaults. This example differentiates both the circuit and coefficients.
+
+```python
+measure = K.pauli_expectation([[3, 3], [1, 0], [0, 1]])
+
+def loss(theta, weights):
+    c = tc.Circuit(2)
+    c.ry(0, theta=theta)
+    c.ry(1, theta=theta)
+    return measure(c.state(), weights)
+
+weights = K.convert_to_tensor(np.array([-1, -0.5, -0.5], np.float32))
+step = K.capture_step(K.value_and_grad(loss, argnums=(0, 1)))
+try:
+    for _ in range(7):
+        value, (dtheta, dw) = step(theta, weights)
+        weights = K.stop_gradient(weights - 0.01 * dw)
+finally:
+    step.invalidate()
+```
+
+- Supply dynamic weights as one Jittor tensor of type `float32`, `float64`, `complex64` or `complex128`. Combine scalar tensors with `K.stack`. A tensor can also be the default at construction. Pass changing weights explicitly to `step` with stable shape and dtype. Rebuild the measurement if the Pauli strings change.
+- Coefficients of shape `(..., T)` share the T Pauli expectations on one state and give results of shape `(...,)`. Complex tensor weights retain the complex result. Choose a real objective such as `K.real(y)`, `K.imag(y)` or `(jt.conj(y) * y).real` and reduce batches to a scalar. For the real example above, `K.linearize_grad(lambda p: loss(*p), (theta, weights))` reuses the graph for mixed Hessian-vector products.
+- With `apply = K.pauli_mvp(strings)`, `apply(psi, weights)` returns `Hψ` with the weight batch dimensions followed by the state shape. Batched products store one output state per weight vector. Prefer `pauli_expectation` when only energies are needed.
+
+On CUDA, synchronize concurrent derivative graphs together before reading individual results as shown above. See [fused measurement results](benchmark_en.md#54-fused-measurements-with-graph-retention).
+
+**Graph reuse** works with a measurement built before capture. Record the whole training step with `step = K.capture_step(K.value_and_grad(energy))`, then call `step(theta)` with new parameter values of the same shape and dtype. If the fixed Hamiltonian changes, call `step.invalidate()` and record with the new measurement. As usual, complete differentiation inside the replayed step. For repeated backward passes on one forward result, use `loss = energy(theta)` and `jt.grad(loss, theta, retain_graph=True)` directly.
+
+#### Sparse matrix measurements
+
+If you also need the sparse matrix, build it once and use `operator_expectation` for the expectation value.
 
 ```python
 import numpy as np
@@ -229,7 +303,22 @@ params = K.convert_to_tensor(np.random.randn(2, n).astype(np.float32))
 val, grad = K.value_and_grad(sparse_energy)(params)
 ```
 
+Reuse `H_coo` directly within one training run. If several experiments repeatedly construct the same Hamiltonian, they can share a cache.
+
+```python
+cache = K.pauli_sum_cache()
+H = cache.get(structures, weights, format="csr")  # Default format is coo
+assert cache.get(structures, weights, format="csr") is H
+cache.clear()  # Existing references to H remain valid
+```
+
+Each cache retains the most recent matrix, keyed by Pauli codes, coefficients, format, precision and device. Build it from fixed Python or NumPy inputs outside `capture_step`. Treat the returned matrix as read-only. The first build still pays the full cost. Record a new step if the matrix in its closure changes.
+
+For a fixed sparsity pattern, `H2 = K.sparse_with_values(H, values)` reuses COO or CSR indices and preserves gradients to the new entries. Supply the same shape and storage order as `H.values`. These entries represent matrix elements, distinct from the original Pauli coefficients. Rebuild if a previously cancelled entry becomes nonzero.
+
 ### 3.3 Noisy Density-Matrix Circuits (`DMCircuit`)
+
+After `jtc.enable()`, TensorNetwork orders automatic traces on a Jittor node by the lower axis of each pair. Repeated contractions of the same circuit can then share compiled transpose kernels. Explicit calls to `flatten_edges(edges)` keep the supplied order.
 
 Built-in noise channels (such as `depolarizing`) and custom Kraus operators (`general_kraus`) are supported, including differentiation with respect to both gate and noise parameters:
 
@@ -269,7 +358,11 @@ def mps_energy(params):
 ```
 
 > [!NOTE]
-> `MPSCircuit` currently lags compiled JAX and TensorFlow backends in throughput and tail stability (see [Recommendations & Known Limitations](../README_en.md#recommendations--known-limitations)). For performance-critical MPS workloads, use JAX or TensorFlow for now.
+> For a fixed bond limit, use `step = K.capture_step(K.value_and_grad(mps_energy), record=False)` to replay the whole Jittor step. CuPy SVD currently synchronizes with the host. Error-based truncation can also change tensor shapes.
+
+With `split={}`, try `record=True` on CUDA. Check `step.stats["replayed"]` for Jittor replay and `step.stats["graph"]` for CUDA Graph launches. Triangular systems of order up to 64 use device-side back substitution. Larger systems use the native solver and may prevent CUDA recording.
+
+By default, `K.capture_step` uses `regularize_qr=True` to protect small QR/RQ diagonals on device on each replay. This path supports first-order gradients only. For higher derivatives through full-rank QR/RQ inside the step, pass `regularize_qr=False`. Eager QR/RQ outside the step is unchanged.
 
 ### 3.5 Particle-Number-Conserving Circuits (`U1Circuit`)
 
@@ -307,6 +400,8 @@ TensorCircuit exposes two sampling paths:
 
 - **Statevector inverse-CDF sampling (`allow_state=True`)**: Materializes the full statevector and samples in parallel. Fast on GPU when the state fits in memory (e.g., ≤ 24 qubits), and compatible with `K.capture_step` when external `status` is supplied.
 - **Tensor-network sequential sampling (`allow_state=False`)**: Avoids materializing the full $2^n$ statevector.
+
+For `float32` probabilities, `K.probability_sample` uses `float64` for normalization, cumulative masses and search thresholds. This preserves the state precision and random stream while increasing the memory needed for cumulative probabilities. A `status` of shape `(shots,)` selects outcomes from the global CDF. Above 4096 outcomes, the two columns of `(shots, 2)` select a block and then an outcome within it, which is also the default draw shape. For fixed uniforms, samples near a CDF boundary may differ from older versions.
 
 ```python
 c = tc.Circuit(4)
@@ -372,6 +467,18 @@ weight = K.convert_to_tensor(np.asarray(2.0, dtype=np.float32))
 )(params, weight)
 ```
 
+#### Reducing memory use for first-order gradients
+
+When GPU memory is limited, set `memory_efficient=True` on `K.grad` or `K.value_and_grad`. This delays forward execution and frees the graph during the backward pass. Using the example above, detach the gradient with `K.stop_gradient` before updating the weight manually.
+
+```python
+step = K.value_and_grad(objective, argnums=1, has_aux=True, memory_efficient=True)
+(loss_val, raw_energy), dw = step(params, weight)
+weight = weight - 0.05 * K.stop_gradient(dw)
+```
+
+The returned loss, auxiliary tensors, and gradients cannot be differentiated again. Keep the default `False` for higher derivatives or differentiation inside native `vmap`. Memory savings and runtime depend on the circuit. See the [benchmark results](benchmark_en.md#53-first-order-gradient-memory).
+
 ### 5.2 Stopping Gradients (`K.stop_gradient`)
 
 `K.stop_gradient(x)` returns a detached tensor (`x.detach().stop_grad()`) and also clears any internal first-order-only guard (e.g., from rank-deficient QR), allowing safe reuse in subsequent objectives.
@@ -382,6 +489,17 @@ weight = K.convert_to_tensor(np.asarray(2.0, dtype=np.float32))
 - `K.jvp(f, inputs, v)`: Forward-mode Jacobian-vector product supporting real and complex tensors.
 - `K.jacfwd` / `K.hessian`: Inherited TensorCircuit implementations verified on real-parameter entangled-circuit Hessians and scoped linear-algebra HVPs (`inv`, `det`, `solve`, full-rank `qr`, non-degenerate `svd`/`eigh`).
 - **Known boundaries**: Rank-deficient `qr`/`rq` uses a first-order-only regularized VJP and explicitly raises `RuntimeError` if differentiated a second time rather than returning silent zeros. General complex/pytree Jacobians and degenerate-spectrum higher-order derivatives remain outside verified scope.
+
+#### Reusing the first gradient
+
+```python
+value, grad, hvp = K.linearize_grad(energy, theta)
+hv1, hv2 = hvp(v1), hvp(v2)
+```
+
+`energy` takes a tensor or parameter tree and returns a real scalar. Match each direction to the parameter structure, shapes and dtypes. Directions are constants under the real inner product, including for complex tensors. Each call builds just the backward pass for that direction and preserves derivatives with respect to the original parameters. Linearize again at each new parameter point. Release the closure and related tensors when done to free the graph.
+
+To differentiate within a replayed step, use `K.capture_step(lambda p, v: K.linearize_grad(energy, p)[2](v))`. Enable grad mode and avoid native `vmap` and first-order-only operations.
 
 ### 5.4 Note on `K.jit`
 
@@ -395,8 +513,8 @@ weight = K.convert_to_tensor(np.asarray(2.0, dtype=np.float32))
 
 | Mode | Call | Mechanism | Best For |
 | --- | --- | --- | --- |
-| Default loop mode | `K.vmap(f)` / `K.vvag(f)` | Pytree-aware Python loop per sample | General circuits, small batches, or ops without native batching rules |
-| Native batching mode | `K.vmap(f, native=True)` / `K.vvag(f, native=True)` | Single-graph Jittor native batching (`jittor.vmap`) | Deterministic circuits with medium/large batches (e.g., batch ≥ 16); step latency stays nearly flat with batch size |
+| Native batching (default, `native=True`) | `K.vmap(f)` / `K.vvag(f)` | Jittor traces `f` once for the whole batch, even for one sample | Fixed-shape tensor computations in a single graph |
+| Python loop | `K.vmap(f, native=False)` / `K.vvag(f, native=False)` | Calls `f` per sample and stacks matching pytree leaves | Data-dependent Python branches, per-sample side effects, stackable non-tensor outputs or external callbacks without batching rules |
 
 ### 6.1 Mapped vs. Shared Parameter Gradients
 
@@ -427,7 +545,6 @@ batched_vag = K.vvag(
     sample_loss,
     argnums=(0, 1),          # Differentiate with respect to both arguments
     vectorized_argnums=0,    # Batch along axis 0 of sample_x only
-    native=True,
 )
 
 batch_x = K.convert_to_tensor(np.random.randn(64, 2).astype(np.float32))
@@ -443,14 +560,54 @@ See [`examples/vqe_vvag_native.py`](../examples/vqe_vvag_native.py) for a runnab
 
 ### 6.2 Caveats for `native=True`
 
-- **No silent fallback**: If the function calls an operation lacking a native `vmap` rule (such as stateful RNG, sparse ops, general complex power, or DLPack export), `native=True` **raises immediately without retrying the loop** (so user state is never advanced twice). Use `native=False` for those workloads.
-- **Composable with `capture_step`**: For deterministic batched training steps, wrapping `K.vvag(f, native=True)` with `K.capture_step(..., record=bool(jt.flags.use_cuda))` combines single-graph batching with CUDA Graph replay.
+- Native batching requires tensor leaves in the output pytree. It supports stateful random draws, COO/CSR operations with shared indices and shape, complex powers and contiguous DLPack round trips. For complex power gradients at a zero base, use an integer Python exponent.
+- Unsupported operations raise without retrying, so side effects do not run twice. For example, `K.unique_with_counts` and one-argument `K.where(condition)` can produce different output lengths per sample. Pad variable-length results before stacking them in loop mode.
+- For deterministic steps, use `K.capture_step(K.vvag(f))` to replay the batched training graph.
+
+### 6.3 Limit the number of samples per graph
+
+If the full batch uses too much memory, pass a positive integer `chunk_size` to `K.vvag`. Both batching modes support chunking.
+
+```python
+# Reuse the circuit and inputs from 6.1 and differentiate the shared parameter
+step = K.vvag(sample_loss, argnums=1, vectorized_argnums=0, chunk_size=8)
+values, grad_theta = step(batch_x, theta)
+theta = theta - 0.05 * K.stop_gradient(grad_theta)
+```
+
+Each chunk runs differentiation and synchronizes before releasing its intermediate graph. The last chunk can be smaller. Outputs preserve sample order and shared gradients sum across chunks. By default, the function runs once per chunk. With `native=False`, it runs once per sample. Chunking supports first-order eager training only. External differentiation of outputs raises and `capture_step` refuses replay. Detach gradients for manual updates as shown above. The optimizer adapter handles this automatically. Omitting `chunk_size` preserves the existing behavior.
+
+Run these benchmarks from the repository root. They synchronize device outputs, check agreement and report first-call time, subsequent samples, median and allocator peak memory. The sparse benchmark measures matrix construction and reuse separately from training.
+
+```bash
+python scripts/gpu_benchmark.py batch --batch 64 --chunk-size 8 --qubits 10
+python scripts/gpu_benchmark.py sparse --qubits 16 --repeats 5
+python scripts/gpu_benchmark.py mps --qubits 8 --repeats 7
+python scripts/gpu_benchmark.py mps_graph --qubits 5 --repeats 20
+python scripts/gpu_benchmark.py hvp --qubits 6 --repeats 10
+```
+
+The MPS benchmarks cover fixed SVD truncation and untruncated circuits. They check energies and gradients against eager execution and report timings, live operator counts and replay statistics. The HVP benchmark compares rebuilding and sharing the gradient graph across four directions.
+
+### 6.4 Cache warmup and independent sample sharding
+
+```bash
+python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --warmup-only
+python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --samples 8 --devices 0
+python scripts/tfim_sweep.py --qubits 5 --dtype complex128 --samples 8 --devices 0,1
+```
+
+Warmup runs the first four-layer TFIM step on each selected device. New processes reuse compiled kernels in the same `JITTOR_HOME` and record their own graphs. JSON output separates setup and first-step times. Pass logical indices within the visible GPU set or `cpu`. Each process handles a contiguous sample range. The sample index determines the parameters and output order for energies and gradients. A single state must fit on one GPU. Results have been checked on one GPU and two CPU processes. Multiple physical GPUs remain unverified.
+
+The [TenCirPauli example](../examples/tencirpauli_mvp.py) converts a Pauli sum to `K.pauli_mvp` and checks the result against the optional TenCirPauli 0.5 runtime.
 
 ---
 
 ## 7. Whole-Graph Replay and CUDA Graphs (`capture_step`)
 
-`K.capture_step(f, *, record=True)` is the primary acceleration tool for the Jittor backend. It traces a deterministic step—including internal forward and backward passes—and replays the captured graph directly on subsequent calls, eliminating per-step Python circuit construction and tensor-network planning overhead. On CUDA, `record=True` additionally attempts CUDA Graph recording.
+`K.capture_step(f, *, record=True, regularize_qr=True)` is the primary acceleration tool for the Jittor backend. It traces a deterministic step—including internal forward and backward passes—and replays the captured graph directly on subsequent calls, eliminating per-step Python circuit construction and tensor-network planning overhead. On CUDA, `record=True` additionally attempts CUDA Graph recording.
+
+By default, QR/RQ uses first-order regularization for replay. Pass `regularize_qr=False` for higher derivatives of full-rank QR/RQ inside the captured function.
 
 ### 7.1 Standard Training Loop Pattern
 
@@ -615,7 +772,7 @@ a_replay = K.stateful_randn(g, (1024,), dtype="float32")
 > [!NOTE]
 > - Native generators are bound to the device active at creation (`cpu` or `cuda:N`); states cannot be restored across devices and are not interchangeable with NumPy's `bit_generator.state`.
 > - `K.randn(shape, dtype=..., seed=...)` and `K.random_uniform(shape, boundaries=..., dtype=..., seed=...)` provide stateless draws (seeded calls and `float64`/`complex128` draws use NumPy for determinism).
-> - Stateful RNG methods are not supported inside `K.vmap(..., native=True)` and refuse capture inside `K.capture_step` so state advances strictly in eager order.
+> - Native batching draws independent samples across the batch with either RNG stream. The `native` flag on `K.set_random_state` selects the stream independently of batching. RNG calls prevent `K.capture_step` replay. For replayable sampling, pass fresh random values as tensor inputs.
 
 ---
 
@@ -652,7 +809,7 @@ jt_var = K.from_dlpack(arr)
 ```
 
 > [!WARNING]
-> `K.to_dlpack` enforces contiguous storage and raises `NotImplementedError` on non-contiguous views (such as transposes or strided slices)—call `.contiguous()` explicitly before exporting. DLPack export inside `K.vmap(..., native=True)` is not supported.
+> `K.to_dlpack` requires contiguous storage. Call `.contiguous()` on non-contiguous views before export. Within native `vmap`, `K.from_dlpack(K.to_dlpack(x))` preserves batch metadata. Return the imported tensor from the mapped function. External DLPack consumers see the physical batch axes.
 
 ---
 
@@ -665,9 +822,11 @@ jt_var = K.from_dlpack(arr)
 | Rapid VQE / QML prototyping with frequent circuit changes | Use eager mode directly (1.6–2.1× faster than PyTorch on 4–20 qubit GPU VQE) |
 | Fixed-structure training loops (e.g., 50–1000 steps) | Wrap `K.value_and_grad(loss)` with `K.capture_step(..., record=bool(jt.flags.use_cuda))` and update parameters outside |
 | Larger-scale Hamiltonians (16–24 qubits) | Pre-build a sparse matrix with `PauliStringSum2COO` + `K.coo_sparse_matrix_from_numpy` and use `operator_expectation` |
-| Batched parameters or input data (batch ≥ 16) | Use `K.vvag(f, native=True)`; wrap with `K.capture_step` when the step is deterministic |
+| Batched inputs or parameters | `K.vmap(f)` and `K.vvag(f)` default to `native=True`. Wrap deterministic steps in `K.capture_step` |
+| Data-dependent Python branches, non-tensor outputs or unsupported callbacks | Pass `native=False` for a Python loop. Ensure output leaves can be stacked |
 | Very large forward-only simulation (26–28 qubits on 80 GB GPU) | Forward-only simulation scales up to 28 qubits (tied with TF XLA, vs. 26 qubits for PyTorch / JAX) |
-| Very large differentiation (≥ 26 qubits) or large `MPSCircuit` | Backward peak memory is higher / MPS is slower; prefer JAX, PyTorch, or TensorFlow for these cases |
+| Large first-order gradients | Try `memory_efficient=True`, tested on a 26-qubit, 4-layer TFIM on a single RTX 6000D |
+| Fixed bond limit in `MPSCircuit` | Use `K.capture_step(f, record=False)` with the default `regularize_qr=True` for first-order training. Set `regularize_qr=False` for higher derivatives of full-rank QR/RQ |
 
 ### 11.2 Common Issues and Solutions
 

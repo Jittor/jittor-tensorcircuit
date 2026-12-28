@@ -1,4 +1,4 @@
-"""Opt-in native batching: verified subset, pytree bridge and no retries."""
+"""Native batching by default: verified subset, pytree bridge and no retries."""
 
 from collections import OrderedDict, defaultdict, namedtuple
 import copy
@@ -6,6 +6,7 @@ import copy
 import numpy as np
 import pytest
 import tensorcircuit as tc
+from jittor.vmap import BatchedVar
 
 from jittor_tensorcircuit._native_vmap import is_native_vmap_active
 
@@ -24,14 +25,14 @@ def test_native_vmap_parameterized_circuit_and_vvag(jittorb, jittor_device):
         return jittorb.real(circuit.expectation_ps(z=[1]))
 
     expected = np.cos(angles[:, 0]) * np.cos(angles[:, 1])
-    values = jittorb.vmap(energy, native=True)(inputs)
+    values = jittorb.vmap(energy)(inputs)
     assert calls == [(2,)]
     assert jittorb.dtype(values) == "float32"
     values.sync()
     assert jittorb.device(values) == ("gpu:0" if jittor_device == "cuda" else "cpu")
     np.testing.assert_allclose(jittorb.numpy(values), expected, atol=2e-6)
     calls.clear()
-    values, gradients = jittorb.vvag(energy, native=True)(inputs)
+    values, gradients = jittorb.vvag(energy)(inputs)
     assert calls == [(2,)]
     expected_gradients = np.stack(
         [
@@ -44,21 +45,29 @@ def test_native_vmap_parameterized_circuit_and_vvag(jittorb, jittor_device):
     np.testing.assert_allclose(jittorb.numpy(gradients), expected_gradients, atol=2e-6)
 
 
-def test_native_is_opt_in_and_default_keeps_loop(jittorb):
-    data = np.arange(6, dtype=np.float32).reshape(3, 2)
+@pytest.mark.parametrize("batch", [1, 3])
+def test_vmap_defaults_to_native_and_allows_explicit_loop(jittorb, batch):
+    data = np.arange(batch * 2, dtype=np.float32).reshape(batch, 2)
     calls = []
 
     def function(x):
-        calls.append(tuple(x.shape))
+        calls.append((isinstance(x, BatchedVar), tuple(x.shape)))
         return x**2
 
     inputs = jittorb.convert_to_tensor(data)
     default = jittorb.vmap(function)(inputs)
-    assert calls == [(2,)] * 3
+    assert calls == [(True, (2,))]
     calls.clear()
-    native = jittorb.vmap(function, native=True)(inputs)
-    assert calls == [(2,)]
-    np.testing.assert_allclose(jittorb.numpy(native), jittorb.numpy(default))
+    loop = jittorb.vmap(function, native=False)(inputs)
+    assert calls == [(False, (2,))] * batch
+    np.testing.assert_allclose(jittorb.numpy(loop), jittorb.numpy(default))
+
+
+@pytest.mark.parametrize("transform", ["vmap", "vectorized_value_and_grad", "vvag"])
+@pytest.mark.parametrize("native", [0, 1, None, "False"])
+def test_native_flag_requires_bool(jittorb, transform, native):
+    with pytest.raises(TypeError, match="native must be a bool"):
+        getattr(jittorb, transform)(lambda x: x, native=native)
 
 
 @pytest.mark.parametrize("dtype", ["float32", "complex64"])
@@ -485,7 +494,7 @@ def test_loop_vmap_failure_does_not_retry_completed_samples(jittorb):
         return x**2
 
     with pytest.raises(RuntimeError, match="second-sample failure"):
-        jittorb.vmap(function)(inputs)
+        jittorb.vmap(function, native=False)(inputs)
     assert calls == [(1,), (1,)]
 
 
@@ -556,9 +565,7 @@ def test_native_vvag_keeps_real_scalar_loss_validation(jittorb):
 
 @pytest.mark.parametrize("native_generator", [False, True], ids=["numpy", "native"])
 @pytest.mark.parametrize("operation", ["randu", "randn", "randc"])
-def test_native_vmap_rejects_stateful_random_without_advancing_state(
-    jittorb, native_generator, operation
-):
+def test_native_vmap_stateful_random_replays(jittorb, native_generator, operation):
     generator = jittorb.set_random_state(17, get_only=True, native=native_generator)
 
     def state():
@@ -568,27 +575,140 @@ def test_native_vmap_rejects_stateful_random_without_advancing_state(
             else copy.deepcopy(generator.bit_generator.state)
         )
 
-    def draw():
-        if operation == "randc":
-            return jittorb.stateful_randc(generator, 3, (2,))
-        return getattr(jittorb, "stateful_" + operation)(generator, (2,))
-
     calls = []
 
-    def unsupported(x):
+    def draw(x):
         calls.append(tuple(x.shape))
-        return x + draw()
+        if operation == "randc":
+            return jittorb.stateful_randc(generator, 17, (8,))
+        return getattr(jittorb, "stateful_" + operation)(generator, (8,))
 
     before = state()
-    inputs = jittorb.convert_to_tensor(np.asarray([[0.2], [0.3]], np.float32))
-    with pytest.raises(NotImplementedError, match="native vmap"):
-        jittorb.vmap(unsupported, native=True)(inputs)
+    inputs = jittorb.zeros((3, 1), dtype="float32")
+    mapped = jittorb.vmap(draw, native=True)
+    first = mapped(inputs)
     assert calls == [(1,)]
-    assert state() == before
+    after = state()
+    assert after != before
     assert not is_native_vmap_active()
-    # The failure must also restore context, so normal eager RNG remains usable.
-    draw().sync()
-    assert state() != before
+    if native_generator:
+        generator.set_state(before)
+    else:
+        generator.bit_generator.state = before
+    replay = mapped(inputs)
+    assert state() == after
+    data = jittorb.numpy(first)
+    assert data.shape == (3, 8)
+    assert not np.array_equal(data[0], data[1])
+    np.testing.assert_array_equal(jittorb.numpy(replay), data)
+
+
+@pytest.mark.parametrize("native", [False, True])
+def test_native_vmap_choice_nested_values_and_probabilities(jittorb, native):
+    generator = jittorb.set_random_state(7, get_only=True, native=native)
+    values = np.arange(12, dtype=np.float32).reshape(2, 3, 2)
+    weights = jittorb.convert_to_tensor(np.eye(3, dtype=np.float64))
+
+    def outer(candidates):
+        def inner(p):
+            return jittorb.stateful_randc(generator, candidates, (2, 1), p=p)
+
+        return jittorb.vmap(inner, native=True)(weights)
+
+    mapped = jittorb.vmap(outer, native=True)
+    inputs = jittorb.convert_to_tensor(values)
+    expected = np.broadcast_to(values[:, :, None, None, :], (2, 3, 2, 1, 2))
+    np.testing.assert_array_equal(jittorb.numpy(mapped(inputs)), expected)
+    gradient = jittorb.grad(lambda x: jittorb.sum(mapped(x)))(inputs)
+    np.testing.assert_array_equal(jittorb.numpy(gradient), np.full_like(values, 2))
+
+
+@pytest.mark.parametrize("native", [False, True])
+@pytest.mark.parametrize("bad", [[0, 0], [1, -1], [np.nan, 1], [1, np.inf]])
+def test_native_vmap_choice_validates_every_row_before_draw(jittorb, native, bad):
+    generator = jittorb.set_random_state(4, get_only=True, native=native)
+    reference = jittorb.set_random_state(4, get_only=True, native=native)
+    weights = jittorb.convert_to_tensor(np.array([[0, 1], bad], dtype=np.float64))
+    with pytest.raises(ValueError, match="probabilities"):
+        jittorb.vmap(
+            lambda p: jittorb.stateful_randc(generator, 2, (5,), p=p), native=True
+        )(weights)
+    np.testing.assert_array_equal(
+        jittorb.numpy(jittorb.stateful_randu(generator, (8,))),
+        jittorb.numpy(jittorb.stateful_randu(reference, (8,))),
+    )
+
+
+@pytest.mark.parametrize("method", ["randn", "random_uniform"])
+@pytest.mark.parametrize("dtype", ["float32", "float64", "complex64", "complex128"])
+@pytest.mark.parametrize("seed", [None, 0])
+def test_native_vmap_nested_random_shape(jittorb, method, dtype, seed):
+    sampler = getattr(jittorb, method)
+    inputs = jittorb.zeros((2, 3, 1), dtype="float32")
+    inner = jittorb.vmap(lambda _: sampler((5,), dtype=dtype, seed=seed), native=True)
+    result = jittorb.vmap(inner, native=True)(inputs)
+    assert jittorb.dtype(result) == dtype
+    data = jittorb.numpy(result)
+    assert data.shape == (2, 3, 5)
+    assert not np.array_equal(data[0], data[1])
+    assert not np.array_equal(data[:, 0], data[:, 1])
+    if seed is not None:
+        expected = sampler(data.shape, dtype=dtype, seed=seed)
+        np.testing.assert_array_equal(data, jittorb.numpy(expected))
+
+
+@pytest.mark.parametrize("mapped", [0, 1, (0, 1)])
+def test_native_vmap_probability_sample_status(jittorb, mapped):
+    p = np.array([[0.25, 0.75], [0.5, 0.5]], np.float32)
+    status = np.array([[0.1, 0.4, 0.7, 0.9], [0.8, 0.3, 0.6, 0.2]], np.float32)
+    if mapped == 0:
+        status = status[0]
+    elif mapped == 1:
+        p = p[0]
+    result = jittorb.vmap(
+        lambda weights, u: jittorb.probability_sample(4, weights, status=u),
+        mapped,
+        native=True,
+    )(jittorb.convert_to_tensor(p), jittorb.convert_to_tensor(status))
+    np.testing.assert_array_equal(jittorb.numpy(result), status < p[..., 1:])
+
+
+def test_native_vmap_probability_sample_two_column_status(jittorb):
+    weights = jittorb.ones((8192,), dtype="float32")
+    status = jittorb.convert_to_tensor(
+        np.array(
+            [
+                [[0.125, 0.25], [0.875, 0.75]],
+                [[0.625, 0.75], [0.375, 0.25]],
+            ],
+            np.float32,
+        )
+    )
+
+    def sample(u):
+        return jittorb.probability_sample(2, weights, status=u)
+
+    expected = jittorb.vmap(sample, native=False)(status)
+    actual = jittorb.vmap(sample, native=True)(status)
+    np.testing.assert_array_equal(jittorb.numpy(actual), jittorb.numpy(expected))
+
+
+@pytest.mark.parametrize("native", [False, True])
+@pytest.mark.parametrize("dtype", ["float32", "float64"])
+def test_native_vmap_probability_sample_generated_status(jittorb, native, dtype):
+    generator = jittorb.set_random_state(8, native=native)
+    reference = jittorb.set_random_state(8, get_only=True, native=native)
+    weights = jittorb.convert_to_tensor([[1, 3], [3, 1]], dtype=dtype)
+    actual = jittorb.vmap(lambda p: jittorb.probability_sample(16, p), native=True)(
+        weights
+    )
+    status = jittorb.stateful_randu(reference, (2, 16), dtype=dtype)
+    expected = jittorb.numpy(status) < np.array([[0.75], [0.25]])
+    np.testing.assert_array_equal(jittorb.numpy(actual), expected)
+    np.testing.assert_array_equal(
+        jittorb.numpy(jittorb.stateful_randu(generator, (4,))),
+        jittorb.numpy(jittorb.stateful_randu(reference, (4,))),
+    )
 
 
 def _assert_native_results(backend, results, device):

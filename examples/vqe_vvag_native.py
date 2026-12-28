@@ -9,7 +9,7 @@ def main():
     backend, energy = make_problem()
     batch = np.stack([INITIAL_ANGLES, -INITIAL_ANGLES, INITIAL_ANGLES * 0.5])
     angles = backend.convert_to_tensor(batch)
-    values, gradients = backend.vvag(energy, native=True)(angles)
+    values, gradients = backend.vvag(energy)(angles)
     print("energies:", backend.numpy(values))
     print("gradients:", backend.numpy(gradients))
 

@@ -123,6 +123,7 @@ def test_vvag_builds_one_transform_with_fresh_call_state(
 
     def objective(params, shared, *, scale):
         leaves, _ = jittorb.tree_flatten(params)
+        assert isinstance(leaves[0], BatchedVar) is native
         calls.append((type(params), tuple(leaves[0].shape), scale))
         value = scale * (
             sum((i + 1) * _norm(jittorb, leaf) for i, leaf in enumerate(leaves))
@@ -130,7 +131,8 @@ def test_vvag_builds_one_transform_with_fresh_call_state(
         )
         return (value, {"sample": params}) if has_aux else value
 
-    transformed = jittorb.vvag(objective, (0, 1), 0, has_aux, native=native)
+    options = {} if native else {"native": False}
+    transformed = jittorb.vvag(objective, (0, 1), 0, has_aux, **options)
     assert not builds
     for index, shape in enumerate(((2, 2), (3, 3), (1, 4))):
         data = (np.arange(np.prod(shape)).reshape(shape) + 1).astype(np.float32) / 4

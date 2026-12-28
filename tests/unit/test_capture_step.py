@@ -8,7 +8,7 @@ import pytest
 import tensorcircuit as tc
 
 
-def _energy(backend, parameters):
+def _energy(backend, parameters, measurement=None):
     circuit = tc.Circuit(2)
     circuit.h(0)
     circuit.h(1)
@@ -16,25 +16,38 @@ def _energy(backend, parameters):
         circuit.rzz(0, 1, theta=parameters[layer, 0])
         circuit.rx(0, theta=parameters[layer, 1])
         circuit.rx(1, theta=parameters[layer, 2])
+    if measurement is not None:
+        return measurement(circuit.state())
     return backend.real(
         circuit.expectation_ps(z=[0, 1]) - 0.7 * circuit.expectation_ps(x=[0])
     )
 
 
 @pytest.mark.parametrize("record", [False, True])
+@pytest.mark.parametrize("fused", [False, True])
 def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
-    jittorb, jittor_device, record
+    jittorb, jittor_device, record, fused
 ):
     if record and jittor_device != "cuda":
         pytest.skip("CUDA graph recording requires the CUDA profile")
     eager = jittorb.value_and_grad(lambda x: _energy(jittorb, x))
-    step = jittorb.capture_step(eager, record=record)
+    if fused:
+        measure = jittorb.pauli_expectation([[3, 3], [1, 0]], [1.0, -0.7])
+        target = jittorb.value_and_grad(lambda x: _energy(jittorb, x, measure))
+    else:
+        target = eager
+    step = jittorb.capture_step(target, record=record)
     saved = []
     try:
         for iteration in range(7):
             data = np.asarray([[0.4, -0.3, 0.2]], np.float32) + iteration * 0.037
             source = jittorb.convert_to_tensor(data)
             expected = eager(source)
+            # Allow one trace and three warm-ups, as in the GPU benchmark.
+            # Ordinary replay can keep working even if CUDA Graph falls back.
+            check_graph = record and iteration >= 4
+            if check_graph:
+                before = step.stats["graph"]
             actual = step(source)
             for value, reference in zip(actual, expected):
                 value.sync()
@@ -44,8 +57,13 @@ def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
                 np.testing.assert_allclose(
                     jittorb.numpy(value), jittorb.numpy(reference), rtol=2e-4, atol=2e-5
                 )
+            if check_graph:
+                assert step.stats["graph"] > before, (step.stats, step.refused)
             saved.append((actual, [jittorb.numpy(value).copy() for value in actual]))
-        assert step.stats["captured"] >= 1 and step.stats["replayed"] >= 3
+        assert step.stats["captured"] >= 1 and step.stats["replayed"] >= 3, (
+            step.stats,
+            step.refused,
+        )
         for actual, expected in saved:
             for value, reference in zip(actual, expected):
                 np.testing.assert_array_equal(jittorb.numpy(value), reference)
@@ -56,6 +74,26 @@ def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
             np.testing.assert_allclose(
                 jittorb.numpy(actual), jittorb.numpy(expected), rtol=2e-4, atol=2e-5
             )
+    finally:
+        step.invalidate()
+
+
+@pytest.mark.parametrize("decomposition", ["qr", "rq"])
+def test_full_rank_double_backward_requires_capture_opt_out(jittorb, decomposition):
+    def double_backward(x):
+        left, right = getattr(jittorb, decomposition)(x)
+        r = right if decomposition == "qr" else left
+        # The squared Frobenius norm of R equals that of x.
+        first = jt.grad((r * r).sum(), x)
+        return jt.grad(first.sum(), x)
+
+    x = jittorb.convert_to_tensor(np.diag([2.0, 1.0]))
+    with pytest.raises(RuntimeError, match="first-order-only"):
+        jittorb.capture_step(double_backward)(x)
+    np.testing.assert_allclose(double_backward(x).numpy(), np.full((2, 2), 2.0))
+    step = jittorb.capture_step(double_backward, regularize_qr=False)
+    try:
+        np.testing.assert_allclose(step(x).numpy(), np.full((2, 2), 2.0))
     finally:
         step.invalidate()
 
@@ -260,11 +298,16 @@ def test_plain_pytree_capture_observes_replaced_leaves_and_aliases(jittorb):
 
 
 @pytest.mark.parametrize("record", [False, True])
-def test_capture_gradient_descent_matches_eager(jittorb, jittor_device, record):
+@pytest.mark.parametrize("memory_efficient", [False, True])
+def test_capture_gradient_descent_matches_eager(
+    jittorb, jittor_device, record, memory_efficient
+):
     """Each input is the lazy update built from the previous replay's gradient."""
     if record and jittor_device != "cuda":
         pytest.skip("CUDA graph recording requires the CUDA profile")
-    value_and_grad = jittorb.value_and_grad(lambda x: _energy(jittorb, x))
+    value_and_grad = jittorb.value_and_grad(
+        lambda x: _energy(jittorb, x), memory_efficient=memory_efficient
+    )
     start = np.asarray([[0.4, -0.3, 0.2], [0.1, 0.5, -0.6]], np.float32)
 
     def descend(call):
@@ -272,6 +315,8 @@ def test_capture_gradient_descent_matches_eager(jittorb, jittor_device, record):
         losses = []
         for _ in range(8):
             loss, gradient = call(parameters)
+            if memory_efficient:
+                gradient = jittorb.stop_gradient(gradient)
             parameters = parameters - 0.2 * gradient
             losses.append(float(jittorb.numpy(loss)))
         return np.asarray(losses), jittorb.numpy(parameters)
