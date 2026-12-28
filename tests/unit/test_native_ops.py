@@ -2,6 +2,7 @@
 
 from unittest.mock import patch
 
+import jittor as jt
 import numpy as np
 import pytest
 from scipy.linalg import expm as scipy_expm
@@ -583,12 +584,16 @@ def test_lexsort_uses_native_device_resident_path(jittorb):
 
 def test_dlpack_protocol_roundtrip(jittorb, jittor_device):
     tensor = jittorb.convert_to_tensor(np.asarray([1.0, 2.0, 3.0], dtype=np.float32))
-    if jittor_device == "cuda":
+    if jittor_device in ("cuda", "acl"):
         tensor = jittorb.device_move(tensor, "gpu:0")
     tensor.sync()
 
     restored = jittorb.from_dlpack(jittorb.to_dlpack(tensor))
 
-    expected_device = (2, 0) if jittor_device == "cuda" else (1, 0)
-    assert restored.__dlpack_device__() == expected_device
+    if jittor_device == "acl":
+        assert jittorb.to_dlpack(restored).__dlpack_device__() == (12, 0)
+        assert jt.core.dispatch_context([restored])[0] == "acl"
+    else:
+        expected_device = (2, 0) if jittor_device == "cuda" else (1, 0)
+        assert restored.__dlpack_device__() == expected_device
     np.testing.assert_array_equal(_numpy(jittorb, restored), [1.0, 2.0, 3.0])

@@ -30,6 +30,7 @@ def enable() -> Any:
     from tensorcircuit import backends as tc_backends
 
     from .backend import JittorBackend
+    from ._acl import install_acl_operators
     from ._auto_pauli import install
     from ._contraction import install_trace_order
     from ._host_casts import install_host_casts
@@ -47,6 +48,7 @@ def enable() -> Any:
         _register_interfaces()
     _register_autoray()
     _register_quantum()
+    install_acl_operators()
     install_trace_order()
     install_host_casts()
     install_mps()

@@ -18,7 +18,7 @@ def _assert_tensor(backend, tensor, expected, device):
     assert tuple(tensor.shape) == expected.shape
     assert str(tensor.dtype) == str(expected.dtype)
     if expected.size:
-        assert backend.device(tensor) == ("gpu:0" if device == "cuda" else "cpu")
+        assert backend.device(tensor) == ("cpu" if device == "cpu" else "gpu:0")
     double = str(expected.dtype) in ("float64", "complex128")
     np.testing.assert_allclose(
         backend.numpy(tensor),

@@ -7,6 +7,7 @@ import jittor as jt
 from tensorcircuit import gates
 from tensornetwork import Edge, ops as tn_ops
 
+from ._acl import acl_complex_div, acl_matmul, acl_transpose, is_acl_tensors
 from ._types import Tensor
 
 
@@ -39,16 +40,23 @@ def _defer_edges(gate: Any) -> None:
 
 def _absorb_right(rest: Tensor, tensor: Tensor) -> Tensor:
     left, physical, right = tensor.shape
-    return jt.matmul(rest, tensor.reshape((left, physical * right))).reshape(
+    return acl_matmul(rest, tensor.reshape((left, physical * right))).reshape(
         (rest.shape[0], physical, right)
     )
 
 
 def _absorb_left(tensor: Tensor, rest: Tensor) -> Tensor:
     left, physical, right = tensor.shape
-    return jt.matmul(tensor.reshape((left * physical, right)), rest).reshape(
+    return acl_matmul(tensor.reshape((left * physical, right)), rest).reshape(
         (left, physical, rest.shape[1])
     )
+
+
+def _normalize(tensors: Any, site: int, norm: Tensor) -> None:
+    if is_acl_tensors([tensors[site]]):
+        tensors[site] = acl_complex_div(tensors[site], norm)
+    else:
+        tensors[site] /= norm
 
 
 def _sweep(mps: Any, site: int, normalize: Optional[bool], return_norm: bool) -> Tensor:
@@ -72,12 +80,12 @@ def _sweep(mps: Any, site: int, normalize: Optional[bool], return_norm: bool) ->
             tensors[n - 1] = _absorb_left(tensors[n - 1], rest)
         if normalize:
             norm = mps.norm(tensors[n + direction])
-            tensors[n + direction] /= norm
+            _normalize(tensors, n + direction, norm)
 
     # Upstream also normalizes a stationary center and returns its original norm.
     if center == site and normalize:
         norm = mps.norm(tensors[site])
-        tensors[site] /= norm
+        _normalize(tensors, site, norm)
     mps.center_position = site
     if not return_norm:
         return None
@@ -142,8 +150,17 @@ def install_mps() -> None:
         D: Optional[int] = None,
         max_truncation_err: Optional[float] = None,
     ) -> Tensor:
-        if not _is_jittor(self) or D is not None or max_truncation_err is not None:
+        if not _is_jittor(self) or max_truncation_err is not None:
             return original_position(self, site, normalize, D, max_truncation_err)
+        if D is not None:
+            # The upstream QR-only sweep still uses tensor /= norm. On ACL
+            # use our division when the bond limit cannot trigger an SVD.
+            if (
+                not normalize
+                or not is_acl_tensors(self.tensors)
+                or any(t.shape[-1] > D for t in self.tensors[:-1])
+            ):
+                return original_position(self, site, normalize, D, max_truncation_err)
         return _sweep(self, site, normalize, return_norm=True)
 
     @wraps(original_circuit_position)
@@ -235,14 +252,18 @@ def install_mps() -> None:
                 b = jt.conj(b)
             # (l,b,m) (k,b,m) -> (l,k), then (j,a,l) (l,k) -> (j,a,k)
             width = b.shape[1] * b.shape[2]
-            env = jt.matmul(
+            env = acl_matmul(
                 current.reshape((current.shape[0], width)),
-                b.reshape((b.shape[0], width)).transpose((1, 0)),
+                acl_transpose(b.reshape((b.shape[0], width)), (1, 0)),
             )
             current = _absorb_left(ket[n - 1], env)
         if bra[0].shape != current.shape or bra[0].dtype != current.dtype:
             return original_projection(self, other, conj)
-        return jt.sum((jt.conj(bra[0]) if conj else bra[0]) * current)
+        product = (jt.conj(bra[0]) if conj else bra[0]) * current
+        if is_acl_tensors((product,)):
+            # The native sum VJP uses Expand on a complex scalar.
+            return self._mps.backend.sum(product)
+        return jt.sum(product)
 
     setattr(position, "_jittor_mps", True)
     BaseMPS.position = position

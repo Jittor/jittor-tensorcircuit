@@ -16,8 +16,10 @@ def _check_outputs(backend, device, *outputs):
     for value, shape, dtype in outputs:
         assert tuple(value.shape) == shape
         assert backend.dtype(value) == dtype
-        assert value.location() == ("device" if device == "cuda" else "cpu")
-        assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
+        assert value.location() == ("device" if device in ("cuda", "acl") else "cpu")
+        assert backend.device(value) == (
+            "gpu:0" if device in ("cuda", "acl") else "cpu"
+        )
 
 
 def _bell_circuit(circuit_type):

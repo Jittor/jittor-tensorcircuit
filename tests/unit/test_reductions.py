@@ -6,7 +6,7 @@ import pytest
 
 def _materialized_numpy(backend, value, device):
     value.sync()
-    if device == "cuda":
+    if device in ("cuda", "acl"):
         assert value.location() == "device"
     return backend.numpy(value)
 

@@ -125,7 +125,7 @@ def test_measurement_interop(jittorb, jittor_device):
         c.expectation_ps(z=[0]).item(), np.cos(0.4) * np.cos(np.cos(0.4)), atol=2e-6
     )
     m.sync()
-    assert k.device(m) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+    assert k.device(m) == ("gpu:0" if jittor_device in ("cuda", "acl") else "cpu")
     assert k.stop_gradient(m).is_stop_grad()
     assert k.to_dlpack(m.contiguous()) is not None
     np.testing.assert_allclose(k.numpy(m), np.cos(0.4), atol=1e-6)

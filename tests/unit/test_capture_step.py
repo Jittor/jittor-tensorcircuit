@@ -28,7 +28,7 @@ def _energy(backend, parameters, measurement=None):
 def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
     jittorb, jittor_device, record, fused
 ):
-    if record and jittor_device != "cuda":
+    if record and jittor_device == "cpu":
         pytest.skip("CUDA graph recording requires the CUDA profile")
     eager = jittorb.value_and_grad(lambda x: _energy(jittorb, x))
     if fused:
@@ -45,14 +45,14 @@ def test_internal_ad_capture_tracks_changed_values_and_keeps_output_snapshots(
             expected = eager(source)
             # Allow one trace and three warm-ups, as in the GPU benchmark.
             # Ordinary replay can keep working even if CUDA Graph falls back.
-            check_graph = record and iteration >= 4
+            check_graph = record and jittor_device == "cuda" and iteration >= 4
             if check_graph:
                 before = step.stats["graph"]
             actual = step(source)
             for value, reference in zip(actual, expected):
                 value.sync()
                 assert jittorb.device(value) == (
-                    "gpu:0" if jittor_device == "cuda" else "cpu"
+                    "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
                 )
                 np.testing.assert_allclose(
                     jittorb.numpy(value), jittorb.numpy(reference), rtol=2e-4, atol=2e-5
@@ -131,7 +131,7 @@ def test_capture_revalidates_shape_dtype_and_keyword_values(jittorb, jittor_devi
                 for value, reference in zip(actual, expected):
                     value.sync()
                     assert jittorb.device(value) == (
-                        "gpu:0" if jittor_device == "cuda" else "cpu"
+                        "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
                     )
                     assert jittorb.dtype(value) == dtype
                     np.testing.assert_allclose(
@@ -303,7 +303,7 @@ def test_capture_gradient_descent_matches_eager(
     jittorb, jittor_device, record, memory_efficient
 ):
     """Each input is the lazy update built from the previous replay's gradient."""
-    if record and jittor_device != "cuda":
+    if record and jittor_device == "cpu":
         pytest.skip("CUDA graph recording requires the CUDA profile")
     value_and_grad = jittorb.value_and_grad(
         lambda x: _energy(jittorb, x), memory_efficient=memory_efficient

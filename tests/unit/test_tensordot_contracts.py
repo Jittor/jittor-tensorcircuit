@@ -21,7 +21,7 @@ def _check(backend, result, expected, device):
     assert tuple(result.shape) == expected.shape
     assert str(result.dtype) == str(expected.dtype)
     if expected.size:
-        assert backend.device(result) == ("gpu:0" if device == "cuda" else "cpu")
+        assert backend.device(result) == ("cpu" if device == "cpu" else "gpu:0")
     double = expected.dtype in (np.dtype("float64"), np.dtype("complex128"))
     np.testing.assert_allclose(
         backend.numpy(result),

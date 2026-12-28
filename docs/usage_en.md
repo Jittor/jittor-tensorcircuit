@@ -89,6 +89,17 @@ jt.flags.use_cuda = 1  # Set to 0 for CPU
 > [!TIP]
 > On a new machine or after clearing the cache, running a new circuit structure compiles CUDA kernels on demand (~1–1.5 min for typical VQE circuits). Compiled kernels persist in `JITTOR_HOME`, so subsequent runs do not recompile.
 
+### 1.4 Ascend 910B (ACL)
+
+Use an ACL-enabled Jittor build and CANN (compatible with 8.0.RC3). From the repository root, check `npu-smi info` and set `ASCEND_RT_VISIBLE_DEVICES` to the logical ID of an idle NPU. Set `JTTC_CANN_ROOT` if the directory containing `set_env.sh` differs from `/usr/local/Ascend/ascend-toolkit`.
+
+```bash
+source scripts/activate_ascend.sh
+bash scripts/ascend_regression.sh
+```
+
+In Python, set `jt.flags.use_acl = 1` before creating tensors. The script runs the smoke checks and `python -m pytest -q --jittor-device=acl tests/`. If CANN lacks `aclmdlRI` graph capture, `capture_step(..., record=True)` falls back to replay.
+
 ---
 
 ## 2. Backend Registration, Precision, and Contractors

@@ -10,6 +10,7 @@ from jittor.sparse import SparseCSR, SparseVar, sparse_array, spmm
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from ._acl import acl_cpu, is_acl_active, is_acl_tensors
 from ._native_vmap import align_batched, is_batched_var, unwrap_batched, wrap_batched
 from ._quantum import PauliSum
 from ._types import JITTOR_TENSOR_TYPES, Tensor
@@ -78,7 +79,11 @@ class PauliSumCache:
         codes, coefs = _fixed_pauli_inputs(strings, weights)
         dtype = tc.cons.dtypestr
         coefs = coefs.astype(dtype, copy=False)
-        device = int(jt.flags.device_id) if jt.flags.use_cuda else None
+        device = (
+            ("acl" if is_acl_active() else "cuda", int(jt.flags.device_id))
+            if jt.flags.use_cuda
+            else None
+        )
         key = (format, dtype, device, codes.shape, codes.tobytes(), coefs.tobytes())
         if key != self._key:
             # Drop a potentially large operator before constructing its replacement.
@@ -183,6 +188,52 @@ def _shared_spmm(matrix: Tensor, b: Tensor) -> Tensor:
     return wrap_batched(result.reshape(output_shape), levels)
 
 
+class _ACLCOO(SparseVar):
+    """Keep coalescing and its complex index-select adjoint in one scope."""
+
+    def coalesce(self) -> SparseVar:
+        shape = self.shape
+
+        def merge(indices: Tensor, values: Tensor) -> Tuple[Tensor, Tensor]:
+            result = sparse_array(indices, values, shape).coalesce()
+            return result.indices, result.values
+
+        coords, entries = acl_cpu(merge, self.indices, self.values)
+        return _ACLCOO(coords, entries, shape)
+
+    def to_csr(self) -> SparseCSR:
+        shape = self.shape
+
+        def convert(indices: Tensor, values: Tensor) -> Tuple[Tensor, ...]:
+            result = sparse_array(indices, values, shape).to_csr()
+            return result.crow_indices, result.col_indices, result.values
+
+        rows, cols, entries = acl_cpu(convert, self.indices, self.values)
+        return SparseCSR(rows, cols, entries, shape)
+
+
+def _acl_sparse(matrix: Tensor, *rhs: Tensor) -> Tensor:
+    """Scope reindex/reindex_reduce together, without densifying a product."""
+    shape = matrix.shape
+    csr = isinstance(matrix, SparseCSR)
+    indices = (matrix.crow_indices, matrix.col_indices) if csr else (matrix.indices,)
+
+    def run(*args: Tensor) -> Tensor:
+        a = (
+            SparseCSR(args[0], args[1], args[2], shape)
+            if csr
+            else sparse_array(args[0], args[1], shape)
+        )
+        if not rhs:
+            return a.to_dense()
+        b = args[-1]
+        if len(b.shape) == 1:
+            return spmm(a, b.reshape((b.shape[0], 1))).reshape((shape[0],))
+        return spmm(a, b)
+
+    return acl_cpu(run, *indices, matrix.values, *rhs)
+
+
 class _Sparse(AbstractBackend, ExtendedBackend):
     def pauli_mvp(self, strings: Any, weights: Any = None) -> Callable[..., Tensor]:
         """Build a matrix-free product apply(psi, weights=None) for fixed Pauli codes."""
@@ -249,6 +300,8 @@ class _Sparse(AbstractBackend, ExtendedBackend):
                 raise ValueError("COO requires one value per coordinate")
             pattern = sparse_array(coords, jt.ones(values.shape), dims)
             return _BatchedSparse(pattern, *unwrap_batched(values))
+        if is_acl_tensors((coords, values)):
+            return _ACLCOO(coords, values, dims)
         return sparse_array(coords, values, dims)
 
     def csr_sparse_matrix(
@@ -297,6 +350,8 @@ class _Sparse(AbstractBackend, ExtendedBackend):
             if isinstance(sp_a, _BatchedSparse):
                 return sp_a.matmul(b)
             return _shared_spmm(sp_a, b)
+        if is_acl_tensors((sp_a.values, b)):
+            return _acl_sparse(sp_a, b)
         if len(b.shape) == 1:
             return spmm(sp_a, b.reshape((-1, 1))).reshape((-1,))
         return spmm(sp_a, b)
@@ -313,6 +368,8 @@ class _Sparse(AbstractBackend, ExtendedBackend):
     def to_dense(self, sp_a: Tensor) -> Tensor:
         if not self.is_sparse(sp_a):
             raise TypeError("`sp_a` must be a Jittor SparseVar")
+        if not isinstance(sp_a, _BatchedSparse) and is_acl_tensors((sp_a.values,)):
+            return _acl_sparse(sp_a)
         return sp_a.to_dense()
 
     def is_sparse(self, a: Tensor) -> bool:

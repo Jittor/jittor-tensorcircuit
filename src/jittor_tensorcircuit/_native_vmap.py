@@ -71,6 +71,8 @@ def align_batched(
     active = tuple(level for level, _, _ in _active_batch_context if level in sizes)
     levels = active + tuple(sorted(sizes.keys() - set(active)))
     batch = tuple(sizes[level] for level in levels)
+    from ._acl import acl_complex_expand, acl_transpose
+
     aligned = []
     for physical, present in operands:
         if present != levels:
@@ -78,9 +80,11 @@ def align_batched(
             order = tuple(present.index(level) for level in levels if level in present)
             if order != tuple(range(len(present))):
                 tail = tuple(range(len(present), len(physical.shape)))
-                physical = physical.transpose(order + tail)
+                physical = acl_transpose(physical, order + tail)
             prefix = tuple(sizes[level] if level in present else 1 for level in levels)
-            physical = physical.reshape(prefix + logical).broadcast(batch + logical)
+            physical = acl_complex_expand(
+                physical.reshape(prefix + logical), batch + logical
+            )
         aligned.append(physical)
     return tuple(aligned), levels, batch
 

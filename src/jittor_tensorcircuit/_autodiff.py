@@ -10,15 +10,66 @@ from jittor.autograd import vjp as jittor_vjp
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from ._acl import WIDE, acl_device, is_acl_active, is_acl_tensors
 from ._linalg import _replay_qr
+from ._native_random import _staged_acl_device
 from ._native_vmap import (
     _mapped_batch,
     _selected_argnums,
     clone_gradient_target,
     is_native_vmap_active,
     loop_vmap,
+    unwrap_batched,
+    wrap_batched,
 )
 from ._types import JITTOR_TENSOR_TYPES, ArgNums, Tensor
+
+
+class _ACLStep:
+    """Replay one provider's graph, with device transfers outside capture.
+
+    Intermediate synchronizations in a mixed ACL/CPU trace can turn the
+    second call's data into constants on later replays. Keep the staged
+    arguments live until the host graph finishes and copy out each result.
+    """
+
+    def __init__(self, backend: Any, step: Any, supported: Callable[[Any], bool]):
+        self.backend = backend
+        self.step = step
+        self.supported = supported
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.step, name)
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        # Flattening can erase a namedtuple or defaultdict's identity before
+        # the capture guard has a chance to reject the opaque container.
+        if not self.supported((args, kwargs)):
+            return self.step(*args, **kwargs)
+        leaves, spec = self.backend.tree_flatten((args, kwargs))
+        tensors = [x for x in leaves if isinstance(x, jt.Var)]
+        if not is_acl_tensors(tensors):
+            return self.step(*args, **kwargs)
+        device = jt.core.dispatch_context(tensors)[1]
+        for x in tensors:
+            x.sync()
+        with jt.flag_scope(use_acl=0):
+            staged = [x.cpu().clone() if isinstance(x, jt.Var) else x for x in leaves]
+            for x in staged:
+                if isinstance(x, jt.Var):
+                    x.sync()
+            host_args, host_kwargs = self.backend.tree_unflatten(spec, staged)
+            token = _staged_acl_device.set(device)
+            try:
+                result = self.step(*host_args, **host_kwargs)
+            finally:
+                _staged_acl_device.reset(token)
+            outputs, out_spec = self.backend.tree_flatten(result)
+            for x in outputs:
+                if isinstance(x, jt.Var):
+                    x.sync()
+        copies = [x.to_device(device) if isinstance(x, jt.Var) else x for x in outputs]
+        return self.backend.tree_unflatten(out_spec, copies)
 
 
 def _gradient_value(result: Any, has_aux: bool) -> Tensor:
@@ -108,6 +159,8 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
             flat_gradients = list(
                 jt.grad(value, flat_targets, retain_graph=retain_graph)
             )
+        if is_acl_active():
+            flat_gradients = [acl_device(g) for g in flat_gradients]
         gradients = []
         offset = 0
         for spec, size in zip(target_specs, target_sizes):
@@ -167,6 +220,11 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
             )
             if isinstance(argnums, int):
                 gradients = gradients[0]
+            if is_acl_active() and str(value.dtype) in WIDE:
+                # The wide loss or a live auxiliary can migrate during AD.
+                result = self.tree_map(
+                    lambda x: acl_device(x) if self.is_tensor(x) else x, result
+                )
             return result, gradients
 
         if not memory_efficient:
@@ -236,6 +294,19 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
     ) -> Tuple[Union[Tensor, Sequence[Tensor]], Union[Tensor, Sequence[Tensor]]]:
         normalized_inputs = tuple(inputs) if isinstance(inputs, list) else inputs
         normalized_v = tuple(v) if isinstance(v, list) else v
+        primals = (
+            normalized_inputs
+            if isinstance(normalized_inputs, tuple)
+            else (normalized_inputs,)
+        )
+        if is_acl_tensors(primals) and any(str(x.dtype) in WIDE for x in primals):
+            return self._host_product(
+                lambda fn, xs, vs: jittor_vjp(fn, xs, vs, create_graph=True),
+                f,
+                normalized_inputs,
+                normalized_v,
+                primals,
+            )
         return jittor_vjp(f, normalized_inputs, normalized_v, create_graph=True)
 
     def jvp(
@@ -246,7 +317,44 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
     ) -> Tuple[Union[Tensor, Sequence[Tensor]], Union[Tensor, Sequence[Tensor]]]:
         normalized_inputs = tuple(inputs) if isinstance(inputs, list) else inputs
         normalized_v = tuple(v) if isinstance(v, list) else v
+        primals = (
+            normalized_inputs
+            if isinstance(normalized_inputs, tuple)
+            else (normalized_inputs,)
+        )
+        if is_acl_tensors(primals):
+            # Jittor implements JVP by double backward. Keep both backward
+            # passes and any complex power kernels on the same provider.
+            return self._host_product(
+                jittor_jvp, f, normalized_inputs, normalized_v, primals
+            )
         return jittor_jvp(f, normalized_inputs, normalized_v)
+
+    def _host_product(
+        self,
+        product: Callable[..., Any],
+        f: Callable[..., Any],
+        normalized_inputs: Any,
+        normalized_v: Any,
+        primals: Sequence[Tensor],
+    ) -> Any:
+        device = jt.core.dispatch_context([unwrap_batched(x)[0] for x in primals])[1]
+
+        def host(x: Tensor) -> Tensor:
+            physical, levels = unwrap_batched(x)
+            physical.sync()
+            return wrap_batched(physical.cpu(), levels)
+
+        def restore(x: Tensor) -> Tensor:
+            physical, levels = unwrap_batched(x)
+            return wrap_batched(physical.to_device(device), levels)
+
+        xs = self.tree_map(host, normalized_inputs)
+        vs = self.tree_map(host, normalized_v)
+        with jt.flag_scope(use_acl=0):
+            result = product(f, xs, vs)
+            self.tree_map(lambda x: unwrap_batched(x)[0].sync(), result)
+        return self.tree_map(restore, result)
 
     def jit(
         self,
@@ -314,6 +422,8 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
             finally:
                 _replay_qr.reset(token)
 
+        if is_acl_active():
+            return _ACLStep(self, jt.capture_step(checked, record=False), supported)
         return jt.capture_step(checked, record=record)
 
     def vmap(
@@ -414,6 +524,8 @@ class _Autodiff(AbstractBackend, ExtendedBackend):
                 )
             if isinstance(argnums, int):
                 gradients = gradients[0]
+            if is_acl_active():
+                result = self.tree_map(acl_device, result)
             return result, gradients
 
         return wrapper

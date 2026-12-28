@@ -28,7 +28,7 @@ def _check_pairs(backend, pairs, device, *, signed_zero=False):
         required = (
             expected.shape,
             str(expected.dtype),
-            "gpu:0" if device == "cuda" else "cpu",
+            "gpu:0" if device in ("cuda", "acl") else "cpu",
         )
         if observed != required:
             raise RuntimeError(f"division tensor contract: {observed} != {required}")

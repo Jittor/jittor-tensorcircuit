@@ -229,6 +229,8 @@ def test_strip_exponent_contraction_through_autoray(jittorb, jittor_device):
     result.tensor.sync(device_sync=True, weak_sync=False)
     assert tuple(result.tensor.shape) == ()
     assert str(result.tensor.dtype) == "float32"
-    assert result.tensor.location() == ("device" if jittor_device == "cuda" else "cpu")
+    assert result.tensor.location() == (
+        "device" if jittor_device in ("cuda", "acl") else "cpu"
+    )
     np.testing.assert_allclose(jittorb.numpy(result.tensor), 1.0, atol=1e-5)
     np.testing.assert_allclose(float(exponent), -400.0, atol=1e-4)

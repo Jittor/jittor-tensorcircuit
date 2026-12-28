@@ -24,7 +24,9 @@ def _check(backend, device, value, expected):
     assert backend.dtype(value) == str(expected.dtype)
     value.sync()
     if expected.size:
-        assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
+        assert backend.device(value) == (
+            "gpu:0" if device in ("cuda", "acl") else "cpu"
+        )
     tolerance = 2e-12 if expected.dtype in (np.float64, np.complex128) else 3e-6
     np.testing.assert_allclose(
         backend.numpy(value), expected, atol=tolerance, rtol=tolerance
@@ -66,7 +68,9 @@ def test_native_cumsum_values_and_first_gradient(
     # Check both devices before host fetches change storage residency.
     for tensor in (value, gradient):
         tensor.sync()
-        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(tensor) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
     _check(jittorb, jittor_device, value, expected)
     _check(jittorb, jittor_device, gradient, expected_gradient)
 
@@ -88,7 +92,9 @@ def test_native_cumsum_promotes_integer_and_boolean_inputs(
     )
     assert jittorb.dtype(result) == "int64"
     result.sync()
-    assert jittorb.device(result) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+    assert jittorb.device(result) == (
+        "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+    )
     np.testing.assert_array_equal(jittorb.numpy(result), expected)
 
 
@@ -127,7 +133,9 @@ def test_native_cumsum_nonfinite_components_do_not_mix(
         jittorb.convert_to_tensor(data)
     )
     value.sync()
-    assert jittorb.device(value) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+    assert jittorb.device(value) == (
+        "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+    )
     actual = jittorb.numpy(value)
     np.testing.assert_array_equal(actual.real, expected.real)
     np.testing.assert_array_equal(actual.imag, expected.imag)

@@ -50,7 +50,9 @@ def test_chunked_vvag_aliases_shared_gradients_and_aux(
     # Read all placements before any NumPy fetch can move an alias to CPU.
     for tensor, _ in results:
         tensor.sync()
-        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(tensor) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
     for tensor, reference in results:
         np.testing.assert_allclose(jittorb.numpy(tensor), reference, atol=1e-6)
 

@@ -58,8 +58,8 @@ def test_nonzero_complex_power_preserves_second_order(jittorb, dtype):
 
 @pytest.mark.parametrize("origin", ["numpy_fetch", "native_cpu", "backend_cpu"])
 def test_move_host_buffer_to_cuda_is_physical(jittorb, jittor_device, origin):
-    if jittor_device != "cuda":
-        pytest.skip("Requires a physical CUDA destination")
+    if jittor_device == "cpu":
+        pytest.skip("Requires a physical accelerator destination")
     source = jittorb.ones((3,), dtype="float32") * 2
     source.sync()
     assert source.location() == "device"

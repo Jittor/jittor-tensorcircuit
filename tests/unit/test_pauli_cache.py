@@ -15,7 +15,9 @@ def test_pauli_cache_reuses_one_fixed_hamiltonian(jittorb, jittor_device, fmt):
     assert cache.get(codes.tolist(), weights.tolist(), format=fmt) is h
     assert h.values.is_stop_grad()
     h.values.sync()
-    assert jittorb.device(h.values) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+    assert jittorb.device(h.values) == (
+        "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+    )
     np.testing.assert_allclose(
         jittorb.numpy(jittorb.to_dense(h)),
         [[-0.5, 1 - 0.25j], [1 + 0.25j, 0.5]],

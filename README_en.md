@@ -79,6 +79,17 @@ You can also configure the environment manually:
   unset nvcc_path
   ```
 
+### Ascend 910B (ACL)
+
+Use an ACL-enabled Jittor build and CANN (compatible with 8.0.RC3). From the repository root, check `npu-smi info` and set `ASCEND_RT_VISIBLE_DEVICES` to the logical ID of an idle NPU.
+
+```bash
+source scripts/activate_ascend.sh
+bash scripts/ascend_regression.sh
+```
+
+In Python, set `jt.flags.use_acl = 1` before creating tensors. The script runs the smoke checks and `python -m pytest -q --jittor-device=acl tests/`. If CANN lacks `aclmdlRI` graph capture, `capture_step(..., record=True)` falls back to replay.
+
 ---
 
 ## Quick Start

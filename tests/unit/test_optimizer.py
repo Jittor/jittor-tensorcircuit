@@ -22,8 +22,8 @@ def test_optimizer_factory_restores_native_state(
     jittorb, jittor_device, kind, monkeypatch
 ):
     """The native factory can restore a copied state; no wrapper checkpoint API."""
-    target = "gpu:0" if jittor_device == "cuda" else "cpu"
-    location = "device" if jittor_device == "cuda" else "cpu"
+    target = "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+    location = "device" if jittor_device in ("cuda", "acl") else "cpu"
 
     def parameter(data):
         value = jittorb.device_move(jittorb.convert_to_tensor(data), target)

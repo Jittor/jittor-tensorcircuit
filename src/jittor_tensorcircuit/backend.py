@@ -12,6 +12,7 @@ from scipy.sparse import coo_matrix
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from . import _acl, _acl_scans
 from ._autodiff import _Autodiff
 from ._contraction import _Contraction, _tensordot_plan as _tensordot_plan
 from ._device import _Device
@@ -63,8 +64,8 @@ def _global_dtype(real: bool = False) -> str:
 
 
 def _tensor_input_dtype(value: Any) -> Optional[str]:
-    """Infer host input dtypes without narrowing integers or NumPy scalars."""
-    if isinstance(value, (np.ndarray, np.generic)):
+    """Infer input dtypes without narrowing tensors, integers or NumPy scalars."""
+    if isinstance(value, (np.ndarray, np.generic, *JITTOR_TENSOR_TYPES)):
         return str(value.dtype)
     defaults = {bool: "bool", int: "int64", float: "float32", complex: "complex64"}
     if type(value) in defaults:
@@ -160,7 +161,9 @@ def _broadcast_operands(
     for tensor, shape in zip(tensors, shapes):
         if shape != target:
             padded = (1,) * (len(target) - len(shape)) + shape
-            tensor = tensor.reshape(batch + padded).broadcast(batch + target)
+            tensor = _acl.acl_complex_expand(
+                tensor.reshape(batch + padded), batch + target
+            )
         result.append(tensor)
     return tuple(result), levels
 
@@ -218,7 +221,7 @@ class JittorBackend(
             perm = tuple(reversed(range(len(tensor.shape))))
         if not perm:
             return tensor
-        return tensor.transpose(tuple(perm))
+        return _acl.acl_transpose(tensor, tuple(perm))
 
     def slice(
         self,
@@ -230,7 +233,7 @@ class JittorBackend(
             slice(start, start + size)
             for start, size in zip(start_indices, slice_sizes)
         )
-        return tensor[slices]
+        return _acl.acl_getitem(tensor, slices)
 
     def shape_concat(self, values: Sequence[Tensor], axis: int) -> Tensor:
         if not any(self.is_tensor(v) for v in values):
@@ -271,6 +274,12 @@ class JittorBackend(
             return tensor if dtype is None else self.cast(tensor, dtype)
         if dtype is None:
             dtype = _tensor_input_dtype(tensor)
+        # jt.array reads Var values as host constants, severing the AD graph.
+        # Promote the entire tree before stacking so mixed rows agree on dtype.
+        if isinstance(tensor, (list, tuple)) and any(
+            self.is_tensor(item) for item in self.tree_flatten(tensor)[0]
+        ):
+            return self.stack([self.convert_to_tensor(item, dtype) for item in tensor])
         return jt.array(tensor, dtype=None if dtype is None else _dtype_name(dtype, ""))
 
     def eye(
@@ -280,10 +289,16 @@ class JittorBackend(
         return jt.init.eye(shape, _dtype_name(dtype, _global_dtype()))
 
     def ones(self, shape: Sequence[int], dtype: Optional[Any] = None) -> Tensor:
-        return jt.ones(_shape(shape), dtype=_dtype_name(dtype, _global_dtype()))
+        name = _dtype_name(dtype, _global_dtype())
+        if _acl.is_acl_active() and name.startswith("complex"):
+            return _acl.acl_complex_expand(jt.array(1 + 0j, dtype=name), _shape(shape))
+        return jt.ones(_shape(shape), dtype=name)
 
     def zeros(self, shape: Sequence[int], dtype: Optional[Any] = None) -> Tensor:
-        return jt.zeros(_shape(shape), dtype=_dtype_name(dtype, _global_dtype()))
+        name = _dtype_name(dtype, _global_dtype())
+        if _acl.is_acl_active() and name.startswith("complex"):
+            return _acl.acl_complex_expand(jt.array(0 + 0j, dtype=name), _shape(shape))
+        return jt.zeros(_shape(shape), dtype=name)
 
     def randn(
         self,
@@ -373,6 +388,13 @@ class JittorBackend(
         return wrap_batched(result, levels)
 
     def conj(self, tensor: Tensor) -> Tensor:
+        if _acl.is_acl_tensors((tensor,)):
+            if self.dtype(tensor) in _acl.WIDE:
+                return _acl.acl_cpu(jt.conj, tensor)
+            if self.dtype(tensor) == "complex64":
+                physical, levels = unwrap_batched(tensor)
+                return wrap_batched(physical.conj(), levels)
+            return tensor
         return jt.conj(tensor)
 
     def addition(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
@@ -385,7 +407,12 @@ class JittorBackend(
         return tensor1 * tensor2
 
     def divide(self, tensor1: Tensor, tensor2: Tensor) -> Tensor:
-        return tensor1 / tensor2
+        return _acl.acl_complex_div(tensor1, tensor2)
+
+    truediv = divide
+
+    def broadcast_to(self, tensor: Tensor, shape: Sequence[int]) -> Tensor:
+        return _acl.acl_complex_expand(tensor, shape)
 
     def index_update(self, tensor: Tensor, mask: Tensor, assignee: Tensor) -> Tensor:
         return self.where(mask, assignee, tensor)
@@ -425,7 +452,7 @@ class JittorBackend(
 
     def asin(self, a: Tensor) -> Tensor:
         _require_real(a, "asin")
-        return jt.asin(a)
+        return _acl.acl_cpu(jt.asin, a) if _acl.is_acl_tensors((a,)) else jt.asin(a)
 
     def asinh(self, a: Tensor) -> Tensor:
         _require_real(a, "asinh")
@@ -489,15 +516,22 @@ class JittorBackend(
             return tensor
         # Native bindings distinguish int ``dim`` from sequence ``dims``;
         # the positional overload also works with BatchedVar reductions.
+        if _acl.is_acl_tensors((tensor,)):
+            t, levels = unwrap_batched(tensor)
+            dims = tuple(i + len(levels) for i in axes)
+            if str(t.dtype) in _acl.WIDE + ("complex64",):
+                return wrap_batched(_acl.acl_sum(t, dims, keepdims), levels)
         return tensor.sum(axes, keepdims=keepdims)
 
     def abs(self, tensor: Tensor) -> Tensor:
-        return jt.abs(tensor)
+        return _acl.acl_complex_abs(tensor)
 
     def sign(self, tensor: Tensor) -> Tensor:
         dtype = self.dtype(tensor)
         if "complex" in dtype:
             raise NotImplementedError("sign does not support complex tensors")
+        if dtype == "float64" and _acl.is_acl_tensors((tensor,)):
+            return _acl.acl_cpu(self.sign, tensor)
         # Native nn.sign retains x at zero/NaN and uses float32 constants.
         # Comparisons preserve Torch's zero derivative and sign(NaN) == 0;
         # cast back explicitly so integer inputs keep their dtype.
@@ -548,16 +582,18 @@ class JittorBackend(
             and not (base.is_stop_grad() and exponent.is_stop_grad())
             and bool(zero.any().item())
         )
-        result = jt.exp(exponent * jt.log(jt.where(zero, jt.ones_like(base), base)))
+        result = jt.exp(
+            exponent * jt.log(_acl.acl_where(zero, jt.ones_like(base), base))
+        )
         # Torch semantics at a zero base: 0**0 == 1, 0**b == 0 for Re(b) > 0,
         # and a non-finite value otherwise.
         nan = jt.array(np.full(shape, complex(np.nan, np.nan), target), dtype=target)
-        at_zero = jt.where(
+        at_zero = _acl.acl_where(
             exponent == 0,
             jt.ones_like(base),
-            jt.where(exponent.real > 0, jt.zeros_like(base), nan),
+            _acl.acl_where(exponent.real > 0, jt.zeros_like(base), nan),
         )
-        result = jt.where(zero, at_zero, result)
+        result = _acl.acl_where(zero, at_zero, result)
         if guard_zero:
             result = _ZeroBasePowerGuard.apply(result)
         return wrap_batched(result.reshape(shape), levels)
@@ -602,7 +638,14 @@ class JittorBackend(
     def real(self, a: Tensor) -> Tensor:
         # Native properties preserve every active batching level without
         # depending on the optional Torch alias installation.
-        return a.real if "complex" in self.dtype(a) else a
+        if "complex" not in self.dtype(a):
+            return a
+        if self.dtype(a) == "complex128" and _acl.is_acl_tensors((a,)):
+            # The generic real-view fallback migrates the live source.
+            return _acl.acl_cpu(lambda t: t.real, a)
+        # Preserve the measurement subclass used for Pauli accumulation.
+        value = a.real
+        return value if hasattr(type(value), "_live_terms") else _acl.acl_device(value)
 
     def imag(self, a: Tensor) -> Tensor:
         return a.imag if "complex" in self.dtype(a) else jt.zeros_like(a)
@@ -611,6 +654,8 @@ class JittorBackend(
         return str(a.dtype)
 
     def numpy(self, a: Tensor) -> Any:
+        if isinstance(a, np.ndarray):
+            return a
         if isinstance(a, _BatchedSparse):
             raise NotImplementedError(
                 "Return to_dense(a) from native vmap before converting to NumPy"
@@ -636,15 +681,17 @@ class JittorBackend(
         if any(is_batched_var(item) for item in a):
             tensors, levels, _ = align_batched(*a)
             dim = _physical_axis(axis, len(a[0].shape) + 1, len(levels))
-            return wrap_batched(jt.stack(list(tensors), dim=dim), levels)
-        return jt.stack(a, dim=axis)
+            return wrap_batched(_acl.acl_sequence(jt.stack, list(tensors), dim), levels)
+        return _acl.acl_sequence(jt.stack, a, axis)
 
     def concat(self, a: Sequence[Tensor], axis: int = 0) -> Tensor:
         if any(is_batched_var(item) for item in a):
             tensors, levels, _ = align_batched(*a)
             dim = _physical_axis(axis, len(a[0].shape), len(levels))
-            return wrap_batched(jt.concat(list(tensors), dim=dim), levels)
-        return jt.concat(a, dim=axis)
+            return wrap_batched(
+                _acl.acl_sequence(jt.concat, list(tensors), dim), levels
+            )
+        return _acl.acl_sequence(jt.concat, a, axis)
 
     def tile(self, a: Tensor, rep: Union[Tensor, Sequence[int]]) -> Tensor:
         a = self.convert_to_tensor(a)
@@ -662,7 +709,7 @@ class JittorBackend(
         reps = (1,) * (ndim - len(reps)) + reps
         interleaved = sum(((1, size) for size in shape), ())
         target = sum(((count, size) for count, size in zip(reps, shape)), ())
-        tiled = jt.broadcast(a.reshape(interleaved), target)
+        tiled = _acl.acl_complex_expand(a.reshape(interleaved), target)
         return tiled.reshape(tuple(c * s for c, s in zip(reps, shape)))
 
     def mean(
@@ -685,7 +732,11 @@ class JittorBackend(
             )
             nan = float("nan")
             empty_value = complex(nan, nan) if "complex" in self.dtype(a) else nan
-            return jt.array(empty_value, dtype=self.dtype(a)).broadcast(output_shape)
+            return _acl.acl_complex_expand(
+                jt.array(empty_value, dtype=self.dtype(a)), output_shape
+            )
+        if _acl.is_acl_tensors((a,)) and self.dtype(a) in _acl.WIDE + ("complex64",):
+            return self.divide(self.sum(a, axes, keepdims), count)
         return a.mean(axes, keepdims=keepdims)
 
     def std(
@@ -800,6 +851,8 @@ class JittorBackend(
     def argsort(self, a: Tensor, axis: int = -1) -> Tensor:
         physical, levels = unwrap_batched(a)
         dim = _physical_axis(axis, len(a.shape), len(levels))
+        if _acl.is_acl_tensors((physical,)):
+            return wrap_batched(_acl_scans.stable_indices((physical,), dim), levels)
         indices, _ = jt.argsort(physical, dim=dim)
         return wrap_batched(indices.int64(), levels)
 
@@ -833,6 +886,8 @@ class JittorBackend(
         axis = len(levels) + axis % ndim
         shape = batch + shape
         ndim = len(shape)
+        if _acl.is_acl_tensors(tensors) and 0 not in shape:
+            return wrap_batched(_acl_scans.stable_indices(tensors, axis), levels)
         indices = jt.index(shape, axis).int64()
         if 0 in shape:
             return wrap_batched(indices, levels)
@@ -931,6 +986,11 @@ class JittorBackend(
             a = self.cast(a, "int64")
         if not a.shape or a.shape[dim] <= 1 or any(size == 0 for size in a.shape):
             return a
+        if _acl.is_acl_tensors((a,)):
+            physical, levels = unwrap_batched(a)
+            device = jt.core.dispatch_context([physical])[1]
+            scan = _acl_scans.ACLScan(dim + len(levels), device)
+            return wrap_batched(scan(_acl._dense(physical)), levels)
 
         # The core owns storage-layout adaptation, complex component scans,
         # reverse-scan AD and native batching. Keep the public axis/promotion
@@ -989,6 +1049,8 @@ class JittorBackend(
         # TensorCircuit's PyTorch backend uses fmod, not floor remainder.
         # Converting a floor remainder loses signed zero and can subtract
         # infinities; the native primitive preserves these IEEE boundaries.
+        if _acl.is_acl_tensors((x, y)):
+            return _acl.acl_cpu(jt.fmod, x, y).cast(output_dtype)
         return jt.fmod(x, y)
 
     def floor_divide(self, x: Tensor, y: Tensor) -> Tensor:
@@ -998,6 +1060,8 @@ class JittorBackend(
         _check_integer_divisor(y, output_dtype)
 
         # refactor-2.0 already floors native division, including integer inputs.
+        if _acl.is_acl_tensors((x, y)):
+            return _acl.acl_cpu(jt.floor_divide, x, y).cast(output_dtype)
         return jt.floor_divide(x, y).cast(output_dtype)
 
     def floor(self, a: Tensor) -> Tensor:
@@ -1136,7 +1200,8 @@ class JittorBackend(
                 raise NotImplementedError(
                     "where(condition) has a data-dependent output shape in native vmap"
                 )
-            return jt.where(condition)
+            result = jt.where(condition)
+            return tuple(result) if _acl.is_acl_tensors((condition,)) else result
         if x is None or y is None:
             raise ValueError("`x` and `y` must either both be provided or both be None")
         values = (condition, x, y)
@@ -1144,8 +1209,15 @@ class JittorBackend(
             operands, levels = _broadcast_operands(
                 *(self.convert_to_tensor(value) for value in values)
             )
-            return wrap_batched(jt.ternary(*operands), levels)
-        result = jt.where(condition, x, y)
+            return wrap_batched(
+                (
+                    _acl.acl_where(*operands)
+                    if _acl.is_acl_tensors(operands)
+                    else jt.ternary(*operands)
+                ),
+                levels,
+            )
+        result = _acl.acl_where(condition, x, y)
         if all(
             len(value.shape) == 0 if isinstance(value, jt.Var) else np.ndim(value) == 0
             for value in values
@@ -1169,6 +1241,8 @@ class JittorBackend(
     def gather1d(self, operand: Tensor, indices: Tensor) -> Tensor:
         if is_batched_var(operand) or is_batched_var(indices):
             return self.gather(operand, indices, axis=0)
+        if _acl.is_acl_tensors((operand, indices)):
+            return self.gather(operand, indices)
         return operand[indices]
 
     def gather(self, operand: Tensor, indices: Tensor, axis: int = 0) -> Tensor:
@@ -1181,6 +1255,24 @@ class JittorBackend(
         if self.dtype(indices) not in ("int32", "int64"):
             raise TypeError("gather indices must have int32 or int64 dtype")
         index_shape = tuple(indices.shape)
+        if _acl.is_acl_tensors((operand, indices)):
+            (source, index), levels, batch = align_batched(operand, indices)
+            before, after = tuple(operand.shape[:axis]), tuple(
+                operand.shape[axis + 1 :]
+            )
+            rows, width = reduce(mul, before, 1), reduce(mul, after, 1)
+            n, count = operand.shape[axis], reduce(mul, index_shape, 1)
+            size = reduce(mul, batch, 1)
+            index = index.reshape((size, 1, count, 1))
+            index = jt.ternary(index < 0, index + n, index).broadcast(
+                (size, rows, count, width)
+            )
+            result = _acl.acl_complex_gather(
+                source.reshape((size, rows, n, width)), 2, index
+            )
+            return wrap_batched(
+                result.reshape(batch + before + index_shape + after), levels
+            )
         if is_batched_var(operand) or is_batched_var(indices):
             (source, index), levels, batch = align_batched(operand, indices)
             dim = len(levels) + axis
@@ -1228,6 +1320,33 @@ class JittorBackend(
         grid = tuple(indices.shape)[:-1]
         count = reduce(mul, grid, 1)
         flat_indices = indices.reshape((count, index_depth))
+        if _acl.is_acl_tensors((operand, indices, updates)) and index_depth:
+            # Fold the addressed prefix into one row number, including batch.
+            stride = reduce(mul, grid[len(batch) :], 1)
+            row = (
+                jt.arange(reduce(mul, batch, 1))
+                .cast(indices.dtype)
+                .reshape((-1, 1))
+                .broadcast((reduce(mul, batch, 1), stride))
+                .reshape((count,))
+            )
+            for i, n in enumerate(operand.shape[len(batch) : len(batch) + index_depth]):
+                coord = flat_indices[:, i]
+                row = row * n + jt.ternary(coord < 0, coord + n, coord)
+            width = reduce(mul, tail, 1)
+            index = row.reshape((count, 1)).broadcast((count, width))
+            source = operand.reshape(
+                (reduce(mul, operand.shape[: len(batch) + index_depth], 1), width)
+            )
+            data = updates.reshape((count, width))
+            result = _acl.acl_complex_scatter(
+                source,
+                0,
+                index,
+                -data if mode == "sub" else data,
+                "void" if mode == "update" else "add",
+            )
+            return wrap_batched(result.reshape(operand.shape), levels)
         flat_updates = updates.reshape((count,) + tail)
         batch_indices = tuple(
             jt.index(grid, i).cast(indices.dtype).reshape((count,))
@@ -1399,7 +1518,10 @@ class JittorBackend(
             probabilities = probabilities / maximum
             probabilities = probabilities / probabilities.sum()
         indices = g.choice(values.shape[0], size=_shape(shape), p=probabilities)
-        return values[jt.array(indices, dtype="int64")]
+        index = jt.array(indices, dtype="int64")
+        if _acl.is_acl_tensors((values, index)):
+            return self.gather(values, index)
+        return values[index]
 
     optimizer = jittor_optimizer
 

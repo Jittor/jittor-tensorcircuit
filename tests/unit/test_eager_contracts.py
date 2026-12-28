@@ -10,7 +10,9 @@ import pytest
 def _check(backend, value, expected, device):
     value.sync()
     if np.asarray(expected).size:
-        assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu")
+        assert backend.device(value) == (
+            "gpu:0" if device in ("cuda", "acl") else "cpu"
+        )
     np.testing.assert_allclose(backend.numpy(value), expected, rtol=2e-6, atol=2e-6)
 
 

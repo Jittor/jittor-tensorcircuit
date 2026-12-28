@@ -89,6 +89,17 @@ jt.flags.use_cuda = 1  # CPU 模式设为 0
 > [!TIP]
 > 在新机器或清空缓存后首次运行某种线路结构时，Jittor 会按需编译对应的 CUDA kernel（典型 VQE 线路约需 1–1.5 分钟）。编译产物会持久保存在 `JITTOR_HOME` 中，后续再次运行无需重新编译。
 
+### 1.4 Ascend 910B（ACL）
+
+使用支持 ACL 的 Jittor 和 CANN（兼容 8.0.RC3）。在仓库根目录运行 `npu-smi info`，将 `ASCEND_RT_VISIBLE_DEVICES` 设为空闲 NPU 的逻辑编号。若 `set_env.sh` 所在目录不是默认的 `/usr/local/Ascend/ascend-toolkit`，请将 `JTTC_CANN_ROOT` 设为该目录。
+
+```bash
+source scripts/activate_ascend.sh
+bash scripts/ascend_regression.sh
+```
+
+在 Python 中，创建张量前设置 `jt.flags.use_acl = 1`。回归脚本依次运行冒烟测试和 `python -m pytest -q --jittor-device=acl tests/`。若 CANN 缺少 `aclmdlRI` 图捕获接口，`capture_step(..., record=True)` 会回退到整图回放。
+
 ---
 
 ## 2. 后端注册、数值精度与缩并器

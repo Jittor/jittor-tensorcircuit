@@ -14,8 +14,12 @@ def _check_results(backend, device, actual, expected):
     # Check all physical locations before any numpy() call can fetch storage.
     for name, value in actual.items():
         value.sync()
-        assert value.location() == ("device" if device == "cuda" else "cpu"), name
-        assert backend.device(value) == ("gpu:0" if device == "cuda" else "cpu"), name
+        assert value.location() == (
+            "device" if device in ("cuda", "acl") else "cpu"
+        ), name
+        assert backend.device(value) == (
+            "gpu:0" if device in ("cuda", "acl") else "cpu"
+        ), name
         assert tuple(value.shape) == expected[name].shape, name
         assert backend.dtype(value) == str(expected[name].dtype), name
     for name, value in actual.items():

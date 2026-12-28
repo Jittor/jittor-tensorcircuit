@@ -29,7 +29,9 @@ def test_native_vmap_parameterized_circuit_and_vvag(jittorb, jittor_device):
     assert calls == [(2,)]
     assert jittorb.dtype(values) == "float32"
     values.sync()
-    assert jittorb.device(values) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+    assert jittorb.device(values) == (
+        "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+    )
     np.testing.assert_allclose(jittorb.numpy(values), expected, atol=2e-6)
     calls.clear()
     values, gradients = jittorb.vvag(energy)(inputs)
@@ -87,7 +89,9 @@ def test_native_vvag_broadcast_values_and_gradients(jittorb, jittor_device, dtyp
     assert calls == [(4,)]
     for tensor in (values, gradients):
         tensor.sync()
-        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(tensor) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
     np.testing.assert_allclose(
         jittorb.numpy(values), 3 * np.sum(np.abs(data) ** 2, axis=1), atol=1e-6
     )
@@ -244,7 +248,9 @@ def test_native_nested_outer_only_output_and_gradient(
     )(shared)
     for tensor in (result["mapped"], result["shared"], gradient):
         tensor.sync()
-        assert jittorb.device(tensor) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(tensor) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
     expected = np.repeat(np.arange(8, dtype=np.float32).reshape(2, 1, 4), 3, axis=1)
     np.testing.assert_array_equal(jittorb.numpy(result["shared"]), expected)
     np.testing.assert_array_equal(
@@ -382,7 +388,9 @@ def test_vmap_preserves_integer_iterable_argnums(
         assert calls == [((2,), (2,))] * (1 if native else len(data))
         assert tuple(result.shape) == data.shape and jittorb.dtype(result) == "float32"
         result.sync()
-        assert jittorb.device(result) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(result) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
         np.testing.assert_allclose(
             jittorb.numpy(result), current * current + shared, atol=1e-6
         )
@@ -718,8 +726,10 @@ def _assert_native_results(backend, results, device):
         assert tuple(tensor.shape) == expected.shape
         assert backend.dtype(tensor) == str(expected.dtype)
     for tensor, _ in results:
-        assert tensor.location() == ("device" if device == "cuda" else "cpu")
-        assert backend.device(tensor) == ("gpu:0" if device == "cuda" else "cpu")
+        assert tensor.location() == ("device" if device in ("cuda", "acl") else "cpu")
+        assert backend.device(tensor) == (
+            "gpu:0" if device in ("cuda", "acl") else "cpu"
+        )
     for tensor, expected in results:
         actual = backend.numpy(tensor)
         assert np.all(np.isfinite(actual))

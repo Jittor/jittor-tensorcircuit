@@ -93,7 +93,9 @@ def test_shape_metadata_native_and_nested_vmap_logical_axes(
         assert observed == [logical_shape]
         _assert_python_shape(jittorb.shape_tuple(result), shape)
         result.sync()
-        assert jittorb.device(result) == ("gpu:0" if jittor_device == "cuda" else "cpu")
+        assert jittorb.device(result) == (
+            "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+        )
         np.testing.assert_array_equal(jittorb.numpy(result), data + 1)
 
 

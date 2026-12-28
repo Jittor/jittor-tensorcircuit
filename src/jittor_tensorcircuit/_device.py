@@ -6,6 +6,7 @@ import jittor as jt
 from tensorcircuit.backends.abstract_backend import ExtendedBackend
 from tensornetwork.backends.abstract_backend import AbstractBackend
 
+from ._acl import has_acl_backend, is_acl_active
 from ._native_vmap import unwrap_batched, wrap_batched
 from ._types import Tensor
 
@@ -16,13 +17,20 @@ class _BatchedDLPack:
     def __init__(self, physical: jt.Var, levels: Tuple[int, ...]) -> None:
         self._physical = physical
         self._levels = levels
+        # The native exporter labels every accelerator pointer as kDLCUDA.
+        # Capture the provider at export, independent of later flag changes.
+        self._acl = has_acl_backend() and physical.location() == "device"
 
     def __dlpack__(self, *args: Any, **kwargs: Any) -> Any:
+        if self._acl:
+            raise BufferError("Jittor ACL storage cannot be exported as CUDA DLPack")
         if args or kwargs:
             return self._physical.__dlpack__(*args, **kwargs)
         return jt.to_dlpack(self._physical)
 
     def __dlpack_device__(self) -> Tuple[int, int]:
+        if self._acl:
+            return 12, int(self._physical.device_id)  # kDLExtDev
         if self._physical.location() == "device":
             return 2, int(self._physical.device_id)
         return 1, 0
@@ -41,13 +49,23 @@ class _Device(AbstractBackend, ExtendedBackend):
                     "This adapter's DLPack export requires contiguous storage; "
                     "call .contiguous() explicitly before to_dlpack()."
                 )
-        if levels:
+        if levels or (has_acl_backend() and a.location() == "device"):
             return _BatchedDLPack(a, levels)
         return jt.to_dlpack(a)
 
     def from_dlpack(self, a: Any) -> Tensor:
         if isinstance(a, _BatchedDLPack):
+            if a._acl:
+                # Consume the capsule internally, never exposing it to CuPy.
+                return wrap_batched(
+                    jt.from_dlpack(jt.to_dlpack(a._physical)), a._levels
+                )
             return wrap_batched(jt.from_dlpack(a), a._levels)
+        if is_acl_active():
+            # Native DLPack has no ACL device code. External host producers
+            # need the negative-stride gather on their own device, too.
+            with jt.flag_scope(use_acl=0):
+                return jt.from_dlpack(a)
         return jt.from_dlpack(a)
 
     def device(self, a: Tensor) -> str:
@@ -89,7 +107,7 @@ class _Device(AbstractBackend, ExtendedBackend):
         if target != "cpu":
             if device_id < 0:
                 raise IndexError("GPU index must be non-negative")
-            if not jt.compiler.has_cuda:
+            if not (jt.compiler.has_cuda or has_acl_backend()):
                 raise RuntimeError(
                     "Cannot move a tensor to GPU in a CPU-only Jittor build"
                 )
@@ -110,9 +128,9 @@ class _Device(AbstractBackend, ExtendedBackend):
         if isinstance(dev, str):
             if dev in ("cpu", "cpu:0"):
                 return "cpu"
-            if dev == "cuda":
+            if dev in ("cuda", "acl", "npu"):
                 return "gpu:0"
-            if dev.startswith("cuda:") or dev.startswith("gpu:"):
+            if dev.startswith(("cuda:", "gpu:", "acl:", "npu:")):
                 index = dev.split(":", 1)[1]
                 return f"gpu:{int(index)}"
         raise ValueError(f"Unsupported Jittor device: {dev!r}")

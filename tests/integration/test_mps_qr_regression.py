@@ -66,8 +66,8 @@ def test_untruncated_mps_eight_qubit_tfim_gradient_matches_dense(
     )
     # The jittorb fixture restores the caller's contractor after this test.
     tc.set_contractor("plain")
-    device = "gpu:0" if jittor_device == "cuda" else "cpu"
-    location = "device" if jittor_device == "cuda" else "cpu"
+    device = "gpu:0" if jittor_device in ("cuda", "acl") else "cpu"
+    location = "device" if jittor_device in ("cuda", "acl") else "cpu"
     params = jittorb.device_move(jittorb.convert_to_tensor(data), device)
     params.sync(device_sync=True, weak_sync=False)
     assert jittorb.device(params) == device and params.location() == location
